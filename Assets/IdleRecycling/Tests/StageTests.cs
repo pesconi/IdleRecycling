@@ -133,6 +133,28 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
+        public void TheGatesRenderArgumentsAreReadOnlyWhenValid()
+        {
+            var pipeline = ScriptableObject.CreateInstance<UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset>();
+            try
+            {
+                pipeline.msaaSampleCount = 4;
+                pipeline.renderScale = 1f;
+                GameBoot.ApplyRenderArguments(new[] { GameBoot.MsaaArgument, "3", GameBoot.RenderScaleArgument, "2" }, pipeline);
+                Assert.AreEqual(4, pipeline.msaaSampleCount, "3 samples is not a setting");
+                Assert.AreEqual(1f, pipeline.renderScale, "a scale over 1 is ignored");
+                GameBoot.ApplyRenderArguments(new[] { GameBoot.MsaaArgument, "2", GameBoot.RenderScaleArgument, "0.85" }, pipeline);
+                Assert.AreEqual(2, pipeline.msaaSampleCount);
+                Assert.AreEqual(0.85f, pipeline.renderScale, 1e-4f);
+                Assert.AreEqual("no pipeline", GameBoot.ApplyRenderArguments(new string[0], null));
+            }
+            finally
+            {
+                Object.DestroyImmediate(pipeline);
+            }
+        }
+
+        [Test]
         public void OutputPathsMustBeAbsoluteAndOutsideTheProject()
         {
             Assert.Throws<System.ArgumentException>(() => AndroidSetup.ReadApkPath(new[] { AndroidSetup.ApkArgument, "build/game.apk" }));

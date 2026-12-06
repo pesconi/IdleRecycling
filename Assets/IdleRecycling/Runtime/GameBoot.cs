@@ -1,14 +1,23 @@
+using System;
+using System.Globalization;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace JungleDegree.IdleRecycling
 {
     /// <summary>
     /// What the game sets once at launch: the frame rate of an idle game (decision T10: 30 fps, the gate's budget) and, in a
     /// development build on Android, the kit's frame timing probe for the device gate (it only exists in those builds).
+    /// A development build also takes the gate's render settings from the launch command (<see cref="MsaaArgument"/>,
+    /// <see cref="RenderScaleArgument"/>, passed as <c>am start ... -e unity "-irMsaa 2 -irRenderScale 0.85"</c>), so one
+    /// install measures several settings; a release build never reads them.
     /// </summary>
     public sealed class GameBoot : MonoBehaviour
     {
         public const int FrameRate = 30;
+        public const string MsaaArgument = "-irMsaa";
+        public const string RenderScaleArgument = "-irRenderScale";
 
         private void Awake()
         {
@@ -18,8 +27,40 @@ namespace JungleDegree.IdleRecycling
                 Application.targetFrameRate = FrameRate;
             }
 #if (DEVELOPMENT_BUILD || RELEASE_MEASUREMENT) && UNITY_ANDROID && !UNITY_EDITOR
+            ApplyRenderArguments(Environment.GetCommandLineArgs(), GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset);
             gameObject.AddComponent<JungleDegree.StudioKit.Crowd.DevFrameTimingProbe>();
 #endif
+        }
+
+        /// <summary>
+        /// Applies the gate's render arguments to <paramref name="pipeline"/>: multisampling 1, 2 or 4 and a render scale
+        /// from 0.5 to 1; anything else is ignored. Returns the settings in use, for the log.
+        /// </summary>
+        public static string ApplyRenderArguments(string[] arguments, UniversalRenderPipelineAsset pipeline)
+        {
+            if (pipeline == null || arguments == null)
+            {
+                return "no pipeline";
+            }
+
+            for (int i = 0; i < arguments.Length - 1; i++)
+            {
+                string value = arguments[i + 1];
+                if (arguments[i] == MsaaArgument && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int msaa)
+                    && (msaa == 1 || msaa == 2 || msaa == 4))
+                {
+                    pipeline.msaaSampleCount = msaa;
+                }
+                else if (arguments[i] == RenderScaleArgument
+                    && float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float scale) && scale >= 0.5f && scale <= 1f)
+                {
+                    pipeline.renderScale = scale;
+                }
+            }
+
+            string settings = "msaa=" + pipeline.msaaSampleCount + " renderScale=" + pipeline.renderScale.ToString("0.00", CultureInfo.InvariantCulture);
+            Debug.Log("[Boot] " + settings);
+            return settings;
         }
     }
 }

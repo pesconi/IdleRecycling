@@ -2,7 +2,9 @@
     "name": "JungleDegree.IdleRecycling",
     "rootNamespace": "JungleDegree.IdleRecycling",
     "references": [
-        "JungleDegree.StudioKit.Crowd"
+        "JungleDegree.StudioKit.Crowd",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -9,6 +9,7 @@
         "JungleDegree.StudioKit.UI",
         "JungleDegree.StudioCast",
         "UnityEngine.UI",
+        "Unity.RenderPipelines.Universal.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

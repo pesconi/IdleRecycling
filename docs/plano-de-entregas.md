@@ -12,9 +12,10 @@ escreva no mesmo repositório.
 - **Próxima entrega: IR.4 — fatia jogável (terreno 1).** Começa quando a IR.3 estiver aceita (capturas aprovadas e
   gate 3× PASS no aparelho). Prompt no fim deste arquivo.
 - **Aceite pendente da IR.3 (usuário):** (1) olhar e aprovar as capturas na página privada
-  https://claude.ai/artifact/8qGusd6prF6hgJjAoTc2HR; (2) no Xiaomi de referência ligar **Opções do desenvolvedor →
-  "Instalar via USB"** (o MIUI recusou a instalação pelo cabo: `INSTALL_FAILED_USER_RESTRICTED`) e deixar o aparelho
-  conectado e desbloqueado; depois uma sessão roda o gate 3× (comandos na seção da IR.3).
+  https://claude.ai/artifact/8qGusd6prF6hgJjAoTc2HR; (2) instalar o APK de desenvolvimento pelo gerenciador de arquivos do Xiaomi (o MIUI sem chip não libera instalar
+  pelo cabo: `INSTALL_FAILED_USER_RESTRICTED`) e deixar o aparelho
+  conectado e desbloqueado: feito pelo arquivo em Downloads. **1º gate: GPU p95 14,5 ms > 11 ms (falha);** o build
+  de medição (MSAA 2×, opções pelo comando de abertura) está em Downloads para o usuário instalar por cima.
 - **Pedido ao kit (K.x, novo):** os quatro chapéus da ficha D1 no `com.jungledegree.studiocast` (capacete de obra
   primeiro); até lá o Bibopzi usa o chapéu `base` com a pintura "Obra" (T9).
 - **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
@@ -118,11 +119,16 @@ escreva no mesmo repositório.
   escura), moeda colada no preço e uma emenda na borda do lote: corrigidos. Ficaram, para o olhar do usuário: madeira
   clara do nível 1 sobre a terra clara (cores da ficha), faixa de chão vazio sob a prensa nos celulares altos, poças
   sem contorno (como na ficha). EditMode 15/15, isolamento e `check` da economia PASS.
-  **Gate 3× não rodou:** o MIUI recusou a instalação (`INSTALL_FAILED_USER_RESTRICTED`, precisa de "Instalar via USB"
-  ligado no aparelho). Para rodar depois (Editor fechado, aparelho 1a4c333f):
-  `adb install -r C:\temp\idlerecycling\IdleRecyclingDev.apk` (ou refazer com `BuildAndroidDevAndQuit`), três vezes
-  `bash ../studiokit/com.jungledegree.studiokit/Tools~/scene-measure-run.sh ir3-<n> com.jungledegree.idlerecycling.dev 20 10`
-  e no fim `adb uninstall com.jungledegree.idlerecycling.dev`. Página privada:
+  **Gate 3× (1ª rodada, 2026-12-06, build `d1a2965`, MSAA 4×, escala 1,0):** instalado pelo usuário a partir de
+  Downloads (o MIUI sem chip não libera "Instalar via USB"); três vezes
+  `bash ../studiokit/com.jungledegree.studiokit/Tools~/scene-measure-run.sh ir3-<n> com.jungledegree.idlerecycling.dev 20 10`:
+  ritmo 30,4 qps, p95 33 ms, 0% > 50 ms, nada descartado; CPU principal p95 5,4–6,0 ms; render p95 1,4–1,6 ms; PSS
+  240–243 MB; **GPU p95 14,4–14,6 ms: FALHA** (limite 11 ms). A única alocação é 4,2 KB num quadro por janela, a linha
+  de log do próprio medidor [I]. Próximo passo: o build de medição (MSAA 2× por padrão; em build de desenvolvimento
+  aceita `-irMsaa` e `-irRenderScale` no comando de abertura, `GameBoot`) mede várias opções numa instalação só; o
+  usuário instala pelo gerenciador de arquivos (Downloads → IdleRecycling-dev.apk) e a sessão roda o gate com
+  `SCENE_EXTRA='-e unity "-irMsaa 2 -irRenderScale 0.85"'`. Depois do gate: `adb uninstall com.jungledegree.idlerecycling.dev`
+  e `adb shell rm /sdcard/Download/IdleRecycling-dev.apk`. Página privada:
   https://claude.ai/artifact/8qGusd6prF6hgJjAoTc2HR.
 
 ### IR.4 — Fatia jogável: o terreno 1 do começo ao fim (a "primeira versão")

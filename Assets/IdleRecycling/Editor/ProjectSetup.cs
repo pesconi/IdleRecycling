@@ -28,8 +28,11 @@ namespace JungleDegree.IdleRecycling.Editor
         private const int MinAndroidSdk = 26;
         private const int InputSystemOnly = 1;
 
-        /// <summary>Multisampling of the stage: the ink lines stay clean on the phone (decision T10, the gate pays for it).</summary>
-        public const int Msaa = 4;
+        /// <summary>Multisampling of the stage (decision T10): the gate on the reference phone sets it.</summary>
+        public const int Msaa = 2;
+
+        /// <summary>Share of the screen's resolution the camera draws at, the HUD's camera canvas included (decision T10).</summary>
+        public const float RenderScale = 1f;
 
         [MenuItem("Tools/IdleRecycling/Configure Project")]
         public static void Configure()
@@ -71,6 +74,7 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             pipeline.msaaSampleCount = Msaa;
+            pipeline.renderScale = RenderScale;
             pipeline.supportsHDR = false;
             pipeline.shadowDistance = 0f;
             EditorUtility.SetDirty(pipeline);
