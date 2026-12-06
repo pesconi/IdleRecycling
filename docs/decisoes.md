@@ -101,6 +101,25 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-06 — D4 — Os Bibopzis passam a ser o coração da reciclagem — B (Montão faz birra) — usuário
+
+Reabre a P2 (o lixo não cai mais sozinho no funil; o Bibopzi deixa de ser só a 4ª melhoria) e muda a fórmula da T4 e os
+alvos da T5. Texto aprovado (opção B da ficha, apresentada no chat do maestro depois do usuário jogar a IR.4): o jogo
+começa com 1 Bibopzi; os Bibopzis andam até o lixo, pegam **uma carga por viagem** (o tamanho da carga cresce com as
+melhorias, para acompanhar o ritmo da linha), levam ao funil e voltam; comprar Bibopzi põe mais um trabalhando à vista
+(até 8 visíveis, o resto como número). As máquinas (Funil, Esteira, Triturador) decidem quanto a linha aguenta; os
+Bibopzis, quanto lixo chega a ela. O Montão continua chefão do terreno e não se joga mais no funil: **de tempos em
+tempos faz birra e arremessa lixo pelo terreno** (encolhendo com isso), e os Bibopzis recolhem do chão; as caras brava,
+preocupada e derrotada continuam. Ajuste do usuário: "quando ele se zangar poderíamos ter que esconder os robôs, ou então
+eles seriam atingidos o que deixaria eles lento por um período" — leitura do maestro, a afinar na entrega: a birra avisa
+antes; o jogador pode mandar os Bibopzis se protegerem (um toque); os que forem atingidos ficam lentos por um tempo.
+Bibopzis continuam figurinhas (margem de GPU de 0,2 ms na IR.4). O save muda de formato (sem jogadores reais ainda).
+Precisa de uma entrega no kit com os movimentos do Bibopzi (andar de lado e de frente, abaixar e pegar, carregar,
+proteger-se, atingido/tonto) e posições em tempo de execução no palco (pedido K.x 2); o jogo troca as regras e refaz a
+economia no simulador em paralelo, e só mostra ao usuário com os dois prontos. Segunda opinião (fable): concordou com a
+direção, pedindo carga por viagem e o registro da reabertura da P2. Resposta do usuário: "B, Gostei muito da ideia da
+birra do chefão, isso cria algo diferente no mapa e não simplesmente um bixo gigante chorando".
+
 ### 2026-12-06 — A1 — Capturas da cena de palco (IR.3) aprovadas e direção da restauração visual — usuário
 
 O usuário aprovou as capturas da IR.3 (página privada de prévia; gate 3× já PASS com MSAA 2×) e gostou da arte. Pedido
