@@ -1,0 +1,79 @@
+# Perfil de sessão — IdleRecycling
+
+Usado pela skill global /maestro (modos abrir, fechar e orquestrador). Atualize quando o processo mudar. Regras do
+repositório: `CLAUDE.md`.
+
+## Abrir sessão
+- Ler: `CLAUDE.md`; `docs/plano-de-entregas.md` (Painel, a entrega marcada como próxima e o "Prompt da próxima
+  sessão"); `docs/decisoes.md` (Pendentes e as técnicas T*); `docs/economia.md` só se a entrega mexer na economia; no
+  kit, `docs/jogo-novo.md` e o que a entrega citar.
+- Mostrar: última entrega feita, a próxima, **em qual repositório ela escreve** (as `K.x` escrevem no `studiokit` e
+  seguem o perfil e o aceite de lá), se ela exige o usuário (ficha, capturas, aparelho de gate) e se depende da K.v4f.
+- Antes de editar: `git fetch`, `git pull --ff-only` e `git status` aqui (e no `studiokit` se a entrega for mexer
+  nele); confirmar que nenhuma outra sessão escreve neste repositório e que nenhum Unity está com este projeto aberto
+  (`Get-CimInstance Win32_Process -Filter "Name='Unity.exe'"` mostra a linha de comando de cada um); conferir a versão
+  do kit em `studiokit/com.jungledegree.studiokit/package.json` (o kit sobe sem o jogo notar). Em modo maestro:
+  mostrar o plano e seguir sem esperar.
+
+## Fechar sessão
+- Passagem: em `docs/plano-de-entregas.md` — Painel (próxima entrega, decisões e aceites pendentes, entrega feita
+  riscada em "Feitas" com o resultado em uma linha), campo **Resultado** na entrega feita, uma linha no Histórico e o
+  "Prompt da próxima sessão" (última seção) substituído pelo da entrega seguinte.
+- Confirmação: pedir ao usuário; em modo maestro, automática.
+- Commit: um por entrega, só com os arquivos dela, mensagem em inglês `game: <resumo> (IR.X)` ou
+  `docs: <resumo> (IR.X)`, com a linha `Co-Authored-By` do agente. Nunca entram segredos, keystores, APKs/AABs,
+  `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `*.csproj` do Unity.
+- Reverter antes do commit: o que o Unity em batchmode reescrever sem ser da entrega (ver Aprendizados). Se o Unity
+  injetar pacotes no `Packages/manifest.json`, volte ao manifest enxuto (T1).
+- Push: `origin/main`, só fast-forward; nunca force-push.
+- Lembretes: avisar quando a próxima entrega exigir o usuário (ficha D1 na IR.2; aparelho conectado e desbloqueado e
+  capturas a partir da IR.3; sons na IR.4; D2 e D3 antes da loja).
+
+## Maestro
+- Branch de trabalho: main
+- Plano: `docs/plano-de-entregas.md`; painel:
+  `sed -n '/^## Painel/,/^---$/p;/^## Prompt da próxima sessão/,$p' docs/plano-de-entregas.md`
+- Entrega: `sed -n '/^### IR\.X /,/^##/p' docs/plano-de-entregas.md` (troque X, ex.: `IR\.2`; para a dependência do
+  kit, `K\.v4f`)
+- Validação: a do campo **Aceite** da entrega e, com o Editor fechado (Unity 6000.6.7f1, sempre `-buildTarget Android`):
+  `& 'C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe' -batchmode -projectPath C:\projects\games\IdleRecycling -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.ProjectSetup.ConfigureAndQuit -logFile C:\temp\idlerecycling\configure.log`
+  (compila e configura; `PASS configure` no log);
+  EditMode com `-runTests -testPlatform EditMode -testResults C:\temp\idlerecycling\editmode.xml` (sem `-quit`);
+  isolamento com `-executeMethod JungleDegree.StudioKit.Editor.EngineIsolationValidation.RunAndQuit` (`PASS engine
+  isolation`); economia com `dotnet run --project Tools/economy-sim -- check` (`PASS economy targets`). Para
+  documentação: conferir que todo link relativo entre os `.md` existe.
+- Custo: **nenhum gasto e nenhuma conta nova.** Liberado sem pedir ok: trabalho local — Unity em batchmode, `dotnet`
+  sem baixar pacotes, arquivos em `C:\temp\idlerecycling`, páginas privadas de prévia para o usuário ver no celular e,
+  a partir da IR.3, `adb` no aparelho de gate (só instalar, medir, capturar e remover o nosso app). Parar e perguntar:
+  qualquer coisa no Play Console ou no AdMob, keystore ou senha, enviar build, publicar, comprar ou assinar algo,
+  conta nova, application ID definitivo.
+- Contexto: jogo mobile da Jungle Degree (estúdio de duas pessoas, sem prazo, sem anúncio pago): idle incremental
+  de reciclagem em retrato, uma linha só à vista (funil → esteira → triturador → prensa → fardo) que limpa o terreno
+  até virar parque, 4 melhorias (Funil, Esteira, Triturador, Bibopzis), sobre o studiokit (`C:\projects\games\studiokit`,
+  pacote por `file:`). Nome provisório IdleRecycling. Fase atual: começo do guia de jogo novo (projeto e economia
+  feitos; ficha de arte → cena de palco, que espera a K.v4f do kit → fatia jogável).
+- Concluída quando: commit novo da entrega em `origin/main`, árvore limpa, e o Painel do
+  `docs/plano-de-entregas.md` apontando a entrega seguinte com o prompt dela. Para uma `K.x`: commit da entrega em
+  `origin/main` do `studiokit` **e** o commit de passagem aqui (`docs: K.x handoff, ...`).
+- Decisões: `docs/decisoes.md` (pendentes em: seção "Pendentes" do mesmo arquivo).
+- Revisor: fable
+- Qualidade: além do padrão de `decisao.md` seção 5 — padrão de arte do estúdio desde a primeira versão (nada
+  "low-cost" mostrado; formas simples só para medir dentro da sessão); desempenho só aprovado pelo gate 3× no aparelho
+  de referência; nada de `Instantiate`/`Destroy` em runtime; zero alocação por quadro; economia só por `LineTuning`
+  com o `check` do simulador PASS; reuso só pelo pacote (mudança no kit = entrega `K.x` no `studiokit`); `.meta`
+  sempre junto.
+- Canal: celular, com fichas autossuficientes (`~/.claude/skills/maestro/decisao.md`) e uma notificação a cada
+  decisão; o usuário não acompanha as sessões.
+
+## Aprendizados
+- 2026-12-06 (IR.1): herdados dos outros jogos — no Git Bash, o `python` é o atalho da Microsoft Store e fica
+  esperando (não chame; não há Python instalado para scripts); `sed` do Git Bash não casa `…`, então os comandos do
+  painel usam só ASCII; heredoc longo com português pode falhar: escreva `.md` com a ferramenta de edição.
+- 2026-12-06 (IR.1): o Unity abrindo uma pasta sem `ProjectSettings/` cria o projeto e **injeta pacotes padrão** no
+  `Packages/manifest.json` (compras, analytics, timeline, IDE…) e uma pasta `Assets/Resources` vazia: volte ao
+  manifest enxuto e rode a configuração de novo. Com o projeto versionado isso não se repete.
+- 2026-12-06 (IR.1): o simulador compila o `Incremental` do kit e os arquivos de `Assets/IdleRecycling/Economy` fora do
+  Unity; um campo novo com atributo do Unity que os substitutos do kit não cobrem precisa de um substituto em
+  `Tools/economy-sim/GameAttributeShims.cs`. A saída do build fica em `%TEMP%\idlerecycling-economy-sim`.
+- 2026-12-06 (IR.1): uma sessão aberta pelo maestro que só compartilha a pasta não pode gravar em `.claude/` (o hook
+  recusa); o perfil foi gravado pela sessão do maestro a partir da pasta de notas.
