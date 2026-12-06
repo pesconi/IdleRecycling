@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha de arte D1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a studio's art sheet pinned to the workshop wall, cheerful but to the point.
+   IDEA: the art board of the game itself: paper ground, ink lines, one warning-cone orange.
+   PICTURE: the renders are the page; each sits on a paper card with an ink border.
+   COLOUR and TYPE: paper #F4ECDD, ink #2A2233, cone orange #FF7A2F; Baloo 2 (the game's font) + Nunito Sans.
+   LAYOUT: one column for the phone, the decision first, then the pictures in the order of the sheet. */
+:root{color-scheme:light dark;--bg:light-dark(#F4ECDD,#1E1A26);--card:light-dark(#FFF9EE,#2A2433);--ink:light-dark(#2A2233,#F1EAF7);--soft:light-dark(#5B5266,#B9AFC6);--line:light-dark(#2A2233,#0E0B14);--acc:#FF7A2F}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 64px}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,50px)}
+h2{font-size:clamp(24px,4vw,32px);margin-top:44px}
+.lead{font-size:17px;color:var(--soft);max-width:68ch;margin:12px 0 0}
+.ask{margin-top:24px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 6px 0 var(--line)}
+.ask b{font-family:"Baloo 2",system-ui,sans-serif;font-size:20px}
+.ask ul{margin:8px 0 0;padding-left:20px}
+.ask .rec{display:inline-block;margin-top:10px;background:var(--acc);color:#2A2233;font-weight:700;border-radius:999px;padding:4px 14px}
+.scroll{display:flex;gap:10px;overflow-x:auto;margin-top:18px;padding-bottom:4px}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;background:var(--card)}
+.scroll a:focus-visible{outline:3px solid var(--acc)}
+figure{margin:16px 0 0;background:var(--card);border:3px solid var(--line);border-radius:18px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;background:#F4ECDD}
+figcaption{padding:12px 16px 14px;font-size:15px}
+figcaption b{font-family:"Baloo 2",system-ui,sans-serif;font-size:18px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pair figure{margin-top:16px}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;margin-left:6px;background:var(--acc);color:#2A2233;vertical-align:middle}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sw span{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.sw i{width:18px;height:18px;border-radius:5px;border:2px solid var(--line);display:inline-block}
+p.note{font-size:14px;color:var(--soft);margin-top:28px}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Ficha de arte do jogo de reciclagem</h1>
+  <p class="lead">Decisão D1. Todas as imagens foram feitas por código do estúdio (sem IA externa), no traço do padrão: contorno de tinta, dois tons, sombra colorida, luz de cima e da esquerda. Os Bibopzis não aparecem porque chegam pelo kit (K.v4f); aqui só se escolhe o que eles vestem.</p>
+
+  <section class="ask" aria-label="O que decidir">
+    <b>O que você decide</b>
+    <ul>
+      <li><b>A</b> — vilão Montão (o monte é o vilão e encolhe a cada fardo)</li>
+      <li><b>B</b> — vilão Barão Urubu (dono do lixão, sentado no monte)</li>
+      <li><b>C</b> — vilão Caçambão (caçamba viva que cospe o lixo)</li>
+      <li><b>D</b> — pedir ajustes antes de aprovar</li>
+    </ul>
+    <span class="rec">Recomendado: A</span>
+  </section>
+
+  <nav class="scroll" aria-label="Seções">
+    <a href="#vilao">Vilão</a><a href="#maquinas">Máquinas</a><a href="#bibopzis">Bibopzis</a><a href="#terreno">Antes e depois</a><a href="#fonte">Fonte</a><a href="#som">Som e público</a>
+  </nav>
+
+  <h2 id="vilao">O vilão: três caminhos</h2>
+  <p class="lead">Cada imagem mostra as três reações que acompanham a barra "terreno limpo": cheio e bravo, na metade e preocupado, no fim e derrotado.</p>
+  <figure><img src="vilao-a.png" alt="Montão, o monte de lixo com rosto, em três tamanhos: bravo, preocupado e derrotado" loading="lazy">
+    <figcaption><b>A — Montão</b><span class="tag">recomendado</span><br>O próprio monte, com olhos, dentes, braços de lixo e um cone de trânsito laranja na cabeça. Encolhe a cada fardo vendido: o vilão é a meta.</figcaption></figure>
+  <figure><img src="vilao-b.png" alt="Barão Urubu de cartola sentado no monte, em três reações" loading="lazy">
+    <figcaption><b>B — Barão Urubu</b><br>Urubu de cartola com faixa laranja, dono do lixão. Mais personalidade; o monte ao lado volta a ser um objeto.</figcaption></figure>
+  <figure><img src="vilao-c.png" alt="Caçambão, a caçamba viva com dentes e olhos amarelos, em três reações" loading="lazy">
+    <figcaption><b>C — Caçambão</b><br>A caçamba que cospe o lixo; a tampa é a sobrancelha. Engraçado, mas perde o rosto quando a tampa fecha.</figcaption></figure>
+
+  <h2 id="maquinas">As máquinas e as trocas de modelo</h2>
+  <figure><img src="maquinas.png" alt="Funil, esteira, triturador e prensa nos modelos dos níveis 1, 10, 25 e 50" loading="lazy">
+    <figcaption>Linhas: funil, esteira, triturador, prensa. Colunas: nível 1 (madeira e manivela), 10 (metal com rebites), 25 (faixas de segurança e giroflex), 50 (maior e dobrada). Cada troca muda a silhueta e cresce.</figcaption></figure>
+  <figure><img src="itens-da-linha.png" alt="Garrafa, lata, caixa, saco, pneu e o fardo" loading="lazy">
+    <figcaption>O que desce a linha (garrafa, lata, caixa, saco, pneu) e o fardo que sai da prensa.</figcaption></figure>
+
+  <h2 id="bibopzis">Bibopzis: chapéus e pinturas</h2>
+  <figure><img src="bibopzis-chapeus-pinturas.png" alt="Quatro chapéus em pedestais de loja e quatro latas de tinta com as pinturas" loading="lazy">
+    <figcaption>Em cima: capacete de obra, boné, capacete de mineiro com lanterna e chapéu de palha (destravado com o primeiro parque). Embaixo: as quatro pinturas como latas de tinta (corpo na lata, detalhe na tampa).
+      <div class="sw"><span><i style="background:#FF8A2B"></i><i style="background:#2E4A7A"></i>Obra</span><span><i style="background:#3DBE6B"></i><i style="background:#FFD23F"></i>Reciclagem</span><span><i style="background:#8E5BD6"></i><i style="background:#7FE0C4"></i>Uva</span><span><i style="background:#E8483F"></i><i style="background:#FFE3B0"></i>Tomate</span></div></figcaption></figure>
+
+  <h2 id="terreno">Terreno 1: antes e depois</h2>
+  <div class="pair">
+    <figure><img src="terreno-antes.png" alt="O lixão: terra, poças, pneus e o Montão bravo no alto da linha" loading="lazy">
+      <figcaption><b>Antes: o lixão</b><br>Terra e poeira quente, sol baixo, sombra longa.</figcaption></figure>
+    <figure><img src="terreno-depois.png" alt="O parque: grama, árvores, caminho de pedras e um lago onde estava o monte" loading="lazy">
+      <figcaption><b>Depois: o parque</b><br>Grama, céu azul, lago no lugar do monte; a linha fica.</figcaption></figure>
+  </div>
+  <p class="note">A faixa de baixo da tela fica para o dinheiro, a barra e os botões (entram na cena de palco).</p>
+
+  <h2 id="fonte">Fonte e interface</h2>
+  <figure><img src="fonte-e-interface.png" alt="Número de ganho dourado, cápsula do dinheiro, barra terreno limpo e dois botões" loading="lazy">
+    <figcaption><b>Baloo 2 ExtraBold</b> — gorda e arredondada, licença livre SIL OFL 1.1, a mesma dos outros jogos do estúdio. Três tamanhos, contorno e sombra. Alternativa com letra própria: Fredoka (também OFL).</figcaption></figure>
+
+  <h2 id="som">Tom do som e público</h2>
+  <p class="lead"><b>Som</b> feito por código: groove de oficina no lixão (baixo gordo, batidas em metal), mais leve e aberto no parque; "nhac" do triturador, "tchunc" da prensa, moeda e estouro na venda, resmungo do vilão sem palavras. Sem sino nem xilofone.</p>
+  <p class="lead"><b>Público</b> 13+ com humor: vilão rabugento, não fofo; nada de cara infantil na loja; a vitrine mostra o antes e depois do terreno.</p>
+  <p class="note">Prévias da entrega IR.2 (6 de dezembro de 2026). No jogo, o desenho usa os shaders do kit com as mesmas regras.</p>
+</main>
+</body>
+</html>

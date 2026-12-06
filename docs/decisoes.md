@@ -7,13 +7,97 @@ Formato: data — id — título — opção — quem decidiu. O texto aprovado 
 
 ## Pendentes
 
-Nenhuma ficha bloqueia a próxima entrega. Já se sabe que vão ao usuário, cada uma na sua hora:
+A D1 espera o usuário (ficha completa abaixo). Já se sabe que vão ao usuário, cada uma na sua hora:
 
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
-| D1 | Ficha de arte do jogo (vilão/alvo com rosto, paleta e luz do primeiro terreno, fonte, tom do som, público), com imagens | é a entrega IR.2 | a cena de palco (IR.3) |
+| D1 | Ficha de arte do jogo (vilão/alvo com rosto, paleta e luz do primeiro terreno, fonte, tom do som, público), com imagens | **ficha pronta (IR.2), esperando a resposta** | a cena de palco (IR.3) |
 | D2 | Nome na loja (sugestões do usuário: "Scrap Bots", "Trash to Park"; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação |
 | D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
+
+### Ficha D1 (2026-12-06, entrega IR.2)
+
+Imagens no celular (página privada): https://claude.ai/artifact/2ABgxBDKeiYyEa1RpYZraP (artefato `09616b78-740e-4b7a-915c-a3146ed00ec4`). Documento completo: [`ficha-de-arte.md`](ficha-de-arte.md).
+
+```text
+DECISÃO D1 — Cara do jogo: vilão, máquinas, Bibopzis, cores, fonte, som e público
+
+O que você está aprovando: "A arte do IdleRecycling segue a ficha de arte de 2026-12-06: o vilão é o
+Montão (o próprio monte de lixo, com rosto, braços e um cone laranja na cabeça, que encolhe e muda de
+cara a cada fardo vendido: bravo, preocupado, derrotado); as quatro máquinas trocam de modelo nos
+níveis 10, 25 e 50 (madeira com manivela → metal azul-aço com rebites → faixas de segurança e
+giroflex → maior e dobrada), mudando a silhueta e crescendo a cada troca; os Bibopzis usam capacete
+de obra, boné, capacete de mineiro e chapéu de palha, nas pinturas laranja/marinho, verde/amarelo,
+roxo/menta e vermelho/creme; o terreno 1 é um lixão de terra e poeira quente que vira um parque verde
+de céu azul, com um lago onde estava o monte; a fonte é a Baloo 2 ExtraBold (licença livre SIL OFL
+1.1), em três tamanhos, com contorno e sombra; o som é feito por código, groove de oficina no lixão
+e mais leve no parque, sem sino nem xilofone; o público é 13+ com humor, sem cara de infantil."
+
+Por que agora: é a primeira trava do guia do estúdio para jogo novo. Sem ela a próxima entrega, a
+"cena de palco" (a primeira tela do jogo rodando no celular, parada, sem jogo ainda), não pode
+começar. Essa cena também espera os Bibopzis entrarem no kit do estúdio (uma entrega do kit ainda
+não feita), então não há pressa de horas, mas a resposta destrava o resto do plano.
+
+Contexto que você precisa saber:
+- As imagens são prévias feitas por código do estúdio (fábrica de modelos do kit + Blender), sem IA
+  externa, conferidas contra a lista "low-cost" do padrão do estúdio pela sessão (ficha-de-arte.md
+  seção 9) e por um revisor independente, que achou seis problemas; todos foram corrigidos nas
+  imagens que você vê. No jogo o desenho usa os shaders do kit, com as mesmas regras; pode sair um
+  pouco diferente na luz (inferência nossa).
+- Os Bibopzis não aparecem nas imagens: o modelo deles vem da K.v4f, que ainda não foi feita (fato,
+  plano do kit). Aqui só se escolhe o que eles vestem: chapéus num pedestal e pinturas como latas.
+- O padrão do estúdio proíbe "vilão que é um objeto": por isso os três caminhos têm rosto e corpo
+  (fato, padrao-de-arte.md seção 1).
+- Baloo 2 é a fonte que o estúdio já usa nos outros jogos, com o registro de licença pronto (fato,
+  registro de licenças do jogo de corrida, conferido pelo hash do arquivo). Usar a mesma fonte dá
+  identidade de estúdio, mas não dá uma letra própria a este jogo.
+- O som é aprovado aqui só como tom (texto). Os sons de verdade você ouve numa página de escuta na
+  entrega da fatia jogável e aprova lá (fato, plano de entregas IR.4).
+- Ninguém conferiu semelhança com personagens dos concorrentes (Trash Tycoon, Garbage Tycoon, Idle
+  Recycle); eles são jogos de gestão por menus e não conhecemos um "monte com rosto" neles
+  (inferência nossa, não verificada; confere-se antes da loja).
+- Já decidido e não muda aqui: o jogo da P2 (tela vertical, uma linha só, terreno que vira parque,
+  4 melhorias, Bibopzis do estúdio).
+
+Opções:
+A) Aprovar a ficha com o vilão Montão — o monte de lixo é o vilão e a barra é ele encolhendo.
+   + Vilão e meta são a mesma coisa: o jogador entende sem tutorial; um personagem só para animar.
+   - Riscos: um monte "de bolha" pode parecer menos carismático que um bicho (chance: média;
+     impacto: médio) → olhar as capturas da IR.3 e reforçar o rosto e as reações se precisar.
+     O Montão some a cada parque: cada terreno pede uma versão nova dele (de praia, de rio), um
+     custo de arte que se repete (chance: alta; impacto: baixo) → o mesmo corpo com lixo e chapéu
+     de cada lugar. Ficar com pena do monte derrotado (chance: baixa; impacto: baixo) → derrotado
+     é rabugento e cômico, não triste.
+   Custo: nenhum extra agora. Dá para voltar atrás? sim, até a cena de palco; depois, com custo de
+   uma entrega (inferência nossa).
+B) Aprovar a ficha com o vilão Barão Urubu — um urubu de cartola, dono do lixão, sentado no monte.
+   + Mais personalidade e mais "vilão de verdade"; bom para a vitrine da loja.
+   - Riscos: o monte volta a ser um objeto ao lado do vilão, e a barra fica menos ligada a ele
+     (chance: alta; impacto: médio); dois elementos para animar (chance: alta; impacto: baixo).
+   Custo: um pouco mais de trabalho nas próximas entregas. Dá para voltar atrás? sim, até a cena de
+   palco (inferência nossa).
+C) Aprovar a ficha com o vilão Caçambão — a caçamba viva que cospe o lixo.
+   + Engraçado e fácil de ler como "lixo".
+   - Riscos: lê como "objeto com olhos", perto do que o padrão proíbe, e perde o rosto quando a
+     tampa fecha (chance: alta; impacto: médio).
+   Custo: igual ao B. Dá para voltar atrás? sim, até a cena de palco (inferência nossa).
+D) Pedir ajustes antes de aprovar (outro vilão, outras cores, outra fonte como a Fredoka, outro tom
+   de som) — a sessão refaz as imagens e a ficha volta.
+   + Você só aprova o que gostar.
+   - Riscos: mais uma rodada antes da cena de palco (chance: certa; impacto: baixo, a IR.3 ainda
+     espera os Bibopzis no kit).
+   Custo: uma sessão. Dá para voltar atrás? sim.
+
+Recomendação: A — o vilão que é a própria meta é o que melhor explica o jogo numa olhada, e o resto
+da ficha segue o padrão do estúdio. O Barão Urubu pode voltar mais tarde como chefe de um terreno.
+Segunda opinião (fable): concorda com A — só no Montão o vilão é a própria barra —, com a condição de
+o rosto continuar legível no tamanho pequeno e o parque não ficar com cara de infantil na cena de
+palco; apontou as letras B/C trocadas e cinco faltas nas imagens, todas corrigidas antes desta ficha.
+Se você não responder: a cena de palco não começa; o maestro segue com o que não depende da arte
+(os Bibopzis no kit, se você liberar).
+
+Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "explica melhor".
+```
 
 ## Decididas
 
@@ -110,3 +194,16 @@ descartada: creditar a limpeza offline (com 50% o terreno inteiro se completava 
 "2× ganho por 2 min" (P2) vale para o dinheiro; assistir de novo acumula até 4 min. Com um anúncio a cada 5 min de
 jogo, o terreno 3 sai 11–13% mais cedo: ajuda sem ser obrigatório. Limite diário e espaçamento das ofertas ficam para
 a entrega de anúncios.
+
+### 2026-12-06 — T8 — Prévias de arte por script no Blender, sobre a fábrica do kit — técnica — decidida pelo maestro
+
+As prévias da ficha de arte (IR.2) saem de `Tools/blender/`: `ir_geometry.py` (formas chanfradas, torno, bolhas, tubos,
+em Python puro e sem modificadores), `ficha_models.py` (os modelos, gravados como dados simples pelo `simple_mesh.py` do
+kit; o `run.sh` do kit confere que duas rodadas dão os mesmos bytes) e `ficha_render.py` (o traço do padrão: dois tons
+com borda dura e sombra violeta, brilho pequeno, contorno de tinta por casca invertida, luz de cima e da esquerda). As
+imagens (`docs/ficha-de-arte/*.png`) são versionadas com os scripts; os dados intermediários dos modelos ficam em
+`C:\temp\idlerecycling\ficha\models`, porque são prévias e não entram no jogo: a cena de palco (IR.3) refaz os modelos
+aprovados como dados do jogo, com o validador de hash do kit e orçamento de triângulos para o aparelho. A fonte da
+prévia é conferida pelo SHA-256 da Baloo 2 ExtraBold que o estúdio já registrou (OFL 1.1); nada é copiado de outro
+jogo. Alternativa descartada: montar as prévias no Unity (exigiria a K.v4f e a cena de palco antes da decisão de arte
+que as destrava).

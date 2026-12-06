@@ -9,21 +9,24 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **Próxima entrega: IR.2 — ficha de arte do jogo** (só documentos e imagens de prévia; vai ao usuário como a ficha
-  D1). Prompt no fim deste arquivo.
+- **Próxima entrega: IR.3 — cena de palco.** **Bloqueada** até o usuário responder a ficha D1 (pronta em
+  [`decisoes.md`](decisoes.md#pendentes), imagens na página privada) **e** a K.v4f existir no kit. Prompt no fim deste
+  arquivo.
 - **Dependência do kit:** a cena de palco (IR.3) **espera a K.v4f** (o personagem do estúdio — os Bibopzis — como
   pacote de conteúdo no kit; ainda não feita, é a próxima do plano do kit). O jogo **não copia** os Bibopzis do jogo de
   corrida; se a ficha de arte ficar pronta antes, a IR.3 espera ou pede ao usuário para adiantar a K.v4f.
 - **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
   kit (T3; a lista do jogo é `Assets/Editor/StudioKitIsolationTerms.txt`).
-- **Decisões pendentes do usuário:** D1 ficha de arte (é a IR.2), D2 nome na loja e application ID, D3 mercado e
-  idioma ([`decisoes.md`](decisoes.md#pendentes)). Nenhuma bloqueia a IR.2.
-- **O que vai exigir o usuário:** aprovar a ficha de arte pelas imagens (IR.2); aparelho de gate conectado e
+- **Decisões pendentes do usuário:** **D1 ficha de arte — ficha pronta, esperando a
+  resposta** (recomendação: A, vilão Montão; bloqueia a IR.3), D2 nome na loja e application ID, D3 mercado e idioma
+  ([`decisoes.md`](decisoes.md#pendentes)).
+- **O que vai exigir o usuário:** responder a D1 pelas imagens da página privada (agora); aparelho de gate conectado e
   desbloqueado e capturas para olhar (IR.3 em diante); ouvir os sons na página de escuta (IR.4); D2 e D3 antes da loja.
 - **Aceites pendentes:** nenhum.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit (compila; EditMode e isolamento PASS), regras, plano e curva de
-  economia dos terrenos 1–3 com simulador (`check` PASS) (2026-12-06).
-- **Ordem:** ~~IR.1~~ → IR.2 ficha de arte → (K.v4f no kit) → IR.3 cena de palco → IR.4 fatia jogável (terreno 1 do
+  economia dos terrenos 1–3 com simulador (`check` PASS) (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código
+  do estúdio, revistas por um revisor independente, e a ficha D1 ao usuário (2026-12-06).
+- **Ordem:** ~~IR.1~~ → ~~IR.2~~ ficha de arte (D1 esperando o usuário) → (K.v4f no kit) → IR.3 cena de palco → IR.4 fatia jogável (terreno 1 do
   começo ao fim, a "primeira versão") → IR.5 terrenos 2–3 e economia fina → IR.6 anúncios premiados e offline → IR.7
   som completo, ícone e loja.
 
@@ -47,7 +50,7 @@ escreva no mesmo repositório.
   O perfil do maestro (`.claude/sessao.md`) foi escrito por esta entrega e gravado pela sessão do maestro (a pasta
   `.claude` não aceita escrita de sessão filha).
 
-### IR.2 — Ficha de arte do jogo (D1)
+### IR.2 — Ficha de arte do jogo (D1) (feita em 2026-12-06; D1 esperando o usuário)
 
 - **Repositório:** este (documento e prévias); nada no kit.
 - **O quê:** uma página (`docs/ficha-de-arte.md`) com imagens de prévia feitas por código do estúdio (sem IA externa),
@@ -67,6 +70,15 @@ escreva no mesmo repositório.
   página privada; a resposta é registrada em `decisoes.md`. Nenhuma prévia mostrada tem item da lista "low-cost"
   (padrão, seção 1).
 - **Exige o usuário:** decidir a D1.
+- **Resultado:** [`ficha-de-arte.md`](ficha-de-arte.md) com 9 prévias em [`ficha-de-arte/`](ficha-de-arte/) (três
+  caminhos de vilão com três reações cada, as 4 máquinas nos modelos dos níveis 1/10/25/50, itens da linha, chapéus e
+  pinturas dos Bibopzis, terreno 1 antes e depois, fonte e interface), feitas por `Tools/blender/` sobre a fábrica de
+  modelos do kit (36 modelos, `run.sh` PASS determinístico; decisão T8). Conferidas contra a lista "low-cost" pela
+  sessão e por um revisor independente (fable), que achou letras B/C trocadas, suporte de chapéu em cubo, árvores lisas,
+  rosto pequeno no fim, duas esteiras na linha e fonte sem hash; tudo corrigido. Página privada para o celular:
+  https://claude.ai/artifact/2ABgxBDKeiYyEa1RpYZraP. Ficha D1 completa em [`decisoes.md`](decisoes.md#pendentes).
+  Para a IR.3: os modelos aprovados viram dados do jogo com orçamento de triângulos (o triturador do nível 50 tem ~24 mil
+  na prévia); a fonte vem da origem com hash e licença ao lado.
 
 ### K.v4f — O personagem do estúdio como pacote de conteúdo (no `studiokit`; dependência)
 
@@ -120,23 +132,32 @@ escreva no mesmo repositório.
 ## Histórico
 
 - 2026-12-06 — IR.1 feita: projeto, regras, plano, decisões P1, P2, T1–T7 e curva de economia dos terrenos 1–3.
+- 2026-12-06 — IR.2 feita: ficha de arte e 9 prévias por código (T8); ficha D1 levada ao usuário (recomendação A, vilão Montão).
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.2
+### Prompt da IR.3
+
+Só comece quando: (1) a D1 estiver respondida em docs/decisoes.md (seção Decididas) e (2) a K.v4f existir no kit
+(pacote `com.jungledegree.studiocast` no studiokit). Faltando uma das duas, pare e diga qual.
 
 ```text
-Entrega IR.2 — Ficha de arte do IdleRecycling (D1).
+Entrega IR.3 — Cena de palco do IdleRecycling.
 
-LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel de docs/plano-de-entregas.md e a seção da IR.2,
-docs/decisoes.md (P2 = o jogo como o usuário fechou; não reabra), e no kit
-(C:\projects\games\studiokit): docs/jogo-novo.md, docs/padrao-de-arte.md, docs/guia-de-estilo-figurinha.md e
-docs/kv4-arte-base.md (o que a K.v4f vai trazer do personagem do estúdio).
+LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e a seção da IR.3 de docs/plano-de-entregas.md,
+docs/decisoes.md (a D1 respondida, P2, T1–T8), docs/ficha-de-arte.md (a arte aprovada) e no kit
+(C:\projects\games\studiokit): docs/jogo-novo.md, docs/padrao-de-arte.md, docs/guia-de-estilo-figurinha.md, o README
+do pacote e o do pacote de conteúdo do estúdio (K.v4f).
 
-O QUE FAZER: a ficha de arte numa página, docs/ficha-de-arte.md, com prévias feitas por código do estúdio
-(fábrica de modelos e de figurinhas do kit, sem IA externa): vilão/alvo com rosto e corpo (2-3 caminhos para o
-monte de lixo), pinturas e chapéus dos Bibopzis neste jogo, as máquinas da linha e as trocas de modelo, paleta e
-luz do terreno 1 e do parque (antes e depois), fonte (licença livre registrada), tom do som e público. Publique as
-imagens numa página privada para o celular e leve a ficha D1 ao usuário pelo protocolo de
-~/.claude/skills/maestro/decisao.md. Nenhuma prévia com item da lista "low-cost". Não mexa no kit.
+O QUE FAZER: a tela vertical inteira, parada e sem jogo: o terreno 1 com o vilão aprovado na D1, a linha completa
+(funil → esteira → triturador → prensa → fardo) nos modelos do nível 1, um Bibopzi do kit trabalhando com o chapéu e a
+pintura da ficha, céu, chão e luz do terreno 1, a barra "terreno limpo" e o dinheiro com as peças de interface do kit e
+a fonte Baloo 2 ExtraBold (baixada de google/fonts ofl/baloo2 com hash e OFL.txt ao lado, registrada como no jogo de
+corrida). Os modelos partem dos scripts de Tools/blender (T8), agora como dados do jogo com o validador de hash do kit e
+orçamento de triângulos para o aparelho. Entra também o que falta para rodar no aparelho: SDK de anúncios com o App ID
+de exemplo público do Google, templates do Gradle e o APK de desenvolvimento.
+
+ACEITE: capturas nos enquadramentos fixos (tela inteira, recortes da linha e do terreno), conferidas contra a lista
+"low-cost"; ScreenFit nos 4 formatos de retrato; gate 3× no aparelho de referência; EditMode, isolamento e check da
+economia PASS. Exige o usuário: aparelho conectado e desbloqueado; olhar e aprovar as capturas.
 ```
