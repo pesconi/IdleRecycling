@@ -101,6 +101,17 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-06 — A1 — Capturas da cena de palco (IR.3) aprovadas e direção da restauração visual — usuário
+
+O usuário aprovou as capturas da IR.3 (página privada de prévia; gate 3× já PASS com MSAA 2×) e gostou da arte. Pedido
+de arte para depois, nas palavras dele: o terreno começa todo de terra; **à medida que uma área é limpa, aquela parte
+ganha vida** (relva, flores, um lago), mostrando a restauração do ambiente durante a limpeza, e não só no fim; **atrás do
+vilão, um céu pintado, talvez montanhas**, algo que mostre a beleza do mundo lá fora, que é o que se busca limpando.
+Prioridade decidida pelo usuário: **jogabilidade primeiro (IR.4), melhoria visual depois** numa entrega de arte própria.
+Decisão técnica do maestro que acompanha: a IR.4 já organiza o terreno em áreas cujo estado visual segue a limpeza
+(como dado, em lote), para a entrega de restauração só trocar a arte; a restauração progressiva e a paisagem do fundo
+viram uma entrega de arte depois da IR.4 e antes da IR.5 (os terrenos 2–3 já nascem nesse padrão).
+
 ### 2026-12-06 — D1 — Ficha de arte do jogo — A (vilão Montão) — usuário
 
 Texto aprovado (o da ficha D1 acima, sem ajuste): a arte do IdleRecycling segue `docs/ficha-de-arte.md` de 2026-12-06.
