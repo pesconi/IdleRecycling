@@ -112,9 +112,12 @@ parque casual 10–15 min). Vale em qualquer opção e entra na mesma entrega: o
 joga, o arremesso visível da mão ao funil ("fundamental", nas palavras do usuário) e a caixa visível quando o Bibopzi
 anda de costas. Máquina travada pela birra fica guardada para um terreno futuro. Segunda opinião (fable): concordou com
 A, pedindo o registro da reabertura da P2/A1 e a conferência dos 4 formatos. Resposta do usuário: "A, horizontal".
-**Em discussão (não decidido, não implementar):** ideia do usuário de dobrar a linha em duas fileiras (funil → esteira
-→ máquina → esteira com curva de 180°; na fileira de baixo a prensa e um transporte levando os fardos embora, "o que
-adiciona mais um comércio") — avaliar custo e benefício com o usuário antes de abrir a entrega.
+**Ajuste decidido no mesmo dia, depois da avaliação do maestro (usuário: "Sim, mantém triturador"):** a linha horizontal
+dobra em **duas fileiras em U** — em cima funil → esteira → triturador → esteira com curva de 180° (trechos retos
+curtos do `ItemPath` do kit, modelo novo de esteira em curva); embaixo a prensa e um **caminhão que leva os fardos**
+(chega, carrega, sai; o dinheiro entra quando ele parte). Nesta etapa o caminhão é **só visual**, sem regra nem
+melhoria nova. O caminhão como "mais um comércio" (5ª melhoria, compradores, 4 modelos por nível, 5º botão) fica para
+avaliar com a economia na IR.5.
 
 ### 2026-12-06 — D4 — Os Bibopzis passam a ser o coração da reciclagem — B (Montão faz birra) — usuário
 
