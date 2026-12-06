@@ -7,11 +7,11 @@ Formato: data — id — título — opção — quem decidiu. O texto aprovado 
 
 ## Pendentes
 
-A D1 espera o usuário (ficha completa abaixo). Já se sabe que vão ao usuário, cada uma na sua hora:
+A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a ficha fica abaixo como histórico). Já se sabe que vão ao usuário, cada uma na sua hora:
 
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
-| D1 | Ficha de arte do jogo (vilão/alvo com rosto, paleta e luz do primeiro terreno, fonte, tom do som, público), com imagens | **ficha pronta (IR.2), esperando a resposta** | a cena de palco (IR.3) |
+| D1 | Ficha de arte do jogo (vilão/alvo com rosto, paleta e luz do primeiro terreno, fonte, tom do som, público), com imagens | **decidida em 2026-12-06: A (vilão Montão)** | — (a IR.3 segue esperando só a K.v4f do kit) |
 | D2 | Nome na loja (sugestões do usuário: "Scrap Bots", "Trash to Park"; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação |
 | D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
 
@@ -100,6 +100,19 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-06 — D1 — Ficha de arte do jogo — A (vilão Montão) — usuário
+
+Texto aprovado (o da ficha D1 acima, sem ajuste): a arte do IdleRecycling segue `docs/ficha-de-arte.md` de 2026-12-06.
+O vilão é o **Montão**: o próprio monte de lixo, com rosto, braços e um cone laranja na cabeça, que encolhe e muda de cara
+a cada fardo vendido (bravo, preocupado, derrotado). As quatro máquinas trocam de modelo nos níveis 10, 25 e 50 (madeira
+com manivela → metal azul-aço com rebites → faixas de segurança e giroflex → maior e dobrada). Os Bibopzis usam capacete
+de obra, boné, capacete de mineiro e chapéu de palha, nas pinturas laranja/marinho, verde/amarelo, roxo/menta e
+vermelho/creme. O terreno 1 é um lixão de terra e poeira quente que vira um parque verde de céu azul com um lago onde
+estava o monte. Fonte Baloo 2 ExtraBold (SIL OFL 1.1). Som por código, groove de oficina no lixão e mais leve no parque,
+sem sino nem xilofone. Público 13+ com humor, sem cara de infantil. Resposta do usuário: "A, Montão".
+Condições da segunda opinião, a conferir nas capturas da IR.3: o rosto do Montão legível no tamanho pequeno e o parque
+sem cara de infantil. O Barão Urubu fica guardado como possível chefe de um terreno futuro (não decidido).
 
 ### 2026-11-22 — P1 — Jogo incremental próprio sobre o kit — A (jogo novo) — usuário
 
