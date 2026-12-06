@@ -1,0 +1,310 @@
+using System;
+using JungleDegree.IdleRecycling.Economy;
+using UnityEngine;
+
+namespace JungleDegree.IdleRecycling
+{
+    /// <summary>
+    /// The junk the villain throws in a tantrum (decision D4): when the throw starts, a fixed set of pieces flies from its fists
+    /// in arcs, one onto each Bibopzi the throw hit (it bounces off beside it) and the rest onto spots near the line. Landed
+    /// pieces lie there while <see cref="LineCrew.NearLeft"/> lasts, and the Bibopzis take them first (shorter trips: the
+    /// economy's near junk); the ones nobody took shrink away. A pool of pieces in fixed arrays, drawn with the line's junk
+    /// looks and their shadows by <see cref="InstancedBatches"/>; nothing allocated per frame.
+    /// </summary>
+    public sealed class TantrumView : MonoBehaviour
+    {
+        private const int Hidden = 0;
+        private const int Flying = 1;
+        private const int Lying = 2;
+        private const int Reserved = 3;
+
+        [Tooltip("Bottle, can, box, bag: the junk that flies.")]
+        [SerializeField] private InstancedLook[] looks = Array.Empty<InstancedLook>();
+        [Tooltip("A flat disc of 1 m in the lot's shadow colour.")]
+        [SerializeField] private InstancedLook shadow;
+        [SerializeField] private float shadowHeight = 0.056f;
+        [Tooltip("Where the pieces leave the villain's fists.")]
+        [SerializeField] private Vector3 throwFrom = new Vector3(0f, 2.4f, -5.6f);
+        [Tooltip("Where the pieces that hit nobody land, near the line (used in turn).")]
+        [SerializeField] private Vector3[] landingSpots = Array.Empty<Vector3>();
+        [SerializeField, Min(1)] private int piecesPerThrow = 8;
+        [SerializeField, Min(0.2f)] private float flightSeconds = 0.95f;
+        [SerializeField, Min(0f)] private float arcHeight = 2.6f;
+        [Tooltip("How far a piece that hits a Bibopzi bounces off it.")]
+        [SerializeField, Min(0f)] private float bounce = 0.45f;
+        [SerializeField] private float lyingHeight = 0.12f;
+        [SerializeField, Min(0.1f)] private float fadeSeconds = 1.5f;
+
+        private InstancedBatches batches;
+        private InstancedBatches shadows;
+        private int[] states;
+        private Vector3[] from;
+        private Vector3[] to;
+        private float[] clock;
+        private int[] kinds;
+        private float[] spins;
+        private TantrumPhase seenPhase;
+        private float nearLeft;
+        private int thuds;
+
+        /// <summary>Grows each time a piece lands on a Bibopzi (the game plays the bonk).</summary>
+        public int Thuds => thuds;
+
+        /// <summary>Pieces flying or lying now.</summary>
+        public int Active
+        {
+            get
+            {
+                Prepare();
+                int active = 0;
+                foreach (int state in states)
+                {
+                    active += state == Hidden ? 0 : 1;
+                }
+
+                return active;
+            }
+        }
+
+        public int DrawCalls => (batches?.DrawCalls ?? 0) + (shadows?.DrawCalls ?? 0);
+
+        public string Validate()
+        {
+            if (looks == null || looks.Length == 0 || landingSpots == null || landingSpots.Length == 0)
+            {
+                return "the tantrum needs junk looks and landing spots";
+            }
+
+            foreach (InstancedLook look in looks)
+            {
+                string problem = look.Validate();
+                if (problem != null)
+                {
+                    return problem;
+                }
+            }
+
+            return shadow.Validate();
+        }
+
+        private void Prepare()
+        {
+            if (batches != null)
+            {
+                return;
+            }
+
+            batches = new InstancedBatches(looks, piecesPerThrow, gameObject.layer);
+            shadows = new InstancedBatches(new[] { shadow }, piecesPerThrow, gameObject.layer);
+            states = new int[piecesPerThrow];
+            from = new Vector3[piecesPerThrow];
+            to = new Vector3[piecesPerThrow];
+            clock = new float[piecesPerThrow];
+            kinds = new int[piecesPerThrow];
+            spins = new float[piecesPerThrow];
+        }
+
+        private void Awake()
+        {
+            string error = Validate();
+            if (error != null)
+            {
+                Debug.LogError("[TantrumView] " + error, this);
+                enabled = false;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            batches?.Dispose();
+            shadows?.Dispose();
+            batches = null;
+            shadows = null;
+        }
+
+        /// <summary>Every piece gone (a new terrain, a load).</summary>
+        public void Clear()
+        {
+            Prepare();
+            Array.Clear(states, 0, states.Length);
+            seenPhase = TantrumPhase.Calm;
+            nearLeft = 0f;
+        }
+
+        /// <summary>
+        /// Follows the tantrum <paramref name="deltaTime"/> seconds: throws when it starts (onto the Bibopzis of
+        /// <paramref name="crewView"/> it hit), flies and lands the pieces, and lets the ones nobody took go when the near junk ends.
+        /// </summary>
+        public void Run(float deltaTime, LineCrew crew, HelperCrew crewView, float throwSeconds)
+        {
+            Prepare();
+            if (crew.Phase == TantrumPhase.Throwing && seenPhase != TantrumPhase.Throwing)
+            {
+                Throw(crew, crewView, throwSeconds);
+            }
+
+            seenPhase = crew.Phase;
+            nearLeft = crew.Phase == TantrumPhase.Calm ? (float)crew.NearLeft : float.MaxValue;
+            for (int i = 0; i < states.Length; i++)
+            {
+                if (states[i] != Flying)
+                {
+                    continue;
+                }
+
+                clock[i] += deltaTime;
+                if (clock[i] >= flightSeconds)
+                {
+                    states[i] = Lying;
+                    if (spins[i] < 0f)
+                    {
+                        thuds++; // a Bibopzi's piece: it bounced off its head
+                    }
+                }
+            }
+
+            if (crew.Phase == TantrumPhase.Calm && crew.NearLeft <= 0d)
+            {
+                for (int i = 0; i < states.Length; i++)
+                {
+                    if (states[i] == Lying)
+                    {
+                        states[i] = Hidden;
+                    }
+                }
+            }
+        }
+
+        private void Throw(LineCrew crew, HelperCrew crewView, float throwSeconds)
+        {
+            int piece = 0;
+            int shown = crewView.Shown;
+            for (int i = 0; i < shown && piece < states.Length; i++)
+            {
+                if (crew.IsHit(i))
+                {
+                    Vector3 at = crewView.Spot(i);
+                    float side = (i & 1) == 0 ? 1f : -1f;
+                    Launch(piece++, new Vector3(at.x + side * bounce, 0f, at.z + 0.2f), 0.12f * i, crew.Tantrums + i, true);
+                }
+            }
+
+            int first = crew.Tantrums * 3;
+            for (int k = 0; piece < states.Length; k++)
+            {
+                Vector3 spot = landingSpots[(first + k) % landingSpots.Length];
+                float delay = Mathf.Min(throwSeconds - flightSeconds, 0.1f + 0.18f * piece);
+                Launch(piece++, spot, Mathf.Max(0f, delay), crew.Tantrums * 5 + k, false);
+            }
+        }
+
+        private void Launch(int piece, Vector3 landing, float delay, int seed, bool onABibopzi)
+        {
+            uint hash = LineFlow.Hash(seed);
+            states[piece] = Flying;
+            float spread = ((hash >> 4) % 9u - 4f) * 0.08f;
+            from[piece] = throwFrom + new Vector3(spread, 0f, 0f);
+            to[piece] = new Vector3(landing.x, lyingHeight, landing.z);
+            clock[piece] = -delay;
+            kinds[piece] = (int)(hash % (uint)looks.Length);
+            float spin = 60f + (hash >> 12) % 300u;
+            spins[piece] = onABibopzi ? -spin : spin;
+        }
+
+        /// <summary>
+        /// A lying piece for a Bibopzi starting a trip from <paramref name="near"/>: the nearest one nobody took on its side
+        /// of the line (never across it). False when none is left there.
+        /// </summary>
+        public bool TryReserve(Vector3 near, out int piece, out Vector3 at)
+        {
+            Prepare();
+            piece = -1;
+            at = default;
+            float best = float.MaxValue;
+            for (int i = 0; i < states.Length; i++)
+            {
+                if (states[i] != Lying || to[i].x * near.x < 0f)
+                {
+                    continue;
+                }
+
+                float distance = (to[i] - near).sqrMagnitude;
+                if (distance < best)
+                {
+                    best = distance;
+                    piece = i;
+                }
+            }
+
+            if (piece < 0)
+            {
+                return false;
+            }
+
+            states[piece] = Reserved;
+            at = to[piece];
+            return true;
+        }
+
+        /// <summary>A Bibopzi picked the piece up: it goes with the load.</summary>
+        public void Take(int piece)
+        {
+            Prepare();
+            if (piece >= 0 && piece < states.Length)
+            {
+                states[piece] = Hidden;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            Frame(null);
+        }
+
+        /// <summary>Draws the pieces (for <paramref name="camera"/> only, or every camera when null); captures call it.</summary>
+        public void Frame(Camera camera)
+        {
+            Prepare();
+            batches.Clear();
+            shadows.Clear();
+            float fade = Mathf.Clamp01(nearLeft / fadeSeconds);
+            for (int i = 0; i < states.Length; i++)
+            {
+                int state = states[i];
+                if (state == Hidden)
+                {
+                    continue;
+                }
+
+                Vector3 position;
+                Quaternion rotation;
+                float scale = 1f;
+                if (state == Flying)
+                {
+                    float t = clock[i] / flightSeconds;
+                    if (t < 0f)
+                    {
+                        continue; // still in the fist
+                    }
+
+                    position = Vector3.Lerp(from[i], to[i], t) + Vector3.up * (4f * arcHeight * t * (1f - t));
+                    float turn = Mathf.Abs(spins[i]) * clock[i] * 4f;
+                    rotation = Quaternion.Euler(turn, turn * 0.7f, 0f);
+                    scale = 0.85f + 0.15f * t;
+                }
+                else
+                {
+                    position = to[i];
+                    rotation = Quaternion.Euler(0f, Mathf.Abs(spins[i]), 90f * (kinds[i] & 1));
+                    scale = state == Lying ? fade : 1f;
+                }
+
+                batches.Add(kinds[i], position, rotation, scale);
+                shadows.Add(0, new Vector3(position.x, shadowHeight, position.z), Quaternion.identity, 0.42f * scale);
+            }
+
+            shadows.Draw(camera);
+            batches.Draw(camera);
+        }
+    }
+}

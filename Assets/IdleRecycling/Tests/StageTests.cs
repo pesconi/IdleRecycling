@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using JungleDegree.IdleRecycling.Economy;
 using JungleDegree.IdleRecycling.Editor;
-using JungleDegree.StudioCast;
 using JungleDegree.StudioKit.Toon;
 using JungleDegree.StudioKit.UI;
 using NUnit.Framework;
@@ -124,20 +123,17 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.LessOrEqual(triangles, StageModels.StageBudget, "bodies on the heaviest screen");
 
             HelperCrew crew = Object.FindAnyObjectByType<HelperCrew>();
-            Assert.AreEqual(new LineTuning().MaxHelpers, crew.Most, "a stage per head count");
-            BibopziStage[] stages = crew.GetComponentsInChildren<BibopziStage>(true);
-            Assert.AreEqual(crew.Most, stages.Length);
-            foreach (BibopziStage stage in stages)
-            {
-                Assert.IsNull(stage.Validate(), stage.name);
-                Assert.AreEqual("Crew " + stage.FigureCount, stage.name);
-                Assert.IsFalse(stage.gameObject.activeSelf, "only the empty crew is on before the game starts");
-            }
+            Assert.IsNull(crew.Validate(), "the crew");
+            Assert.AreEqual(PlayScene.VisibleBibopzis, crew.Most, "D4: up to 8 Bibopzis shown, the rest a number");
+            Assert.Less(crew.Most, new LineTuning().MaxHelpers);
+            TantrumView tantrum = Object.FindAnyObjectByType<TantrumView>();
+            Assert.IsNotNull(tantrum, "the tantrum's junk");
+            Assert.IsNull(tantrum.Validate(), "the tantrum");
 
             Canvas hud = Object.FindAnyObjectByType<Canvas>();
             Assert.IsNotNull(hud, "hud");
-            Assert.AreEqual(StageHud.UpgradeNames.Length + 2, hud.GetComponentsInChildren<Button>(true).Length,
-                "four upgrades, the park's button and the next terrain's");
+            Assert.AreEqual(StageHud.UpgradeNames.Length + 3, hud.GetComponentsInChildren<Button>(true).Length,
+                "four upgrades, the park's button, the next terrain's and \"proteger\"");
             Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include).Length, "one listener");
         }
 

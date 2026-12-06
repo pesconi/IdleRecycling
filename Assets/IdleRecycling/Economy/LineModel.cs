@@ -3,27 +3,35 @@ using JungleDegree.StudioKit.Incremental;
 
 namespace JungleDegree.IdleRecycling.Economy
 {
-    /// <summary>What the line does per second at the current levels and terrain.</summary>
+    /// <summary>What the line does per second at the current levels and terrain, with every Bibopzi working normally.</summary>
     public struct LineRates
     {
         public double HopperRate;
         public double BeltRate;
         public double CrusherRate;
-        public double HelperMultiplier;
-        /// <summary>Items per second that leave the line: the slowest machine, sped up by the helpers.</summary>
+        /// <summary>Items per second the machines take: the slowest of the three (decision D4: the machines set it).</summary>
+        public double Capacity;
+        /// <summary>Bibopzis working (the starting ones plus one per level).</summary>
+        public int Helpers;
+        /// <summary>Items one Bibopzi carries in a trip (grows with the machines' levels).</summary>
+        public double Load;
+        /// <summary>Items per second the Bibopzis bring to the funnel at full speed (D4: they set how much arrives).</summary>
+        public double Supply;
+        /// <summary>Items per second that leave the line: what arrives, up to what the machines take.</summary>
         public double ItemsPerSecond;
         public double ValuePerItem;
         /// <summary>Money per second before the ad boost.</summary>
         public double MoneyPerSecond;
-        /// <summary>The machine that limits the line (where the helpers stand).</summary>
+        /// <summary>What limits the line: a machine, or <see cref="LineUpgrade.Helpers"/> when the junk arrives too slowly.</summary>
         public LineUpgrade Bottleneck;
     }
 
     /// <summary>
-    /// The single line (hopper → belt → crusher → press → sold block) as pure math over the kit's economy: the line
-    /// moves as fast as its slowest machine, helpers multiply that, the crusher sets the value of each item and each
-    /// terrain's items are worth more. Machine models change at the tier levels and double their rate. No state and
-    /// no allocation: the game calls it when the economy's Revision changes.
+    /// The single line (hopper → belt → crusher → press → sold block) fed by the Bibopzis (decision D4) as pure math over the
+    /// kit's economy: the Bibopzis bring <c>helpers × load / trip</c> items a second, the machines take as much as the slowest
+    /// of them, the crusher sets the value of each item and each terrain's items are worth more. Machine models change at the
+    /// tier levels and double their rate. No state and no allocation: the game calls it when the economy's Revision changes.
+    /// The tantrum's effect on the Bibopzis (<see cref="LineCrew.WorkFactor"/>) multiplies the supply on top of this.
     /// </summary>
     public static class LineModel
     {
@@ -44,34 +52,60 @@ namespace JungleDegree.IdleRecycling.Economy
 
         /// <summary>The rates at explicit levels (used to preview a purchase without buying it).</summary>
         public static LineRates Compute(LineTuning tuning, IncrementalEconomy economy,
-            int hopperLevel, int beltLevel, int crusherLevel, int helpers, int terrain)
+            int hopperLevel, int beltLevel, int crusherLevel, int helperLevel, int terrain)
         {
             var rates = new LineRates
             {
                 HopperRate = MachineRate(tuning, economy.Upgrade((int)LineUpgrade.Hopper), hopperLevel),
                 BeltRate = MachineRate(tuning, economy.Upgrade((int)LineUpgrade.Belt), beltLevel),
                 CrusherRate = MachineRate(tuning, economy.Upgrade((int)LineUpgrade.Crusher), crusherLevel),
-                HelperMultiplier = 1d + tuning.ThroughputPerHelper * Math.Max(0, helpers),
+                Helpers = Helpers(tuning, helperLevel),
+                Load = Load(tuning, hopperLevel, beltLevel, crusherLevel),
             };
 
             rates.Bottleneck = LineUpgrade.Hopper;
-            double slowest = rates.HopperRate;
-            if (rates.BeltRate < slowest)
+            rates.Capacity = rates.HopperRate;
+            if (rates.BeltRate < rates.Capacity)
             {
-                slowest = rates.BeltRate;
+                rates.Capacity = rates.BeltRate;
                 rates.Bottleneck = LineUpgrade.Belt;
             }
 
-            if (rates.CrusherRate < slowest)
+            if (rates.CrusherRate < rates.Capacity)
             {
-                slowest = rates.CrusherRate;
+                rates.Capacity = rates.CrusherRate;
                 rates.Bottleneck = LineUpgrade.Crusher;
             }
 
-            rates.ItemsPerSecond = slowest * rates.HelperMultiplier;
+            rates.Supply = Clamp(rates.Helpers * rates.Load / tuning.TripSeconds);
+            if (rates.Supply < rates.Capacity)
+            {
+                rates.Bottleneck = LineUpgrade.Helpers;
+            }
+
+            rates.ItemsPerSecond = Flow(rates, 1d);
             rates.ValuePerItem = ItemValue(tuning, crusherLevel, terrain);
             rates.MoneyPerSecond = Clamp(rates.ItemsPerSecond * rates.ValuePerItem);
             return rates;
+        }
+
+        /// <summary>Items per second through the line when the Bibopzis work at <paramref name="workFactor"/> of their speed.</summary>
+        public static double Flow(in LineRates rates, double workFactor)
+        {
+            return Math.Min(rates.Capacity, Clamp(rates.Supply * Math.Max(0d, workFactor)));
+        }
+
+        /// <summary>Bibopzis working at a level of the upgrade.</summary>
+        public static int Helpers(LineTuning tuning, int helperLevel)
+        {
+            return tuning.StartingHelpers + Math.Max(0, helperLevel);
+        }
+
+        /// <summary>Items in one Bibopzi's load: the base, grown by the sum of the machines' levels.</summary>
+        public static double Load(LineTuning tuning, int hopperLevel, int beltLevel, int crusherLevel)
+        {
+            int levels = Math.Max(0, hopperLevel) + Math.Max(0, beltLevel) + Math.Max(0, crusherLevel);
+            return Clamp(tuning.BaseLoad * (1d + tuning.LoadPerMachineLevel * levels));
         }
 
         /// <summary>Model index of a machine at <paramref name="level"/>: 0 before the first tier level.</summary>

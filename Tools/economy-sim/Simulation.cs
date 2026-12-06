@@ -33,6 +33,8 @@ namespace JungleDegree.IdleRecycling.EconomySim
         public bool OfflineAd;
         /// <summary>Terrains to finish before stopping (the targets cover the first three; the fourth is shown).</summary>
         public int Terrains = 4;
+        /// <summary>Sends the Bibopzis to cover at the last moment of every tantrum's warning (D4); otherwise never.</summary>
+        public bool Covers;
     }
 
     /// <summary>When a terrain reached 100%.</summary>
@@ -71,6 +73,9 @@ namespace JungleDegree.IdleRecycling.EconomySim
         public double Money;
         public double MoneyPerSecond;
         public double ItemsPerSecond;
+        /// <summary>Items per second the machines take and the Bibopzis bring at full speed (D4).</summary>
+        public double Capacity;
+        public double Supply;
         public int Hopper;
         public int Belt;
         public int Crusher;
@@ -98,9 +103,9 @@ namespace JungleDegree.IdleRecycling.EconomySim
     }
 
     /// <summary>
-    /// Plays the line with the kit's own IncrementalEconomy, StageProgress, TimedMultiplier and OfflineEarnings in
-    /// steps of <see cref="StepSeconds"/>, so the numbers in docs/economia.md are what the game's code computes.
-    /// Deterministic: no randomness, no clock.
+    /// Plays the line with the kit's own IncrementalEconomy, StageProgress, TimedMultiplier and OfflineEarnings and the
+    /// game's <see cref="LineCrew"/> (the Bibopzis and the villain's tantrum, D4) in steps of <see cref="StepSeconds"/>, so
+    /// the numbers in docs/economia.md are what the game's code computes. Deterministic: no randomness, no clock.
     /// </summary>
     public static class Simulation
     {
@@ -118,6 +123,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
             var terrain = new StageProgress(tuning.CreateTerrainGoals());
             TimedMultiplier ad = tuning.CreateAdBoost();
             OfflineEarnings offline = tuning.CreateOffline();
+            var crew = new LineCrew(tuning);
 
             double active = 0d;
             double wall = 0d;
@@ -152,8 +158,15 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     }
                 }
 
-                economy.Earn(LineTuning.MoneyCurrency, rates.MoneyPerSecond * ad.Current * StepSeconds);
-                terrain.Add(rates.ItemsPerSecond * StepSeconds);
+                if (scenario.Covers && crew.Phase == TantrumPhase.Warning && crew.PhaseLeft <= StepSeconds)
+                {
+                    crew.Protect();
+                }
+
+                double items = LineModel.Flow(rates, crew.WorkFactor(rates.Helpers)) * StepSeconds;
+                crew.Tick(StepSeconds, rates.Helpers);
+                economy.Earn(LineTuning.MoneyCurrency, items * rates.ValuePerItem * ad.Current);
+                terrain.Add(items);
                 if (result.FirstAffordableSeconds < 0d && AnyAffordable(economy))
                 {
                     result.FirstAffordableSeconds = active + StepSeconds;
@@ -168,6 +181,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 {
                     result.Terrains.Add(Mark(terrain.Stage, active, wall, economy, rates));
                     terrain.TryAdvance();
+                    crew.Reset();
                     active += CelebrationSeconds;
                     wall += CelebrationSeconds;
                     sessionClock += CelebrationSeconds;
@@ -193,6 +207,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     sessionClock = 0d;
                     lastPurchase = active; // a wait does not carry across the time away
                     ComeBack(tuning, scenario, economy, terrain, ad, offline, result, session, ref wall);
+                    crew.Reset(); // a new session starts calm, as a loaded game does
                     lastAd = double.NegativeInfinity;
                 }
             }
@@ -258,9 +273,9 @@ namespace JungleDegree.IdleRecycling.EconomySim
 
         /// <summary>
         /// The plan with the shortest payback (seconds to afford it at the current money per second plus seconds for
-        /// the extra money per second to repay it). Plans: one crusher level (more value per item), one more helper,
-        /// and the line step: the levels that lift every machine at least to the bottleneck's next level, since a
-        /// single machine above the slowest one adds nothing.
+        /// the extra money per second to repay it), at the full-speed rates. Plans: one crusher level (more value per
+        /// item), one more Bibopzi (more junk arriving), and the line step: the levels that lift every machine at least to
+        /// the slowest machine's next level, since a single machine above the slowest one adds nothing.
         /// </summary>
         public static bool BestPlan(LineTuning tuning, IncrementalEconomy economy, int terrainIndex, int[] best)
         {
@@ -313,7 +328,16 @@ namespace JungleDegree.IdleRecycling.EconomySim
         // Levels that bring hopper, belt and crusher to at least the bottleneck machine's rate one level up.
         private static void LineStep(LineTuning tuning, IncrementalEconomy economy, LineRates now, int[] plan)
         {
-            int slowest = (int)now.Bottleneck;
+            int slowest = 0;
+            for (int i = 1; i < 3; i++)
+            {
+                if (LineModel.MachineRate(tuning, economy.Upgrade(i), economy.Level(i))
+                    < LineModel.MachineRate(tuning, economy.Upgrade(slowest), economy.Level(slowest)))
+                {
+                    slowest = i;
+                }
+            }
+
             double target = LineModel.MachineRate(tuning, economy.Upgrade(slowest), economy.Level(slowest) + 1);
             for (int i = 0; i < 3; i++)
             {
@@ -446,10 +470,12 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 Money = economy.Balance(LineTuning.MoneyCurrency),
                 MoneyPerSecond = rates.MoneyPerSecond,
                 ItemsPerSecond = rates.ItemsPerSecond,
+                Capacity = rates.Capacity,
+                Supply = rates.Supply,
                 Hopper = economy.Level(0),
                 Belt = economy.Level(1),
                 Crusher = economy.Level(2),
-                Helpers = economy.Level(3),
+                Helpers = rates.Helpers,
             };
         }
     }

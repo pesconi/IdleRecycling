@@ -7,13 +7,13 @@ namespace JungleDegree.IdleRecycling.Economy
     /// <summary>The four upgrades, in the order of <see cref="LineTuning.CreateUpgrades"/>.</summary>
     public enum LineUpgrade
     {
-        /// <summary>Hopper at the top of the line: items per second that fall in.</summary>
+        /// <summary>Hopper at the top of the line: items per second it takes in.</summary>
         Hopper = 0,
         /// <summary>Belt: how fast items travel, as items per second the belt carries.</summary>
         Belt = 1,
         /// <summary>Crusher: items per second it processes and the value of each pressed block.</summary>
         Crusher = 2,
-        /// <summary>Studio helper robots: each one works at the bottleneck and speeds the whole line.</summary>
+        /// <summary>Studio helper robots (Bibopzis): one more per level carries junk from the ground to the funnel (D4).</summary>
         Helpers = 3,
     }
 
@@ -32,31 +32,55 @@ namespace JungleDegree.IdleRecycling.Economy
         [Header("Hopper: items per second")]
         [SerializeField] private double hopperBaseCost = 6d;
         [SerializeField] private double hopperCostGrowth = 1.22d;
-        [SerializeField] private double hopperBaseRate = 1d;
-        [SerializeField] private double hopperRatePerLevel = 0.3d;
+        [SerializeField] private double hopperBaseRate = 3d;
+        [SerializeField] private double hopperRatePerLevel = 0.9d;
 
         [Header("Belt: items per second carried")]
         [SerializeField] private double beltBaseCost = 10d;
         [SerializeField] private double beltCostGrowth = 1.23d;
-        [SerializeField] private double beltBaseRate = 1.2d;
-        [SerializeField] private double beltRatePerLevel = 0.32d;
+        [SerializeField] private double beltBaseRate = 3.6d;
+        [SerializeField] private double beltRatePerLevel = 0.96d;
 
         [Header("Crusher: items per second processed and value per item")]
         [SerializeField] private double crusherBaseCost = 15d;
         [SerializeField] private double crusherCostGrowth = 1.24d;
-        [SerializeField] private double crusherBaseRate = 1.1d;
-        [SerializeField] private double crusherRatePerLevel = 0.3d;
+        [SerializeField] private double crusherBaseRate = 3.3d;
+        [SerializeField] private double crusherRatePerLevel = 0.9d;
         [Tooltip("Value of one item at crusher level 0, before the terrain and tier multipliers.")]
         [SerializeField] private double baseItemValue = 1d;
         [Tooltip("Added to the item value multiplier per crusher level (1 + this × level).")]
         [SerializeField] private double valuePerCrusherLevel = 0.1d;
 
-        [Header("Helpers: one robot per level, each a throughput bonus")]
-        [SerializeField] private double helperBaseCost = 150d;
-        [SerializeField] private double helperCostGrowth = 3.2d;
-        [SerializeField, Min(1)] private int maxHelpers = 8;
-        [Tooltip("Each helper multiplies the line's throughput by (1 + this × helpers).")]
-        [SerializeField] private double throughputPerHelper = 0.25d;
+        [Header("Bibopzis: they carry the junk from the ground to the funnel (D4), one more per level")]
+        [SerializeField] private double helperBaseCost = 30d;
+        [SerializeField] private double helperCostGrowth = 2.4d;
+        [Tooltip("Bibopzis working before any purchase.")]
+        [SerializeField, Min(1)] private int startingHelpers = 1;
+        [Tooltip("Most Bibopzis in all (the upgrade's last level is this minus the starting ones).")]
+        [SerializeField, Min(1)] private int maxHelpers = 40;
+        [Tooltip("Seconds of one round trip: walk to the junk, pick a load, carry it to the funnel, drop it.")]
+        [SerializeField] private double tripSeconds = 8d;
+        [Tooltip("Items in one load before any machine level.")]
+        [SerializeField] private double baseLoad = 8d;
+        [Tooltip("The load grows by this × the sum of the three machines' levels (a bigger line takes bigger loads).")]
+        [SerializeField] private double loadPerMachineLevel = 0.15d;
+
+        [Header("The villain's tantrum (D4): a warning, a throw over the lot, hits that slow")]
+        [Tooltip("Seconds of calm between two tantrums (the first comes after one calm).")]
+        [SerializeField] private double tantrumCalmSeconds = 70d;
+        [Tooltip("Seconds of warning before the throw (the player can send the Bibopzis to cover).")]
+        [SerializeField] private double tantrumWarningSeconds = 3.5d;
+        [SerializeField] private double tantrumThrowSeconds = 2.5d;
+        [Tooltip("One in this many Bibopzis out in the open is hit by a throw.")]
+        [SerializeField, Min(1)] private int hitOneIn = 1;
+        [Tooltip("A hit Bibopzi works at this fraction of its speed...")]
+        [SerializeField, Range(0f, 1f)] private double hitSpeed = 0.25d;
+        [Tooltip("...for this many seconds.")]
+        [SerializeField] private double hitSeconds = 25d;
+        [Tooltip("After a throw, junk lies near the line for this many seconds...")]
+        [SerializeField] private double nearSeconds = 15d;
+        [Tooltip("...and a trip then takes this fraction of its time.")]
+        [SerializeField, Range(0.1f, 1f)] private double nearTripFraction = 0.75d;
 
         [Header("Machine models: rates double at each marked level")]
         [Tooltip("Levels where a machine changes model (ascending).")]
@@ -66,10 +90,10 @@ namespace JungleDegree.IdleRecycling.Economy
         [SerializeField] private double tierValueMultiplier = 1.25d;
 
         [Header("Terrains: items to clean and the value of each terrain's items")]
-        [SerializeField] private double firstTerrainGoal = 5000d;
-        [SerializeField] private double terrainGoalGrowth = 14d;
+        [SerializeField] private double firstTerrainGoal = 24000d;
+        [SerializeField] private double terrainGoalGrowth = 6d;
         [Tooltip("Each terrain's items are worth this many times the previous terrain's.")]
-        [SerializeField] private double terrainValueGrowth = 2d;
+        [SerializeField] private double terrainValueGrowth = 1.5d;
 
         [Header("Offline and rewarded ads")]
         [SerializeField] private double offlineMaxSeconds = 2d * 3600d;
@@ -86,8 +110,19 @@ namespace JungleDegree.IdleRecycling.Economy
         public double CrusherBaseRate => crusherBaseRate;
         public double BaseItemValue => baseItemValue;
         public double ValuePerCrusherLevel => valuePerCrusherLevel;
+        public int StartingHelpers => startingHelpers;
         public int MaxHelpers => maxHelpers;
-        public double ThroughputPerHelper => throughputPerHelper;
+        public double TripSeconds => tripSeconds;
+        public double BaseLoad => baseLoad;
+        public double LoadPerMachineLevel => loadPerMachineLevel;
+        public double TantrumCalmSeconds => tantrumCalmSeconds;
+        public double TantrumWarningSeconds => tantrumWarningSeconds;
+        public double TantrumThrowSeconds => tantrumThrowSeconds;
+        public int HitOneIn => hitOneIn;
+        public double HitSpeed => hitSpeed;
+        public double HitSeconds => hitSeconds;
+        public double NearSeconds => nearSeconds;
+        public double NearTripFraction => nearTripFraction;
         public double TierRateMultiplier => tierRateMultiplier;
         public double TierValueMultiplier => tierValueMultiplier;
         public double TerrainValueGrowth => terrainValueGrowth;
@@ -106,8 +141,8 @@ namespace JungleDegree.IdleRecycling.Economy
                     UpgradeEffectGrowth.Additive, beltBaseRate, beltRatePerLevel),
                 new UpgradeDefinition(MoneyCurrency, crusherBaseCost, crusherCostGrowth, 0,
                     UpgradeEffectGrowth.Additive, crusherBaseRate, crusherRatePerLevel),
-                new UpgradeDefinition(MoneyCurrency, helperBaseCost, helperCostGrowth, maxHelpers,
-                    UpgradeEffectGrowth.Additive, 0d, 1d),
+                new UpgradeDefinition(MoneyCurrency, helperBaseCost, helperCostGrowth, Math.Max(1, maxHelpers - startingHelpers),
+                    UpgradeEffectGrowth.Additive, startingHelpers, 1d),
             };
         }
 
@@ -136,9 +171,19 @@ namespace JungleDegree.IdleRecycling.Economy
                 problem = "base rates and item value must be positive";
             }
             else if (!(hopperRatePerLevel >= 0d && beltRatePerLevel >= 0d && crusherRatePerLevel >= 0d
-                         && valuePerCrusherLevel >= 0d && throughputPerHelper >= 0d))
+                         && valuePerCrusherLevel >= 0d && loadPerMachineLevel >= 0d))
             {
                 problem = "per-level steps must not be negative";
+            }
+            else if (!(startingHelpers >= 1 && maxHelpers > startingHelpers && tripSeconds > 0d && baseLoad > 0d))
+            {
+                problem = "the Bibopzis need a start below their most, a trip time and a load";
+            }
+            else if (!(tantrumCalmSeconds > 0d && tantrumWarningSeconds > 0d && tantrumThrowSeconds > 0d && hitOneIn >= 1
+                         && hitSpeed >= 0d && hitSpeed <= 1d && hitSeconds >= 0d && nearSeconds >= 0d
+                         && nearTripFraction > 0d && nearTripFraction <= 1d))
+            {
+                problem = "the tantrum's times and factors are invalid";
             }
             else if (!(tierRateMultiplier >= 1d && tierValueMultiplier >= 1d && terrainValueGrowth >= 1d))
             {

@@ -204,6 +204,9 @@ todos os jogos; atualizá-la é escrever no repositório do kit: fica pedido par
 
 ### 2026-12-06 — T4 — Modelo da linha — técnica — decidida pelo maestro
 
+**Revista pela T12 (IR.4c, decisão D4):** a fórmula abaixo foi trocada por `min(máquinas, o que os Bibopzis trazem)`;
+vale o resto (modelos, triturador, terreno). Texto original:
+
 A linha anda no passo da máquina mais lenta: `itens/s = min(funil, esteira, triturador) × (1 + 0,25 × Bibopzis)`.
 Cada máquina rende `base + passo × nível` e dobra a cada troca de modelo (níveis 10, 25, 50, 100, 150, 200, 300). O
 triturador soma capacidade e valor do item (+10% por nível, × 1,25 por modelo). Os Bibopzis (até 8, um a um) aceleram
@@ -215,6 +218,9 @@ descartada: Bibopzi que sobe só a máquina do gargalo até a seguinte (com as m
 jogador não veria o efeito).
 
 ### 2026-12-06 — T5 — Curva de economia e alvos, medidos por simulação — técnica — decidida pelo maestro
+
+**Atualizada na IR.4c (T12):** sete cenários (mais o casual que protege) e um alvo novo; números atuais em
+[`economia.md`](economia.md). Texto original:
 
 Os números e os alvos estão em [`economia.md`](economia.md): primeiro parque em 10–15 min (dentro da primeira sessão),
 terreno 2 em 20–40 min, terreno 3 em 60–120 min de jogo ativo (12–48 h de relógio jogando em sessões), primeira troca
@@ -292,10 +298,10 @@ personagem).
 
 - **Sessão pura:** `LineSession` (em `Economy`, compila também no simulador) junta economia, terreno e save. A linha
   não paga sozinha: o que chega na pilha é entregue a `Deliver(itens)` (dinheiro = itens × valor do triturador; limpeza
-  = itens), o mesmo modelo do simulador. Save `IR1:` + texto do `IncrementalSaveCodec` do kit em `PlayerPrefs`
+  = itens), o mesmo modelo do simulador. Save `IR1:` (`IR2:` desde a IR.4c, T12) + texto do `IncrementalSaveCodec` do kit em `PlayerPrefs`
   (`IdleRecycling.Line`), gravado a cada compra, a cada 10 s e ao pausar; um save inválido (versão, tamanho, formato,
   valores) é recusado sem mudar nada e o jogo começa do zero. Ganhos offline ficam para a IR.6 (o save já guarda a hora).
-- **Linha visual em lote:** `ItemFlowSimulation` do kit num caminho de 9 segmentos (do Montão ao funil, esteira,
+- **Linha visual em lote:** `ItemFlowSimulation` do kit num caminho de segmentos (do Montão ao funil — desde a IR.4c, da boca do funil: T12 — esteira,
   triturador e prensa como estações, pilha). Na tela passam no máximo ~5 itens/s: cada item visível vale um lote de
   itens reais (`BatchFor`), então a economia é a mesma em qualquer velocidade. O tipo de lixo sai da posição na fila
   (sem estado por item); a esteira de modelo melhor acelera tudo 20% por modelo; cada segmento sobe com o modelo da
@@ -308,7 +314,7 @@ personagem).
 - **Modelos das máquinas e humores do Montão:** os 4 modelos de cada máquina e os 3 humores estão na cena, um ativo
   (troca por `SetActive`, sem criar nada), cada um com sua sombra projetada no Editor. O Montão fica preocupado aos
   34%, derrotado aos 70%, encolhe até 62% e afunda na festa.
-- **Bibopzis um a um:** o `BibopziStage` do kit tem as figuras fixas; a cena guarda um palco por número de ajudantes
+- **Bibopzis um a um** (substituído na IR.4c pelo `HelperCrew` da T12): o `BibopziStage` do kit tem as figuras fixas; a cena guarda um palco por número de ajudantes
   (0 a 8) e só o do número atual fica ativo. Pedido ao kit (K.x): contagem visível e posições em tempo de execução num
   palco só.
 - **Festa:** "VER O PARQUE" no lugar da barra aos 100%; o Montão afunda, confete (partículas do Unity emitidas por
@@ -320,3 +326,46 @@ personagem).
 - **Medida no aparelho:** o build de desenvolvimento lê `-irFresh` (começa do zero) e `-irAutoplay` (o jogador casual
   da economia: a cada 20 s compra o mais barato que pode; revela o parque e registra `[Autoplay] park 1 at …`), para
   cronometrar o primeiro parque no celular.
+
+### 2026-12-06 — T12 — Técnica do laço D4: Bibopzis carregam, o Montão faz birra (IR.4c) — técnica — decidida pelo maestro
+
+- **Modelo da linha (substitui a fórmula da T4):** `itens/s = min(aguenta, chega × trabalho)`, com
+  `aguenta = min(funil, esteira, triturador)` e `chega = Bibopzis × carga / viagem`;
+  `carga = carga base × (1 + 0,15 × soma dos níveis das máquinas)`, para a carga acompanhar a linha sem uma melhoria
+  a mais. O gargalo é uma máquina ou os Bibopzis (`LineRates.Bottleneck`). Os Bibopzis começam em 1 e vão até 40 (a
+  melhoria conta os comprados). Números em `LineTuning`, conta em `LineModel` (sem estado).
+- **Birra como estado puro:** `LineCrew` (em `Economy`, compila no simulador) faz o ciclo calma → aviso → arremesso,
+  com proteção (um toque, só no aviso ou no arremesso), atingidos lentos por um tempo e o lixo perto depois da birra
+  (viagens mais curtas). Quem é atingido sai de `(índice + birra) % hitOneIn` — determinístico, sem sorteio, igual no
+  jogo e no simulador. O fator de trabalho multiplica só o que chega, nunca o que as máquinas aguentam. Terreno novo
+  e save carregado recomeçam a birra calma. O simulador ganhou o cenário "casual que protege" e o alvo "proteger vale
+  a pena" (0,5–30% mais rápido no terreno 1). `hitOneIn = 1`: com menos punição, proteger não compensava.
+- **Save `IR2:`** (decisão D4: sem jogadores reais, o formato muda); `IR1:` e qualquer outra versão são recusados e o
+  jogo começa do zero. A birra não é salva.
+- **Bibopzis em tela:** um `HelperCrew` só, sem palcos por número: até 8 figuras (o resto é número no HUD) em
+  arrays planos, cada uma numa viagem (andar até o lixo → pegar → carregar → despejar no funil, `CrewTrip`) cujo
+  tempo é o da economia (mais lento se atingido, mais curto com lixo perto), então o que se vê é o que a linha
+  recebe. Alvo: lixo arremessado perto da linha primeiro, depois peça do terreno, depois o pé do monte — sempre do
+  lado da linha em que o Bibopzi está (nunca atravessa as máquinas). Um ponto de despejo por Bibopzi em volta do
+  funil. Ao abrir o jogo as viagens se espalham pela razão áurea (ninguém anda em passo). Sombras e cargas por
+  `InstancedBatches`. Os 8 assets `Crew N Shadows` e os palcos por número saíram.
+- **Movimentos do kit (K.26, kit 0.31.0 e studiocast 0.3.0):** as figuras são um `BibopziStage` do kit na folha de
+  movimentos do chapéu `base` (só esse chapéu: ~3,9 MB no Android; pintura "Obra", T9), com 8 figuras extras e
+  `Visible` = Bibopzis mostrados. O `HelperCrew` decide e o palco desenha: a cada quadro `SetPlace` (pés e rumo da
+  caminhada: o shader escolhe a direção vista na tela), `SetPose` e `SetLook`, sem alocar. `CrewMove` (Stand, Walk,
+  Pick, Carry, Drop, Cover, Dizzy) é o que o jogo pede e `HelperCrew.PoseOf` é o único lugar que o vira clipe: Walk,
+  Carry (o clipe já leva o pacote), Pick, Drop → Cheer (braços para cima; o saco sobe e cai no funil), Cover →
+  Protect, Dizzy (nos primeiros 2,5 s do golpe, parado; depois anda devagar). Despejar, proteger e esperar olham para
+  a câmera; o resto olha para onde vai. A viagem continua com o tempo da economia (8 s), então o passo nem sempre
+  bate com o chão: a velocidade sem deslizar do kit (`WalkSpeed` 0,62 m/s × tamanho) fica para a IR.4b (escolher alvos
+  pela distância ou ajustar a fatia de caminhada). Antes do K.26 a sessão usou provisoriamente a folha de corrida
+  (`CrewFigures`, removido).
+- **Arremesso:** `TantrumView`, um pool fixo de 8 peças (Hidden → voando → no chão → reservada por um Bibopzi) com
+  os modelos de lixo da linha; uma cai em cada Bibopzi atingido (o "bonk"), o resto em pontos perto da linha; as que
+  ninguém pegou somem quando o lixo perto acaba. O Montão treme no aviso e arfa no arremesso, sempre com a cara
+  brava. Nada criado em tempo de execução.
+- **HUD:** faixa no céu, acima do Montão (deixa o vilão à vista), e o botão "PROTEGER!" na cor de perigo logo acima
+  do dinheiro, sob o polegar; somem fora da birra. Capturas novas "aviso" e "birra".
+- **Som:** `Tantrum` (aviso), `Throw` (arremesso, vibra) e `Bonk` (Bibopzi atingido, vibra), sintetizados por
+  `Tools/audio/line_sounds.py` (determinístico, [`licencas.md`](licencas.md)).
+- **Linha:** o lixo entra pela boca do funil (despejado pelos Bibopzis); o trecho do Montão ao funil saiu do caminho.

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using JungleDegree.IdleRecycling.Economy;
-using JungleDegree.StudioCast;
 using JungleDegree.StudioKit.Toon;
 using JungleDegree.StudioKit.UI;
 using TMPro;
@@ -16,7 +15,8 @@ namespace JungleDegree.IdleRecycling.Editor
 {
     /// <summary>
     /// The stage's captures at fixed framings, drawn by the scene's own camera in the Editor, in the poses of a terrain
-    /// being played (IR.4: before, halfway, clean, the park and a late line with every model): the whole screen on the four
+    /// being played (IR.4: before, halfway, clean, the park and a late line with every model; IR.4c: a tantrum's warning
+    /// and its throw, decision D4): the whole screen on the four
     /// portrait shapes of the art standard (<see cref="ScreenFit"/>) with the fit checks, the sheet of the four side by side,
     /// and two crops of a double-size frame, the line and the lot (with the villain), for the "low-cost" list. Batchmode
     /// (Editor closed), from the repository root:
@@ -42,34 +42,42 @@ namespace JungleDegree.IdleRecycling.Editor
 
         private const int SheetGap = 24;
 
-        /// <summary>A moment of play to capture: the upgrade levels, how clean the lot is and whether the park is on.</summary>
+        /// <summary>
+        /// A moment of play to capture: the upgrade levels (the Bibopzis bought past the first), how clean the lot is,
+        /// whether the park is on, and how many seconds into a tantrum (from its warning; 0: none).
+        /// </summary>
         public readonly struct Pose
         {
-            public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false)
+            public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f)
             {
                 Name = name;
                 Levels = new[] { hopper, belt, crusher, helpers };
                 Cleaned = cleaned;
                 Park = park;
+                Tantrum = tantrum;
             }
 
             public string Name { get; }
             public int[] Levels { get; }
             public float Cleaned { get; }
             public bool Park { get; }
+            public float Tantrum { get; }
         }
 
         /// <summary>
-        /// The poses: the lot as it starts, halfway and clean at the levels the economy's casual player reaches (docs/economia.md),
-        /// the park's card, and a late line with every last model and the whole crew (the heaviest screen).
+        /// The poses: the lot as it starts, halfway and clean at the levels the economy's casual player reaches
+        /// (docs/economia/linha-do-tempo.csv), the park's card, a late line with every last model and every Bibopzi (the
+        /// heaviest screen), and a tantrum (D4) as it warns (the banner and "proteger") and as the junk flies.
         /// </summary>
         public static readonly Pose[] Poses =
         {
             new Pose("antes", 0, 0, 0, 0, 0f),
-            new Pose("meio", 14, 12, 11, 1, 0.5f),
-            new Pose("fim", 26, 22, 19, 2, 1f),
-            new Pose("parque", 26, 22, 19, 2, 1f, true),
-            new Pose("tarde", 100, 100, 100, 8, 0.3f),
+            new Pose("meio", 31, 27, 24, 6, 0.5f),
+            new Pose("fim", 35, 32, 28, 7, 1f),
+            new Pose("parque", 35, 32, 28, 7, 1f, true),
+            new Pose("tarde", 100, 100, 100, 39, 0.3f),
+            new Pose("aviso", 9, 6, 4, 1, 0.05f, false, 1.6f),
+            new Pose("birra", 25, 22, 19, 4, 0.2f, false, 4.4f),
         };
 
         public static void CaptureAndQuit()
@@ -198,7 +206,7 @@ namespace JungleDegree.IdleRecycling.Editor
 
         /// <summary>
         /// The saved scene opened for drawing: the look applied, shaders compiled before use, and the play's views posed by
-        /// hand (in edit mode nothing runs: the line is stepped, the shown crew enabled and every batch drawn for the camera).
+        /// hand (in edit mode nothing runs: the line, the crew and the tantrum are stepped and every batch drawn for the camera).
         /// </summary>
         public sealed class Stage : IDisposable
         {
@@ -210,12 +218,11 @@ namespace JungleDegree.IdleRecycling.Editor
             private readonly LineMachines machines;
             private readonly MontaoView villain;
             private readonly HelperCrew crew;
+            private readonly TantrumView tantrum;
             private readonly TerrainAreas areas;
             private readonly LineHud hud;
             private readonly ParticleSystem confetti;
             private readonly Vector3 confettiPoint;
-            private readonly List<BibopziStage> enabledCrews = new List<BibopziStage>();
-            private BibopziStage shownCrew;
 
             public Stage()
             {
@@ -249,6 +256,9 @@ namespace JungleDegree.IdleRecycling.Editor
                 machines = (LineMachines)wiring.FindProperty("machines").objectReferenceValue;
                 villain = (MontaoView)wiring.FindProperty("villain").objectReferenceValue;
                 crew = (HelperCrew)wiring.FindProperty("crew").objectReferenceValue;
+                tantrum = (TantrumView)wiring.FindProperty("tantrum").objectReferenceValue;
+                // In edit mode nothing enables the cast's stage; the capture does (as the cast's own sample test does).
+                Message(crew.Figures, "OnEnable")();
                 areas = (TerrainAreas)wiring.FindProperty("areas").objectReferenceValue;
                 hud = (LineHud)wiring.FindProperty("hud").objectReferenceValue;
                 confetti = (ParticleSystem)wiring.FindProperty("confetti").objectReferenceValue;
@@ -275,41 +285,50 @@ namespace JungleDegree.IdleRecycling.Editor
                     flow.SetLift(segment, machines.Lift(flow.MachineOf(segment)));
                 }
 
-                crew.SetCount(session.Level(LineUpgrade.Helpers));
-                shownCrew = crew.Shown > 0 ? crew.GetComponentInChildren<BibopziStage>(false) : null;
-                if (shownCrew != null && !enabledCrews.Contains(shownCrew))
-                {
-                    string error = shownCrew.Validate();
-                    if (error != null)
-                    {
-                        throw new InvalidOperationException("the crew: " + error);
-                    }
-
-                    // The cast draws from OnEnable on; in edit mode nothing calls it, so the capture does (as the cast's own test).
-                    Message(shownCrew, "OnEnable")();
-                    enabledCrews.Add(shownCrew);
-                }
-
                 areas.SetCleaned(session.Terrain.Fraction);
                 villain.Return();
                 villain.SetCleaned(session.Terrain.Fraction);
                 villain.gameObject.SetActive(!pose.Park);
 
+                crew.SetParty(false);
+                crew.SetCount(session.Helpers);
+                crew.Scatter();
+                tantrum.Clear();
                 flow.Clear();
                 float speed = 1f + 0.2f * machines.Shown(1);
-                for (float t = 0f; t < WarmSeconds; t += 0.05f)
+                for (float t = 0f; t < WarmSeconds; t += Step)
                 {
-                    flow.Run(0.05f, session.Rates.ItemsPerSecond, speed);
+                    Play(session, speed, false);
+                }
+
+                if (pose.Tantrum > 0f)
+                {
+                    // On to the next tantrum's warning (the calm is the economy's), then into it.
+                    for (int guard = 0; session.Crew.Phase == TantrumPhase.Calm && guard < 100000; guard++)
+                    {
+                        Play(session, speed, false);
+                    }
+
+                    for (float t = 0f; t < pose.Tantrum; t += Step)
+                    {
+                        Play(session, speed, false);
+                    }
                 }
 
                 if (pose.Park)
                 {
-                    for (float t = 0f; t < 1.5f; t += 0.05f)
+                    crew.SetParty(true);
+                    for (float t = 0f; t < 1.5f; t += Step)
                     {
-                        flow.Run(0.05f, 0d, speed); // the villain left: the line empties
+                        Play(session, speed, true); // the villain left: the line empties, the Bibopzis cheer
                     }
                 }
 
+                LineCrew bibopzis = session.Crew;
+                TantrumPhase phase = pose.Park ? TantrumPhase.Calm : bibopzis.Phase;
+                float length = (float)(phase == TantrumPhase.Warning ? session.Tuning.TantrumWarningSeconds : session.Tuning.TantrumThrowSeconds);
+                villain.SetTantrum(phase, (float)bibopzis.PhaseLeft, length);
+                hud.ShowTantrum(phase, bibopzis.Covering);
                 hud.HideCard();
                 hud.Show(session, false);
                 confetti.Clear();
@@ -320,6 +339,25 @@ namespace JungleDegree.IdleRecycling.Editor
                     confetti.Emit(140);
                     confetti.Simulate(0.55f, true, false, false);
                 }
+            }
+
+            private const float Step = 0.05f;
+
+            // The cast's clock in the capture: each clip has run a while, the figures out of step (the stage offsets them).
+            private const float Clock = 0.4f;
+
+            // One step of play, as the game's Update runs it (the session's crew, the figures, the thrown junk, the line).
+            private void Play(LineSession session, float speed, bool party)
+            {
+                LineTuning numbers = session.Tuning;
+                if (!party)
+                {
+                    session.Tick(Step);
+                }
+
+                crew.Run(Step, session.Crew, numbers);
+                tantrum.Run(Step, session.Crew, crew, (float)numbers.TantrumThrowSeconds);
+                flow.Run(Step, party ? 0d : session.ItemsPerSecond, speed);
             }
 
             /// <summary>One frame at <paramref name="width"/> × <paramref name="height"/>: framed, laid out, drawn.</summary>
@@ -341,7 +379,9 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
 
                 Canvas.ForceUpdateCanvases();
-                shownCrew?.Frame(0.4f, Camera);
+                crew.Figures.Frame(Clock, Camera);
+                crew.Frame(Camera);
+                tantrum.Frame(Camera);
                 areas.Frame(Camera);
                 flow.Frame(0.4f, Camera);
                 Camera.Render();
@@ -355,14 +395,12 @@ namespace JungleDegree.IdleRecycling.Editor
                 UnityEngine.Object.DestroyImmediate(target);
             }
 
-            /// <summary>Releases the crews, puts the shader setting back and reopens the scene as saved.</summary>
+            /// <summary>Releases the batches, puts the shader setting back and reopens the scene as saved.</summary>
             public void Dispose()
             {
-                foreach (BibopziStage stage in enabledCrews)
-                {
-                    Message(stage, "OnDisable")();
-                }
-
+                Message(crew.Figures, "OnDisable")();
+                Message(crew, "OnDestroy")();
+                Message(tantrum, "OnDestroy")();
                 Message(flow, "OnDestroy")();
                 Message(areas, "OnDestroy")();
 

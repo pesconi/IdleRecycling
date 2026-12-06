@@ -9,6 +9,7 @@
         "JungleDegree.StudioKit.ItemFlow",
         "JungleDegree.StudioKit.Swarm",
         "JungleDegree.StudioKit.Toon",
+        "JungleDegree.StudioCast",
         "Unity.Collections",
         "Unity.Mathematics",
         "JungleDegree.StudioKit.UI",

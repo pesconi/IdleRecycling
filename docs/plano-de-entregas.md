@@ -9,38 +9,34 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **Próxima entrega: IR.4c — laço da D4** (os Bibopzis carregam o lixo, o Montão faz birra; economia refeita no
-  simulador), feita em paralelo com o **K.x de movimentos do Bibopzi** no kit e mostrada ao usuário só com os dois
-  prontos. Prompt no fim deste arquivo.
-- **IR.4 substituída pela D4:** o usuário jogou o terreno 1 e decidiu mudar o laço (D4, opção B,
-  [`decisoes.md`](decisoes.md#decididas)). A IR.4 e a correção da tela preta estão no GitHub; o aceite do usuário
-  (jogar e ouvir os sons) passa para a IR.4c. App removido do aparelho e APKs apagados de Downloads.
+- **Próxima entrega: IR.4b — restauração visual e paisagem**, depois do aceite da IR.4c. Prompt no fim deste arquivo.
+- **IR.4c feita (2026-12-06), aceite do usuário pendente:** o laço da D4 com os movimentos do kit (K.26) está no
+  celular, **instalado e com o save zerado**: abrir pelo ícone, jogar o terreno 1 até o parque (~13 min), tocar
+  "PROTEGER!" numa birra e ouvir os sons (inclusive aviso, arremesso e "bonk" novos).
 - **Regra do aceite no aparelho (aprendida na IR.4):** a conferência no celular sempre abre o app **pelo ícone, sem
   argumentos de lançamento**, olha a tela (captura) e toca num botão. Medir pelo adb com o jogador automático não basta:
   a IR.4 passou no gate com a tela preta e sem toque, e só o usuário viu.
 - **IR.3 aceita** (A1): capturas aprovadas pelo usuário, gate 3× PASS com MSAA 2×. Sem aceite pendente.
 - **Pedidos ao kit (K.x):** (1) os quatro chapéus da ficha D1 no `com.jungledegree.studiocast` (capacete de obra
-  primeiro; até lá o chapéu `base` com a pintura "Obra", T9); (2) **movimentos do Bibopzi** (andar de lado e de frente,
-  abaixar e pegar, carregar, proteger-se, atingido/tonto) e `BibopziStage` com contagem visível e posições em tempo de
-  execução num palco só (D4; hoje a cena guarda um palco por número de ajudantes, T11); (3) junto da próxima entrega K,
-  os termos deste jogo na lista de isolamento do `TestProject` do kit (T3; a lista do jogo é
-  `Assets/Editor/StudioKitIsolationTerms.txt`); (4) `UiBuilder.Label` sem o `spriteAsset` dos ícones (o `Caption` põe;
+  primeiro; até lá o chapéu `base` com a pintura "Obra", T9; é a K.27 do kit); ~~(2) movimentos do Bibopzi~~ feito
+  como **K.26** (kit 0.31.0, studiocast 0.3.0, em uso desde a IR.4c, T12); ~~(3) termos deste jogo na lista de
+  isolamento do `TestProject`~~ entraram na K.26; (4) `UiBuilder.Label` sem o `spriteAsset` dos ícones (o `Caption` põe;
   o jogo põe à mão nos números de ganho) e um `EventSystem` com o módulo do Input System montado pelo kit junto do
   canvas (o jogo monta o seu desde a correção da IR.4).
 - **Decisões pendentes do usuário:** D2 nome na loja e application ID, D3 mercado e idioma
   ([`decisoes.md`](decisoes.md#pendentes)).
-- **O que vai exigir o usuário:** jogar o terreno 1 da IR.4c e ouvir os sons; instalar cada APK de teste pelo
+- **O que vai exigir o usuário:** jogar o terreno 1 da IR.4c e ouvir os sons (o app já está no celular); instalar cada APK de teste pelo
   gerenciador de arquivos do Xiaomi (o MIUI sem chip não libera instalar pelo cabo nem injetar toques pelo adb);
   aparelho de gate conectado e desbloqueado em toda entrega; aprovar as capturas da IR.4b; D2 e D3 antes da loja.
-- **Aceites pendentes:** nenhum agora (o da IR.4 passou para a IR.4c).
+- **Aceites pendentes:** IR.4c — o usuário jogar o terreno 1 e ouvir os sons (herdado da IR.4).
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
   ~~IR.3~~ cena de palco no padrão de arte, nos 4 formatos, APK de desenvolvimento, gate 3× PASS, capturas aprovadas
   (2026-12-06, A1). ~~IR.4~~ fatia jogável do terreno 1 e correção da tela preta (2026-12-06; substituída pela D4).
+  ~~K.26~~ (no kit) movimentos do Bibopzi. ~~IR.4c~~ laço da D4 com os movimentos do kit, primeiro parque em 13,75 min
+  no celular, gate 3× PASS (2026-12-06; aceite do usuário pendente).
 - **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ → ~~IR.4~~ fatia jogável (substituída pela D4) →
-  **K.x** — movimentos do Bibopzi no kit: andar de lado e de frente, abaixar e pegar, carregar, proteger-se,
-  atingido/tonto, posições em tempo de execução → **IR.4c** — laço da D4: Bibopzis carregam, Montão faz birra; economia
-  refeita no simulador; feita em paralelo com o K.x e mostrada só com os dois prontos → IR.4b restauração visual e
+  ~~(K.26 no kit)~~ movimentos do Bibopzi → ~~IR.4c~~ laço da D4 (aceite do usuário pendente) → **IR.4b** restauração visual e
   paisagem (cada área limpa ganha relva, flores e o lago; céu pintado com montanhas atrás do Montão) → IR.5 terrenos
   2–3 e economia fina → IR.6 anúncios premiados e offline → IR.7 som completo, ícone e loja.
 
@@ -203,7 +199,7 @@ escreva no mesmo repositório.
   nada descartado; CPU principal p95 5,3–6,7 ms; GPU p95 10,7–10,8 ms (igual: as cores não custam GPU); PSS 248–251 MB.
   App desinstalado e APK apagado de Downloads (D4 substitui a IR.4).
 
-### IR.4c — Laço da D4: os Bibopzis carregam o lixo, o Montão faz birra
+### IR.4c — Laço da D4: os Bibopzis carregam o lixo, o Montão faz birra (feita em 2026-12-06; aceite do usuário pendente)
 
 - **Repositório:** este, em paralelo com o K.x de movimentos do Bibopzi no `studiokit`. **Depende de:** D4; o K.x para
   mostrar ao usuário (as regras e a economia podem andar antes, com os movimentos atuais como provisórios na sessão).
@@ -217,6 +213,36 @@ escreva no mesmo repositório.
 - **Aceite:** primeiro parque no aparelho na faixa do simulador; capturas; gate 3×; EditMode, isolamento e `check`
   PASS; **conferência pelo ícone, sem argumentos** (captura e um toque). **Exige o usuário:** jogar o terreno 1 e ouvir
   os sons (o aceite que era da IR.4); instalar o APK.
+- **Resultado (2026-12-06):** decisão técnica T12 ([`decisoes.md`](decisoes.md)). **Laço:** `LineModel` com
+  `itens/s = min(máquinas, Bibopzis × carga / viagem × trabalho)`; `LineCrew` (puro, em `Economy`) com a birra (calma
+  70 s, aviso 3,5 s, arremesso 2,5 s), "PROTEGER!", atingidos a 25% por 25 s e o lixo perto depois da birra; save
+  `IR2:` (o `IR1:` é recusado). **Economia** refeita no simulador com sete cenários (mais o casual que protege):
+  `dotnet run --project Tools/economy-sim -- check` PASS — terreno 1 casual 12,6 min, eficiente 9,4; terreno 3 casual
+  104,7 min; proteger em toda birra encurta o terreno 1 em 13,9%; [`economia.md`](economia.md) e os CSV atualizados.
+  **Na tela:** `HelperCrew` move até 8 Bibopzis (o resto é número) em viagens com o tempo da economia, sempre do seu
+  lado da linha, um ponto de despejo por Bibopzi em volta do funil; as figuras são o `BibopziStage` do kit na folha de
+  movimentos (K.26: andar, pegar, carregar a caixa, proteger-se, tonto com estrelas; só o chapéu `base`, pintura
+  "Obra"). `TantrumView`: 8 peças voam dos punhos do Montão (uma em cada atingido), ficam perto da linha e os Bibopzis
+  as recolhem primeiro. Faixa da birra no céu acima do Montão e "PROTEGER!" acima do dinheiro. Sons novos por síntese
+  (`Tantrum`, `Throw`, `Bonk`, [`licencas.md`](licencas.md)). O lixo entra pela boca do funil; os 8 palcos e sombras
+  por número saíram. **Capturas** em 7 poses (as 5 da IR.4 mais `aviso` e `birra`), `PASS shots` com `ScreenFit` nos
+  4 formatos, conferidas contra a lista "low-cost" (corrigido na sessão: a faixa cobria o Montão; Bibopzis amontoados
+  no funil e um atravessando a esteira). EditMode 36/36, isolamento PASS.
+  **No aparelho (2026-12-06):** APK de 66 MB instalado pelo usuário a partir de Downloads. **Pelo ícone, sem
+  argumentos** (`adb shell monkey -p com.jungledegree.idlerecycling.dev -c android.intent.category.LAUNCHER 1` e
+  `screencap`): céu, cores, relevo, HUD e o Bibopzi andando; o toque funcionou (o usuário comprou Funil e Bibopzi na
+  hora: níveis subindo entre duas capturas). **Primeiro parque** (aberto com `-e unity "'-irFresh -irAutoplay'"`, lido
+  no `adb logcat -s Unity`): `[Autoplay] park 1 at 825.0 s (13.75 min) levels=35/32/29/7` (faixa 10–15; simulador
+  12,6 min, 35/32/28/7; o celular ~9% mais lento [I: o tempo dos itens na linha visível]). **Gate 3× PASS** com 80 s
+  por rodada para pegar uma birra (save do fim do terreno 1, aberto pelo ícone), três vezes
+  `bash ../studiokit/com.jungledegree.studiokit/Tools~/scene-measure-run.sh ir4c-<a|b|c> com.jungledegree.idlerecycling.dev 80 10`:
+  30,30 qps, p95 33 ms, p99 33 ms, 0% > 50 ms, nada descartado; CPU principal p95 5,3–5,6 ms; render p95 1,5–1,7 ms;
+  **GPU p95 10,5–11,0 ms** (limite 11; janelas da birra 10,9; margem mínima: a IR.4b mede de novo e a primeira
+  alavanca é `-irRenderScale`); PSS 253–260 MB. Alocação: não por quadro; 4–9 KB em 2 quadros por janela de 5 s (o
+  save, como na IR.4) e 40 KB na janela da birra [I: textos da faixa]. Depois: save zerado (aberto com `-irFresh` e
+  mandado à tela inicial; conferido pelo ícone: 1 Bibopzi, 0%), APK apagado de Downloads, app **mantido instalado**
+  para o usuário jogar. **Fica para a IR.4b:** o passo das figuras nem sempre bate com o chão (viagem com o tempo da
+  economia contra a velocidade sem deslizar do kit, `BibopziMoves.WalkSpeed`).
 
 ### IR.4b — Restauração visual e paisagem (entrega de arte)
 
@@ -265,38 +291,11 @@ escreva no mesmo repositório.
 - 2026-12-06 — IR.4 corrigida: tela preta e sem toque quando aberta pelo ícone (luz e paleta perdidas na cena, sem
   EventSystem); gate 3× PASS de novo; D4 decidida pelo usuário (Bibopzis carregam, Montão faz birra): IR.4 substituída,
   próximas K.x (movimentos do Bibopzi) e IR.4c; app removido do aparelho.
+- 2026-12-06 — K.26 feita no kit (movimentos do Bibopzi, kit 0.31.0, studiocast 0.3.0). IR.4c feita: laço da D4
+  (T12) com os movimentos do kit, economia refeita (`check` PASS), primeiro parque no celular em 13,75 min, gate 3× PASS
+  (GPU p95 10,5–11,0 ms); app instalado com o save zerado; aceite pendente: o usuário jogar o terreno 1 e ouvir os sons.
 
 ## Prompt da próxima sessão
-
-### Prompt da IR.4c
-
-Começa já, em paralelo com o K.x de movimentos do Bibopzi no `studiokit` (sessão própria lá; esta não mexe no kit).
-Só mostre ao usuário com os dois prontos. O Xiaomi não instala pelo cabo nem aceita toques pelo adb: copie o APK para
-Downloads e peça ao usuário para instalar pelo gerenciador de arquivos.
-
-```text
-Entrega IR.4c — Laço da D4 do IdleRecycling: os Bibopzis carregam o lixo, o Montão faz birra.
-
-LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e as seções da IR.4 (com o "Defeito no aceite e correção") e da
-IR.4c de docs/plano-de-entregas.md, docs/decisoes.md (D4, P2, T4, T5, T11), docs/economia.md e no kit
-(C:\projects\games\studiokit): docs/jogo-novo.md e docs/padrao-de-arte.md.
-
-O QUE FAZER: trocar o laço da IR.4 pelo da D4. Começa com 1 Bibopzi; os Bibopzis andam até o lixo do chão, pegam uma
-carga por viagem (o tamanho cresce com as melhorias), levam ao funil e voltam; a melhoria Bibopzis põe mais um
-trabalhando à vista (até 8 visíveis, o resto como número). As máquinas decidem quanto a linha aguenta; os Bibopzis,
-quanto lixo chega. O Montão não alimenta mais o funil: de tempos em tempos faz birra (aviso antes), arremessa lixo pelo
-terreno e encolhe; um toque manda os Bibopzis se protegerem; os atingidos ficam lentos por um tempo. Regras como dado
-em LineTuning e lógica pura testável sem Unity (Economy); simulador refeito com o novo laço, `check` PASS e
-docs/economia.md atualizada (primeiro parque casual na faixa 10–15 min); save em formato novo (sem jogadores reais).
-Bibopzis continuam figurinhas em lote (margem de GPU ~0,2 ms). Os movimentos (andar, abaixar e pegar, carregar,
-proteger-se, atingido/tonto) e as posições em tempo de execução vêm do K.x no kit; até lá, use o que o kit tem e deixe
-o encaixe pronto. Decisões técnicas registradas em docs/decisoes.md.
-
-ACEITE: EditMode, isolamento e `check` PASS; capturas conferidas contra a lista "low-cost"; primeiro parque no
-aparelho pelo jogador automático; gate 3×; e conferência PELO ÍCONE, sem argumentos (captura da tela e um toque num
-botão, ou o usuário tocando). Exige o usuário: instalar o APK, jogar o terreno 1 e ouvir os sons (aceite herdado da
-IR.4).
-```
 
 ### Prompt da IR.4b
 
@@ -308,13 +307,15 @@ de arquivos.
 Entrega IR.4b — Restauração visual e paisagem do IdleRecycling (entrega de arte).
 
 LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e as seções da IR.4 e da IR.4b de docs/plano-de-entregas.md,
-docs/decisoes.md (A1, D1, D4, T8, T10, T11), a ficha de arte da IR.2 e no kit (C:\projects\games\studiokit):
+docs/decisoes.md (A1, D1, D4, T8, T10, T11, T12), a ficha de arte da IR.2 e no kit (C:\projects\games\studiokit):
 docs/padrao-de-arte.md e docs/jogo-novo.md.
 
 O QUE FAZER: o terreno começa todo de terra e, à medida que cada área é limpa, aquela parte ganha vida (relva, flores,
 o lago), mostrando a restauração durante a limpeza e não só no fim; atrás do Montão, um céu pintado com montanhas, a
 beleza do mundo lá fora. A IR.4 já deixou 6 áreas cujo estado segue a limpeza (TerrainAreas/TerrainCleanup, T11): só
-trocar a arte de cada área e o fundo, em lote, modelos por script (Tools/blender), sem IA externa.
+trocar a arte de cada área e o fundo, em lote, modelos por script (Tools/blender), sem IA externa. Junto: o passo dos
+Bibopzis bater com o chão (T12: viagem com o tempo da economia contra BibopziMoves.WalkSpeed do kit). A GPU está no
+limite (p95 até 11,0 ms na IR.4c): meça cedo e use -irRenderScale se a arte nova pesar.
 
 ACEITE: capturas antes × meio × depois com as áreas ganhando vida e o fundo novo, conferidas contra a lista "low-cost";
 ScreenFit nos 4 formatos; gate 3× no aparelho; EditMode, isolamento e check PASS. Exige o usuário: aprovar as

@@ -8,7 +8,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
     /// <summary>
     /// The economy targets of docs/economia.md section 2 (decision T5), checked against the scenarios of
     /// <see cref="Program.Scenarios"/>: 0 = active efficient, 1 = with ads, 2 = active casual, 3 = casual with ads,
-    /// 4 = sessions, 5 = sessions with ads.
+    /// 4 = sessions, 5 = sessions with ads, 6 = active casual that sends the Bibopzis to cover at every tantrum (D4).
     /// </summary>
     public static class Targets
     {
@@ -23,6 +23,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
             SimulationResult casualAds = results[3];
             SimulationResult sessions = results[4];
             SimulationResult sessionsAds = results[5];
+            SimulationResult covering = results[6];
 
             foreach (SimulationResult result in results)
             {
@@ -43,9 +44,10 @@ namespace JungleDegree.IdleRecycling.EconomySim
             missed += Range(log, "terrain 3, efficient (min)", Minutes(efficient, 2), 40d, 120d);
             missed += Range(log, "ads save on terrain 3, casual (%)", Saving(casual, casualAds, 2), 10d, 35d);
             missed += Range(log, "ads save on terrain 3, efficient (%)", Saving(efficient, efficientAds, 2), 5d, 35d);
+            missed += Range(log, "covering at every tantrum saves on terrain 1, casual (%)", Saving(casual, covering, 0), 0.5d, 30d);
             missed += Range(log, "first upgrade affordable (s)", casual.FirstAffordableSeconds, 0d, 10d);
             missed += Range(log, "first model change, casual (min)", casual.FirstModelChangeSeconds / 60d, 0d, 6d);
-            missed += Range(log, "first helper robot, casual (min)", casual.FirstHelperSeconds / 60d, 0d, 12d);
+            missed += Range(log, "first Bibopzi bought, casual (min)", casual.FirstHelperSeconds / 60d, 0d, 12d);
             missed += Range(log, "longest wait on terrain 1, casual (s)", casual.LongestWaitFirstTerrain, 0d, 60d);
             missed += Range(log, "longest wait up to terrain 3, casual (s)", casual.LongestWait, 0d, 360d);
             missed += Range(log, "terrain 1 in the first session (h of clock)", Hours(sessions, 0), 0d, 0.25d);

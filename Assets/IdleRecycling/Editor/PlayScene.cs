@@ -14,9 +14,9 @@ namespace JungleDegree.IdleRecycling.Editor
 {
     /// <summary>
     /// The playable lot (IR.4) over the stage of IR.3, built into the same scene as data: the three machines in their four
-    /// models (body, ink and shadow each, one shown), the villain in its three moods, the crew of Bibopzis (a prepared stage
-    /// per head count), the lot's areas with their loose junk, the line's path for the kit's item flow, the bursts, the
-    /// sounds and the <see cref="LineGame"/> that drives them. Every number of the layout is here, in Unity metres on the
+    /// models (body, ink and shadow each, one shown), the villain in its three moods, the crew of Bibopzis that carry the
+    /// junk to the funnel and the junk the villain throws in a tantrum (D4, IR.4c), the lot's areas with their loose junk,
+    /// the line's path for the kit's item flow, the bursts, the sounds and the <see cref="LineGame"/> that drives them. Every number of the layout is here, in Unity metres on the
     /// lot of <see cref="StageScene.Lot"/>.
     /// </summary>
     public static class PlayScene
@@ -44,13 +44,13 @@ namespace JungleDegree.IdleRecycling.Editor
         public const float VillainScale = 1.05f;
 
         /// <summary>
-        /// The line's path (tier-0 heights), with the machine that lifts each segment: tossed off the villain, falling into
-        /// the funnel, along the belt, through the crusher (a station), tossed into the press (a station), onto the pile.
+        /// The line's path (tier-0 heights), with the machine that lifts each segment: tipped into the funnel's mouth by the
+        /// Bibopzis (D4), falling through it, along the belt, through the crusher (a station), tossed into the press (a
+        /// station), onto the pile.
         /// </summary>
         public static readonly (ItemSegment segment, int machine)[] Path =
         {
-            (new ItemSegment(ItemSegmentKind.Conveyor, new Vector3(0f, 1.05f, -5.0f), new Vector3(0f, 2.35f, -3.45f), 2.4f), 0),
-            (new ItemSegment(ItemSegmentKind.Fall, new Vector3(0f, 2.35f, -3.45f), new Vector3(0f, 1.55f, -2.25f), 4f), 0),
+            (new ItemSegment(ItemSegmentKind.Fall, new Vector3(0f, 1.95f, -2.3f), new Vector3(0f, 1.55f, -2.25f), 3f), 0),
             (new ItemSegment(ItemSegmentKind.Fall, new Vector3(0f, 1.55f, -2.25f), new Vector3(0f, 0.75f, -2.2f), 2.5f), 0),
             (new ItemSegment(ItemSegmentKind.Conveyor, new Vector3(0f, 0.5f, -1.45f), new Vector3(0f, 0.5f, 0.85f), 0.75f), 1),
             (new ItemSegment(ItemSegmentKind.Station, new Vector3(0f, 0.5f, 0.95f), new Vector3(0f, 0.35f, 1.7f), 0.8f, 1d), 2),
@@ -66,18 +66,42 @@ namespace JungleDegree.IdleRecycling.Editor
             ("item_bottle", 0.75f), ("item_can", 0.8f), ("item_box", 0.8f), ("item_bag", 0.75f), ("bale", 0.42f), ("bale", 0.85f),
         };
 
-        /// <summary>Where the Bibopzis work, in the order they arrive, and their pose: beside the line, clear of the last (widest) models.</summary>
-        public static readonly (Vector3 spot, BibopziStage.Pose pose)[] CrewSpots =
+        /// <summary>
+        /// Around the funnel, where the Bibopzis tip their loads in: one per Bibopzi shown (no two stand on one spot), clear
+        /// of the funnel's widest model, the nearest first.
+        /// </summary>
+        public static readonly Vector3[] DropSpots =
         {
-            (new Vector3(1.3f, 0f, 1.25f), BibopziStage.Pose.Cheer),
-            (new Vector3(-1.35f, 0f, 1.05f), BibopziStage.Pose.Stand),
-            (new Vector3(1.3f, 0f, -0.75f), BibopziStage.Pose.Stand),
-            (new Vector3(-1.3f, 0f, -0.25f), BibopziStage.Pose.Cheer),
-            (new Vector3(1.35f, 0f, -2.45f), BibopziStage.Pose.Cheer),
-            (new Vector3(-1.35f, 0f, -2.0f), BibopziStage.Pose.Stand),
-            (new Vector3(1.0f, 0f, 3.15f), BibopziStage.Pose.Stand),
-            (new Vector3(-1.6f, 0f, 2.7f), BibopziStage.Pose.Cheer),
+            new Vector3(-1.05f, 0f, -2.95f), new Vector3(1.05f, 0f, -2.95f), new Vector3(-1.25f, 0f, -2.2f), new Vector3(1.25f, 0f, -2.2f),
+            new Vector3(-1.55f, 0f, -3.45f), new Vector3(1.55f, 0f, -3.45f), new Vector3(-1.7f, 0f, -2.65f), new Vector3(1.7f, 0f, -2.65f),
         };
+
+        /// <summary>The foot of the heap, where the Bibopzis fetch junk once the lot is clean (each side's own, off the line).</summary>
+        public static readonly Vector3[] HeapSpots =
+        {
+            new Vector3(-1.9f, 0f, -5.0f), new Vector3(1.9f, 0f, -5.0f), new Vector3(-1.2f, 0f, -4.35f), new Vector3(1.2f, 0f, -4.35f),
+        };
+
+        /// <summary>Where the junk of a tantrum lands when it hits nobody: around the funnel and the belt (D4).</summary>
+        public static readonly Vector3[] LandingSpots =
+        {
+            new Vector3(-1.6f, 0f, -3.6f), new Vector3(1.7f, 0f, -3.3f), new Vector3(-2.1f, 0f, -1.6f), new Vector3(2.0f, 0f, -1.2f),
+            new Vector3(-1.7f, 0f, 0.2f), new Vector3(1.8f, 0f, 0.6f), new Vector3(-2.4f, 0f, -2.6f), new Vector3(2.5f, 0f, -2.4f),
+            new Vector3(-0.9f, 0f, -3.95f), new Vector3(1.0f, 0f, -4.0f),
+        };
+
+        /// <summary>Where the villain's fists let the junk go.</summary>
+        public static readonly Vector3 ThrowFrom = new Vector3(0f, 2.4f, -5.4f);
+
+        /// <summary>The junk that flies in a tantrum: the line's four kinds.</summary>
+        public static readonly (string model, float scale)[] ThrownLooks =
+        {
+            ("item_bottle", 0.8f), ("item_can", 0.85f), ("item_box", 0.85f), ("item_bag", 0.8f),
+        };
+
+        /// <summary>The load a Bibopzi carries over its head.</summary>
+        public const string LoadModel = "item_bag";
+        public const float LoadScale = 0.9f;
 
         /// <summary>The lot's areas in the order they are cleaned (the line's corridor stays clear).</summary>
         public static readonly TerrainAreas.Area[] Areas =
@@ -105,7 +129,6 @@ namespace JungleDegree.IdleRecycling.Editor
         public const int JunkSeed = 4242;
         public const float LineCorridor = 1.35f;
 
-        public const string CrewShadowFolder = StageScene.CastFolder;
         public const string ParticlesFolder = StageLook.Folder;
 
         public sealed class Built
@@ -115,6 +138,7 @@ namespace JungleDegree.IdleRecycling.Editor
             public LineMachines Machines;
             public MontaoView Villain;
             public HelperCrew Crew;
+            public TantrumView Tantrum;
             public TerrainAreas Areas;
             public LineAudio Audio;
         }
@@ -122,14 +146,16 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>Builds the lot's playable pieces under <paramref name="lot"/>; the HUD is bound afterwards.</summary>
         public static Built Build(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look, Cast cast)
         {
+            InstancedLook disc = ShadowDisc(look);
             var built = new Built
             {
                 Machines = BuildMachines(lot, meshes, look),
                 Villain = BuildVillain(lot, meshes, look),
-                Crew = BuildCrew(lot, cast, look.Shadow),
-                Areas = BuildAreas(lot, meshes, look),
+                Areas = BuildAreas(lot, meshes, look, disc),
                 Flow = BuildFlow(lot, meshes, look),
+                Tantrum = BuildTantrum(lot, meshes, look, disc),
             };
+            built.Crew = BuildCrew(lot, cast, meshes, look, disc, built.Areas, built.Tantrum);
 
             var gameObject = new GameObject("Game", typeof(GameAudio), typeof(LineAudio), typeof(LineGame));
             built.Audio = gameObject.GetComponent<LineAudio>();
@@ -143,6 +169,7 @@ namespace JungleDegree.IdleRecycling.Editor
             game.FindProperty("machines").objectReferenceValue = built.Machines;
             game.FindProperty("villain").objectReferenceValue = built.Villain;
             game.FindProperty("crew").objectReferenceValue = built.Crew;
+            game.FindProperty("tantrum").objectReferenceValue = built.Tantrum;
             game.FindProperty("areas").objectReferenceValue = built.Areas;
             game.FindProperty("sound").objectReferenceValue = built.Audio;
             game.FindProperty("confetti").objectReferenceValue = confetti;
@@ -228,66 +255,79 @@ namespace JungleDegree.IdleRecycling.Editor
             return root.GetComponent<MontaoView>();
         }
 
-        private static HelperCrew BuildCrew(Transform lot, Cast cast, Material lotShadow)
+        /// <summary>The crew (D4): the cast's sticker figures, their shadows, their loads and where they go.</summary>
+        private static HelperCrew BuildCrew(Transform lot, Cast cast, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look,
+            InstancedLook disc, TerrainAreas areas, TantrumView tantrum)
         {
             var root = new GameObject("Crew", typeof(HelperCrew));
             root.transform.SetParent(lot, false);
-            int most = new LineTuning().MaxHelpers;
+            CastShape shape = cast.Shapes[0];
+            var figures = new GameObject("Crew Figures", typeof(BibopziStage));
+            figures.transform.SetParent(root.transform, false);
+            var stage = new SerializedObject(figures.GetComponent<BibopziStage>());
+            stage.FindProperty("figureMesh").objectReferenceValue = shape.MovesQuad;
+            stage.FindProperty("figureMaterial").objectReferenceValue = shape.Moves;
+            stage.FindProperty("extra").intValue = VisibleBibopzis; // no figure placed by hand: the crew places them all
+            stage.ApplyModifiedPropertiesWithoutUndo();
+
             var crew = new SerializedObject(root.GetComponent<HelperCrew>());
-            SerializedProperty crews = crew.FindProperty("crews");
-            SerializedProperty spots = crew.FindProperty("spots");
-            crews.arraySize = most + 1;
-            spots.arraySize = most;
-            var empty = new GameObject("Crew 0");
-            empty.transform.SetParent(root.transform, false);
-            crews.GetArrayElementAtIndex(0).objectReferenceValue = empty;
-            for (int i = 0; i < most; i++)
-            {
-                spots.GetArrayElementAtIndex(i).vector3Value = Feet(CrewSpots[i].spot);
-            }
-
-            for (int count = 1; count <= most; count++)
-            {
-                GameObject stage = CrewStage(root.transform, cast, lotShadow, count);
-                stage.SetActive(false);
-                crews.GetArrayElementAtIndex(count).objectReferenceValue = stage;
-            }
-
+            crew.FindProperty("stage").objectReferenceValue = figures.GetComponent<BibopziStage>();
+            crew.FindProperty("figureSize").floatValue = StageScene.BibopziHeight / Mathf.Max(0.01f, shape.MovesHeight);
+            crew.FindProperty("paint").colorValue = StageScene.PaintBody;
+            crew.FindProperty("most").intValue = VisibleBibopzis;
+            SetLook(crew.FindProperty("shadow"), disc);
+            crew.FindProperty("shadowHeight").floatValue = StageLook.ShadowHeight + 0.002f;
+            crew.FindProperty("shadowSize").floatValue = StageScene.BibopziShadowSize.x;
+            SetLook(crew.FindProperty("load"), Look(LoadModel, LoadScale, meshes, look));
+            SetPoints(crew.FindProperty("dropSpots"), DropSpots);
+            SetPoints(crew.FindProperty("heapSpots"), HeapSpots);
+            crew.FindProperty("feetHeight").floatValue = StageLook.ShadowHeight + 0.005f;
+            crew.FindProperty("areas").objectReferenceValue = areas;
+            crew.FindProperty("tantrum").objectReferenceValue = tantrum;
             crew.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<HelperCrew>();
         }
 
-        private static Vector3 Feet(Vector3 spot) => new Vector3(spot.x, StageLook.ShadowHeight + 0.005f, spot.z);
+        /// <summary>Bibopzis shown at once (D4: the rest are a number on the HUD).</summary>
+        public const int VisibleBibopzis = 8;
 
-        // A stage of the studio cast with the first `count` spots, and their contact shadows in one mesh.
-        private static GameObject CrewStage(Transform parent, Cast cast, Material lotShadow, int count)
+        /// <summary>The junk of the tantrums (D4): its looks, its shadows, where it leaves the fists and lands.</summary>
+        private static TantrumView BuildTantrum(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look,
+            InstancedLook disc)
         {
-            var stageObject = new GameObject("Crew " + count, typeof(BibopziStage));
-            stageObject.transform.SetParent(parent, false);
-            var stage = new SerializedObject(stageObject.GetComponent<BibopziStage>());
-            stage.FindProperty("figureMesh").objectReferenceValue = cast.Shapes[0].Sticker;
-            stage.FindProperty("figureMaterial").objectReferenceValue = cast.Sticker;
-            SerializedProperty figures = stage.FindProperty("figures");
-            figures.arraySize = count;
-            var ellipses = new LowPolyMeshBuilder();
-            Vector3 along = new Vector3(StageLook.SunTravel.x, 0f, StageLook.SunTravel.z).normalized * 0.1f;
-            for (int i = 0; i < count; i++)
+            var root = new GameObject("Tantrum", typeof(TantrumView));
+            root.transform.SetParent(lot, false);
+            var tantrum = new SerializedObject(root.GetComponent<TantrumView>());
+            SerializedProperty looks = tantrum.FindProperty("looks");
+            looks.arraySize = ThrownLooks.Length;
+            for (int i = 0; i < ThrownLooks.Length; i++)
             {
-                SerializedProperty figure = figures.GetArrayElementAtIndex(i);
-                figure.FindPropertyRelative("position").vector3Value = Feet(CrewSpots[i].spot);
-                figure.FindPropertyRelative("yaw").floatValue = 0f; // the camera looks down -Z: yaw 0 shows the front
-                figure.FindPropertyRelative("pose").enumValueIndex = (int)CrewSpots[i].pose;
-                figure.FindPropertyRelative("size").floatValue = StageScene.BibopziHeight / Mathf.Max(0.01f, cast.Shapes[0].Height);
-                figure.FindPropertyRelative("tint").colorValue = StageScene.PaintBody;
-                Vector3 feet = new Vector3(CrewSpots[i].spot.x, StageLook.ShadowHeight + 0.002f, CrewSpots[i].spot.z) + along;
-                ellipses.AddDisc(LowPolyMeshBuilder.Place(feet, StageScene.BibopziShadowSize), 20, new Color32(255, 255, 255, 255));
+                SetLook(looks.GetArrayElementAtIndex(i), Look(ThrownLooks[i].model, ThrownLooks[i].scale, meshes, look));
             }
 
-            stage.FindProperty("crowd").FindPropertyRelative("count").intValue = 0;
-            stage.ApplyModifiedPropertiesWithoutUndo();
-            Mesh shadows = StageAssets.SaveMesh(ellipses.ToMesh("Crew " + count + " Shadows"), $"{CrewShadowFolder}/Crew {count} Shadows.asset");
-            StageScene.Renderer("Shadows", stageObject.transform, shadows, lotShadow);
-            return stageObject;
+            SetLook(tantrum.FindProperty("shadow"), disc);
+            tantrum.FindProperty("shadowHeight").floatValue = StageLook.ShadowHeight + 0.001f;
+            tantrum.FindProperty("throwFrom").vector3Value = ThrowFrom;
+            SetPoints(tantrum.FindProperty("landingSpots"), LandingSpots);
+            tantrum.ApplyModifiedPropertiesWithoutUndo();
+            return root.GetComponent<TantrumView>();
+        }
+
+        private static void SetPoints(SerializedProperty list, Vector3[] points)
+        {
+            list.arraySize = points.Length;
+            for (int i = 0; i < points.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).vector3Value = points[i];
+            }
+        }
+
+        /// <summary>A flat disc of radius 0.5 in the lot's shadow colour (the kit's blob shadows): an instance's scale is its width.</summary>
+        private static InstancedLook ShadowDisc(StageLook.Set look)
+        {
+            Mesh disc = StageAssets.SaveMesh(new LowPolyMeshBuilder().AddDisc(LowPolyMeshBuilder.Place(Vector3.zero, new Vector3(0.5f, 1f, 0.35f)), 18,
+                new Color32(255, 255, 255, 255)).ToMesh("Junk Shadow"), StageLook.Folder + "/Junk Shadow.asset");
+            return new InstancedLook { body = disc, bodyMaterial = look.InstancedShadow, scale = 1f };
         }
 
         private static InstancedLook Look(string model, float scale, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
@@ -396,7 +436,8 @@ namespace JungleDegree.IdleRecycling.Editor
             return pieces;
         }
 
-        private static TerrainAreas BuildAreas(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
+        private static TerrainAreas BuildAreas(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look,
+            InstancedLook disc)
         {
             var root = new GameObject("Areas", typeof(TerrainAreas));
             root.transform.SetParent(lot, false);
@@ -431,10 +472,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 piece.FindPropertyRelative("shadow").floatValue = junk[i].shadow;
             }
 
-            Mesh disc = StageAssets.SaveMesh(new LowPolyMeshBuilder().AddDisc(LowPolyMeshBuilder.Place(Vector3.zero, new Vector3(0.5f, 1f, 0.35f)), 18,
-                new Color32(255, 255, 255, 255)).ToMesh("Junk Shadow"), StageLook.Folder + "/Junk Shadow.asset");
-            // A disc of radius 0.5: a piece's shadow value is its width in metres (the kit's blob shadows, flat on the ground).
-            SetLook(areas.FindProperty("shadow"), new InstancedLook { body = disc, bodyMaterial = look.InstancedShadow, scale = 1f });
+            // A piece's shadow value is its width in metres (the kit's blob shadows, flat on the ground).
+            SetLook(areas.FindProperty("shadow"), disc);
             areas.FindProperty("shadowHeight").floatValue = StageLook.ShadowHeight + 0.001f;
             areas.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<TerrainAreas>();

@@ -1,4 +1,4 @@
-"""The game's sounds (IR.4), by synthesis on the kit's blocks (studiokit Tools~/audio/synth.py): math only, fixed seeds,
+"""The game's sounds (IR.4; the tantrum's three in IR.4c), by synthesis on the kit's blocks (studiokit Tools~/audio/synth.py): math only, fixed seeds,
 the same bytes every run. Tone of the art sheet (D1): a workshop groove on the dump, lighter in the park, no bells and no
 xylophone (13+). Written into Assets/IdleRecycling/Audio (registered in docs/licencas.md).
 
@@ -16,8 +16,8 @@ KIT_AUDIO = os.environ.get("STUDIOKIT_AUDIO") or os.path.normpath(
     os.path.join(HERE, "..", "..", "..", "studiokit", "com.jungledegree.studiokit", "Tools~", "audio"))
 sys.path.insert(0, KIT_AUDIO)
 import synth  # noqa: E402
-from synth import (SR, TAU, clank, driven_kick, env_ad, growl_bass, hiss, lowpass, midi, noise, place, saw,  # noqa: E402
-                   square, stab, sweep_phase, t_axis, tick)
+from synth import (SR, TAU, clank, driven_kick, env_ad, env_adsr, growl_bass, hiss, lowpass, midi, noise, place,  # noqa: E402
+                   saw, square, stab, swept_lowpass, sweep_phase, t_axis, tick)
 
 
 def bale_thump(seed=11, seconds=0.16):
@@ -90,6 +90,42 @@ def grumble():
     return out
 
 
+def tantrum():
+    """The villain winds up a tantrum (D4): a rumble and a driven growl rising for the warning, the heap's grunts on top."""
+    seconds = 3.2
+    out = np.zeros(int(seconds * SR))
+    rumble = lowpass(noise(seconds, 731), 180.0) * np.linspace(0.2, 1.0, int(seconds * SR)) ** 1.5
+    place(out, rumble, 0.0, 0.9)
+    rise = np.sin(sweep_phase(midi(31), midi(43), 2.9, 0.7)) * env_adsr(2.9, 0.3, 0.2, 0.9, 0.25)
+    place(out, synth.drive(rise, 2.2), 0.1, 0.45)
+    for i, start in enumerate((0.6, 1.4, 2.0, 2.45, 2.8)):
+        grunt = growl_bass(midi(36 + (i % 2) * 3), 0.22, 9.0) * env_ad(0.22, 0.01, 12.0)
+        place(out, synth.drive(grunt, 1.6), start, 0.35 + 0.08 * i)
+    return out
+
+
+def throw():
+    """The throw: three heaves, each a grunt and a whoosh of junk flying off."""
+    out = np.zeros(int(1.6 * SR))
+    for i in range(3):
+        start = i * 0.38
+        whoosh = swept_lowpass(noise(0.5, 812 + i), 600.0, 3400.0) * env_adsr(0.5, 0.12, 0.2, 0.5, 0.2)
+        place(out, whoosh, start + 0.06, 0.55)
+        grunt = growl_bass(midi(34 + i), 0.16, 11.0) * env_ad(0.16, 0.005, 16.0)
+        place(out, synth.drive(grunt, 1.8), start, 0.5)
+    return out
+
+
+def bonk():
+    """Junk lands on a Bibopzi: a hollow tin clonk over a short thud, and a little falling "ui" squeak."""
+    out = np.zeros(int(0.5 * SR))
+    place(out, bale_thump(seed=903, seconds=0.14), 0.0, 0.7)
+    place(out, clank(780.0, 0.2, seed=905, decay=24.0, noise_gain=0.4), 0.0, 0.55)
+    squeak = lowpass(square(sweep_phase(midi(79), midi(71), 0.16, 1.5), 7), 4200.0) * env_ad(0.16, 0.004, 14.0)
+    place(out, squeak, 0.1, 0.22)
+    return out
+
+
 def refused():
     """A tap the money does not pay: two short low square notes going down, muffled."""
     out = np.zeros(int(0.22 * SR))
@@ -133,7 +169,7 @@ PARK = dict(
     pad_gain=0.34, pad_cutoff=1400.0, duck=0.3, duck_tau=0.16, room=0.24, drive=1.15)
 
 EFFECTS = {"Sold": sold, "Click": click, "Buy": buy, "NewModel": new_model, "NewHelper": new_helper,
-           "Grumble": grumble, "Refused": refused, "Fanfare": fanfare}
+           "Grumble": grumble, "Refused": refused, "Fanfare": fanfare, "Tantrum": tantrum, "Throw": throw, "Bonk": bonk}
 MUSIC = {"DumpGroove": lambda: synth.pattern_loop(DUMP), "ParkLoop": lambda: synth.pattern_loop(PARK)}
 
 if __name__ == "__main__":

@@ -18,8 +18,8 @@ namespace JungleDegree.IdleRecycling.Editor
     /// (<see cref="UiBuilder"/>) in the game's font, on the screen's column: the money capsule, the bar with its line on an
     /// ink plate, and the four upgrades (Funil, Esteira, Triturador, Bibopzis) two by two, the one the money pays for in the
     /// main action's green, the others unavailable; over them the numbers off the pile, the "ver o parque" button (in the
-    /// bar's place at 100%), the park's card and a toast. The game writes them through <see cref="LineHud"/> (IR.4). Three
-    /// text sizes only.
+    /// bar's place at 100%), the park's card, a toast, and at the top the villain's tantrum: its banner and the "proteger"
+    /// button in the danger colour (D4, IR.4c). The game writes them through <see cref="LineHud"/> (IR.4). Three text sizes only.
     /// </summary>
     public static class StageHud
     {
@@ -139,6 +139,7 @@ namespace JungleDegree.IdleRecycling.Editor
             TMP_Text[] gains = Gains(ui, safe, fonts);
             (GameObject toast, TMP_Text toastLine) = Toast(ui, safe);
             (GameObject card, TMP_Text cardTitle, TMP_Text cardLine, Button next) = ParkCard(ui, safe, colors);
+            (GameObject banner, TMP_Text bannerLine, Button protect) = Tantrum(ui, safe, colors);
 
             var hud = root.AddComponent<LineHud>();
             var data = new SerializedObject(hud);
@@ -181,6 +182,9 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("gainColor").colorValue = Color.white;
             data.FindProperty("toast").objectReferenceValue = toast;
             data.FindProperty("toastLine").objectReferenceValue = toastLine;
+            data.FindProperty("tantrumBanner").objectReferenceValue = banner;
+            data.FindProperty("tantrumLine").objectReferenceValue = bannerLine;
+            data.FindProperty("protectButton").objectReferenceValue = protect;
             data.ApplyModifiedPropertiesWithoutUndo();
 
             var wiring = new SerializedObject(game);
@@ -216,6 +220,30 @@ namespace JungleDegree.IdleRecycling.Editor
                 new Vector2(CapsuleWidth - 40f, MoneyHeight - 16f), ButtonSize, Color.white, false);
             plate.gameObject.SetActive(false);
             return (plate.gameObject, line);
+        }
+
+        /// <summary>
+        /// The tantrum's banner sits in the sky over the villain (under the top of the safe area), leaving the villain in
+        /// view; the "proteger" button sits just over the money, under the thumb.
+        /// </summary>
+        public const float BannerY = -110f;
+        public const float ProtectY = Top + ScreenFit.Gap + ButtonHeight * 0.5f;
+
+        /// <summary>The tantrum (D4): a banner in the danger colour and the button that sends the Bibopzis to cover.</summary>
+        private static (GameObject, TMP_Text, Button) Tantrum(UiBuilder ui, RectTransform safe, UiRoleColors colors)
+        {
+            var top = new Vector2(0.5f, 1f);
+            Image plate = ui.Plate("TantrumBanner", safe, top, new Vector2(0f, BannerY), new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin, MoneyHeight), 0.9f);
+            plate.color = UiRoleColors.WithAlpha(colors.Danger, 0.92f); // the kit's plate, in the warning colour
+            UiBuilder.Column(plate.rectTransform);
+            TMP_Text line = ui.Caption("Line", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin - 40f, MoneyHeight - 16f), ButtonSize, Color.white, false);
+            line.text = "O MONTÃO VAI TER UMA BIRRA!";
+            (Button protect, TMP_Text _) = ui.PillButton("Protect", safe, new Vector2(0.5f, 0f), new Vector2(0f, ProtectY), new Vector2(560f, ButtonHeight),
+                colors.Danger, "PROTEGER!", (int)ButtonSize);
+            plate.gameObject.SetActive(false);
+            protect.gameObject.SetActive(false);
+            return (plate.gameObject, line, protect);
         }
 
         /// <summary>The park's card: a veil, a light card with the title and the count, and the next terrain's button.</summary>

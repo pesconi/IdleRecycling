@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace JungleDegree.IdleRecycling.Tests
 {
-    /// <summary>The playable line's pure parts (IR.4): the session and its save, the lot's cleaning, the flow's batches, the HUD text.</summary>
+    /// <summary>The playable line's pure parts (IR.4, IR.4c): the session and its save, the lot's cleaning, the flow's batches, the HUD text.</summary>
     public sealed class LineTests
     {
         private static LineSession Fresh() => new LineSession(new LineTuning());
@@ -93,8 +93,8 @@ namespace JungleDegree.IdleRecycling.Tests
             string good = session.Save(1L);
             string[] bad =
             {
-                null, "", "IR1:", "IR2:" + good.Substring(4), "IR1" + good.Substring(4), "XX:" + good, good + "garbage",
-                "IR1:" + new string('9', 5000), good.Replace(':', ';'),
+                null, "", "IR2:", "IR1:" + good.Substring(4), "IR3:" + good.Substring(4), "IR2" + good.Substring(4), "XX:" + good,
+                good + "garbage", "IR2:" + new string('9', 5000), good.Replace(':', ';'),
             };
 
             foreach (string text in bad)

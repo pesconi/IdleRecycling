@@ -4,16 +4,21 @@ using JungleDegree.StudioKit.Incremental;
 namespace JungleDegree.IdleRecycling.Economy
 {
     /// <summary>
-    /// One player's line: the kit's economy (money and the four upgrades' levels) and the terrain being cleaned, with the
-    /// rates of <see cref="LineModel"/> cached by revision. The game delivers items here as the line sells them (money and
-    /// cleaning move together, as in the economy simulation: <c>money = items × value × boost</c>, <c>terrain += items</c>),
-    /// buys upgrades and opens the next terrain once the park is revealed. Saved as versioned text (<see cref="Save"/>):
-    /// <c>IR1:</c> and the kit's validated <see cref="IncrementalSaveCodec"/> text. No allocation per frame.
+    /// One player's line: the kit's economy (money and the four upgrades' levels), the terrain being cleaned and the
+    /// Bibopzis with the villain's tantrum (<see cref="LineCrew"/>, decision D4), with the rates of <see cref="LineModel"/>
+    /// cached by revision. The game ticks it (<see cref="Tick"/>), runs the line at <see cref="ItemsPerSecond"/> and delivers
+    /// items here as the line sells them (money and cleaning move together, as in the economy simulation:
+    /// <c>money = items × value × boost</c>, <c>terrain += items</c>), buys upgrades and opens the next terrain once the park
+    /// is revealed. Saved as versioned text (<see cref="Save"/>): <c>IR2:</c> and the kit's validated
+    /// <see cref="IncrementalSaveCodec"/> text (the tantrum is not saved). No allocation per frame.
     /// </summary>
     public sealed class LineSession
     {
-        /// <summary>Version of the game's save text; a new version keeps reading the old ones (decision T11).</summary>
-        public const string SaveVersion = "IR1";
+        /// <summary>
+        /// Version of the game's save text. IR2 (D4): the Bibopzis' level counts the ones bought beyond the first; the IR1
+        /// saves of the old line (no real players had them) are refused and the line starts anew.
+        /// </summary>
+        public const string SaveVersion = "IR2";
 
         private const char VersionSeparator = ':';
 
@@ -21,6 +26,7 @@ namespace JungleDegree.IdleRecycling.Economy
         private readonly IncrementalEconomy economy;
         private readonly StageProgress terrain;
         private readonly IncrementalSnapshot snapshot;
+        private readonly LineCrew crew;
         private LineRates rates;
         private int ratesEconomyRevision = -1;
         private int ratesTerrainStage = -1;
@@ -41,11 +47,13 @@ namespace JungleDegree.IdleRecycling.Economy
             economy = new IncrementalEconomy(LineTuning.CurrencyCount, tuning.CreateUpgrades());
             terrain = new StageProgress(tuning.CreateTerrainGoals());
             snapshot = new IncrementalSnapshot(LineTuning.CurrencyCount, LineTuning.UpgradeCount);
+            crew = new LineCrew(tuning);
         }
 
         public LineTuning Tuning => tuning;
         public IncrementalEconomy Economy => economy;
         public StageProgress Terrain => terrain;
+        public LineCrew Crew => crew;
         public double Money => economy.Balance(LineTuning.MoneyCurrency);
 
         /// <summary>Grows on every change of money, levels or terrain (the HUD and the views redraw on it).</summary>
@@ -68,6 +76,18 @@ namespace JungleDegree.IdleRecycling.Economy
         }
 
         public int Level(LineUpgrade upgrade) => economy.Level((int)upgrade);
+
+        /// <summary>Bibopzis on the lot (the starting ones plus the ones bought).</summary>
+        public int Helpers => Rates.Helpers;
+
+        /// <summary>Items per second through the line now: what the Bibopzis bring as the tantrum leaves them, up to the machines.</summary>
+        public double ItemsPerSecond => LineModel.Flow(Rates, crew.WorkFactor(Rates.Helpers));
+
+        /// <summary>Runs the Bibopzis and the tantrum <paramref name="seconds"/> (the line itself is run by the caller).</summary>
+        public void Tick(double seconds) => crew.Tick(seconds, Rates.Helpers);
+
+        /// <summary>The player's tap during a tantrum's warning: the Bibopzis take cover (false when it is not the time).</summary>
+        public bool Protect() => crew.Protect();
 
         /// <summary>Model index of a machine (0 before its first marked level); the helpers have none.</summary>
         public int Tier(LineUpgrade upgrade) => upgrade == LineUpgrade.Helpers ? 0 : LineModel.Tier(tuning, Level(upgrade));
@@ -99,7 +119,16 @@ namespace JungleDegree.IdleRecycling.Economy
         }
 
         /// <summary>Opens the next terrain once the park was revealed (the goal reached); false otherwise.</summary>
-        public bool TryOpenNextTerrain() => terrain.TryAdvance();
+        public bool TryOpenNextTerrain()
+        {
+            if (!terrain.TryAdvance())
+            {
+                return false;
+            }
+
+            crew.Reset();
+            return true;
+        }
 
         /// <summary>
         /// The casual player of the economy simulation (docs/economia.md): buys the cheapest upgrade it can afford, again
@@ -177,6 +206,7 @@ namespace JungleDegree.IdleRecycling.Economy
             }
 
             savedAtUtcTicks = savedAt;
+            crew.Reset();
             return true;
         }
     }

@@ -101,6 +101,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     Name = "sessoes-casual-anuncio", Policy = BuyPolicy.Casual, AdEverySeconds = 5d * Minute,
                     FirstSessionSeconds = 15d * Minute, SessionSeconds = 10d * Minute, AwaySeconds = 3d * Hour, OfflineAd = true,
                 },
+                new Scenario { Name = "ativo-casual-protege", Policy = BuyPolicy.Casual, Covers = true },
             };
         }
 
@@ -143,7 +144,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     switch ((LineUpgrade)u)
                     {
                         case LineUpgrade.Helpers:
-                            rate = Number(1d + tuning.ThroughputPerHelper * level) + "x";
+                            rate = LineModel.Helpers(tuning, level).ToString(Invariant) + " bibopzis";
                             break;
                         default:
                             tier = LineModel.Tier(tuning, level);
@@ -205,12 +206,12 @@ namespace JungleDegree.IdleRecycling.EconomySim
         private static void WriteTimeline(SimulationResult result, string path)
         {
             var csv = new StringBuilder(
-                "minuto,terreno,limpo_pct,dinheiro,dinheiro_por_s,itens_por_s,funil,esteira,triturador,bibopzis\n");
+                "minuto,terreno,limpo_pct,dinheiro,dinheiro_por_s,itens_por_s,maquinas_aguentam,bibopzis_trazem,funil,esteira,triturador,bibopzis\n");
             foreach (TimelineSample sample in result.Timeline)
             {
                 csv.Append(string.Join(",", Number(sample.ActiveSeconds / Minute), sample.Terrain.ToString(Invariant),
                     Number(sample.ProgressFraction * 100d), Number(sample.Money), Number(sample.MoneyPerSecond),
-                    Number(sample.ItemsPerSecond), sample.Hopper.ToString(Invariant), sample.Belt.ToString(Invariant),
+                    Number(sample.ItemsPerSecond), Number(sample.Capacity), Number(sample.Supply), sample.Hopper.ToString(Invariant), sample.Belt.ToString(Invariant),
                     sample.Crusher.ToString(Invariant), sample.Helpers.ToString(Invariant)));
                 csv.Append('\n');
             }

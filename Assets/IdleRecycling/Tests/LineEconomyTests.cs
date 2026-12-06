@@ -30,24 +30,62 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
-        public void TheSlowestMachineLimitsTheLine()
+        public void TheSlowestMachineSetsWhatTheLineTakes()
         {
-            LineRates rates = LineModel.Compute(tuning, economy, 0);
+            LineRates rates = LineModel.Compute(tuning, economy, 0, 0, 0, 20, 0);
 
-            Assert.AreEqual(LineUpgrade.Hopper, rates.Bottleneck);
-            Assert.AreEqual(rates.HopperRate, rates.ItemsPerSecond, 1e-9);
+            Assert.AreEqual(LineUpgrade.Hopper, rates.Bottleneck, "with Bibopzis to spare the slowest machine limits");
+            Assert.AreEqual(rates.HopperRate, rates.Capacity, 1e-9);
+            Assert.AreEqual(rates.Capacity, rates.ItemsPerSecond, 1e-9);
 
-            LineRates fasterBelt = LineModel.Compute(tuning, economy, 0, 5, 0, 0, 0);
-            Assert.AreEqual(rates.ItemsPerSecond, fasterBelt.ItemsPerSecond, 1e-9, "a machine above the bottleneck adds nothing");
+            LineRates fasterBelt = LineModel.Compute(tuning, economy, 0, 5, 0, 20, 0);
+            Assert.AreEqual(rates.Capacity, fasterBelt.Capacity, 1e-9, "a machine above the bottleneck adds nothing");
         }
 
         [Test]
-        public void HelpersMultiplyTheWholeLine()
+        public void TheBibopzisSetHowMuchJunkArrives()
         {
-            LineRates without = LineModel.Compute(tuning, economy, 0, 0, 0, 0, 0);
-            LineRates withTwo = LineModel.Compute(tuning, economy, 0, 0, 0, 2, 0);
+            LineRates start = LineModel.Compute(tuning, economy, 0);
 
-            Assert.AreEqual(without.ItemsPerSecond * (1d + 2d * tuning.ThroughputPerHelper), withTwo.ItemsPerSecond, 1e-9);
+            Assert.AreEqual(tuning.StartingHelpers, start.Helpers, "the game starts with the first Bibopzi");
+            Assert.AreEqual(start.Helpers * start.Load / tuning.TripSeconds, start.Supply, 1e-9);
+            Assert.AreEqual(LineUpgrade.Helpers, start.Bottleneck, "one Bibopzi brings less than the first machines take");
+            Assert.AreEqual(start.Supply, start.ItemsPerSecond, 1e-9);
+
+            LineRates two = LineModel.Compute(tuning, economy, 0, 0, 0, 1, 0);
+            Assert.AreEqual(start.Helpers + 1, two.Helpers);
+            Assert.AreEqual(start.Supply * two.Helpers / start.Helpers, two.Supply, 1e-9, "each Bibopzi brings a load a trip");
+        }
+
+        [Test]
+        public void TheLoadGrowsWithTheMachines()
+        {
+            double first = LineModel.Load(tuning, 0, 0, 0);
+            double later = LineModel.Load(tuning, 3, 2, 1);
+
+            Assert.AreEqual(tuning.BaseLoad, first, 1e-9);
+            Assert.AreEqual(tuning.BaseLoad * (1d + 6d * tuning.LoadPerMachineLevel), later, 1e-9);
+            Assert.AreEqual(first, LineModel.Load(tuning, -4, 0, 0), 1e-9, "a negative level counts as none");
+        }
+
+        [Test]
+        public void TheWorkFactorScalesOnlyTheArrivals()
+        {
+            LineRates rates = LineModel.Compute(tuning, economy, 0, 0, 0, 0, 0);
+
+            Assert.AreEqual(rates.Supply * 0.5d, LineModel.Flow(rates, 0.5d), 1e-9);
+            Assert.AreEqual(0d, LineModel.Flow(rates, 0d));
+            Assert.AreEqual(0d, LineModel.Flow(rates, -1d));
+            Assert.AreEqual(rates.Capacity, LineModel.Flow(rates, 1e6d), 1e-9, "never more than the machines take");
+        }
+
+        [Test]
+        public void TheBibopzisUpgradeCountsTheOnesBoughtUpToTheMost()
+        {
+            UpgradeDefinition helpers = economy.Upgrade((int)LineUpgrade.Helpers);
+
+            Assert.AreEqual(tuning.MaxHelpers - tuning.StartingHelpers, helpers.MaxLevel);
+            Assert.AreEqual(tuning.MaxHelpers, LineModel.Helpers(tuning, helpers.MaxLevel));
         }
 
         [Test]

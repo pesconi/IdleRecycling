@@ -6,15 +6,18 @@ using UnityEngine;
 namespace JungleDegree.IdleRecycling
 {
     /// <summary>
-    /// The playable lot (IR.4): one <see cref="LineSession"/> (economy, terrain, save) and the views it drives. Each frame the
-    /// line runs at the economy's rate (<see cref="LineFlow"/>), what reaches the pile is sold (money and cleaning, with a
-    /// number, a puff and a sound) and, when the state changed, the machines show their model, the Bibopzis their count, the
-    /// lot and the villain the cleaning, and the HUD the money, the bar and the prices. At 100% the player reveals the park
-    /// (the villain sinks, confetti, the fanfare, the park's card) and opens the next terrain. Saved under
+    /// The playable lot (IR.4, loop of D4 in IR.4c): one <see cref="LineSession"/> (economy, terrain, the Bibopzis and the
+    /// villain's tantrum, save) and the views it drives. Each frame the session's clock runs, the Bibopzis walk their trips
+    /// (<see cref="HelperCrew"/>), the line runs at what they bring up to what the machines take (<see cref="LineFlow"/>), what
+    /// reaches the pile is sold (money and cleaning, with a number, a puff and a sound), and the tantrum shows its warning, its
+    /// throw and the junk it threw (<see cref="TantrumView"/>, the villain, the HUD's banner and "proteger" button). When the
+    /// state changed, the machines show their model, the crew its count, the lot and the villain the cleaning, and the HUD the
+    /// money, the bar and the prices. At 100% the player reveals the park (the villain sinks, the crew cheers, confetti, the
+    /// fanfare, the park's card) and opens the next terrain. Saved under
     /// <see cref="SaveKey"/> on every purchase, every <see cref="saveSeconds"/> and when the app pauses.
     /// <para>A development build reads <see cref="FreshArgument"/> (start from nothing) and <see cref="AutoplayArgument"/>
-    /// (the economy's casual player: every 20 s it buys the cheapest upgrades it can; it reveals each park and logs when it
-    /// came), so the first park is timed on the phone.</para>
+    /// (the economy's casual player: every 20 s it buys the cheapest upgrades it can, never takes cover; it reveals each park
+    /// and logs when it came), so the first park is timed on the phone.</para>
     /// </summary>
     public sealed class LineGame : MonoBehaviour
     {
@@ -28,6 +31,7 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private LineMachines machines;
         [SerializeField] private MontaoView villain;
         [SerializeField] private HelperCrew crew;
+        [SerializeField] private TantrumView tantrum;
         [SerializeField] private TerrainAreas areas;
         [SerializeField] private LineHud hud;
         [SerializeField] private LineAudio sound;
@@ -56,6 +60,10 @@ namespace JungleDegree.IdleRecycling
         private float nextLeft = -1f;
         private float logLeft;
         private double activeSeconds;
+        private int shownCrewRevision = int.MinValue;
+        private int shownHelpers;
+        private TantrumPhase hudPhase;
+        private int thudsHeard;
 
         public LineSession Session => session;
         public bool PartyRunning => party;
@@ -63,8 +71,8 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (flow == null || machines == null || villain == null || crew == null || areas == null || hud == null || sound == null
-                || confetti == null || puff == null)
+            if (flow == null || machines == null || villain == null || crew == null || tantrum == null || areas == null || hud == null
+                || sound == null || confetti == null || puff == null)
             {
                 return "a piece of the lot is missing";
             }
@@ -74,7 +82,8 @@ namespace JungleDegree.IdleRecycling
                 return "line tuning: " + problem;
             }
 
-            return flow.Validate() ?? machines.Validate() ?? villain.Validate() ?? crew.Validate() ?? areas.Validate() ?? hud.Validate();
+            return flow.Validate() ?? machines.Validate() ?? villain.Validate() ?? crew.Validate() ?? tantrum.Validate() ?? areas.Validate()
+                ?? hud.Validate();
         }
 
         private void Awake()
@@ -93,6 +102,7 @@ namespace JungleDegree.IdleRecycling
             hud.BuyPressed += Buy;
             hud.ParkPressed += RevealPark;
             hud.NextPressed += OpenNextTerrain;
+            hud.ProtectPressed += Protect;
             saveLeft = saveSeconds;
             lookLeft = CasualLookSeconds;
         }
@@ -160,7 +170,16 @@ namespace JungleDegree.IdleRecycling
             float dt = Time.deltaTime;
             activeSeconds += dt;
             float speed = 1f + speedPerBeltModel * machines.Shown(1);
-            flow.Run(dt, party ? 0d : session.Rates.ItemsPerSecond, speed); // the villain is gone: no more junk comes
+            if (!party)
+            {
+                session.Tick(dt);
+            }
+
+            LineTuning numbers = session.Tuning;
+            crew.Run(dt, session.Crew, numbers);
+            tantrum.Run(dt, session.Crew, crew, (float)numbers.TantrumThrowSeconds);
+            flow.Run(dt, party ? 0d : session.ItemsPerSecond, speed); // at the party the Bibopzis cheer: no more junk comes
+            ShowTantrum();
             double items = flow.StepItems;
             if (items > 0d)
             {
@@ -225,13 +244,19 @@ namespace JungleDegree.IdleRecycling
                 flow.SetLift(segment, machines.Lift(flow.MachineOf(segment)));
             }
 
-            int helpers = session.Level(LineUpgrade.Helpers);
-            if (crew.SetCount(helpers) && effects)
+            if (crew.SetCount(session.Helpers) && effects)
             {
                 sound.HelperArrived();
                 hud.ShowWord("+1 BIBOPZI");
-                Puff(crew.Spot(helpers - 1) + Vector3.up * 0.5f, 14);
+                Puff(crew.Spot(crew.Shown - 1) + Vector3.up * 0.5f, 14);
             }
+            else if (effects && session.Helpers > crew.Shown && session.Helpers > crew.Most && shownHelpers < session.Helpers)
+            {
+                sound.HelperArrived();
+                hud.ShowWord("+1 BIBOPZI");
+            }
+
+            shownHelpers = session.Helpers;
 
             float cleaned = session.Terrain.Fraction;
             areas.SetCleaned(cleaned);
@@ -242,6 +267,53 @@ namespace JungleDegree.IdleRecycling
 
             hud.Show(session, party);
             shownRevision = session.Revision;
+        }
+
+        /// <summary>The tantrum on the villain, the HUD and in sound: what changed since the last frame.</summary>
+        private void ShowTantrum()
+        {
+            LineCrew bibopzis = session.Crew;
+            TantrumPhase phase = party ? TantrumPhase.Calm : bibopzis.Phase;
+            float length = (float)(phase == TantrumPhase.Warning ? session.Tuning.TantrumWarningSeconds : session.Tuning.TantrumThrowSeconds);
+            villain.SetTantrum(phase, (float)bibopzis.PhaseLeft, length);
+            if (tantrum.Thuds != thudsHeard)
+            {
+                thudsHeard = tantrum.Thuds;
+                sound.BibopziHit();
+            }
+
+            if (bibopzis.Revision == shownCrewRevision)
+            {
+                return;
+            }
+
+            if (!party && phase != hudPhase)
+            {
+                if (phase == TantrumPhase.Warning)
+                {
+                    sound.TantrumComing();
+                }
+                else if (phase == TantrumPhase.Throwing)
+                {
+                    sound.VillainThrows();
+                }
+            }
+
+            hudPhase = phase;
+            shownCrewRevision = bibopzis.Revision;
+            hud.ShowTantrum(phase, bibopzis.Covering);
+        }
+
+        /// <summary>The HUD's "proteger": the Bibopzis take cover from the tantrum (only while it warns or throws).</summary>
+        public void Protect()
+        {
+            if (party || !session.Protect())
+            {
+                return;
+            }
+
+            sound.Tap();
+            ShowTantrum();
         }
 
         /// <summary>Buys a level of <paramref name="upgrade"/> (the HUD's buttons); a tap the money does not pay is refused.</summary>
@@ -273,6 +345,10 @@ namespace JungleDegree.IdleRecycling
 
             party = true;
             sound.Tap();
+            crew.SetParty(true);
+            tantrum.Clear();
+            shownCrewRevision = int.MinValue;
+            ShowTantrum();
             villain.Leave();
             confetti.transform.position = confettiPoint;
             confetti.Emit(confettiCount);
@@ -290,6 +366,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             party = false;
+            crew.SetParty(false);
             cardLeft = -1f;
             sound.Tap();
             sound.Work();
@@ -327,7 +404,7 @@ namespace JungleDegree.IdleRecycling
                 logLeft = 60f;
                 Debug.Log(string.Format(CultureInfo.InvariantCulture,
                     "[Autoplay] t={0:0}s terrain={1} cleaned={2:0.0}% money={3:0} items/s={4:0.0} levels={5}/{6}/{7}/{8}",
-                    activeSeconds, session.Terrain.Stage + 1, session.Terrain.Fraction * 100f, session.Money, session.Rates.ItemsPerSecond,
+                    activeSeconds, session.Terrain.Stage + 1, session.Terrain.Fraction * 100f, session.Money, session.ItemsPerSecond,
                     session.Level(LineUpgrade.Hopper), session.Level(LineUpgrade.Belt), session.Level(LineUpgrade.Crusher),
                     session.Level(LineUpgrade.Helpers)));
             }

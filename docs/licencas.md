@@ -46,7 +46,7 @@ bytes e o que a licença pede. Nada entra sem linha aqui (regra 5 do `CLAUDE.md`
   developers.google.com/admob/android/test-ads), conferido pelo teste `TheAdsSdkCarriesGooglesSampleAppIdOnly`. O ID
   real é do usuário e entra só na entrega de anúncios.
 
-## Sons do jogo (feitos aqui, IR.4)
+## Sons do jogo (feitos aqui, IR.4 e IR.4c)
 
 Não são de terceiros: saem do script do jogo [`Tools/audio/line_sounds.py`](../Tools/audio/line_sounds.py), por síntese
 sobre os blocos do kit (`studiokit/com.jungledegree.studiokit/Tools~/audio/synth.py`, K.v4e): só matemática, sem
@@ -56,6 +56,8 @@ amostras, sem áudio de terceiros, sem serviço de fora, sementes fixas. Duas ex
 
 - Efeitos: `Sold.wav` (fardo vendido), `Click.wav` (toque), `Buy.wav` (melhoria comprada), `NewModel.wav` (máquina
   troca de modelo), `NewHelper.wav` (chega um Bibopzi), `Grumble.wav` (o Montão perde o ânimo), `Refused.wav` (toque
-  que o dinheiro não paga), `Fanfare.wav` (o parque é revelado).
+  que o dinheiro não paga), `Fanfare.wav` (o parque é revelado); da IR.4c (birra do Montão, D4): `Tantrum.wav` (o
+  aviso da birra), `Throw.wav` (o arremesso), `Bonk.wav` (lixo cai num Bibopzi). Os da IR.4c conferidos do mesmo jeito
+  em 2026-12-06 (os oito anteriores e as músicas saíram com os mesmos bytes).
 - Músicas: `DumpGroove.wav` (groove de oficina no lixão, ré menor, 96 bpm) e `ParkLoop.wav` (parque, sol maior,
   108 bpm), em laço sem emenda.

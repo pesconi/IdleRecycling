@@ -1,4 +1,5 @@
 using System;
+using JungleDegree.IdleRecycling.Economy;
 using UnityEngine;
 
 namespace JungleDegree.IdleRecycling
@@ -7,7 +8,9 @@ namespace JungleDegree.IdleRecycling
     /// The villain (D1: the heap with a face, an orange cone and fists): its three moods as objects (angry, worried,
     /// defeated; body, ink and shadow each), the one of the terrain's cleaning shown (<see cref="TerrainCleanup.Mood"/>), the
     /// whole heap shrinking as the terrain is cleaned, a shudder when a bale is sold and a grumble when its mood drops.
-    /// When the park is revealed it sinks away; a new terrain brings it back full and angry.
+    /// In a tantrum (D4) it turns angry whatever its mood, trembles harder and harder through the warning and heaves junk
+    /// out with its fists during the throw; then its mood comes back. When the park is revealed it sinks away; a new terrain
+    /// brings it back full and angry.
     /// </summary>
     public sealed class MontaoView : MonoBehaviour
     {
@@ -20,6 +23,11 @@ namespace JungleDegree.IdleRecycling
         [SerializeField, Min(0.05f)] private float shudderSeconds = 0.35f;
         [SerializeField, Range(0f, 0.3f)] private float shudder = 0.06f;
         [SerializeField, Min(0.1f)] private float exitSeconds = 0.9f;
+        [Tooltip("Tremble at the end of a tantrum's warning (it grows from nothing).")]
+        [SerializeField, Range(0f, 0.3f)] private float rage = 0.09f;
+        [Tooltip("Heaves a second while it throws, and how much each one squashes it.")]
+        [SerializeField, Min(0.5f)] private float heavesPerSecond = 2.6f;
+        [SerializeField, Range(0f, 0.4f)] private float heave = 0.16f;
 
         private Vector3 fullScale;
         private float size = 1f;
@@ -27,6 +35,9 @@ namespace JungleDegree.IdleRecycling
         private float exitLeft = -1f;
         private int mood = -1;
         private bool prepared;
+        private TantrumPhase tantrum;
+        private float tantrumLeft;
+        private float tantrumLength = 1f;
 
         public int Mood => mood;
 
@@ -63,7 +74,7 @@ namespace JungleDegree.IdleRecycling
             {
                 for (int i = 0; i < moods.Length; i++)
                 {
-                    moods[i].SetActive(i == next);
+                    moods[i].SetActive(i == (tantrum != TantrumPhase.Calm ? 0 : next));
                 }
 
                 mood = next;
@@ -80,6 +91,32 @@ namespace JungleDegree.IdleRecycling
             }
 
             return dropped;
+        }
+
+        /// <summary>
+        /// Shows the tantrum: <paramref name="phase"/>, with <paramref name="secondsLeft"/> of its <paramref name="length"/>
+        /// seconds left (the tremble grows through the warning).
+        /// </summary>
+        public void SetTantrum(TantrumPhase phase, float secondsLeft, float length)
+        {
+            Prepare();
+            bool raging = phase != TantrumPhase.Calm;
+            if (raging != (tantrum != TantrumPhase.Calm) && mood >= 0 && exitLeft < 0f)
+            {
+                for (int i = 0; i < moods.Length; i++)
+                {
+                    moods[i].SetActive(raging ? i == 0 : i == mood); // angry while it rages, its own mood after
+                }
+
+                if (!raging)
+                {
+                    Apply(0f);
+                }
+            }
+
+            tantrum = phase;
+            tantrumLeft = secondsLeft;
+            tantrumLength = Mathf.Max(0.1f, length);
         }
 
         /// <summary>A bale was sold: a short shudder (ignored while one runs).</summary>
@@ -104,6 +141,7 @@ namespace JungleDegree.IdleRecycling
             Prepare();
             exitLeft = -1f;
             mood = -1;
+            tantrum = TantrumPhase.Calm;
             gameObject.SetActive(true);
             SetCleaned(0f);
         }
@@ -120,6 +158,20 @@ namespace JungleDegree.IdleRecycling
                     gameObject.SetActive(false);
                 }
 
+                return;
+            }
+
+            if (tantrum == TantrumPhase.Warning)
+            {
+                float grow = 1f - Mathf.Clamp01(tantrumLeft / tantrumLength);
+                Apply(Mathf.Sin(Time.time * 47f) * rage * grow * grow);
+                return;
+            }
+
+            if (tantrum == TantrumPhase.Throwing)
+            {
+                float beat = Mathf.Abs(Mathf.Sin(Time.time * Mathf.PI * heavesPerSecond));
+                Apply(-heave * beat * beat);
                 return;
             }
 

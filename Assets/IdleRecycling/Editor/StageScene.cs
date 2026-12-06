@@ -177,8 +177,11 @@ namespace JungleDegree.IdleRecycling.Editor
             return ProjectSetup.ScenePath;
         }
 
-        /// <summary>The order to the studio cast: the base hat's sticker on the crowd sheet, written into the game's folder.</summary>
-        public static CastOrder Order => new CastOrder { Hats = new[] { Hat }, StickerFolder = CastFolder };
+        /// <summary>
+        /// The order to the studio cast: the base hat's sticker and its moves sheet (K.26: one hat only, ~3,9 MB on Android),
+        /// written into the game's folder.
+        /// </summary>
+        public static CastOrder Order => new CastOrder { Hats = new[] { Hat }, StickerFolder = CastFolder, Moves = true };
 
         private static Cast BuildCast()
         {
@@ -198,6 +201,9 @@ namespace JungleDegree.IdleRecycling.Editor
 
             cast.Sticker.SetColor("_AccentColor", PaintParts);
             EditorUtility.SetDirty(cast.Sticker);
+            Material moves = cast.Shapes[0].Moves ?? throw new InvalidOperationException("studio cast: no moves sheet");
+            moves.SetColor("_AccentColor", PaintParts);
+            EditorUtility.SetDirty(moves);
             return cast;
         }
 

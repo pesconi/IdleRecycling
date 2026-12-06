@@ -10,7 +10,8 @@ namespace JungleDegree.IdleRecycling
     /// <summary>
     /// The HUD of the line, built by the Editor from the kit's pieces (StageHud): the money, the "terreno limpo" bar, the
     /// four upgrades (name, level and price; the main action's green when the money pays, the kit's "unavailable" when not),
-    /// the numbers that jump off the bale pile, the "ver o parque" button at 100%, the park's card and a short toast.
+    /// the numbers that jump off the bale pile, the "ver o parque" button at 100%, the park's card, a short toast and, in the
+    /// villain's tantrum (D4), its banner and the "proteger" button that sends the Bibopzis to cover.
     /// Texts are written from fixed buffers and only when they change (<see cref="HudText"/>). Player texts are in
     /// Portuguese until the launch language is decided (D3).
     /// </summary>
@@ -50,6 +51,9 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private GameObject toast;
         [SerializeField] private TMP_Text toastLine;
         [SerializeField, Min(0.5f)] private float toastSeconds = 2.2f;
+        [SerializeField] private GameObject tantrumBanner;
+        [SerializeField] private TMP_Text tantrumLine;
+        [SerializeField] private Button protectButton;
 
         private readonly HudText moneyText = new HudText();
         private readonly HudText barText = new HudText();
@@ -62,17 +66,21 @@ namespace JungleDegree.IdleRecycling
         private FloatingLabelPool gainPool;
         private float toastLeft;
         private float barShown = -1f;
+        private TantrumPhase tantrumShown = (TantrumPhase)(-1);
+        private bool coverShown;
 
         public event Action<LineUpgrade> BuyPressed;
         public event Action ParkPressed;
         public event Action NextPressed;
+        public event Action ProtectPressed;
 
         public bool CardShown => card != null && card.activeSelf;
 
         public string Validate()
         {
             if (money == null || barFill == null || barLine == null || parkButton == null || card == null || cardTitle == null
-                || cardLine == null || nextButton == null || toast == null || toastLine == null || textOnColor == null || textOnCard == null)
+                || cardLine == null || nextButton == null || toast == null || toastLine == null || textOnColor == null || textOnCard == null
+                || tantrumBanner == null || tantrumLine == null || protectButton == null)
             {
                 return "a HUD piece is missing";
             }
@@ -111,10 +119,33 @@ namespace JungleDegree.IdleRecycling
 
             parkButton.onClick.AddListener(() => ParkPressed?.Invoke());
             nextButton.onClick.AddListener(() => NextPressed?.Invoke());
+            protectButton.onClick.AddListener(() => ProtectPressed?.Invoke());
             gainPool = new FloatingLabelPool(gains, 1.1f, 1f);
             parkButton.gameObject.SetActive(false);
             card.SetActive(false);
             toast.SetActive(false);
+            ShowTantrum(TantrumPhase.Calm, false);
+        }
+
+        /// <summary>
+        /// The tantrum's banner while the villain rages, and the "proteger" button until the Bibopzis are in cover (the game
+        /// calls it when the tantrum changed).
+        /// </summary>
+        public void ShowTantrum(TantrumPhase phase, bool covering)
+        {
+            if (phase == tantrumShown && covering == coverShown)
+            {
+                return;
+            }
+
+            tantrumShown = phase;
+            coverShown = covering;
+            tantrumBanner.SetActive(phase != TantrumPhase.Calm);
+            protectButton.gameObject.SetActive(phase != TantrumPhase.Calm && !covering);
+            if (phase != TantrumPhase.Calm)
+            {
+                tantrumLine.text = covering ? "BIBOPZIS PROTEGIDOS!" : phase == TantrumPhase.Warning ? "O MONTÃO VAI TER UMA BIRRA!" : "BIRRA!";
+            }
         }
 
         /// <summary>Writes everything that depends on the line's state (the game calls it when the state changed).</summary>
@@ -140,7 +171,7 @@ namespace JungleDegree.IdleRecycling
                 HudText text = upgradeTexts[i].Clear().Append(UpgradeNames[i]).Append(' ');
                 if (upgrade == LineUpgrade.Helpers)
                 {
-                    text.Append(session.Level(upgrade)).Append('/').Append(session.Tuning.MaxHelpers);
+                    text.Append(session.Helpers); // all of them, the ones on the lot and the ones beyond (D4)
                 }
                 else
                 {

@@ -7,7 +7,7 @@ namespace JungleDegree.IdleRecycling
     /// The line's sounds through the kit's <see cref="GameAudio"/> (voices, mute switch, pauses): the workshop groove while
     /// the line works (the run music), the lighter park loop on the park's card (the menu music), the kit's roles for a sale,
     /// a tap and the park's fanfare, and the game's extra sounds (purchase, new model, new Bibopzi, the villain's grumble,
-    /// a refused tap). The phase the kit's audio follows is this component's: playing, won (the fanfare), then the park.
+    /// a refused tap, and the villain's tantrum of D4: its warning, its throw and the bonk of junk on a Bibopzi). The phase the kit's audio follows is this component's: playing, won (the fanfare), then the park.
     /// </summary>
     [RequireComponent(typeof(GameAudio))]
     public sealed class LineAudio : RunPhaseSource
@@ -17,7 +17,10 @@ namespace JungleDegree.IdleRecycling
         public const string NewHelper = "NewHelper";
         public const string Grumble = "Grumble";
         public const string Refused = "Refused";
-        public static readonly string[] Extras = { Buy, NewModel, NewHelper, Grumble, Refused };
+        public const string Tantrum = "Tantrum";
+        public const string Throw = "Throw";
+        public const string Bonk = "Bonk";
+        public static readonly string[] Extras = { Buy, NewModel, NewHelper, Grumble, Refused, Tantrum, Throw, Bonk };
 
         [SerializeField] private ThemeAudio theme = new ThemeAudio();
 
@@ -27,6 +30,9 @@ namespace JungleDegree.IdleRecycling
         private int newHelper = -1;
         private int grumble = -1;
         private int refused = -1;
+        private int tantrum = -1;
+        private int toss = -1;
+        private int bonk = -1;
 
         public override RunPhase CurrentPhase => phase;
 
@@ -46,6 +52,9 @@ namespace JungleDegree.IdleRecycling
             newHelper = theme.FindExtraSound(NewHelper);
             grumble = theme.FindExtraSound(Grumble);
             refused = theme.FindExtraSound(Refused);
+            tantrum = theme.FindExtraSound(Tantrum);
+            toss = theme.FindExtraSound(Throw);
+            bonk = theme.FindExtraSound(Bonk);
         }
 
         public void Sold() => GameAudio.Play(GameSound.Coin);
@@ -54,6 +63,9 @@ namespace JungleDegree.IdleRecycling
         public void HelperArrived() => GameAudio.PlayExtra(newHelper);
         public void VillainGrumbles() => GameAudio.PlayExtra(grumble);
         public void Refuse() => GameAudio.PlayExtra(refused);
+        public void TantrumComing() => GameAudio.PlayExtra(tantrum);
+        public void VillainThrows() => GameAudio.PlayExtra(toss);
+        public void BibopziHit() => GameAudio.PlayExtra(bonk);
         public void Tap() => GameAudio.Play(GameSound.ButtonClick);
 
         /// <summary>The park is revealed: the fanfare, then the park's loop.</summary>
