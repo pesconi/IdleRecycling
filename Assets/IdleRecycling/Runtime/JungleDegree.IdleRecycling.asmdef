@@ -1,7 +1,9 @@
 {
     "name": "JungleDegree.IdleRecycling",
     "rootNamespace": "JungleDegree.IdleRecycling",
-    "references": [],
+    "references": [
+        "JungleDegree.StudioKit.Crowd"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

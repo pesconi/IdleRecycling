@@ -4,7 +4,11 @@
     "references": [
         "JungleDegree.IdleRecycling",
         "JungleDegree.IdleRecycling.Economy",
+        "JungleDegree.IdleRecycling.Editor",
         "JungleDegree.StudioKit.Incremental",
+        "JungleDegree.StudioKit.UI",
+        "JungleDegree.StudioCast",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -10,11 +9,13 @@ using UnityEngine.Rendering.Universal;
 namespace JungleDegree.IdleRecycling.Editor
 {
     /// <summary>
-    /// Project settings and the empty entry scene, the same platform setup as the studio's other games on the kit:
-    /// URP with one renderer, Android, portrait, Input System only, the provisional development identity.
-    /// Batchmode (Editor closed), from the repository root:
+    /// Project settings, what the phone build needs (<see cref="AndroidSetup"/>) and the stage scene (<see cref="StageScene"/>):
+    /// URP with one renderer, Android, portrait, Input System only, the provisional development identity. Batchmode (Editor
+    /// closed), from the repository root:
     ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.ProjectSetup.ConfigureAndQuit
-    /// Exit code 0 on PASS, 1 on FAIL. Running it again changes nothing.
+    ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.ProjectSetup.BuildAndroidDevAndQuit
+    ///     [-idleRecyclingApk C:\temp\idlerecycling\IdleRecyclingDev.apk]
+    /// Exit code 0 on PASS, 1 on FAIL. Running the configuration again rewrites the same assets.
     /// </summary>
     public static class ProjectSetup
     {
@@ -27,32 +28,36 @@ namespace JungleDegree.IdleRecycling.Editor
         private const int MinAndroidSdk = 26;
         private const int InputSystemOnly = 1;
 
+        /// <summary>Multisampling of the stage: the ink lines stay clean on the phone (decision T10, the gate pays for it).</summary>
+        public const int Msaa = 4;
+
         [MenuItem("Tools/IdleRecycling/Configure Project")]
         public static void Configure()
         {
             ConfigurePipeline();
             ConfigurePlayer();
-            EnsureEntryScene();
+            AndroidSetup.Configure();
+            StageScene.Build();
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
         }
 
         public static void ConfigureAndQuit()
         {
-            try
-            {
-                Configure();
-                Debug.Log(LogPrefix + "PASS configure");
-                EditorApplication.Exit(0);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                Debug.LogError(LogPrefix + "FAIL configure");
-                EditorApplication.Exit(1);
-            }
+            RunAndQuit("configure", Configure);
         }
 
-        // URP like the kit's other consumers: one renderer, used by every quality level.
+        public static void BuildAndroidDevAndQuit()
+        {
+            RunAndQuit("android build", () =>
+            {
+                Configure();
+                AndroidSetup.BuildDevelopmentApk(Environment.GetCommandLineArgs());
+            });
+        }
+
+        // URP like the kit's other consumers: one renderer, used by every quality level; no shadow maps (the lot's
+        // shadows are drawn as meshes), no HDR, multisampled.
         private static void ConfigurePipeline()
         {
             EnsureFolder(SettingsFolder);
@@ -65,6 +70,10 @@ namespace JungleDegree.IdleRecycling.Editor
                 AssetDatabase.CreateAsset(pipeline, PipelinePath);
             }
 
+            pipeline.msaaSampleCount = Msaa;
+            pipeline.supportsHDR = false;
+            pipeline.shadowDistance = 0f;
+            EditorUtility.SetDirty(pipeline);
             GraphicsSettings.defaultRenderPipeline = pipeline;
             int currentQuality = QualitySettings.GetQualityLevel();
             for (int i = 0; i < QualitySettings.names.Length; i++)
@@ -87,19 +96,6 @@ namespace JungleDegree.IdleRecycling.Editor
             SetPlayerSetting("activeInputHandler", InputSystemOnly);
         }
 
-        // The entry scene: the default camera and light only. The stage scene (IR.3) builds on it.
-        private static void EnsureEntryScene()
-        {
-            if (!File.Exists(ScenePath))
-            {
-                EnsureFolder(Path.GetDirectoryName(ScenePath).Replace('\\', '/'));
-                var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-                EditorSceneManager.SaveScene(scene, ScenePath);
-            }
-
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-        }
-
         private static void SetPlayerSetting(string property, int value)
         {
             UnityEngine.Object[] playerSettings = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
@@ -110,7 +106,7 @@ namespace JungleDegree.IdleRecycling.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void EnsureFolder(string path)
+        public static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path))
             {
@@ -120,6 +116,22 @@ namespace JungleDegree.IdleRecycling.Editor
             string parent = Path.GetDirectoryName(path).Replace('\\', '/');
             EnsureFolder(parent);
             AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+        }
+
+        private static void RunAndQuit(string what, Action action)
+        {
+            try
+            {
+                action();
+                Debug.Log(LogPrefix + "PASS " + what);
+                EditorApplication.Exit(0);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                Debug.LogError(LogPrefix + "FAIL " + what);
+                EditorApplication.Exit(1);
+            }
         }
     }
 }

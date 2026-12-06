@@ -1,0 +1,47 @@
+# Licenças de terceiros
+
+Registro do que entra no jogo e não foi feito aqui. Cada item diz de onde veio, em que versão fixa, como conferir os
+bytes e o que a licença pede. Nada entra sem linha aqui (regra 5 do `CLAUDE.md`).
+
+## Baloo 2 ExtraBold (fonte da interface, D1, IR.3)
+
+- **Origem:** repositório oficial do Google Fonts, `github.com/google/fonts`, pasta `ofl/baloo2`, commit fixo
+  `c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1`. Copyright 2019 The Baloo 2 Project Authors (github.com/EkType/Baloo2).
+- **Licença:** SIL Open Font License 1.1, texto em
+  [`Assets/IdleRecycling/Fonts/Baloo2-OFL.txt`](../Assets/IdleRecycling/Fonts/Baloo2-OFL.txt) (junto da fonte, como a
+  OFL pede). A fonte não tem Reserved Font Name: a versão derivada pode manter o nome.
+- **O que fizemos com ela:** a fonte oficial é variável (`Baloo2[wght].ttf`, peso 400–800). O script
+  [`Tools/fonts/baloo2_extrabold.py`](../Tools/fonts/baloo2_extrabold.py) confere o SHA-256 dos arquivos baixados,
+  fixa o eixo de peso em 800 com o instanciador do fontTools 4.59 e grava a fonte estática com datas fixas. Duas
+  execuções dão os mesmos bytes (conferido em 2026-12-06:
+  `py -3 -I Tools/fonts/baloo2_extrabold.py C:\temp\idlerecycling\font-src Assets/IdleRecycling/Fonts`, duas vezes).
+- **Conferência (SHA-256):**
+  - `Baloo2[wght].ttf` baixado: `d47a6852548059b1db49a1319d06d499d546c3fa2237cf9eee9c43c8abb025c2`
+  - `OFL.txt` baixado e `Baloo2-OFL.txt`: `ad09b05dc8bc678c9daf7c4c5f7ef1f55e5726127f4330b2e98e40b9dffcb860`
+  - `Baloo2-ExtraBold.ttf` gerado: `dc26f2d042fb950d826bb786242fbcb72d59ba8686a0ce88e5c11d866f6e3402`
+  - A configuração (`StageFonts.Problems`) e o teste EditMode `FontAndLicenceAreTheRegisteredFiles` conferem os dois
+    hashes do projeto.
+- **No jogo:** o `SdfFontFactory` do kit gera um atlas estático (`Baloo2-ExtraBold SDF.asset`) com ASCII e os acentos
+  do português. Nada é rasterizado em tempo de execução.
+
+## TextMesh Pro Essential Resources (IR.3)
+
+- **Origem:** pacote `com.unity.ugui` 2.6.0 da Unity (`Package Resources/TMP Essential Resources.unitypackage`),
+  escrito em `Assets/TextMesh Pro/` pela configuração (`AndroidSetup.EnsureTmpEssentials`, só quando falta) e
+  versionado.
+- **Licença:** Unity Companion License, a mesma do pacote: uso livre em projetos feitos com o Unity.
+- **Fonte incluída:** `LiberationSans.ttf` (reserva padrão do TMP), sob a SIL OFL 1.1, texto em
+  `Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt`. O jogo escreve com a Baloo 2.
+
+## Google Mobile Ads SDK e External Dependency Manager (IR.3)
+
+- **Origem:** `com.google.ads.mobile` 11.6.0 e `com.unity.external-dependency-manager` 2.1.0, versões fixas no
+  `Packages/packages-lock.json`, trazidos pelo kit. As bibliotecas Android (play-services-ads 25.5.0, UMP 4.0.0 e as
+  androidx que o SDK pede) são resolvidas pelo Gradle no build e escritas por nome no
+  `Assets/Plugins/Android/mainTemplate.gradle`; nenhuma biblioteca é versionada.
+- **Licença:** plugin Unity do SDK sob Apache 2.0 (`LICENSE.md` do pacote); EDM sob a Unity Companion License (o
+  `LICENSE.md` dele); o SDK Android segue os termos do Google Mobile Ads, que o usuário
+  aceita no AdMob na entrega de anúncios. Nada foi aceito nem enviado ao AdMob.
+- **App ID:** só o ID **público de exemplo** do Google para Android (`ca-app-pub-3940256099942544~3347511713`,
+  developers.google.com/admob/android/test-ads), conferido pelo teste `TheAdsSdkCarriesGooglesSampleAppIdOnly`. O ID
+  real é do usuário e entra só na entrega de anúncios.

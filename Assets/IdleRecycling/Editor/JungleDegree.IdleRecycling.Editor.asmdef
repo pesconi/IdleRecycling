@@ -3,6 +3,15 @@
     "rootNamespace": "JungleDegree.IdleRecycling.Editor",
     "references": [
         "JungleDegree.IdleRecycling",
+        "JungleDegree.IdleRecycling.Economy",
+        "JungleDegree.StudioKit.Editor",
+        "JungleDegree.StudioKit.Incremental",
+        "JungleDegree.StudioKit.Toon",
+        "JungleDegree.StudioKit.UI",
+        "JungleDegree.StudioCast",
+        "JungleDegree.StudioCast.Editor",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime"
     ],

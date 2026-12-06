@@ -1,0 +1,151 @@
+using System.Collections.Generic;
+using JungleDegree.StudioKit.Toon;
+using JungleDegree.StudioKit.UI;
+using UnityEditor;
+using UnityEngine;
+
+namespace JungleDegree.IdleRecycling.Editor
+{
+    /// <summary>
+    /// Light, sky and materials of the first lot (art sheet D1, section 4: "antes", the dump): a low warm sun from the top
+    /// left with long violet shadows, a dusty warm sky, the kit's vinyl shading in two tones with a hard edge, the three
+    /// materials of the standard (matte, metal, plastic) and the ink outline. Everything is data in assets the scene points
+    /// at; rebuilding rewrites them in place.
+    /// </summary>
+    public static class StageLook
+    {
+        public const string Folder = "Assets/IdleRecycling/Art/Lot1";
+        public const string LookPath = Folder + "/Lot1 Light.asset";
+        public const string PalettePath = Folder + "/Lot1 Palette.asset";
+        public const string SkyPath = Folder + "/Lot1 Sky.mat";
+        public const string ShadowPath = Folder + "/Lot1 Shadow.mat";
+        public const string ShadowMeshPath = Folder + "/Lot1 Shadows.asset";
+        public const string ApronMeshPath = Folder + "/Lot1 Apron.asset";
+
+        /// <summary>The ink of every outline: dark violet, never pure black (sheet: #2A2233).</summary>
+        public static readonly Color Ink = UiRoleColors.Hex(0x2a2233);
+
+        /// <summary>Where the sun's light travels (down, to the right of the screen and away from the camera), as in the sheet.</summary>
+        public static readonly Vector3 SunTravel = new Vector3(-0.55f, -0.75f, -0.35f);
+
+        /// <summary>The lot's dirt (the ground model's "paper.dirt", the palette's ground).</summary>
+        public static readonly Color Dirt = UiRoleColors.Hex(0x9b8263);
+
+        /// <summary>The lot's earth in the long shadows: the dirt (#9B8263) under a violet shade.</summary>
+        public static readonly Color GroundShadow = UiRoleColors.Hex(0x6b5660);
+
+        /// <summary>Height of the shadow sheet: over the ground's bumps (its top rises to 0.053), under anything lying on it.</summary>
+        public const float ShadowHeight = 0.055f;
+
+        public sealed class Set
+        {
+            public ToonVinylLook Look;
+            public ToonPalette Palette;
+            public Material Sky;
+            public Material Shadow;
+            public Dictionary<StageModels.Finish, Material> Bodies;
+            public Dictionary<float, Material> Outlines;
+        }
+
+        public static Set Ensure()
+        {
+            ProjectSetup.EnsureFolder(Folder);
+            var set = new Set
+            {
+                Look = EnsureLook(),
+                Palette = EnsurePalette(),
+                Sky = StageAssets.SaveMaterial(SkyPath, ToonShaderIds.SkyGradientShader, _ => { }),
+                Shadow = StageAssets.SaveMaterial(ShadowPath, "Universal Render Pipeline/Unlit", material =>
+                {
+                    material.SetColor("_BaseColor", GroundShadow);
+                    material.enableInstancing = false;
+                }),
+                Bodies = new Dictionary<StageModels.Finish, Material>(),
+                Outlines = new Dictionary<float, Material>(),
+            };
+
+            // The three materials of the standard: the highlight is what tells them apart.
+            set.Bodies[StageModels.Finish.Matte] = Body("Matte", 0f, 0.3f, 0.6f);
+            set.Bodies[StageModels.Finish.Metal] = Body("Metal", 0.55f, 0.18f, 1f);
+            set.Bodies[StageModels.Finish.Plastic] = Body("Plastic", 0.4f, 0.32f, 1f);
+            foreach (StageModels.Model model in StageModels.All)
+            {
+                if (model.Outline > 0f && !set.Outlines.ContainsKey(model.Outline))
+                {
+                    float width = model.Outline;
+                    set.Outlines[width] = StageAssets.SaveMaterial($"{Folder}/Lot1 Ink {Mathf.RoundToInt(width * 1000f)}mm.mat",
+                        ToonShaderIds.ToonOutlineShader, material =>
+                        {
+                            material.SetColor(ToonShaderIds.OutlineColor, Ink);
+                            material.SetFloat(ToonShaderIds.OutlineWidth, width);
+                        });
+                }
+            }
+
+            AssetDatabase.SaveAssets();
+            return set;
+        }
+
+        private static Material Body(string name, float gloss, float size, float rim)
+        {
+            return StageAssets.SaveMaterial($"{Folder}/Lot1 {name}.mat", ToonShaderIds.ToonVinylShader, material =>
+            {
+                material.SetFloat("_VinylGloss", gloss);
+                material.SetFloat("_VinylSpecSize", size);
+                material.SetFloat("_VinylRim", rim);
+                material.enableInstancing = false;
+            });
+        }
+
+        // The sheet's light of the dump: a low warm sun, violet shade with a hard edge, a dusty sky above, the earth below.
+        private static ToonVinylLook EnsureLook()
+        {
+            var look = StageAssets.Ensure<ToonVinylLook>(LookPath);
+            var serialized = new SerializedObject(look);
+            serialized.FindProperty("softness").floatValue = 0.02f;
+            serialized.FindProperty("lambert").floatValue = 0.2f;
+            serialized.FindProperty("shadowTint").colorValue = new Color(0.6f, 0.5f, 0.72f);
+            serialized.FindProperty("keyColor").colorValue = new Color(1f, 0.94f, 0.85f);
+            serialized.FindProperty("keyIntensity").floatValue = 0.9f;
+            serialized.FindProperty("directIntensity").floatValue = 0.8f;
+            serialized.FindProperty("skyAmbient").colorValue = new Color(0.9f, 0.86f, 0.8f);
+            serialized.FindProperty("groundAmbient").colorValue = new Color(0.66f, 0.56f, 0.66f);
+            serialized.FindProperty("ambientIntensity").floatValue = 0.42f;
+            serialized.FindProperty("rimColor").colorValue = new Color(1f, 0.92f, 0.8f);
+            serialized.FindProperty("rimStrength").floatValue = 0.25f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(look);
+            string problem = look.Validate();
+            if (problem != null)
+            {
+                throw new System.InvalidOperationException("lot 1 light: " + problem);
+            }
+
+            return look;
+        }
+
+        // Sky and haze of the sheet (dust #E9CFA3 to #C9C4B6); the rest of the kit's palette slots carry the lot's colours
+        // (earth, wood, metal) so nothing reads as an unset white.
+        private static ToonPalette EnsurePalette()
+        {
+            var palette = StageAssets.Ensure<ToonPalette>(PalettePath);
+            Color dust = UiRoleColors.Hex(0xe9cfa3);
+            Color[] colors =
+            {
+                UiRoleColors.Hex(0xc9c4b6), dust, dust, Dirt, Dirt,
+                UiRoleColors.Hex(0x6e5a45), UiRoleColors.Hex(0xff8a2b), UiRoleColors.Hex(0x6f5a47), UiRoleColors.Hex(0x8f6b48),
+                UiRoleColors.Hex(0x6f5a47), UiRoleColors.Hex(0x6f7368), UiRoleColors.Hex(0x3dbe6b), Ink,
+                UiRoleColors.Hex(0xa9825a), UiRoleColors.Hex(0x7a5a3c), UiRoleColors.Hex(0x6e7c88), UiRoleColors.Hex(0x5a6870),
+            };
+            palette.EditorAssign(colors, 24f, 70f);
+            EditorUtility.SetDirty(palette);
+            string problem = palette.Validate();
+            if (problem != null)
+            {
+                throw new System.InvalidOperationException("lot 1 palette: " + problem);
+            }
+
+            return palette;
+        }
+    }
+}

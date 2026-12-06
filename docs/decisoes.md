@@ -11,7 +11,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
-| D1 | Ficha de arte do jogo (vilão/alvo com rosto, paleta e luz do primeiro terreno, fonte, tom do som, público), com imagens | **decidida em 2026-12-06: A (vilão Montão)** | — (a IR.3 segue esperando só a K.v4f do kit) |
+| D1 | Ficha de arte do jogo (vilão/alvo com rosto, paleta e luz do primeiro terreno, fonte, tom do som, público), com imagens | **decidida em 2026-12-06: A (vilão Montão)** | — (a IR.3 foi feita sobre ela em 2026-12-06) |
 | D2 | Nome na loja (sugestões do usuário: "Scrap Bots", "Trash to Park"; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação |
 | D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
 
@@ -220,3 +220,37 @@ aprovados como dados do jogo, com o validador de hash do kit e orçamento de tri
 prévia é conferida pelo SHA-256 da Baloo 2 ExtraBold que o estúdio já registrou (OFL 1.1); nada é copiado de outro
 jogo. Alternativa descartada: montar as prévias no Unity (exigiria a K.v4f e a cena de palco antes da decisão de arte
 que as destrava).
+
+### 2026-12-06 — T9 — Bibopzi sem os chapéus da ficha até o kit tê-los — técnica — decidida pelo maestro
+
+A ficha D1 pede os Bibopzis com chapéus de trabalho (capacete de obra por padrão, mais três) e a pintura "Obra"
+(laranja #FF8A2B, peças azul-marinho #2E4A7A). O elenco do estúdio (`com.jungledegree.studiocast` 0.2.0, K.v4f) só tem
+os chapéus `base`, `chef`, `heli` e `fire`, e a regra 6 proíbe fazer o personagem fora do kit. A cena de palco usa o
+Bibopzi `base` com a pintura "Obra" (corpo tingido, peças pelo `_AccentColor`), em pose de festa ao lado do triturador.
+Os quatro chapéus da ficha viram um pedido `K.x` ao `studiokit` (capacete de obra primeiro); quando o kit os tiver, basta
+trocar `StageScene.Hat`. Alternativa descartada: modelar o capacete no jogo (quebra a regra 6 e o isolamento do
+personagem).
+
+### 2026-12-06 — T10 — Técnica da cena de palco — técnica — decidida pelo maestro
+
+- **Modelos como dados:** `Tools/blender/stage_models.py` reusa os construtores aprovados na ficha
+  (`ficha_models.py`) e grava os modelos do jogo em `Tools/blender/out/*.json` (formato simples do kit); o `run.sh` do
+  kit confere que duas rodadas dão os mesmos bytes (`../studiokit/com.jungledegree.studiokit/Tools~/blender/run.sh
+  Tools/blender/stage_models.py Tools/blender/out "[stage]"` → PASS). As máquinas são as do **nível 1** (madeira com
+  cintas, `tier 0` dos scripts), como pede a IR.3; a imagem "terreno antes" da ficha usou o nível 10. No Unity,
+  `StageModels` confere o hash dos scripts (`SimpleMeshData.Problems`) e o orçamento de triângulos de cada modelo e do
+  palco (corpos ≤ 60 mil; hoje 45 108).
+- **Traço:** `StudioKit/ToonVinyl` em três materiais (fosco, metal, plástico: só o brilho muda), contorno de tinta
+  #2A2233 por casca invertida (malha soldada com normais médias, feita no Editor), sem mapa de sombra: as sombras
+  longas e violeta do sol baixo são uma malha só, projetada no Editor ao longo da luz (`PlanarShadow`, um draw, nada
+  por quadro). Peças deitadas no chão (poças, tábuas) não fazem sombra. Em volta do lote, um "avental" da mesma terra
+  esconde a borda do bloco em qualquer formato de tela.
+- **Câmera:** campo de visão horizontal fixo (22°), para a linha ter o mesmo tamanho em todo celular; num celular mais
+  alto que 16:9, 75% da vista a mais vai para baixo do HUD e só 25% para o céu (`PortraitFraming`).
+- **HUD:** peças do kit (`UiBuilder`, `ClayUi`) num canvas de câmera 1080 de largura, na coluna de 60 de margem e 24 de
+  espaço: dinheiro, barra "TERRENO LIMPO" e as quatro melhorias de dois em dois; a que o dinheiro paga fica no verde da
+  ação principal, as outras no "indisponível" do kit. Preços tirados de `LineTuning` (nenhum número da economia no HUD).
+- **Aparelho:** 30 qps alvo (`GameBoot`), MSAA 4×, sem HDR; o build de desenvolvimento liga as estatísticas de quadro e
+  o medidor do kit (`DevFrameTimingProbe`). O gate 3× decide.
+- **Pacote do TMP:** o import de `.unitypackage` do Editor é adiado em batchmode; a configuração escreve os arquivos dos
+  recursos essenciais do TMP direto do pacote do uGUI (`UnityPackageFiles`, só dentro de `Assets/TextMesh Pro`).

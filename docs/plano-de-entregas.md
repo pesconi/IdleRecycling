@@ -9,24 +9,28 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **Próxima entrega: IR.3 — cena de palco.** **Bloqueada** até o usuário responder a ficha D1 (pronta em
-  [`decisoes.md`](decisoes.md#pendentes), imagens na página privada) **e** a K.v4f existir no kit. Prompt no fim deste
-  arquivo.
-- **Dependência do kit:** a cena de palco (IR.3) **espera a K.v4f** (o personagem do estúdio — os Bibopzis — como
-  pacote de conteúdo no kit; ainda não feita, é a próxima do plano do kit). O jogo **não copia** os Bibopzis do jogo de
-  corrida; se a ficha de arte ficar pronta antes, a IR.3 espera ou pede ao usuário para adiantar a K.v4f.
+- **Próxima entrega: IR.4 — fatia jogável (terreno 1).** Começa quando a IR.3 estiver aceita (capturas aprovadas e
+  gate 3× PASS no aparelho). Prompt no fim deste arquivo.
+- **Aceite pendente da IR.3 (usuário):** (1) olhar e aprovar as capturas na página privada
+  https://claude.ai/artifact/8qGusd6prF6hgJjAoTc2HR; (2) no Xiaomi de referência ligar **Opções do desenvolvedor →
+  "Instalar via USB"** (o MIUI recusou a instalação pelo cabo: `INSTALL_FAILED_USER_RESTRICTED`) e deixar o aparelho
+  conectado e desbloqueado; depois uma sessão roda o gate 3× (comandos na seção da IR.3).
+- **Pedido ao kit (K.x, novo):** os quatro chapéus da ficha D1 no `com.jungledegree.studiocast` (capacete de obra
+  primeiro); até lá o Bibopzi usa o chapéu `base` com a pintura "Obra" (T9).
 - **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
   kit (T3; a lista do jogo é `Assets/Editor/StudioKitIsolationTerms.txt`).
-- **Decisões pendentes do usuário:** **D1 ficha de arte — ficha pronta, esperando a
-  resposta** (recomendação: A, vilão Montão; bloqueia a IR.3), D2 nome na loja e application ID, D3 mercado e idioma
-  ([`decisoes.md`](decisoes.md#pendentes)).
-- **O que vai exigir o usuário:** responder a D1 pelas imagens da página privada (agora); aparelho de gate conectado e
-  desbloqueado e capturas para olhar (IR.3 em diante); ouvir os sons na página de escuta (IR.4); D2 e D3 antes da loja.
-- **Aceites pendentes:** nenhum.
+- **Decisões pendentes do usuário:** D2 nome na loja e application ID, D3 mercado e idioma
+  ([`decisoes.md`](decisoes.md#pendentes)). A D1 foi decidida (A, vilão Montão).
+- **O que vai exigir o usuário:** aprovar as capturas da IR.3 e liberar a instalação pelo cabo no Xiaomi (agora);
+  aparelho de gate conectado e desbloqueado em toda entrega; ouvir os sons na página de escuta (IR.4); D2 e D3 antes da
+  loja.
+- **Aceites pendentes:** IR.3 — capturas para aprovar e gate 3× no aparelho (acima).
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit (compila; EditMode e isolamento PASS), regras, plano e curva de
   economia dos terrenos 1–3 com simulador (`check` PASS) (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código
-  do estúdio, revistas por um revisor independente, e a ficha D1 ao usuário (2026-12-06).
-- **Ordem:** ~~IR.1~~ → ~~IR.2~~ ficha de arte (D1 esperando o usuário) → (K.v4f no kit) → IR.3 cena de palco → IR.4 fatia jogável (terreno 1 do
+  do estúdio, revistas por um revisor independente, e a ficha D1 ao usuário (2026-12-06). ~~IR.3~~ cena de palco: a tela
+  inteira parada no padrão de arte, nos 4 formatos, com APK de desenvolvimento; EditMode, isolamento e `check` PASS
+  (2026-12-06; aceite pendente: capturas e gate).
+- **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ cena de palco (aceite pendente) → IR.4 fatia jogável (terreno 1 do
   começo ao fim, a "primeira versão") → IR.5 terrenos 2–3 e economia fina → IR.6 anúncios premiados e offline → IR.7
   som completo, ícone e loja.
 
@@ -87,7 +91,7 @@ escreva no mesmo repositório.
   como conteúdo do kit, para este jogo vestir sem copiar nada do jogo de corrida.
 - **Junto:** os termos deste jogo na lista de isolamento do `TestProject` do kit (T3).
 
-### IR.3 — Cena de palco
+### IR.3 — Cena de palco (feita em 2026-12-06; aceite pendente: capturas e gate)
 
 - **Repositório:** este. **Depende de:** IR.2 aprovada e K.v4f no kit.
 - **O quê:** a tela vertical inteira, parada e sem jogo: o terreno 1 com o vilão/alvo da ficha, a linha completa
@@ -99,6 +103,27 @@ escreva no mesmo repositório.
   lista "low-cost"; `ScreenFit` nos 4 formatos de retrato; gate 3× no aparelho de referência; EditMode, isolamento e
   `check` da economia PASS.
 - **Exige o usuário:** aparelho conectado e desbloqueado; olhar e aprovar as capturas.
+- **Resultado:** cena `Assets/IdleRecycling/Scenes/Main.unity` refeita por `ProjectSetup.ConfigureAndQuit`: o Montão
+  bravo, a linha do nível 1 (funil, esteira com garrafa, lata e caixa, triturador, prensa, fardo), os adereços do lote,
+  um Bibopzi do `studiocast` 0.2.0 com a pintura "Obra" e sombra de contato, luz quente com sombras longas violeta
+  (malha projetada no Editor), céu de poeira e o HUD (dinheiro em cápsula escura, barra "TERRENO LIMPO", 4 melhorias
+  com preços de `LineTuning`) na Baloo 2 ExtraBold ([`licencas.md`](licencas.md)). Modelos por
+  `Tools/blender/stage_models.py` (`run.sh` PASS determinístico; 45 108 triângulos de corpo, orçamento 60 mil), hash dos
+  scripts e orçamentos conferidos no Unity. SDK de anúncios só com o App ID de exemplo público do Google, templates do
+  Gradle resolvidos pelo EDM, APK de desenvolvimento de 50 MB (`BuildAndroidDevAndQuit`, `PASS android build`).
+  Decisões T9 (chapéus) e T10 (técnica do palco). Capturas por `StageShots.CaptureAndQuit` (tela inteira nos 4
+  formatos, folha dos 4 lado a lado, recortes do lote e da linha em dobro), `PASS shots` com `ScreenFit`
+  (botões, grade e textos) nos 4 formatos; conferidas contra a lista "low-cost" pela sessão e por um revisor
+  independente (fable), que apontou sombra de contato faltando, Bibopzi pequeno, cápsula de dinheiro clara (a ficha é
+  escura), moeda colada no preço e uma emenda na borda do lote: corrigidos. Ficaram, para o olhar do usuário: madeira
+  clara do nível 1 sobre a terra clara (cores da ficha), faixa de chão vazio sob a prensa nos celulares altos, poças
+  sem contorno (como na ficha). EditMode 15/15, isolamento e `check` da economia PASS.
+  **Gate 3× não rodou:** o MIUI recusou a instalação (`INSTALL_FAILED_USER_RESTRICTED`, precisa de "Instalar via USB"
+  ligado no aparelho). Para rodar depois (Editor fechado, aparelho 1a4c333f):
+  `adb install -r C:\temp\idlerecycling\IdleRecyclingDev.apk` (ou refazer com `BuildAndroidDevAndQuit`), três vezes
+  `bash ../studiokit/com.jungledegree.studiokit/Tools~/scene-measure-run.sh ir3-<n> com.jungledegree.idlerecycling.dev 20 10`
+  e no fim `adb uninstall com.jungledegree.idlerecycling.dev`. Página privada:
+  https://claude.ai/artifact/8qGusd6prF6hgJjAoTc2HR.
 
 ### IR.4 — Fatia jogável: o terreno 1 do começo ao fim (a "primeira versão")
 
@@ -133,31 +158,29 @@ escreva no mesmo repositório.
 
 - 2026-12-06 — IR.1 feita: projeto, regras, plano, decisões P1, P2, T1–T7 e curva de economia dos terrenos 1–3.
 - 2026-12-06 — IR.2 feita: ficha de arte e 9 prévias por código (T8); ficha D1 levada ao usuário (recomendação A, vilão Montão).
+- 2026-12-06 — IR.3 feita: cena de palco, fonte, SDK de anúncios com ID de exemplo, APK de desenvolvimento (T9, T10);
+  aceite pendente: capturas e gate 3× (instalação bloqueada no aparelho).
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.3
+### Prompt da IR.4
 
-Só comece quando: (1) a D1 estiver respondida em docs/decisoes.md (seção Decididas) e (2) a K.v4f existir no kit
-(pacote `com.jungledegree.studiocast` no studiokit). Faltando uma das duas, pare e diga qual.
+Só comece quando a IR.3 estiver aceita: capturas aprovadas pelo usuário e gate 3× PASS no aparelho. Se o gate da IR.3
+ainda não rodou e o aparelho aceitar instalar, rode-o primeiro (comandos no Resultado da IR.3) e registre os números.
 
 ```text
-Entrega IR.3 — Cena de palco do IdleRecycling.
+Entrega IR.4 — Fatia jogável do IdleRecycling: o terreno 1 do começo ao fim (a "primeira versão").
 
-LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e a seção da IR.3 de docs/plano-de-entregas.md,
-docs/decisoes.md (a D1 respondida, P2, T1–T8), docs/ficha-de-arte.md (a arte aprovada) e no kit
-(C:\projects\games\studiokit): docs/jogo-novo.md, docs/padrao-de-arte.md, docs/guia-de-estilo-figurinha.md, o README
-do pacote e o do pacote de conteúdo do estúdio (K.v4f).
+LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e as seções da IR.3 e da IR.4 de docs/plano-de-entregas.md,
+docs/decisoes.md (D1, P2, T1–T10), docs/economia.md e no kit (C:\projects\games\studiokit): docs/jogo-novo.md,
+docs/padrao-de-arte.md e os READMEs do ItemFlow, do Incremental e do studiocast.
 
-O QUE FAZER: a tela vertical inteira, parada e sem jogo: o terreno 1 com o vilão aprovado na D1, a linha completa
-(funil → esteira → triturador → prensa → fardo) nos modelos do nível 1, um Bibopzi do kit trabalhando com o chapéu e a
-pintura da ficha, céu, chão e luz do terreno 1, a barra "terreno limpo" e o dinheiro com as peças de interface do kit e
-a fonte Baloo 2 ExtraBold (baixada de google/fonts ofl/baloo2 com hash e OFL.txt ao lado, registrada como no jogo de
-corrida). Os modelos partem dos scripts de Tools/blender (T8), agora como dados do jogo com o validador de hash do kit e
-orçamento de triângulos para o aparelho. Entra também o que falta para rodar no aparelho: SDK de anúncios com o App ID
-de exemplo público do Google, templates do Gradle e o APK de desenvolvimento.
+O QUE FAZER: sobre a cena de palco da IR.3, o lixo cai do Montão no funil e desce a linha (ItemFlow do kit, em lote),
+as 4 melhorias com a curva da IR.1 (LineTuning), troca de modelo das máquinas nos níveis marcados, Bibopzis aparecendo
+um a um, a barra até 100%, o Montão encolhendo e reagindo, o terreno vira parque com festa (estouro, número e som) e a
+tela do próximo terreno. Save versionado (IncrementalSaveCodec do kit). Sons por síntese no tom do jogo.
 
-ACEITE: capturas nos enquadramentos fixos (tela inteira, recortes da linha e do terreno), conferidas contra a lista
-"low-cost"; ScreenFit nos 4 formatos de retrato; gate 3× no aparelho de referência; EditMode, isolamento e check da
-economia PASS. Exige o usuário: aparelho conectado e desbloqueado; olhar e aprovar as capturas.
+ACEITE: primeiro parque medido no aparelho dentro da faixa da economia (10–15 min no jogador casual); capturas antes ×
+depois; gate 3×; EditMode, isolamento e check PASS. Exige o usuário: jogar o terreno 1 no celular; ouvir os sons na
+página de escuta; aparelho no gate.
 ```
