@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using JungleDegree.IdleRecycling.Economy;
 using JungleDegree.IdleRecycling.Editor;
 using JungleDegree.StudioCast;
+using JungleDegree.StudioKit.Toon;
 using JungleDegree.StudioKit.UI;
 using NUnit.Framework;
 using UnityEditor;
@@ -38,6 +39,34 @@ namespace JungleDegree.IdleRecycling.Tests
         public void SoundsAreTheScriptsOutputImportedAndRegistered()
         {
             Assert.IsNull(StageAudio.Problem());
+        }
+
+        [Test]
+        public void TheSceneCarriesItsLightColoursAndTouchToTheDevice()
+        {
+            // The device only has what the scene saved: the appliers set the light and the colours when the game starts
+            // (the Editor captures dress the scene by themselves, so they cannot see a missing reference).
+            EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
+            var vinyl = new SerializedObject(Object.FindAnyObjectByType<ToonVinylLookApplier>());
+            var palette = new SerializedObject(Object.FindAnyObjectByType<ToonPaletteApplier>());
+
+            Assert.AreEqual(StageLook.LookPath, AssetDatabase.GetAssetPath(vinyl.FindProperty("look").objectReferenceValue));
+            Assert.IsNotNull(vinyl.FindProperty("keyLight").objectReferenceValue, "key light");
+            Assert.AreEqual(StageLook.PalettePath, AssetDatabase.GetAssetPath(palette.FindProperty("palette").objectReferenceValue));
+            Assert.AreEqual(StageLook.SkyPath, AssetDatabase.GetAssetPath(palette.FindProperty("skyMaterial").objectReferenceValue));
+
+            // The buttons hear touches: one event system, with the Input System's module (the only input the project reads).
+            UnityEngine.EventSystems.EventSystem[] systems = Object.FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsInactive.Include);
+            Assert.AreEqual(1, systems.Length, "one event system");
+            var module = systems[0].GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+            Assert.IsNotNull(module, "input module");
+            Assert.IsTrue(module.actionsAsset == null || AssetDatabase.Contains(module.actionsAsset), "the module's actions are an asset");
+
+            // Every text of the HUD can show the coin: a tag without the icons prints as raw text on the device.
+            foreach (TMPro.TMP_Text text in Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsInactive.Include))
+            {
+                Assert.IsNotNull(text.spriteAsset, text.name + " has no icons");
+            }
         }
 
         [Test]

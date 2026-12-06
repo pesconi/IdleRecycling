@@ -94,12 +94,15 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>Builds every asset of the stage and the scene; returns the scene's path.</summary>
         public static string Build()
         {
+            // The new scene first: opening a scene in single mode unloads the assets nothing references, and a
+            // ScriptableObject loaded before it (the lot's light and palette) would be saved into the scene as a missing
+            // reference, leaving the device without light or colour (IR.4 defect).
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Dictionary<string, (Mesh body, Mesh outline)> meshes = StageModels.Ensure();
             StageLook.Set look = StageLook.Ensure();
             StageFonts.Set fonts = StageFonts.Ensure();
             Cast cast = BuildCast();
 
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             new GameObject("Boot", typeof(GameBoot));
 
             var cameraObject = new GameObject("Camera", typeof(Camera), typeof(PortraitFraming), typeof(AudioListener));
@@ -131,6 +134,10 @@ namespace JungleDegree.IdleRecycling.Editor
             palette.FindProperty("palette").objectReferenceValue = look.Palette;
             palette.FindProperty("skyMaterial").objectReferenceValue = look.Sky;
             palette.ApplyModifiedPropertiesWithoutUndo();
+            if (vinyl.FindProperty("look").objectReferenceValue == null || palette.FindProperty("palette").objectReferenceValue == null)
+            {
+                throw new InvalidOperationException("the scene's look lost its light or palette asset");
+            }
             // The scene keeps the same sky and fog the appliers set at run time (and captures see them in the Editor).
             ToonVinylLookApplier.ApplyGlobally(look.Look, sun);
             ToonPaletteApplier.ApplyGlobally(look.Palette, look.Sky);

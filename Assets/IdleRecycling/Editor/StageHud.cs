@@ -7,6 +7,8 @@ using JungleDegree.StudioKit.UI;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace JungleDegree.IdleRecycling.Editor
@@ -54,6 +56,8 @@ namespace JungleDegree.IdleRecycling.Editor
 
         public static Canvas Build(Camera camera, StageFonts.Set fonts, LineGame game)
         {
+            // Touches reach the buttons only through an event system; the project reads input with the Input System only.
+            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             var root = new GameObject("Hud", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
@@ -197,6 +201,7 @@ namespace JungleDegree.IdleRecycling.Editor
             for (int i = 0; i < gains.Length; i++)
             {
                 gains[i] = ui.Label("Gain" + i, safe, new Vector2(0.5f, 0f), GainHome, LineSize, fonts.OnColor);
+                gains[i].spriteAsset = fonts.Icons; // the kit's Label leaves it out; the gains carry the coin icon
                 gains[i].gameObject.SetActive(false);
             }
 

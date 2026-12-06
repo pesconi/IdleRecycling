@@ -9,32 +9,40 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **Próxima entrega: IR.4b — restauração visual e paisagem (arte).** Começa quando o usuário aceitar a IR.4 (jogar o
-  terreno 1 no celular e ouvir os sons). Prompt no fim deste arquivo.
-- **Aceite pendente da IR.4 (usuário):** jogar o terreno 1 no Xiaomi (o app `com.jungledegree.idlerecycling.dev` está
-  instalado e com o save zerado; depois da aprovação a sessão seguinte o remove) e ouvir os sons na página privada
-  https://claude.ai/artifact/H6xAb7QnbNsyEPFTcrBhr1. Já medido pela sessão: primeiro parque do jogador casual em
-  12,4 min no aparelho (faixa 10–15) e gate 3× PASS (GPU p95 10,7–10,8 ms, margem de ~0,2 ms).
+- **Próxima entrega: IR.4c — laço da D4** (os Bibopzis carregam o lixo, o Montão faz birra; economia refeita no
+  simulador), feita em paralelo com o **K.x de movimentos do Bibopzi** no kit e mostrada ao usuário só com os dois
+  prontos. Prompt no fim deste arquivo.
+- **IR.4 substituída pela D4:** o usuário jogou o terreno 1 e decidiu mudar o laço (D4, opção B,
+  [`decisoes.md`](decisoes.md#decididas)). A IR.4 e a correção da tela preta estão no GitHub; o aceite do usuário
+  (jogar e ouvir os sons) passa para a IR.4c. App removido do aparelho e APKs apagados de Downloads.
+- **Regra do aceite no aparelho (aprendida na IR.4):** a conferência no celular sempre abre o app **pelo ícone, sem
+  argumentos de lançamento**, olha a tela (captura) e toca num botão. Medir pelo adb com o jogador automático não basta:
+  a IR.4 passou no gate com a tela preta e sem toque, e só o usuário viu.
 - **IR.3 aceita** (A1): capturas aprovadas pelo usuário, gate 3× PASS com MSAA 2×. Sem aceite pendente.
 - **Pedidos ao kit (K.x):** (1) os quatro chapéus da ficha D1 no `com.jungledegree.studiocast` (capacete de obra
-  primeiro; até lá o chapéu `base` com a pintura "Obra", T9); (2) `BibopziStage` com contagem visível e posições em
-  tempo de execução num palco só (hoje a cena guarda um palco por número de ajudantes, T11); (3) junto da próxima
-  entrega K, os termos deste jogo na lista de isolamento do `TestProject` do kit (T3; a lista do jogo é
-  `Assets/Editor/StudioKitIsolationTerms.txt`).
+  primeiro; até lá o chapéu `base` com a pintura "Obra", T9); (2) **movimentos do Bibopzi** (andar de lado e de frente,
+  abaixar e pegar, carregar, proteger-se, atingido/tonto) e `BibopziStage` com contagem visível e posições em tempo de
+  execução num palco só (D4; hoje a cena guarda um palco por número de ajudantes, T11); (3) junto da próxima entrega K,
+  os termos deste jogo na lista de isolamento do `TestProject` do kit (T3; a lista do jogo é
+  `Assets/Editor/StudioKitIsolationTerms.txt`); (4) `UiBuilder.Label` sem o `spriteAsset` dos ícones (o `Caption` põe;
+  o jogo põe à mão nos números de ganho) e um `EventSystem` com o módulo do Input System montado pelo kit junto do
+  canvas (o jogo monta o seu desde a correção da IR.4).
 - **Decisões pendentes do usuário:** D2 nome na loja e application ID, D3 mercado e idioma
   ([`decisoes.md`](decisoes.md#pendentes)).
-- **O que vai exigir o usuário:** jogar o terreno 1 e ouvir os sons (agora); instalar cada APK de teste pelo gerenciador
-  de arquivos do Xiaomi (o MIUI sem chip não libera instalar pelo cabo); aparelho de gate conectado e desbloqueado em
-  toda entrega; aprovar as capturas da IR.4b; D2 e D3 antes da loja.
-- **Aceites pendentes:** IR.4 — jogar o terreno 1 e ouvir os sons (acima).
+- **O que vai exigir o usuário:** jogar o terreno 1 da IR.4c e ouvir os sons; instalar cada APK de teste pelo
+  gerenciador de arquivos do Xiaomi (o MIUI sem chip não libera instalar pelo cabo nem injetar toques pelo adb);
+  aparelho de gate conectado e desbloqueado em toda entrega; aprovar as capturas da IR.4b; D2 e D3 antes da loja.
+- **Aceites pendentes:** nenhum agora (o da IR.4 passou para a IR.4c).
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
   ~~IR.3~~ cena de palco no padrão de arte, nos 4 formatos, APK de desenvolvimento, gate 3× PASS, capturas aprovadas
-  (2026-12-06, A1). ~~IR.4~~ fatia jogável: o terreno 1 do começo ao fim no celular (2026-12-06; aceite pendente:
-  jogar e ouvir).
-- **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ → ~~IR.4~~ fatia jogável (aceite pendente) → IR.4b
-  restauração visual e paisagem (cada área limpa ganha relva, flores e o lago; céu pintado com montanhas atrás do
-  Montão) → IR.5 terrenos 2–3 e economia fina → IR.6 anúncios premiados e offline → IR.7 som completo, ícone e loja.
+  (2026-12-06, A1). ~~IR.4~~ fatia jogável do terreno 1 e correção da tela preta (2026-12-06; substituída pela D4).
+- **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ → ~~IR.4~~ fatia jogável (substituída pela D4) →
+  **K.x** — movimentos do Bibopzi no kit: andar de lado e de frente, abaixar e pegar, carregar, proteger-se,
+  atingido/tonto, posições em tempo de execução → **IR.4c** — laço da D4: Bibopzis carregam, Montão faz birra; economia
+  refeita no simulador; feita em paralelo com o K.x e mostrada só com os dois prontos → IR.4b restauração visual e
+  paisagem (cada área limpa ganha relva, flores e o lago; céu pintado com montanhas atrás do Montão) → IR.5 terrenos
+  2–3 e economia fina → IR.6 anúncios premiados e offline → IR.7 som completo, ícone e loja.
 
 ---
 
@@ -137,7 +145,7 @@ escreva no mesmo repositório.
   `adb shell rm /sdcard/Download/IdleRecycling-dev.apk` (feitos). Página privada:
   https://claude.ai/artifact/8qGusd6prF6hgJjAoTc2HR.
 
-### IR.4 — Fatia jogável: o terreno 1 do começo ao fim (feita em 2026-12-06; aceite pendente: jogar e ouvir)
+### IR.4 — Fatia jogável: o terreno 1 do começo ao fim (feita em 2026-12-06; substituída pela D4, aceite na IR.4c)
 
 - **Repositório:** este. **Depende de:** IR.3 aprovada.
 - **O quê:** o lixo cai e desce a linha (`ItemFlow` do kit), as 4 melhorias com a curva da IR.1, troca de modelo das
@@ -175,10 +183,44 @@ escreva no mesmo repositório.
   4,2 KB são a linha do medidor). Fica para a IR.6 (que mexe no save para o offline) tirar a alocação do save.
   Depois da medida: save zerado no aparelho (aberto com `-irFresh` e mandado ao fundo pela tela inicial; o MIUI não
   deixa `pm clear` nem injetar teclas), APK apagado de Downloads, app **mantido instalado** para o usuário jogar.
+- **Defeito no aceite e correção (2026-12-06):** aberto pelo ícone, o usuário viu a tela quase toda preta, "sem cor e
+  relevo", e nenhum botão respondia. Reproduzido com `adb shell monkey -p com.jungledegree.idlerecycling.dev -c
+  android.intent.category.LAUNCHER 1` e `screencap`; igual com argumentos de lançamento, ou seja, o APK sempre esteve
+  assim: as medidas da sessão liam só o logcat e nunca olharam a tela. Três causas: (1) `StageScene.Build` criava a luz
+  e a paleta do lote e depois abria a cena nova em modo único, que descarrega os assets sem referência: os dois
+  `ScriptableObject` foram salvos na cena como referência vazia (desde a IR.3) e os aplicadores não punham luz nem cor
+  no aparelho (as capturas do Editor aplicam a luz por conta própria e não viam isso); agora a cena nova vem primeiro e
+  o build para se a referência sumir; (2) a cena não tinha `EventSystem`: nenhum toque chegava aos botões (o jogador
+  automático compra sem tocar); entrou um com o `InputSystemUIInputModule` (o projeto só lê o Input System); (3) os
+  números de ganho mostravam `<sprite name="coin">` cru (o `Label` do kit não põe os ícones; pedido K.x 4). Teste novo
+  `TheSceneCarriesItsLightColoursAndTouchToTheDevice` lê a cena salva (luz, paleta, céu, um `EventSystem` com o módulo e
+  ícones em todo texto). EditMode 27/27, isolamento e `check` PASS. Aberto pelo ícone depois da instalação: céu, cores e
+  relevo de volta e a moeda nos números de ganho (captura conferida pela sessão). O toque pelo adb (`input tap`) é
+  bloqueado pelo MIUI sem a opção "Depuração USB (configurações de segurança)", que é do usuário: o toque no aparelho
+  fica coberto pelo teste da cena e pela próxima vez que o usuário jogar [I]. Primeiro parque de novo em 742,3 s (12,37
+  min, níveis 26/22/20/2). **Gate 3× PASS** depois da correção (`scene-measure-run.sh ir4fix-<a|b|c>
+  com.jungledegree.idlerecycling.dev 20 10 Autoplay`, aberto pelo launcher): ritmo 30,30 qps, p95 33 ms, 0% > 50 ms,
+  nada descartado; CPU principal p95 5,3–6,7 ms; GPU p95 10,7–10,8 ms (igual: as cores não custam GPU); PSS 248–251 MB.
+  App desinstalado e APK apagado de Downloads (D4 substitui a IR.4).
+
+### IR.4c — Laço da D4: os Bibopzis carregam o lixo, o Montão faz birra
+
+- **Repositório:** este, em paralelo com o K.x de movimentos do Bibopzi no `studiokit`. **Depende de:** D4; o K.x para
+  mostrar ao usuário (as regras e a economia podem andar antes, com os movimentos atuais como provisórios na sessão).
+- **Origem:** D4 ([`decisoes.md`](decisoes.md#decididas)), que reabre a P2 e muda a T4 e a T5.
+- **O que muda:** o jogo começa com 1 Bibopzi; os Bibopzis andam até o lixo do chão, pegam uma carga por viagem (cresce
+  com as melhorias), levam ao funil e voltam; comprar Bibopzi põe mais um trabalhando à vista (até 8 visíveis, o resto
+  como número). As máquinas decidem quanto a linha aguenta; os Bibopzis, quanto lixo chega a ela. O Montão não se joga
+  mais no funil: de tempos em tempos faz birra (com aviso antes) e arremessa lixo pelo terreno, encolhendo; o jogador
+  pode mandar os Bibopzis se protegerem com um toque; os atingidos ficam lentos por um tempo. Caras brava, preocupada e
+  derrotada continuam. Save em formato novo. Economia refeita no simulador (`check` PASS, `economia.md` atualizada).
+- **Aceite:** primeiro parque no aparelho na faixa do simulador; capturas; gate 3×; EditMode, isolamento e `check`
+  PASS; **conferência pelo ícone, sem argumentos** (captura e um toque). **Exige o usuário:** jogar o terreno 1 e ouvir
+  os sons (o aceite que era da IR.4); instalar o APK.
 
 ### IR.4b — Restauração visual e paisagem (entrega de arte)
 
-- **Repositório:** este (e uma entrega K no `studiokit` se faltar peça de arte no kit). **Depende de:** IR.4 aceita.
+- **Repositório:** este (e uma entrega K no `studiokit` se faltar peça de arte no kit). **Depende de:** IR.4c aceita.
 - **Origem:** A1 ([`decisoes.md`](decisoes.md#decididas)): jogabilidade primeiro, a melhoria visual numa entrega de arte
   própria, antes dos terrenos 2–3 (que já nascem nesse padrão).
 - **O quê:** o terreno começa todo de terra e, **à medida que cada área é limpa, aquela parte ganha vida** (relva,
@@ -220,20 +262,53 @@ escreva no mesmo repositório.
 - 2026-12-06 — IR.3 aceita (A1): capturas aprovadas; restauração visual e paisagem viram a IR.4b, depois da IR.4.
 - 2026-12-06 — IR.4 feita: fatia jogável do terreno 1 (T11), primeiro parque no aparelho em 12,4 min, gate 3× PASS
   (GPU p95 10,7–10,8 ms); aceite pendente: o usuário jogar o terreno 1 e ouvir os sons.
+- 2026-12-06 — IR.4 corrigida: tela preta e sem toque quando aberta pelo ícone (luz e paleta perdidas na cena, sem
+  EventSystem); gate 3× PASS de novo; D4 decidida pelo usuário (Bibopzis carregam, Montão faz birra): IR.4 substituída,
+  próximas K.x (movimentos do Bibopzi) e IR.4c; app removido do aparelho.
 
 ## Prompt da próxima sessão
 
+### Prompt da IR.4c
+
+Começa já, em paralelo com o K.x de movimentos do Bibopzi no `studiokit` (sessão própria lá; esta não mexe no kit).
+Só mostre ao usuário com os dois prontos. O Xiaomi não instala pelo cabo nem aceita toques pelo adb: copie o APK para
+Downloads e peça ao usuário para instalar pelo gerenciador de arquivos.
+
+```text
+Entrega IR.4c — Laço da D4 do IdleRecycling: os Bibopzis carregam o lixo, o Montão faz birra.
+
+LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e as seções da IR.4 (com o "Defeito no aceite e correção") e da
+IR.4c de docs/plano-de-entregas.md, docs/decisoes.md (D4, P2, T4, T5, T11), docs/economia.md e no kit
+(C:\projects\games\studiokit): docs/jogo-novo.md e docs/padrao-de-arte.md.
+
+O QUE FAZER: trocar o laço da IR.4 pelo da D4. Começa com 1 Bibopzi; os Bibopzis andam até o lixo do chão, pegam uma
+carga por viagem (o tamanho cresce com as melhorias), levam ao funil e voltam; a melhoria Bibopzis põe mais um
+trabalhando à vista (até 8 visíveis, o resto como número). As máquinas decidem quanto a linha aguenta; os Bibopzis,
+quanto lixo chega. O Montão não alimenta mais o funil: de tempos em tempos faz birra (aviso antes), arremessa lixo pelo
+terreno e encolhe; um toque manda os Bibopzis se protegerem; os atingidos ficam lentos por um tempo. Regras como dado
+em LineTuning e lógica pura testável sem Unity (Economy); simulador refeito com o novo laço, `check` PASS e
+docs/economia.md atualizada (primeiro parque casual na faixa 10–15 min); save em formato novo (sem jogadores reais).
+Bibopzis continuam figurinhas em lote (margem de GPU ~0,2 ms). Os movimentos (andar, abaixar e pegar, carregar,
+proteger-se, atingido/tonto) e as posições em tempo de execução vêm do K.x no kit; até lá, use o que o kit tem e deixe
+o encaixe pronto. Decisões técnicas registradas em docs/decisoes.md.
+
+ACEITE: EditMode, isolamento e `check` PASS; capturas conferidas contra a lista "low-cost"; primeiro parque no
+aparelho pelo jogador automático; gate 3×; e conferência PELO ÍCONE, sem argumentos (captura da tela e um toque num
+botão, ou o usuário tocando). Exige o usuário: instalar o APK, jogar o terreno 1 e ouvir os sons (aceite herdado da
+IR.4).
+```
+
 ### Prompt da IR.4b
 
-Só comece quando a IR.4 estiver aceita: o usuário jogou o terreno 1 no celular e ouviu os sons (números do gate e do
-primeiro parque no Resultado da IR.4). O Xiaomi não instala pelo cabo: copie o APK para Downloads e peça ao usuário
-para instalar pelo gerenciador de arquivos.
+Só comece quando a IR.4c estiver aceita: o usuário jogou o terreno 1 no celular e ouviu os sons. O Xiaomi não
+instala pelo cabo: copie o APK para Downloads e peça ao usuário para instalar pelo gerenciador
+de arquivos.
 
 ```text
 Entrega IR.4b — Restauração visual e paisagem do IdleRecycling (entrega de arte).
 
 LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e as seções da IR.4 e da IR.4b de docs/plano-de-entregas.md,
-docs/decisoes.md (A1, D1, T8, T10, T11), a ficha de arte da IR.2 e no kit (C:\projects\games\studiokit):
+docs/decisoes.md (A1, D1, D4, T8, T10, T11), a ficha de arte da IR.2 e no kit (C:\projects\games\studiokit):
 docs/padrao-de-arte.md e docs/jogo-novo.md.
 
 O QUE FAZER: o terreno começa todo de terra e, à medida que cada área é limpa, aquela parte ganha vida (relva, flores,
