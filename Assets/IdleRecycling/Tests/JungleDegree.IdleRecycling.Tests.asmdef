@@ -1,0 +1,26 @@
+{
+    "name": "JungleDegree.IdleRecycling.Tests",
+    "rootNamespace": "JungleDegree.IdleRecycling.Tests",
+    "references": [
+        "JungleDegree.IdleRecycling",
+        "JungleDegree.IdleRecycling.Economy",
+        "JungleDegree.StudioKit.Incremental",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

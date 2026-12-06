@@ -1,0 +1,42 @@
+# Isolation list of this game (working title IdleRecycling, repository IdleRecycling), read by the kit's
+# EngineIsolationValidation (Tools > Validation > Engine Isolation). The kit must never name this game or its
+# theme. Directives:
+#   term <regex>           forbidden term, case-insensitive
+#   folder <path>          extra project folder that follows the same rule
+#   allow <file> <text>    text removed from that file's lines before the search (none)
+# The kit already uses "recycled" (pooled props), "garbage" (garbage collector, unreadable test input),
+# "conveyor" and "funnel"-like roles generically, so those bare words are not terms here (decision T3).
+# The studio character (its name included) belongs to the studio content package, not to this game: not a term.
+# Keep the studiokit TestProject list in step when a term is added here.
+
+# Game names (working and store candidates), application ID and folders.
+term idle ?recycl
+term scrap ?bots?
+term trash ?to ?park
+term com\.jungledegree\.idlerecycling
+term Assets/IdleRecycling
+
+# Theme content, English.
+term trash
+term rubbish
+term junk
+term landfill
+term scrapyard
+term shredder
+term \bbales?\b
+term recycling ?(plant|line|center|centre|bin|truck)
+term garbage ?(tycoon|truck|dump|pile|bag|bin|can)
+
+# Theme content, Portuguese.
+term lix(o|eira|ao|ão)
+term reciclag
+term recicl(a|á)vel
+term entulho
+term sucata
+term aterro
+term triturad
+term \bfardos?\b
+term \bprensa
+
+# Store competitors with the same theme (never copy their names).
+term tycoon

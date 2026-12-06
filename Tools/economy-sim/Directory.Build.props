@@ -1,0 +1,7 @@
+<Project>
+  <!-- Build output stays outside the repository. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(TEMP)\idlerecycling-economy-sim\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(TEMP)\idlerecycling-economy-sim\bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

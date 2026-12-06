@@ -1,0 +1,16 @@
+{
+    "name": "JungleDegree.IdleRecycling.Economy",
+    "rootNamespace": "JungleDegree.IdleRecycling.Economy",
+    "references": [
+        "JungleDegree.StudioKit.Incremental"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

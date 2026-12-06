@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Economy simulation of the line (decision T5): compiles the kit's Incremental assembly from the sibling studiokit
+    folder (the same file: source the game consumes), the kit's empty stand-ins for Unity's serialization attributes
+    and this game's Economy folder, then plays the curve with scripted players. No network, no package restore beyond
+    the SDK. Commands (from the repository root) are in docs/economia.md, section "Como rodar": one run writes
+    docs/economia/*.csv, the "check" argument only checks the targets (exit code 1 when one is missed).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <KitFolder>$(MSBuildThisFileDirectory)..\..\..\studiokit\com.jungledegree.studiokit</KitFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="$(KitFolder)\Runtime\Incremental\**\*.cs" />
+    <Compile Include="$(KitFolder)\Tools~\logic-tests\UnityAttributeShims.cs" />
+    <Compile Include="..\..\Assets\IdleRecycling\Economy\**\*.cs" />
+  </ItemGroup>
+</Project>
