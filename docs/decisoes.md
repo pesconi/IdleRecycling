@@ -268,3 +268,36 @@ personagem).
   o medidor do kit (`DevFrameTimingProbe`). O gate 3× decide.
 - **Pacote do TMP:** o import de `.unitypackage` do Editor é adiado em batchmode; a configuração escreve os arquivos dos
   recursos essenciais do TMP direto do pacote do uGUI (`UnityPackageFiles`, só dentro de `Assets/TextMesh Pro`).
+
+### 2026-12-06 — T11 — Técnica da fatia jogável (IR.4) — técnica — decidida pelo maestro
+
+- **Sessão pura:** `LineSession` (em `Economy`, compila também no simulador) junta economia, terreno e save. A linha
+  não paga sozinha: o que chega na pilha é entregue a `Deliver(itens)` (dinheiro = itens × valor do triturador; limpeza
+  = itens), o mesmo modelo do simulador. Save `IR1:` + texto do `IncrementalSaveCodec` do kit em `PlayerPrefs`
+  (`IdleRecycling.Line`), gravado a cada compra, a cada 10 s e ao pausar; um save inválido (versão, tamanho, formato,
+  valores) é recusado sem mudar nada e o jogo começa do zero. Ganhos offline ficam para a IR.6 (o save já guarda a hora).
+- **Linha visual em lote:** `ItemFlowSimulation` do kit num caminho de 9 segmentos (do Montão ao funil, esteira,
+  triturador e prensa como estações, pilha). Na tela passam no máximo ~5 itens/s: cada item visível vale um lote de
+  itens reais (`BatchFor`), então a economia é a mesma em qualquer velocidade. O tipo de lixo sai da posição na fila
+  (sem estado por item); a esteira de modelo melhor acelera tudo 20% por modelo; cada segmento sobe com o modelo da
+  máquina dele. Desenho pelo `ToonInstanceDraw` do kit (a rota do aparelho: um buffer ou blocos de 256), corpo e
+  contorno das mesmas instâncias, materiais `ToonVinyl`/`ToonOutline` com a palavra-chave de instâncias.
+- **Áreas do terreno como dado (A1):** `TerrainAreas` tem 6 áreas em ordem de limpeza e 60 peças de lixo soltas (seis
+  tipos, semente fixa, fora do corredor da linha); o estado de cada área (0 suja, 1 limpa) sai da fração limpa
+  (`TerrainCleanup`), e cada peça encolhe e some na sua vez. Tudo em arrays, um laço e um desenho por tipo; nenhum
+  componente por área ou por peça. A IR.4b troca só a arte de cada área (relva, flores, lago) lendo o mesmo estado.
+- **Modelos das máquinas e humores do Montão:** os 4 modelos de cada máquina e os 3 humores estão na cena, um ativo
+  (troca por `SetActive`, sem criar nada), cada um com sua sombra projetada no Editor. O Montão fica preocupado aos
+  34%, derrotado aos 70%, encolhe até 62% e afunda na festa.
+- **Bibopzis um a um:** o `BibopziStage` do kit tem as figuras fixas; a cena guarda um palco por número de ajudantes
+  (0 a 8) e só o do número atual fica ativo. Pedido ao kit (K.x): contagem visível e posições em tempo de execução num
+  palco só.
+- **Festa:** "VER O PARQUE" no lugar da barra aos 100%; o Montão afunda, confete (partículas do Unity emitidas por
+  código, malha de lasca do kit), fanfarra e o cartão do parque com "PRÓXIMO TERRENO". Números e palavras saltam da
+  pilha pelo `FloatingLabelPool` do kit; textos escritos de buffers fixos (`HudText`), só quando mudam.
+- **Som:** `Tools/audio/line_sounds.py` sobre o `synth.py` do kit (8 efeitos e 2 músicas, determinístico,
+  [`licencas.md`](licencas.md)); `GameAudio` do kit com o tema do jogo (`LineAudio`): groove do lixão enquanto a linha
+  trabalha, fanfarra e música do parque na festa; os papéis do kit que a linha não usa recebem o som mais próximo.
+- **Medida no aparelho:** o build de desenvolvimento lê `-irFresh` (começa do zero) e `-irAutoplay` (o jogador casual
+  da economia: a cada 20 s compra o mais barato que pode; revela o parque e registra `[Autoplay] park 1 at …`), para
+  cronometrar o primeiro parque no celular.

@@ -21,8 +21,13 @@ namespace JungleDegree.IdleRecycling.Editor
         public const string ScriptFolder = "Tools/blender";
         public const string MeshFolder = "Assets/IdleRecycling/Art/Meshes";
 
-        /// <summary>Triangles of every body on the stage together (the outlines draw them once more, the shadows about half).</summary>
-        public const int StageBudget = 60000;
+        /// <summary>
+        /// Triangles of the bodies on the lot at once in the heaviest case (the outlines draw them once more, the shadows
+        /// about half): the fixed lot, the heaviest model of each machine and the heaviest mood of the villain, the junk and
+        /// the items. IR.3 had 60 000 for the still stage; the playable lot adds the machines' bigger models (the crusher's
+        /// last one doubles its rollers) and the moving junk. The device gate decides.
+        /// </summary>
+        public const int StageBudget = 90000;
 
         /// <summary>Which of the art standard's three materials draws a model (plus the flat ground).</summary>
         public enum Finish
@@ -61,13 +66,26 @@ namespace JungleDegree.IdleRecycling.Editor
             public string OutlinePath => MeshFolder + "/" + Name + " Outline.asset";
         }
 
-        // Widths as the sheet drew them: the villain thickest, the machines and props in the middle, the items thin.
+        // Widths as the sheet drew them: the villain thickest, the machines and props in the middle, the items thin. The
+        // machines come in the sheet's four models (the game's levels 0, 10, 25 and 50: LineTuning's tier levels); only one
+        // model of each machine and one mood of the villain is on the lot at a time (VisibleWorstCase).
         public static readonly Model[] All =
         {
             new Model("montao_angry", 18000, Finish.Plastic, 0.03f),
+            new Model("montao_worried", 18000, Finish.Plastic, 0.03f),
+            new Model("montao_defeated", 18000, Finish.Plastic, 0.03f),
             new Model("funnel_1", 4000, Finish.Metal, 0.02f),
+            new Model("funnel_2", 4000, Finish.Metal, 0.02f),
+            new Model("funnel_3", 6000, Finish.Metal, 0.02f),
+            new Model("funnel_4", 6000, Finish.Metal, 0.02f),
             new Model("belt_1", 4000, Finish.Metal, 0.02f),
+            new Model("belt_2", 4000, Finish.Metal, 0.02f),
+            new Model("belt_3", 5000, Finish.Metal, 0.02f),
+            new Model("belt_4", 5000, Finish.Metal, 0.02f),
             new Model("crusher_1", 12000, Finish.Metal, 0.02f),
+            new Model("crusher_2", 12000, Finish.Metal, 0.02f),
+            new Model("crusher_3", 12000, Finish.Metal, 0.02f),
+            new Model("crusher_4", 24000, Finish.Metal, 0.02f),
             new Model("press_1", 4000, Finish.Metal, 0.02f),
             new Model("bale", 1200, Finish.Matte, 0.014f),
             new Model("ground_lot1", 2000, Finish.Matte, 0f),
@@ -77,7 +95,22 @@ namespace JungleDegree.IdleRecycling.Editor
             new Model("item_box", 600, Finish.Matte, 0.012f),
             new Model("item_bag", 800, Finish.Plastic, 0.012f),
             new Model("item_tire", 800, Finish.Plastic, 0.012f),
+            new Model("item_plank", 300, Finish.Matte, 0.012f),
         };
+
+        /// <summary>The machines' models in order (funnel, belt, crusher; tiers 0 to 3 of the sheet).</summary>
+        public static readonly string[][] MachineModels =
+        {
+            new[] { "funnel_1", "funnel_2", "funnel_3", "funnel_4" },
+            new[] { "belt_1", "belt_2", "belt_3", "belt_4" },
+            new[] { "crusher_1", "crusher_2", "crusher_3", "crusher_4" },
+        };
+
+        /// <summary>The villain's moods in order (angry, worried, defeated).</summary>
+        public static readonly string[] VillainModels = { "montao_angry", "montao_worried", "montao_defeated" };
+
+        /// <summary>Triangles of a model's body as written by the scripts (read from the data).</summary>
+        public static int Triangles(string name) => SimpleMeshData.Read(Find(name).DataPath).TriangleCount;
 
         public static Model Find(string name)
         {

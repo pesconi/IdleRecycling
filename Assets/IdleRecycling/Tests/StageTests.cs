@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using JungleDegree.IdleRecycling.Economy;
 using JungleDegree.IdleRecycling.Editor;
 using JungleDegree.StudioCast;
 using JungleDegree.StudioKit.UI;
@@ -10,7 +11,7 @@ using UnityEngine.UI;
 
 namespace JungleDegree.IdleRecycling.Tests
 {
-    /// <summary>The stage scene of IR.3, as saved by <c>ProjectSetup.Configure</c> (run the configuration before the tests).</summary>
+    /// <summary>The stage scene (IR.3, playable since IR.4), as saved by <c>ProjectSetup.Configure</c> (run the configuration before the tests).</summary>
     public sealed class StageTests
     {
         [TearDown]
@@ -34,7 +35,13 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
-        public void TheSceneHoldsTheLotTheLineTheCastAndTheHud()
+        public void SoundsAreTheScriptsOutputImportedAndRegistered()
+        {
+            Assert.IsNull(StageAudio.Problem());
+        }
+
+        [Test]
+        public void TheSceneHoldsTheLotTheLineTheCrewAndTheHud()
         {
             EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
             Camera camera = Object.FindAnyObjectByType<Camera>();
@@ -48,40 +55,89 @@ namespace JungleDegree.IdleRecycling.Tests
             {
                 Transform piece = lot.Find(placement.Model);
                 Assert.IsNotNull(piece, placement.Model);
-                Mesh mesh = piece.GetComponent<MeshFilter>().sharedMesh;
-                Assert.IsNotNull(mesh, placement.Model + " mesh");
-                triangles += (int)mesh.GetIndexCount(0) / 3;
-                Assert.AreEqual(StageModels.Find(placement.Model).Outline > 0f, piece.Find("Outline") != null, placement.Model + " outline");
+                triangles += Triangles(piece, placement.Model);
             }
 
-            Assert.LessOrEqual(triangles, StageModels.StageBudget, "bodies on the stage");
             Assert.IsNotNull(lot.Find("Shadows"), "shadows");
             Assert.IsNotNull(lot.Find("Apron"), "apron");
 
-            BibopziStage cast = Object.FindAnyObjectByType<BibopziStage>();
-            Assert.IsNotNull(cast, "cast");
-            Assert.IsNull(cast.Validate());
-            Assert.AreEqual(1, cast.FigureCount);
+            LineGame game = Object.FindAnyObjectByType<LineGame>();
+            Assert.IsNotNull(game, "game");
+            Assert.IsNull(game.Validate());
+
+            // Every machine in its four models (one shown), each with its ink and its own shadow; the heaviest ones count.
+            Transform machines = lot.Find("Machines");
+            foreach (string[] models in StageModels.MachineModels)
+            {
+                int heaviest = 0;
+                for (int tier = 0; tier < models.Length; tier++)
+                {
+                    Transform model = machines.Find(models[tier]);
+                    Assert.IsNotNull(model, models[tier]);
+                    Assert.AreEqual(tier == 0, model.gameObject.activeSelf, models[tier] + " shown");
+                    Assert.IsNotNull(model.Find("Shadow"), models[tier] + " shadow");
+                    heaviest = Mathf.Max(heaviest, Triangles(model, models[tier]));
+                }
+
+                triangles += heaviest;
+            }
+
+            Transform villain = lot.Find("Montao");
+            int heaviestMood = 0;
+            foreach (string mood in StageModels.VillainModels)
+            {
+                Transform model = villain.Find(mood);
+                Assert.IsNotNull(model, mood);
+                heaviestMood = Mathf.Max(heaviestMood, Triangles(model, mood));
+            }
+
+            triangles += heaviestMood;
+            Assert.LessOrEqual(triangles, StageModels.StageBudget, "bodies on the heaviest screen");
+
+            HelperCrew crew = Object.FindAnyObjectByType<HelperCrew>();
+            Assert.AreEqual(new LineTuning().MaxHelpers, crew.Most, "a stage per head count");
+            BibopziStage[] stages = crew.GetComponentsInChildren<BibopziStage>(true);
+            Assert.AreEqual(crew.Most, stages.Length);
+            foreach (BibopziStage stage in stages)
+            {
+                Assert.IsNull(stage.Validate(), stage.name);
+                Assert.AreEqual("Crew " + stage.FigureCount, stage.name);
+                Assert.IsFalse(stage.gameObject.activeSelf, "only the empty crew is on before the game starts");
+            }
 
             Canvas hud = Object.FindAnyObjectByType<Canvas>();
             Assert.IsNotNull(hud, "hud");
-            Assert.AreEqual(StageHud.UpgradeNames.Length, hud.GetComponentsInChildren<Button>(true).Length, "upgrade buttons");
+            Assert.AreEqual(StageHud.UpgradeNames.Length + 2, hud.GetComponentsInChildren<Button>(true).Length,
+                "four upgrades, the park's button and the next terrain's");
+            Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include).Length, "one listener");
+        }
+
+        private static int Triangles(Transform piece, string model)
+        {
+            Mesh mesh = piece.GetComponent<MeshFilter>().sharedMesh;
+            Assert.IsNotNull(mesh, model + " mesh");
+            Assert.AreEqual(StageModels.Find(model).Outline > 0f, piece.Find("Outline") != null, model + " outline");
+            return (int)mesh.GetIndexCount(0) / 3;
         }
 
         [Test]
-        public void TheHudFitsTheFourPortraitShapes()
+        public void TheHudFitsTheFourPortraitShapesInEveryPose()
         {
             var problems = new List<string>();
             using (var stage = new StageShots.Stage())
             {
-                for (int shape = 0; shape < ScreenFit.Heights.Length; shape++)
+                foreach (StageShots.Pose pose in StageShots.Poses)
                 {
-                    RenderTexture target = stage.Draw(ScreenFit.Width, ScreenFit.Heights[shape]);
-                    string where = ScreenFit.ShapeNames[shape];
-                    ScreenFit.CheckButtons(stage.CanvasRect, where, problems);
-                    ScreenFit.CheckGrid(stage.CanvasRect, where, problems);
-                    ScreenFit.CheckTexts(stage.CanvasRect, where, problems);
-                    stage.Release(target);
+                    stage.Show(pose);
+                    for (int shape = 0; shape < ScreenFit.Heights.Length; shape++)
+                    {
+                        RenderTexture target = stage.Draw(ScreenFit.Width, ScreenFit.Heights[shape]);
+                        string where = pose.Name + ", " + ScreenFit.ShapeNames[shape];
+                        ScreenFit.CheckButtons(stage.CanvasRect, where, problems);
+                        ScreenFit.CheckGrid(stage.CanvasRect, where, problems);
+                        ScreenFit.CheckTexts(stage.CanvasRect, where, problems);
+                        stage.Release(target);
+                    }
                 }
             }
 

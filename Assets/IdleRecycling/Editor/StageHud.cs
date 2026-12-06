@@ -15,7 +15,9 @@ namespace JungleDegree.IdleRecycling.Editor
     /// The stage's HUD (P2: money and the "terreno limpo" bar at the bottom, under the line), built from the kit's pieces
     /// (<see cref="UiBuilder"/>) in the game's font, on the screen's column: the money capsule, the bar with its line on an
     /// ink plate, and the four upgrades (Funil, Esteira, Triturador, Bibopzis) two by two, the one the money pays for in the
-    /// main action's green, the others unavailable. Still: no game yet (IR.4 writes them). Three text sizes only.
+    /// main action's green, the others unavailable; over them the numbers off the pile, the "ver o parque" button (in the
+    /// bar's place at 100%), the park's card and a toast. The game writes them through <see cref="LineHud"/> (IR.4). Three
+    /// text sizes only.
     /// </summary>
     public static class StageHud
     {
@@ -42,7 +44,7 @@ namespace JungleDegree.IdleRecycling.Editor
         public static UiRoleColors Colors => new UiRoleColors { Primary = UiRoleColors.Hex(0x3dbe6b), Ink = StageLook.Ink };
 
         /// <summary>The player's names of the upgrades (T2), in <see cref="LineUpgrade"/> order.</summary>
-        public static readonly string[] UpgradeNames = { "FUNIL", "ESTEIRA", "TRITURADOR", "BIBOPZIS" };
+        public static string[] UpgradeNames => LineHud.UpgradeNames;
 
         /// <summary>The highest point of the HUD over the bottom of the safe area, in canvas units (the framing keeps the line above it).</summary>
         public const float Top = BottomMargin + 2f * ButtonHeight + 3f * ScreenFit.Gap + BarHeight + PlateGap + PlateHeight + MoneyHeight;
@@ -50,7 +52,7 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The bar's line sits just over the bar (they read as one piece).</summary>
         public const float PlateGap = 6f;
 
-        public static Canvas Build(Camera camera, StageFonts.Set fonts)
+        public static Canvas Build(Camera camera, StageFonts.Set fonts, LineGame game)
         {
             var root = new GameObject("Hud", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = root.GetComponent<Canvas>();
@@ -80,16 +82,18 @@ namespace JungleDegree.IdleRecycling.Editor
             string coin = SdfFontFactory.IconTag(StageFonts.Coin);
             UpgradeDefinition[] upgrades = new LineTuning().CreateUpgrades();
             var buttons = new Button[upgrades.Length];
+            var labels = new TMP_Text[upgrades.Length];
             for (int i = 0; i < upgrades.Length; i++)
             {
                 int row = 1 - i / 2;
                 float y = BottomMargin + ButtonHeight * 0.5f + row * (ButtonHeight + ScreenFit.Gap);
                 double price = upgrades[i].CostOfNext(0);
                 bool affordable = price <= StageMoney;
-                (Button button, TMP_Text _) = ui.PillButton("Upgrade" + (LineUpgrade)i, safe, bottom, new Vector2(0f, y),
+                (Button button, TMP_Text label) = ui.PillButton("Upgrade" + (LineUpgrade)i, safe, bottom, new Vector2(0f, y),
                     new Vector2(400f, ButtonHeight), affordable ? colors.Primary : colors.Unavailable,
                     UpgradeNames[i] + "\n" + coin + " " + IncrementalNumberFormat.ToText(price), (int)ButtonSize, !affordable);
                 buttons[i] = button;
+                labels[i] = label;
             }
 
             UiBuilder.ColumnHalves(buttons[0], buttons[1]);
@@ -121,7 +125,110 @@ namespace JungleDegree.IdleRecycling.Editor
             TMP_Text money = ui.Caption("Amount", capsule.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(CapsuleWidth - 40f, MoneyHeight - 16f), MoneySize, Color.white, false);
             money.text = coin + " " + IncrementalNumberFormat.ToText(StageMoney);
+
+            // At 100% the bar and its line give their place to the park's button (same rect, the main action's green).
+            float parkY = (barY - BarHeight * 0.5f + plateY + PlateHeight * 0.5f) * 0.5f;
+            (Button park, TMP_Text _) = ui.PillButton("ParkButton", safe, bottom, new Vector2(0f, parkY),
+                new Vector2(600f, plateY + PlateHeight * 0.5f - (barY - BarHeight * 0.5f)), colors.Primary, "VER O PARQUE", (int)ButtonSize);
+            UiBuilder.Column((RectTransform)park.transform);
+
+            TMP_Text[] gains = Gains(ui, safe, fonts);
+            (GameObject toast, TMP_Text toastLine) = Toast(ui, safe);
+            (GameObject card, TMP_Text cardTitle, TMP_Text cardLine, Button next) = ParkCard(ui, safe, colors);
+
+            var hud = root.AddComponent<LineHud>();
+            var data = new SerializedObject(hud);
+            data.FindProperty("money").objectReferenceValue = money;
+            data.FindProperty("barFill").objectReferenceValue = fillRect;
+            data.FindProperty("barDot").floatValue = BarHeight - 16f;
+            data.FindProperty("barLine").objectReferenceValue = line;
+            SerializedProperty list = data.FindProperty("upgrades");
+            list.arraySize = buttons.Length;
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                SerializedProperty entry = list.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("button").objectReferenceValue = buttons[i];
+                entry.FindPropertyRelative("face").objectReferenceValue = buttons[i].GetComponent<Image>();
+                entry.FindPropertyRelative("label").objectReferenceValue = labels[i];
+            }
+
+            data.FindProperty("available").colorValue = colors.Primary;
+            data.FindProperty("unavailable").colorValue = colors.Unavailable;
+            data.FindProperty("ink").colorValue = colors.Ink;
+            data.FindProperty("textOnColor").objectReferenceValue = fonts.OnColor;
+            data.FindProperty("textOnCard").objectReferenceValue = fonts.OnCard;
+            data.FindProperty("coinTag").stringValue = coin;
+            data.FindProperty("parkButton").objectReferenceValue = park;
+            SerializedProperty hidden = data.FindProperty("hiddenByPark");
+            hidden.arraySize = 2;
+            hidden.GetArrayElementAtIndex(0).objectReferenceValue = track.gameObject;
+            hidden.GetArrayElementAtIndex(1).objectReferenceValue = plate.gameObject;
+            data.FindProperty("card").objectReferenceValue = card;
+            data.FindProperty("cardTitle").objectReferenceValue = cardTitle;
+            data.FindProperty("cardLine").objectReferenceValue = cardLine;
+            data.FindProperty("nextButton").objectReferenceValue = next;
+            SerializedProperty gainList = data.FindProperty("gains");
+            gainList.arraySize = gains.Length;
+            for (int i = 0; i < gains.Length; i++)
+            {
+                gainList.GetArrayElementAtIndex(i).objectReferenceValue = gains[i];
+            }
+
+            data.FindProperty("gainColor").colorValue = Color.white;
+            data.FindProperty("toast").objectReferenceValue = toast;
+            data.FindProperty("toastLine").objectReferenceValue = toastLine;
+            data.ApplyModifiedPropertiesWithoutUndo();
+
+            var wiring = new SerializedObject(game);
+            wiring.FindProperty("hud").objectReferenceValue = hud;
+            wiring.ApplyModifiedPropertiesWithoutUndo();
             return canvas;
+        }
+
+        /// <summary>How many numbers can float off the pile at once.</summary>
+        public const int GainLabels = 8;
+
+        /// <summary>Where the numbers start: over the bale pile (left of the line, just above the HUD).</summary>
+        public static readonly Vector2 GainHome = new Vector2(-150f, Top + 70f);
+
+        private static TMP_Text[] Gains(UiBuilder ui, RectTransform safe, StageFonts.Set fonts)
+        {
+            var gains = new TMP_Text[GainLabels];
+            for (int i = 0; i < gains.Length; i++)
+            {
+                gains[i] = ui.Label("Gain" + i, safe, new Vector2(0.5f, 0f), GainHome, LineSize, fonts.OnColor);
+                gains[i].gameObject.SetActive(false);
+            }
+
+            return gains;
+        }
+
+        /// <summary>The toast at the top: a line on an ink plate ("TERRENO 2").</summary>
+        private static (GameObject, TMP_Text) Toast(UiBuilder ui, RectTransform safe)
+        {
+            Image plate = ui.Plate("Toast", safe, new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(CapsuleWidth, MoneyHeight), 0.85f);
+            TMP_Text line = ui.Caption("Line", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(CapsuleWidth - 40f, MoneyHeight - 16f), ButtonSize, Color.white, false);
+            plate.gameObject.SetActive(false);
+            return (plate.gameObject, line);
+        }
+
+        /// <summary>The park's card: a veil, a light card with the title and the count, and the next terrain's button.</summary>
+        private static (GameObject, TMP_Text, TMP_Text, Button) ParkCard(UiBuilder ui, RectTransform safe, UiRoleColors colors)
+        {
+            RectTransform content = ui.MenuPage("ParkCard", safe, 0.35f, out RectTransform page);
+            var center = new Vector2(0.5f, 0.5f);
+            Image card = ui.Card("Card", content, center, new Vector2(0f, 40f), new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin, 520f));
+            UiBuilder.Column(card.rectTransform);
+            TMP_Text title = ui.Caption("Title", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -110f),
+                new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin - 80f, 150f), MoneySize, colors.Ink, true);
+            title.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            TMP_Text line = ui.Caption("Line", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -240f),
+                new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin - 80f, 60f), LineSize, colors.Ink, true);
+            (Button next, TMP_Text _) = ui.PillButton("Next", (RectTransform)card.transform, new Vector2(0.5f, 0f), new Vector2(0f, 110f),
+                new Vector2(560f, ButtonHeight), colors.Primary, "PRÓXIMO TERRENO", (int)ButtonSize);
+            page.gameObject.SetActive(false);
+            return (page.gameObject, title, line, next);
         }
 
         /// <summary>The pill sprite: a 64 px white disc with a soft edge, sliced by half its side (<see cref="ClayUi.MakePill"/>).</summary>

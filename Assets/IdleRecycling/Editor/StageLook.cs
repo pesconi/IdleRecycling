@@ -45,6 +45,14 @@ namespace JungleDegree.IdleRecycling.Editor
             public Material Shadow;
             public Dictionary<StageModels.Finish, Material> Bodies;
             public Dictionary<float, Material> Outlines;
+
+            /// <summary>The same materials with GPU instancing on, for what is drawn in batches (items, junk, shadows).</summary>
+            public Dictionary<StageModels.Finish, Material> InstancedBodies;
+            public Dictionary<float, Material> InstancedOutlines;
+            public Material InstancedShadow;
+
+            /// <summary>The bursts: confetti and puffs, lit particles in the lot's light.</summary>
+            public Material Particles;
         }
 
         public static Set Ensure()
@@ -62,23 +70,36 @@ namespace JungleDegree.IdleRecycling.Editor
                 }),
                 Bodies = new Dictionary<StageModels.Finish, Material>(),
                 Outlines = new Dictionary<float, Material>(),
+                InstancedBodies = new Dictionary<StageModels.Finish, Material>(),
+                InstancedOutlines = new Dictionary<float, Material>(),
+                // The loose junk's contact shadows: the kit's blob shadows of the same instances, in the lot's shadow colour.
+                InstancedShadow = StageAssets.SaveMaterial(Folder + "/Lot1 Shadow Instanced.mat", BlobShadowShader, material =>
+                {
+                    material.SetColor("_ShadowColor", GroundShadow);
+                    material.SetFloat("_GroundHeight", ShadowHeight + 0.001f);
+                    material.enableInstancing = true;
+                }),
+                Particles = StageAssets.SaveMaterial(Folder + "/Lot1 Particles.mat", "Universal Render Pipeline/Particles/Simple Lit", material =>
+                {
+                    material.SetColor("_BaseColor", Color.white);
+                    material.enableInstancing = false;
+                }),
             };
 
             // The three materials of the standard: the highlight is what tells them apart.
             set.Bodies[StageModels.Finish.Matte] = Body("Matte", 0f, 0.3f, 0.6f);
             set.Bodies[StageModels.Finish.Metal] = Body("Metal", 0.55f, 0.18f, 1f);
             set.Bodies[StageModels.Finish.Plastic] = Body("Plastic", 0.4f, 0.32f, 1f);
+            set.InstancedBodies[StageModels.Finish.Matte] = Body("Matte Instanced", 0f, 0.3f, 0.6f, true);
+            set.InstancedBodies[StageModels.Finish.Metal] = Body("Metal Instanced", 0.55f, 0.18f, 1f, true);
+            set.InstancedBodies[StageModels.Finish.Plastic] = Body("Plastic Instanced", 0.4f, 0.32f, 1f, true);
             foreach (StageModels.Model model in StageModels.All)
             {
                 if (model.Outline > 0f && !set.Outlines.ContainsKey(model.Outline))
                 {
                     float width = model.Outline;
-                    set.Outlines[width] = StageAssets.SaveMaterial($"{Folder}/Lot1 Ink {Mathf.RoundToInt(width * 1000f)}mm.mat",
-                        ToonShaderIds.ToonOutlineShader, material =>
-                        {
-                            material.SetColor(ToonShaderIds.OutlineColor, Ink);
-                            material.SetFloat(ToonShaderIds.OutlineWidth, width);
-                        });
+                    set.Outlines[width] = Outline($"{Folder}/Lot1 Ink {Mathf.RoundToInt(width * 1000f)}mm.mat", width, false);
+                    set.InstancedOutlines[width] = Outline($"{Folder}/Lot1 Ink {Mathf.RoundToInt(width * 1000f)}mm Instanced.mat", width, true);
                 }
             }
 
@@ -86,14 +107,41 @@ namespace JungleDegree.IdleRecycling.Editor
             return set;
         }
 
-        private static Material Body(string name, float gloss, float size, float rim)
+        private static Material Body(string name, float gloss, float size, float rim, bool instanced = false)
         {
             return StageAssets.SaveMaterial($"{Folder}/Lot1 {name}.mat", ToonShaderIds.ToonVinylShader, material =>
             {
                 material.SetFloat("_VinylGloss", gloss);
                 material.SetFloat("_VinylSpecSize", size);
                 material.SetFloat("_VinylRim", rim);
-                material.enableInstancing = false;
+                SetInstanced(material, instanced);
+            });
+        }
+
+        /// <summary>The kit's blob shadows of an instanced toon draw.</summary>
+        public const string BlobShadowShader = "StudioKit/BlobShadowInstanced";
+
+        // Drawn by the kit's ToonInstanceDraw: GPU instancing on and the transform read from the instance.
+        private static void SetInstanced(Material material, bool instanced)
+        {
+            material.enableInstancing = instanced;
+            if (instanced)
+            {
+                material.EnableKeyword(ToonShaderIds.InstancesKeyword);
+            }
+            else
+            {
+                material.DisableKeyword(ToonShaderIds.InstancesKeyword);
+            }
+        }
+
+        private static Material Outline(string path, float width, bool instanced)
+        {
+            return StageAssets.SaveMaterial(path, ToonShaderIds.ToonOutlineShader, material =>
+            {
+                material.SetColor(ToonShaderIds.OutlineColor, Ink);
+                material.SetFloat(ToonShaderIds.OutlineWidth, width);
+                SetInstanced(material, instanced);
             });
         }
 

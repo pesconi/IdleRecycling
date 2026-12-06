@@ -2,7 +2,18 @@
     "name": "JungleDegree.IdleRecycling",
     "rootNamespace": "JungleDegree.IdleRecycling",
     "references": [
+        "JungleDegree.IdleRecycling.Economy",
+        "JungleDegree.StudioKit.Core",
         "JungleDegree.StudioKit.Crowd",
+        "JungleDegree.StudioKit.Incremental",
+        "JungleDegree.StudioKit.ItemFlow",
+        "JungleDegree.StudioKit.Swarm",
+        "JungleDegree.StudioKit.Toon",
+        "Unity.Collections",
+        "Unity.Mathematics",
+        "JungleDegree.StudioKit.UI",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime"
     ],

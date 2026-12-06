@@ -9,30 +9,32 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **Próxima entrega: IR.4 — fatia jogável (terreno 1).** Começa quando o usuário aprovar as capturas da IR.3 (o gate
-  3× no aparelho já passou). Prompt no fim deste arquivo.
-- **Aceite pendente da IR.3 (usuário):** olhar e aprovar as capturas na página privada
-  https://claude.ai/artifact/8qGusd6prF6hgJjAoTc2HR. **Gate 3× PASS** no Xiaomi com MSAA 2× (GPU p95 9,8–10,0 ms; o 1º
-  gate com MSAA 4× falhou na GPU com 14,5 ms); app removido e APK apagado do aparelho.
-- **Pedido ao kit (K.x, novo):** os quatro chapéus da ficha D1 no `com.jungledegree.studiocast` (capacete de obra
-  primeiro); até lá o Bibopzi usa o chapéu `base` com a pintura "Obra" (T9).
-- **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
-  kit (T3; a lista do jogo é `Assets/Editor/StudioKitIsolationTerms.txt`).
+- **Próxima entrega: IR.4b — restauração visual e paisagem (arte).** Começa quando o usuário aceitar a IR.4 (jogar o
+  terreno 1 no celular e ouvir os sons). Prompt no fim deste arquivo.
+- **Aceite pendente da IR.4 (usuário):** jogar o terreno 1 no Xiaomi (o app `com.jungledegree.idlerecycling.dev` está
+  instalado e com o save zerado; depois da aprovação a sessão seguinte o remove) e ouvir os sons na página privada
+  https://claude.ai/artifact/H6xAb7QnbNsyEPFTcrBhr1. Já medido pela sessão: primeiro parque do jogador casual em
+  12,4 min no aparelho (faixa 10–15) e gate 3× PASS (GPU p95 10,7–10,8 ms, margem de ~0,2 ms).
+- **IR.3 aceita** (A1): capturas aprovadas pelo usuário, gate 3× PASS com MSAA 2×. Sem aceite pendente.
+- **Pedidos ao kit (K.x):** (1) os quatro chapéus da ficha D1 no `com.jungledegree.studiocast` (capacete de obra
+  primeiro; até lá o chapéu `base` com a pintura "Obra", T9); (2) `BibopziStage` com contagem visível e posições em
+  tempo de execução num palco só (hoje a cena guarda um palco por número de ajudantes, T11); (3) junto da próxima
+  entrega K, os termos deste jogo na lista de isolamento do `TestProject` do kit (T3; a lista do jogo é
+  `Assets/Editor/StudioKitIsolationTerms.txt`).
 - **Decisões pendentes do usuário:** D2 nome na loja e application ID, D3 mercado e idioma
-  ([`decisoes.md`](decisoes.md#pendentes)). A D1 foi decidida (A, vilão Montão).
-- **O que vai exigir o usuário:** aprovar as capturas da IR.3 (agora); instalar cada APK de teste pelo gerenciador de arquivos do Xiaomi (o MIUI sem
-  chip não libera instalar pelo cabo);
-  aparelho de gate conectado e desbloqueado em toda entrega; ouvir os sons na página de escuta (IR.4); D2 e D3 antes da
-  loja.
-- **Aceites pendentes:** IR.3 — capturas para aprovar (acima); o gate 3× passou.
-- **Feitas:** ~~IR.1~~ projeto Unity sobre o kit (compila; EditMode e isolamento PASS), regras, plano e curva de
-  economia dos terrenos 1–3 com simulador (`check` PASS) (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código
-  do estúdio, revistas por um revisor independente, e a ficha D1 ao usuário (2026-12-06). ~~IR.3~~ cena de palco: a tela
-  inteira parada no padrão de arte, nos 4 formatos, com APK de desenvolvimento; EditMode, isolamento e `check` PASS
-  (2026-12-06; gate 3× PASS; aceite pendente: capturas).
-- **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ cena de palco (aceite pendente) → IR.4 fatia jogável (terreno 1 do
-  começo ao fim, a "primeira versão") → IR.5 terrenos 2–3 e economia fina → IR.6 anúncios premiados e offline → IR.7
-  som completo, ícone e loja.
+  ([`decisoes.md`](decisoes.md#pendentes)).
+- **O que vai exigir o usuário:** jogar o terreno 1 e ouvir os sons (agora); instalar cada APK de teste pelo gerenciador
+  de arquivos do Xiaomi (o MIUI sem chip não libera instalar pelo cabo); aparelho de gate conectado e desbloqueado em
+  toda entrega; aprovar as capturas da IR.4b; D2 e D3 antes da loja.
+- **Aceites pendentes:** IR.4 — jogar o terreno 1 e ouvir os sons (acima).
+- **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
+  (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
+  ~~IR.3~~ cena de palco no padrão de arte, nos 4 formatos, APK de desenvolvimento, gate 3× PASS, capturas aprovadas
+  (2026-12-06, A1). ~~IR.4~~ fatia jogável: o terreno 1 do começo ao fim no celular (2026-12-06; aceite pendente:
+  jogar e ouvir).
+- **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ → ~~IR.4~~ fatia jogável (aceite pendente) → IR.4b
+  restauração visual e paisagem (cada área limpa ganha relva, flores e o lago; céu pintado com montanhas atrás do
+  Montão) → IR.5 terrenos 2–3 e economia fina → IR.6 anúncios premiados e offline → IR.7 som completo, ícone e loja.
 
 ---
 
@@ -91,7 +93,7 @@ escreva no mesmo repositório.
   como conteúdo do kit, para este jogo vestir sem copiar nada do jogo de corrida.
 - **Junto:** os termos deste jogo na lista de isolamento do `TestProject` do kit (T3).
 
-### IR.3 — Cena de palco (feita em 2026-12-06; gate 3× PASS; aceite pendente: capturas)
+### IR.3 — Cena de palco (feita em 2026-12-06; gate 3× PASS; aceita em 2026-12-06, A1)
 
 - **Repositório:** este. **Depende de:** IR.2 aprovada e K.v4f no kit.
 - **O quê:** a tela vertical inteira, parada e sem jogo: o terreno 1 com o vilão/alvo da ficha, a linha completa
@@ -135,7 +137,7 @@ escreva no mesmo repositório.
   `adb shell rm /sdcard/Download/IdleRecycling-dev.apk` (feitos). Página privada:
   https://claude.ai/artifact/8qGusd6prF6hgJjAoTc2HR.
 
-### IR.4 — Fatia jogável: o terreno 1 do começo ao fim (a "primeira versão")
+### IR.4 — Fatia jogável: o terreno 1 do começo ao fim (feita em 2026-12-06; aceite pendente: jogar e ouvir)
 
 - **Repositório:** este. **Depende de:** IR.3 aprovada.
 - **O quê:** o lixo cai e desce a linha (`ItemFlow` do kit), as 4 melhorias com a curva da IR.1, troca de modelo das
@@ -145,6 +147,49 @@ escreva no mesmo repositório.
 - **Aceite:** primeiro parque medido no aparelho dentro da faixa da economia (10–15 min no jogador casual); capturas
   antes × depois; gate 3×; EditMode, isolamento e `check` PASS.
 - **Exige o usuário:** jogar o terreno 1 no celular; ouvir os sons na página de escuta; aparelho no gate.
+- **Resultado:** a cena da IR.3 virou jogo (`PlayScene` monta, `LineGame` dirige; decisão T11). O lixo sai do Montão,
+  cai no funil e desce funil → esteira → triturador → prensa → pilha pelo `ItemFlowSimulation` do kit, desenhado em lote
+  pelo `ToonInstanceDraw` do kit (corpo e contorno das mesmas instâncias); cada fardo vendido dá dinheiro e limpa o
+  terreno (`LineSession.Deliver`, o mesmo modelo do simulador). As 4 melhorias com a curva de `LineTuning`; funil,
+  esteira e triturador trocam de modelo nos níveis 10/25/50 (4 modelos cada, novos no `stage_models.py`); Bibopzis um
+  a um até 8; o Montão preocupado aos 34%, derrotado aos 70%, encolhendo até 62%. O terreno tem 6 áreas e 60 peças de
+  lixo solto que somem área por área (`TerrainAreas`, como dado, para a IR.4b trocar a arte). Aos 100%, "VER O PARQUE":
+  o Montão afunda, confete, fanfarra e o cartão "TERRENO 1 VIROU PARQUE!" com "PRÓXIMO TERRENO". Save `IR1:` versionado
+  (`IncrementalSaveCodec`), recusando save inválido sem mudar nada. Sons por síntese (`Tools/audio/line_sounds.py`,
+  8 efeitos e 2 músicas, [`licencas.md`](licencas.md)) no `GameAudio` do kit; página de escuta privada:
+  https://claude.ai/artifact/H6xAb7QnbNsyEPFTcrBhr1. Módulo de partículas do Unity no manifesto.
+  **Capturas antes × depois** por `StageShots.CaptureAndQuit` em 5 poses (`antes`, `meio`, `fim`, `parque`, `tarde`
+  com os últimos modelos e 8 Bibopzis), `PASS shots` com `ScreenFit` nos 4 formatos em todas; conferidas contra a lista
+  "low-cost" pela sessão (corrigido: linha e lixo invisíveis pelo desenho instanciado errado, Bibopzis dentro das
+  máquinas grandes, funil grande cobrindo o rosto do Montão). EditMode 26/26 (9 novos da linha: sessão, save, limpeza,
+  lotes, texto do HUD), isolamento e `check` da economia PASS (`dotnet run --project Tools/economy-sim -- check`).
+  **Primeiro parque no aparelho (2026-12-06):** APK de 66 MB instalado pelo usuário a partir de Downloads; aberto com
+  `adb shell am start -n com.jungledegree.idlerecycling.dev/com.unity3d.player.UnityPlayerGameActivity -e unity
+  "'-irFresh -irAutoplay'"`: `[Autoplay] park 1 at 742.3 s (12.37 min) levels=26/22/20/2` (faixa 10–15 min; simulador
+  11,8 min, níveis 26/22/19/2). **Gate 3× PASS** (save com a linha cheia, níveis 26/22/20/2, terreno 2), três vezes
+  `bash ../studiokit/com.jungledegree.studiokit/Tools~/scene-measure-run.sh ir4-<a|b|c> com.jungledegree.idlerecycling.dev 20 10`:
+  ritmo 30,36–30,38 qps, p95 33 ms, p99 34 ms, 0% > 50 ms, nada descartado; CPU principal p95 7,1–7,7 ms; render p95
+  1,7–1,8 ms; **GPU p95 10,7–10,8 ms** (limite 11; margem de ~0,2 ms: a IR.4b mede de novo e a primeira alavanca é
+  `-irRenderScale`); PSS 254–255 MB. Alocação: não por quadro, mas em 3–5 quadros por janela de 5 s (13–85 KB, um GC a
+  cada ~10 s); a maior parte coincide com o save a cada 10 s [I] (a janela com save tem 85 KB, a sem tem 13 KB, dos quais
+  4,2 KB são a linha do medidor). Fica para a IR.6 (que mexe no save para o offline) tirar a alocação do save.
+  Depois da medida: save zerado no aparelho (aberto com `-irFresh` e mandado ao fundo pela tela inicial; o MIUI não
+  deixa `pm clear` nem injetar teclas), APK apagado de Downloads, app **mantido instalado** para o usuário jogar.
+
+### IR.4b — Restauração visual e paisagem (entrega de arte)
+
+- **Repositório:** este (e uma entrega K no `studiokit` se faltar peça de arte no kit). **Depende de:** IR.4 aceita.
+- **Origem:** A1 ([`decisoes.md`](decisoes.md#decididas)): jogabilidade primeiro, a melhoria visual numa entrega de arte
+  própria, antes dos terrenos 2–3 (que já nascem nesse padrão).
+- **O quê:** o terreno começa todo de terra e, **à medida que cada área é limpa, aquela parte ganha vida** (relva,
+  flores, o lago), mostrando a restauração durante a limpeza e não só no fim; **atrás do Montão, um céu pintado com
+  montanhas**, a beleza do mundo lá fora que se busca limpando. A IR.4 já deixou o terreno em 6 áreas cujo estado
+  (0 suja, 1 limpa) segue a limpeza (`TerrainAreas`, `TerrainCleanup`, decisão T11): esta entrega só troca a arte de
+  cada área e o fundo, em lote, sem componente por área. Modelos por script (`Tools/blender`), padrão de arte do
+  estúdio, sem IA externa.
+- **Aceite:** capturas antes × meio × depois mostrando as áreas ganhando vida e o fundo novo, conferidas contra a lista
+  "low-cost"; `ScreenFit` nos 4 formatos; gate 3× no aparelho; EditMode, isolamento e `check` PASS.
+- **Exige o usuário:** olhar e aprovar as capturas; aparelho no gate.
 
 ### IR.5 — Terrenos 2 e 3 e economia fina
 
@@ -172,28 +217,31 @@ escreva no mesmo repositório.
   aceite pendente: capturas e gate 3× (instalação bloqueada no aparelho).
 - 2026-12-06 — IR.3 gate 3× no aparelho: 1ª rodada com MSAA 4× falhou na GPU (14,5 ms); com MSAA 2× PASS (GPU p95
   9,8–10,0 ms). App removido e APK apagado; aceite pendente: capturas.
+- 2026-12-06 — IR.3 aceita (A1): capturas aprovadas; restauração visual e paisagem viram a IR.4b, depois da IR.4.
+- 2026-12-06 — IR.4 feita: fatia jogável do terreno 1 (T11), primeiro parque no aparelho em 12,4 min, gate 3× PASS
+  (GPU p95 10,7–10,8 ms); aceite pendente: o usuário jogar o terreno 1 e ouvir os sons.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.4
+### Prompt da IR.4b
 
-Só comece quando a IR.3 estiver aceita: capturas aprovadas pelo usuário (o gate 3× da IR.3 já passou com MSAA 2×;
-números e comandos no Resultado da IR.3). O Xiaomi não instala pelo cabo: copie o APK para Downloads e peça ao usuário
+Só comece quando a IR.4 estiver aceita: o usuário jogou o terreno 1 no celular e ouviu os sons (números do gate e do
+primeiro parque no Resultado da IR.4). O Xiaomi não instala pelo cabo: copie o APK para Downloads e peça ao usuário
 para instalar pelo gerenciador de arquivos.
 
 ```text
-Entrega IR.4 — Fatia jogável do IdleRecycling: o terreno 1 do começo ao fim (a "primeira versão").
+Entrega IR.4b — Restauração visual e paisagem do IdleRecycling (entrega de arte).
 
-LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e as seções da IR.3 e da IR.4 de docs/plano-de-entregas.md,
-docs/decisoes.md (D1, P2, T1–T10), docs/economia.md e no kit (C:\projects\games\studiokit): docs/jogo-novo.md,
-docs/padrao-de-arte.md e os READMEs do ItemFlow, do Incremental e do studiocast.
+LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e as seções da IR.4 e da IR.4b de docs/plano-de-entregas.md,
+docs/decisoes.md (A1, D1, T8, T10, T11), a ficha de arte da IR.2 e no kit (C:\projects\games\studiokit):
+docs/padrao-de-arte.md e docs/jogo-novo.md.
 
-O QUE FAZER: sobre a cena de palco da IR.3, o lixo cai do Montão no funil e desce a linha (ItemFlow do kit, em lote),
-as 4 melhorias com a curva da IR.1 (LineTuning), troca de modelo das máquinas nos níveis marcados, Bibopzis aparecendo
-um a um, a barra até 100%, o Montão encolhendo e reagindo, o terreno vira parque com festa (estouro, número e som) e a
-tela do próximo terreno. Save versionado (IncrementalSaveCodec do kit). Sons por síntese no tom do jogo.
+O QUE FAZER: o terreno começa todo de terra e, à medida que cada área é limpa, aquela parte ganha vida (relva, flores,
+o lago), mostrando a restauração durante a limpeza e não só no fim; atrás do Montão, um céu pintado com montanhas, a
+beleza do mundo lá fora. A IR.4 já deixou 6 áreas cujo estado segue a limpeza (TerrainAreas/TerrainCleanup, T11): só
+trocar a arte de cada área e o fundo, em lote, modelos por script (Tools/blender), sem IA externa.
 
-ACEITE: primeiro parque medido no aparelho dentro da faixa da economia (10–15 min no jogador casual); capturas antes ×
-depois; gate 3×; EditMode, isolamento e check PASS. Exige o usuário: jogar o terreno 1 no celular; ouvir os sons na
-página de escuta; aparelho no gate.
+ACEITE: capturas antes × meio × depois com as áreas ganhando vida e o fundo novo, conferidas contra a lista "low-cost";
+ScreenFit nos 4 formatos; gate 3× no aparelho; EditMode, isolamento e check PASS. Exige o usuário: aprovar as
+capturas; aparelho no gate.
 ```

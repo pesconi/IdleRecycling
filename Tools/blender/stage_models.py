@@ -1,4 +1,4 @@
-"""The game's models of the stage scene (IR.3): the approved models of the art sheet (D1, ficha_models.py), written as game
+"""The game's models of the stage scene (IR.3) and of the playable lot (IR.4): the approved models of the art sheet (D1, ficha_models.py), written as game
 data in the kit's simple-mesh format (kit Tools~/blender/simple_mesh.py) into Tools/blender/out/. The shapes are the sheet's
 own builders, unchanged: what the user approved is what the game draws. The Editor reads the data with the kit's
 SimpleMeshData, checks its hash against these scripts and the triangle budget of every model (StageModels.cs).
@@ -48,6 +48,8 @@ def item(kind):
                   xform(pos=(side * 0.06, 0, 0.33), rot=(0, side * -35, 0)))
     elif kind == "tire":
         f.tire(s, j["tire"], j["hub"], xform(pos=(0, 0, 0.1), rot=(70, 0, 0)), 1.0)
+    elif kind == "plank":
+        f.plank(s, j["plank"], xform(pos=(0, 0, 0.0175)), 0.8)
     else:
         raise ValueError(kind)
     return s, pal, {"height": 0.35}
@@ -62,19 +64,24 @@ def bale():
     return s, pal, {"height": 0.46}
 
 
-# The stage of the first lot: the line in its level-1 models (wood with metal straps), the villain full and angry, the
-# lot's ground and props, the items and the bale.
+# The first lot: the line's three upgraded machines in their four models (wood with metal straps, steel blue with
+# rivets, safety bands and beacon, bigger and doubled: the sheet's tiers 0-3, the game's levels 0, 10, 25 and 50), the
+# press, the villain in its three moods (angry, worried, defeated), the lot's ground and fixed props (the loose junk is
+# laid per area by the game, IR.4), the items and the bale.
 MODELS = {
     "montao_angry": lambda: f.villain_heap("angry"),
-    "funnel_1": lambda: f.funnel(0),
-    "belt_1": lambda: f.belt(0),
-    "crusher_1": lambda: f.crusher(0),
+    "montao_worried": lambda: f.villain_heap("worried"),
+    "montao_defeated": lambda: f.villain_heap("defeated"),
     "press_1": lambda: f.press(0),
     "bale": bale,
     "ground_lot1": lambda: f.ground("before"),
-    "scenery_lot1": lambda: f.scenery("before"),
+    "scenery_lot1": lambda: f.scenery("before", junk=False),
 }
-for _kind in ("bottle", "can", "box", "bag", "tire"):
+for _tier in range(4):
+    MODELS[f"funnel_{_tier + 1}"] = (lambda t=_tier: f.funnel(t))
+    MODELS[f"belt_{_tier + 1}"] = (lambda t=_tier: f.belt(t))
+    MODELS[f"crusher_{_tier + 1}"] = (lambda t=_tier: f.crusher(t))
+for _kind in ("bottle", "can", "box", "bag", "tire", "plank"):
     MODELS[f"item_{_kind}"] = (lambda k=_kind: item(k))
 
 

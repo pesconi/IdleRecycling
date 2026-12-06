@@ -70,26 +70,17 @@ namespace JungleDegree.IdleRecycling.Editor
             public Matrix4x4 Matrix => Matrix4x4.TRS(Position, Quaternion.Euler(0f, Yaw, 0f), Vector3.one * Scale);
         }
 
-        /// <summary>The lot, line from the top of the screen (far, -Z) to the bottom (near, +Z), as data.</summary>
+        /// <summary>
+        /// The lot's still part (IR.4): the ground, the props, the press and a bale beside it. The machines, the villain, the
+        /// crew, the junk and the items on the line change while playing and are built by <see cref="PlayScene"/>.
+        /// </summary>
         public static readonly Placement[] Lot =
         {
             new Placement("ground_lot1", Vector3.zero, 0f),
             new Placement("scenery_lot1", Vector3.zero, 0f),
-            new Placement("montao_angry", new Vector3(0f, 0f, -5.6f), 0f, 1.05f),
-            new Placement("funnel_1", new Vector3(0f, 0f, -2.2f), 0f),
-            new Placement("belt_1", new Vector3(0f, 0f, -0.45f), -90f),
-            new Placement("crusher_1", new Vector3(0f, 0f, 1.35f), 0f),
             new Placement("press_1", new Vector3(0f, 0f, 3.05f), 0f),
             new Placement("bale", new Vector3(-0.95f, 0f, 3.35f), 12f),
-            new Placement("item_bag", new Vector3(0.05f, 1.62f, -2.2f), 25f),
-            new Placement("item_bottle", new Vector3(0.05f, 0.49f, -1.05f), 40f),
-            new Placement("item_can", new Vector3(-0.06f, 0.49f, -0.55f), -20f),
-            new Placement("item_box", new Vector3(0.02f, 0.49f, -0.05f), 15f),
-            new Placement("item_tire", new Vector3(1.75f, 0f, -3.9f), 30f),
         };
-
-        /// <summary>Where the Bibopzi works: beside the crusher, on the screen's left, facing the camera.</summary>
-        public static readonly Vector3 BibopziPosition = new Vector3(0.82f, StageLook.ShadowHeight + 0.005f, 1.25f); // feet over the shadow sheet
 
         public static readonly string[] Unshadowed = { "ground_lot1" };
 
@@ -111,7 +102,7 @@ namespace JungleDegree.IdleRecycling.Editor
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             new GameObject("Boot", typeof(GameBoot));
 
-            var cameraObject = new GameObject("Camera", typeof(Camera), typeof(PortraitFraming));
+            var cameraObject = new GameObject("Camera", typeof(Camera), typeof(PortraitFraming), typeof(AudioListener));
             cameraObject.tag = "MainCamera";
             Camera camera = cameraObject.GetComponent<Camera>();
             camera.clearFlags = CameraClearFlags.Skybox;
@@ -172,8 +163,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 StageLook.ShadowMeshPath);
             Renderer("Shadows", lot, shadows, look.Shadow);
 
-            AddBibopzi(cast, lot, look.Shadow);
-            StageHud.Build(camera, fonts);
+            PlayScene.Built play = PlayScene.Build(lot, meshes, look, cast);
+            StageHud.Build(camera, fonts, play.Game);
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, ProjectSetup.ScenePath);
             return ProjectSetup.ScenePath;
@@ -204,32 +195,8 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         /// <summary>The Bibopzi's contact shadow: an ellipse in the lot's shadow colour under its feet, pushed a little
-        /// along the sun (the sticker casts no projected shadow; one static draw, like the lot's).</summary>
+        /// along the sun (the sticker casts no projected shadow).</summary>
         public static readonly Vector3 BibopziShadowSize = new Vector3(0.34f, 1f, 0.2f);
-
-        private static void AddBibopzi(Cast cast, Transform lot, Material lotShadow)
-        {
-            Vector3 along = new Vector3(StageLook.SunTravel.x, 0f, StageLook.SunTravel.z).normalized * 0.1f;
-            Vector3 feet = new Vector3(BibopziPosition.x, StageLook.ShadowHeight + 0.002f, BibopziPosition.z) + along;
-            Mesh ellipse = StageAssets.SaveMesh(new LowPolyMeshBuilder().AddDisc(LowPolyMeshBuilder.Place(feet, BibopziShadowSize), 20,
-                new Color32(255, 255, 255, 255)).ToMesh("BibopziShadow"), CastFolder + "/BibopziShadow.asset");
-            Renderer("BibopziShadow", lot, ellipse, lotShadow);
-
-            var stageObject = new GameObject("Cast", typeof(BibopziStage));
-            var stage = new SerializedObject(stageObject.GetComponent<BibopziStage>());
-            stage.FindProperty("figureMesh").objectReferenceValue = cast.Shapes[0].Sticker;
-            stage.FindProperty("figureMaterial").objectReferenceValue = cast.Sticker;
-            SerializedProperty figures = stage.FindProperty("figures");
-            figures.arraySize = 1;
-            SerializedProperty figure = figures.GetArrayElementAtIndex(0);
-            figure.FindPropertyRelative("position").vector3Value = BibopziPosition;
-            figure.FindPropertyRelative("yaw").floatValue = 0f; // the camera looks down -Z: yaw 0 shows the front
-            figure.FindPropertyRelative("pose").enumValueIndex = (int)BibopziStage.Pose.Cheer;
-            figure.FindPropertyRelative("size").floatValue = BibopziHeight / Mathf.Max(0.01f, cast.Shapes[0].Height);
-            figure.FindPropertyRelative("tint").colorValue = PaintBody;
-            stage.FindProperty("crowd").FindPropertyRelative("count").intValue = 0;
-            stage.ApplyModifiedPropertiesWithoutUndo();
-        }
 
         /// <summary>
         /// A flat sheet of the ground's own earth around the slab (colour and marks copied from a top vertex of the slab in the
@@ -299,7 +266,7 @@ namespace JungleDegree.IdleRecycling.Editor
             return mesh;
         }
 
-        private static GameObject Renderer(string name, Transform parent, Mesh mesh, Material material)
+        internal static GameObject Renderer(string name, Transform parent, Mesh mesh, Material material)
         {
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);

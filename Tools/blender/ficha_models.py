@@ -671,8 +671,9 @@ def ground(kind):
     return s, pal, {"height": 0.0}
 
 
-def scenery(kind):
-    """Props of the lot: dead stumps, fence, tire stacks (before); trees, bushes, flowers, bench, pond, lamp (after)."""
+def scenery(kind, junk=True):
+    """Props of the lot: dead stumps, fence, tire stacks (before); trees, bushes, flowers, bench, pond, lamp (after).
+    junk=False leaves out the loose junk and the tire stacks of "before" (the game lays them per area, IR.4)."""
     import random
     rng = random.Random(7 if kind == "before" else 8)
     pal = Palette()
@@ -691,10 +692,10 @@ def scenery(kind):
         for (x, y) in [(-3.4, 3.0), (-3.6, -2.8), (3.5, 5.5)]:
             s.add(lathe([(0.24, 0.0), (0.2, 0.08), (0.18, 0.32), (0.15, 0.36), (0.0, 0.37)], 14), stump, xform(pos=(x, y, 0)))
             s.add(tube([(x, y, 0.3), (x + 0.2, y - 0.05, 0.62), (x + 0.32, y - 0.08, 0.7)], 0.05, 8, radius_end=0.02), stump)
-        for (x, y, n) in [(-3.2, 0.8, 3), (3.3, -3.6, 2), (3.4, 1.0, 4)]:
+        for (x, y, n) in ([(-3.2, 0.8, 3), (3.3, -3.6, 2), (3.4, 1.0, 4)] if junk else []):
             for t in range(n):
                 tire(s, j["tire"], j["hub"], xform(pos=(x, y, 0.09 + t * 0.17), rot=(0, 0, t * 20)), 1.0)
-        for i in range(18):
+        for i in range(18 if junk else 0):
             x, y = rng.uniform(-4.2, 4.2), rng.uniform(-6.8, 6.8)
             if abs(x) < 1.5 and y > -1.0:
                 continue
