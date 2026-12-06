@@ -101,6 +101,21 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-06 — D5 — Linha de produção na horizontal, embaixo — A — usuário
+
+Reabre a P2 ("desce uma linha só", na vertical) e a A1 (capturas da IR.3 com a linha vertical). Texto aprovado: a
+linha deita na horizontal, na parte de baixo da tela, acima do dinheiro e dos botões; o Montão fica no alto e o campo
+de lixo no meio; os Bibopzis recolhem no campo, descem de frente com a carga e a jogam no funil; a birra só alcança o
+campo e os Bibopzis (as máquinas ficam fora do alcance). Aceite nos 4 formatos de tela antes de mostrar (o espaço de
+baixo encolhe no 16:9); "PROTEGER!", números de ganho e pontos de despejo mudam de lugar; economia re-simulada (primeiro
+parque casual 10–15 min). Vale em qualquer opção e entra na mesma entrega: o lixo só entra no funil quando um Bibopzi o
+joga, o arremesso visível da mão ao funil ("fundamental", nas palavras do usuário) e a caixa visível quando o Bibopzi
+anda de costas. Máquina travada pela birra fica guardada para um terreno futuro. Segunda opinião (fable): concordou com
+A, pedindo o registro da reabertura da P2/A1 e a conferência dos 4 formatos. Resposta do usuário: "A, horizontal".
+**Em discussão (não decidido, não implementar):** ideia do usuário de dobrar a linha em duas fileiras (funil → esteira
+→ máquina → esteira com curva de 180°; na fileira de baixo a prensa e um transporte levando os fardos embora, "o que
+adiciona mais um comércio") — avaliar custo e benefício com o usuário antes de abrir a entrega.
+
 ### 2026-12-06 — D4 — Os Bibopzis passam a ser o coração da reciclagem — B (Montão faz birra) — usuário
 
 Reabre a P2 (o lixo não cai mais sozinho no funil; o Bibopzi deixa de ser só a 4ª melhoria) e muda a fórmula da T4 e os
