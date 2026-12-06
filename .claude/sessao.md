@@ -77,3 +77,17 @@ repositório: `CLAUDE.md`.
   `Tools/economy-sim/GameAttributeShims.cs`. A saída do build fica em `%TEMP%\idlerecycling-economy-sim`.
 - 2026-12-06 (IR.1): uma sessão aberta pelo maestro que só compartilha a pasta não pode gravar em `.claude/` (o hook
   recusa); o perfil foi gravado pela sessão do maestro a partir da pasta de notas.
+- 2026-12-06 (IR.3–IR.4c): **aparelho de gate (Xiaomi sem chip)** — o MIUI não instala pelo cabo
+  (`INSTALL_FAILED_USER_RESTRICTED`) nem aceita toques pelo adb: copie o APK para `/sdcard/Download/` com nome claro,
+  confira com `adb shell ls -l` e `sha256sum` dos dois lados (dois builds diferentes podem ter o mesmo tamanho) e peça
+  ao usuário para instalar pelo gerenciador de arquivos. No Git Bash, `export MSYS_NO_PATHCONV=1` antes de
+  `adb push/shell` com caminho do aparelho (senão o caminho é reescrito e o push "funciona" no lugar errado).
+- 2026-12-06 (IR.4): **o aceite no aparelho abre o app pelo ícone, sem argumentos**, olha a tela e toca num botão. A
+  IR.4 passou no gate pelo adb com jogador automático e, aberta pelo ícone, ficou com tela preta e sem toque.
+- 2026-12-06 (IR.4c): gate com birra: rode 80 s por janela (a birra vem a cada ~76 s) e leia todas as janelas
+  (`adb logcat -d -s Unity | grep "DevTiming\] window"`); a janela 1 é a carga. GPU p95 já em 10,5–11,0 ms (limite 11):
+  toda entrega de arte mede a GPU cedo (alavancas: MSAA, `-irRenderScale`). Zerar o save sem `pm clear`: abrir com
+  `-e unity "'-irFresh'"`, mandar para a tela inicial (o pause grava) e conferir pelo ícone.
+- 2026-12-06 (IR.4c): o kit vem por `file:` da pasta do studiokit; com uma sessão K editando o kit ao mesmo tempo, o
+  Unity daqui compila o trabalho dela pela metade e pode reescrever materiais deste jogo. Confira
+  `git -C ../studiokit status` antes de rodar o Unity.
