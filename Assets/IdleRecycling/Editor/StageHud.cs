@@ -139,7 +139,7 @@ namespace JungleDegree.IdleRecycling.Editor
             TMP_Text[] gains = Gains(ui, safe, fonts);
             (GameObject toast, TMP_Text toastLine) = Toast(ui, safe);
             (GameObject card, TMP_Text cardTitle, TMP_Text cardLine, Button next) = ParkCard(ui, safe, colors);
-            (GameObject banner, TMP_Text bannerLine, Button protect) = Tantrum(ui, safe, colors);
+            (GameObject banner, TMP_Text bannerLine, Button protect) = Tantrum(ui, safe, colors, (moneyY + plateY) * 0.5f);
 
             var hud = root.AddComponent<LineHud>();
             var data = new SerializedObject(hud);
@@ -185,6 +185,10 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("tantrumBanner").objectReferenceValue = banner;
             data.FindProperty("tantrumLine").objectReferenceValue = bannerLine;
             data.FindProperty("protectButton").objectReferenceValue = protect;
+            SerializedProperty underProtect = data.FindProperty("hiddenByProtect");
+            underProtect.arraySize = 2;
+            underProtect.GetArrayElementAtIndex(0).objectReferenceValue = capsule.gameObject;
+            underProtect.GetArrayElementAtIndex(1).objectReferenceValue = plate.gameObject;
             data.ApplyModifiedPropertiesWithoutUndo();
 
             var wiring = new SerializedObject(game);
@@ -196,8 +200,9 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>How many numbers can float off the pile at once.</summary>
         public const int GainLabels = 8;
 
-        /// <summary>Where the numbers start: over the bale pile (left of the line, just above the HUD).</summary>
-        public static readonly Vector2 GainHome = new Vector2(-150f, Top + 70f);
+        /// <summary>Where the numbers start: over the truck as it drives off with the bales (D5: left of the lower row, just
+        /// above the HUD).</summary>
+        public static readonly Vector2 GainHome = new Vector2(-300f, Top + 150f);
 
         private static TMP_Text[] Gains(UiBuilder ui, RectTransform safe, StageFonts.Set fonts)
         {
@@ -224,13 +229,13 @@ namespace JungleDegree.IdleRecycling.Editor
 
         /// <summary>
         /// The tantrum's banner sits in the sky over the villain (under the top of the safe area), leaving the villain in
-        /// view; the "proteger" button sits just over the money, under the thumb.
+        /// view; the "proteger" button takes the place of the money and the bar's line while it shows, under the thumb (D5:
+        /// over the HUD it would hide the line's lower row).
         /// </summary>
         public const float BannerY = -110f;
-        public const float ProtectY = Top + ScreenFit.Gap + ButtonHeight * 0.5f;
 
         /// <summary>The tantrum (D4): a banner in the danger colour and the button that sends the Bibopzis to cover.</summary>
-        private static (GameObject, TMP_Text, Button) Tantrum(UiBuilder ui, RectTransform safe, UiRoleColors colors)
+        private static (GameObject, TMP_Text, Button) Tantrum(UiBuilder ui, RectTransform safe, UiRoleColors colors, float protectY)
         {
             var top = new Vector2(0.5f, 1f);
             Image plate = ui.Plate("TantrumBanner", safe, top, new Vector2(0f, BannerY), new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin, MoneyHeight), 0.9f);
@@ -239,7 +244,7 @@ namespace JungleDegree.IdleRecycling.Editor
             TMP_Text line = ui.Caption("Line", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin - 40f, MoneyHeight - 16f), ButtonSize, Color.white, false);
             line.text = "O MONTÃO VAI TER UMA BIRRA!";
-            (Button protect, TMP_Text _) = ui.PillButton("Protect", safe, new Vector2(0.5f, 0f), new Vector2(0f, ProtectY), new Vector2(560f, ButtonHeight),
+            (Button protect, TMP_Text _) = ui.PillButton("Protect", safe, new Vector2(0.5f, 0f), new Vector2(0f, protectY), new Vector2(560f, ButtonHeight),
                 colors.Danger, "PROTEGER!", (int)ButtonSize);
             plate.gameObject.SetActive(false);
             protect.gameObject.SetActive(false);

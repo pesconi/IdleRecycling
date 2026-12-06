@@ -1,6 +1,7 @@
 # Economia — curva do terreno 1 ao 3
 
-Entrega IR.1 (2026-12-06); refeita na IR.4c para o laço da decisão D4 (os Bibopzis trazem o lixo, o Montão faz birra).
+Entrega IR.1 (2026-12-06); refeita na IR.4c para o laço da decisão D4 (os Bibopzis trazem o lixo, o Montão faz birra) e
+re-simulada na IR.4d com as distâncias da linha em U (D5).
 Decisões técnicas T4 a T7 e T12 em [`decisoes.md`](decisoes.md). Os números moram num lugar só,
 [`LineTuning.cs`](../Assets/IdleRecycling/Economy/LineTuning.cs), e as contas em
 [`LineModel.cs`](../Assets/IdleRecycling/Economy/LineModel.cs) (a linha) e
@@ -23,9 +24,18 @@ curva desta página é, portanto, a que o jogo joga. As tabelas completas estão
 - **As máquinas decidem quanto a linha aguenta**: `aguenta = min(funil, esteira, triturador)`. Cada máquina rende
   `base + passo × nível` itens por segundo e **dobra** a cada troca de modelo, nos níveis 10, 25, 50, 100, 150, 200 e
   300. Uma máquina acima das outras não acelera nada.
-- **Os Bibopzis decidem quanto lixo chega**: o jogo começa com 1; cada um faz viagens de 8 s (anda até o lixo, pega
-  uma carga, leva ao funil, volta) e traz uma carga por viagem: `chega = Bibopzis × carga / 8 s`. A carga cresce com as
-  máquinas, para acompanhar o ritmo da linha: `carga = 8 × (1 + 0,15 × soma dos níveis das três máquinas)`.
+- **Os Bibopzis decidem quanto lixo chega**: o jogo começa com 1; cada um faz viagens de 14 s (anda até o lixo, pega
+  uma carga, leva ao funil, arremessa nele) e traz uma carga por viagem: `chega = Bibopzis × carga / 14 s`. A carga cresce
+  com as máquinas, para acompanhar o ritmo da linha: `carga = 14 × (1 + 0,15 × soma dos níveis das três máquinas)`.
+- **Por que 14 s (IR.4d)**: na linha em U o lixo fica no campo, acima da linha; a distância média de um ponto de
+  arremesso ao lado do funil até as áreas do terreno é 3,3 m (média dos 8 pontos × 6 áreas de `PlayScene`). Na
+  velocidade em que os pés das figuras do kit não escorregam (andar 0,62 e carregar 0,38 m/s no tamanho 1; aqui o
+  tamanho é 1,11) a ida leva ~4,8 s e a volta carregando ~7,9 s; com pegar e arremessar (15% da viagem) dá ~15 s. Ficou 14 s, e a carga subiu de 8
+  para 14 na mesma proporção: o lixo por segundo de cada Bibopzi é o mesmo da IR.4c (1 item/s por Bibopzi sem
+  níveis), e a curva não mudou além de arredondamentos.
+- **O caminhão (D5) só atrasa o dinheiro, não o muda**: os fardos sobem no caminhão e o dinheiro entra quando ele sai
+  (cheio com 6 fardos ou 6 s depois do primeiro); o atraso é de no máximo ~10 s e a média por segundo é a mesma. O
+  simulador não o modela [I: atraso pequeno frente às esperas de 20 s a 7 min da curva].
 - **A linha anda no menor dos dois**: `itens/s = min(aguenta, chega × trabalho)`. Quem está no gargalo (uma máquina
   ou os Bibopzis) é o que pede compra, e o HUD mostra isso.
 - **A birra do Montão** (`LineCrew`): calmo por 70 s, depois avisa por 3,5 s (tela de aviso, botão "PROTEGER!") e
@@ -51,7 +61,7 @@ Nomes no código (inglês, neutros): `Hopper` = Funil, `Belt` = Esteira, `Crushe
 | Funil | 6 | 1,22 | 3,0 | 0,90 | dobra nos níveis 10, 25, 50, 100… |
 | Esteira | 10 | 1,23 | 3,6 | 0,96 | idem |
 | Triturador | 15 | 1,24 | 3,3 | 0,90 | idem; valor do item +10% por nível e × 1,25 por modelo |
-| Bibopzis | 30 | 2,4 | 1 Bibopzi | +1 | até 40; viagem 8 s; carga 8 × (1 + 0,15 × níveis das máquinas) |
+| Bibopzis | 30 | 2,4 | 1 Bibopzi | +1 | até 40; viagem 14 s; carga 14 × (1 + 0,15 × níveis das máquinas) |
 
 | Birra do Montão | Valor |
 |---|---|
@@ -108,7 +118,7 @@ Por cenário (minutos ativos até 100%; entre parênteses, horas de relógio qua
 | casual com anúncio | 10,0 | 29,2 | 92,3 | 325,4 |
 | casual que protege | 10,9 | 27,9 | 87,5 | 281,9 |
 | sessões, casual | 12,6 (0,2 h) | 29,4 (6,5 h) | 74,0 (19,2 h) | 277,5 (85,6 h) |
-| sessões, casual com anúncio | 10,0 (0,2 h) | 25,9 (6,4 h) | 66,2 (19,1 h) | 260,9 (79,4 h) |
+| sessões, casual com anúncio | 10,0 (0,2 h) | 25,9 (6,4 h) | 66,2 (19,1 h) | 260,9 (79,3 h) |
 
 Ritmo que isso dá: o primeiro parque sai na primeira sessão (~13 min); o segundo, na segunda sessão do dia; o
 terceiro, no fim do primeiro dia. O segundo Bibopzi chega aos 3 min e a primeira máquina troca de modelo aos 3,3 min.

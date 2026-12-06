@@ -6,15 +6,17 @@ using UnityEngine;
 namespace JungleDegree.IdleRecycling
 {
     /// <summary>
-    /// The Bibopzis at work on the lot (decision D4): each one walks to junk lying on the ground (a piece of the lot still
-    /// there, junk the villain threw near the line, or the foot of the heap), picks a load up, carries it to the funnel and tips
-    /// it in, again and again. A trip lasts the economy's <see cref="LineTuning.TripSeconds"/>, slower for a Bibopzi the throw
-    /// hit and shorter while thrown junk lies near (<see cref="LineCrew"/>), so what the player sees is what the line gets. In
-    /// cover they crouch where they are; at the park's party they cheer. Up to <see cref="Most"/> are shown, the rest are a
-    /// number on the HUD. The figures are the studio cast's <see cref="BibopziStage"/> on its moves sheet (K.26: walk, pick,
-    /// carry, take cover, dizzy, in four headings, one instanced draw): the crew only says where each one is, which way it
-    /// goes and what it does (<see cref="Pose"/>). Contact shadows and the load tipped into the funnel by
-    /// <see cref="InstancedBatches"/>; fixed arrays, nothing allocated per frame.
+    /// The Bibopzis at work on the lot (decisions D4, D5): each one walks to junk lying on the field (a piece of the lot still
+    /// there, junk the villain threw, or the foot of the heap), picks a load up, carries it down to the funnel and throws it
+    /// in, again and again. A trip lasts the economy's <see cref="LineTuning.TripSeconds"/>, slower for a Bibopzi the throw
+    /// hit and shorter while thrown junk lies near (<see cref="LineCrew"/>). The load flies from the hands into the funnel's
+    /// mouth in an arc, and only then does it reach the line (<see cref="Run"/> counts the loads that landed), so what the
+    /// player sees is what the line gets. In cover they crouch where they are; at the park's party they cheer. Up to
+    /// <see cref="Most"/> are shown, the rest are a number on the HUD. The figures are the studio cast's
+    /// <see cref="BibopziStage"/> on its moves sheet (K.26: walk, pick, carry, take cover, dizzy, in four headings, one
+    /// instanced draw): the crew only says where each one is, which way it goes and what it does (<see cref="Pose"/>).
+    /// Contact shadows and the loads (thrown, and carried away from the camera, where the sheet's own box hides behind
+    /// the body) by <see cref="InstancedBatches"/>; fixed arrays, nothing allocated per frame.
     /// </summary>
     public sealed class HelperCrew : MonoBehaviour
     {
@@ -36,12 +38,19 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private InstancedLook shadow;
         [SerializeField] private float shadowHeight = 0.056f;
         [SerializeField] private float shadowSize = 0.36f;
-        [Tooltip("The load a Bibopzi lifts over its head and tips into the funnel (the carry clip has its own).")]
+        [Tooltip("The load (the carry clip's own box): thrown into the funnel, and drawn over a figure carrying away from the camera.")]
         [SerializeField] private InstancedLook load;
+        [Tooltip("Height of the hands holding the load up to throw it (metres over the feet).")]
         [SerializeField] private float loadHeight = 1.02f;
+        [Tooltip("How high the throw's arc rises over the straight line from the hands to the mouth.")]
+        [SerializeField, Min(0f)] private float throwHeight = 0.6f;
+        [Tooltip("Carrying away from the camera: the box over the shoulders (height over the feet)...")]
+        [SerializeField] private float backCarryHeight = 0.7f;
+        [Tooltip("...and nearer the camera than the figure, so it is drawn over the back.")]
+        [SerializeField] private float backCarryForward = 0.12f;
 
         [Header("Where they go")]
-        [Tooltip("Beside the funnel, where the loads are tipped in (one per Bibopzi, repeated).")]
+        [Tooltip("Beside the funnel, where the loads are thrown in (one per Bibopzi, repeated).")]
         [SerializeField] private Vector3[] dropSpots = Array.Empty<Vector3>();
         [Tooltip("The foot of the heap, for when the lot is clean.")]
         [SerializeField] private Vector3[] heapSpots = Array.Empty<Vector3>();
@@ -50,8 +59,10 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private TantrumView tantrum;
 
         [Header("The trip (shares of its time)")]
-        [SerializeField, Range(0.02f, 0.4f)] private float pickShare = 0.12f;
-        [SerializeField, Range(0.02f, 0.4f)] private float dropShare = 0.09f;
+        [SerializeField, Range(0.02f, 0.4f)] private float pickShare = 0.07f;
+        [SerializeField, Range(0.02f, 0.4f)] private float dropShare = 0.08f;
+        [Tooltip("The carry back lasts this many times the walk out (the cast walks faster than it carries).")]
+        [SerializeField, Range(0.25f, 4f)] private float carryRatio = BibopziMoves.WalkSpeed / BibopziMoves.CarrySpeed;
 
         private InstancedBatches shadows;
         private InstancedBatches loads;
@@ -66,6 +77,7 @@ namespace JungleDegree.IdleRecycling
         private bool[] loaded;
         private int shown = -1;
         private bool partying;
+        private Vector3 mouth;
 
         /// <summary>Most Bibopzis shown at once.</summary>
         public int Most => most;
@@ -183,6 +195,12 @@ namespace JungleDegree.IdleRecycling
             }
         }
 
+        /// <summary>Where the loads land: the funnel's mouth on the model shown now.</summary>
+        public void SetMouth(Vector3 point)
+        {
+            mouth = point;
+        }
+
         /// <summary>The park's party: every Bibopzi cheers where it is (false: back to work).</summary>
         public void SetParty(bool on)
         {
@@ -192,11 +210,12 @@ namespace JungleDegree.IdleRecycling
         /// <summary>
         /// Moves every shown Bibopzi <paramref name="deltaTime"/> seconds along its trip (the economy's
         /// <see cref="LineTuning.TripSeconds"/>), as <paramref name="crew"/> leaves it (cover, a hit, junk near the line), and
-        /// tells the cast's stage where each one is and what it does.
+        /// tells the cast's stage where each one is and what it does. Returns how many thrown loads landed in the funnel.
         /// </summary>
-        public void Run(float deltaTime, LineCrew crew, LineTuning tuning)
+        public int Run(float deltaTime, LineCrew crew, LineTuning tuning)
         {
             Prepare();
+            int landed = 0;
             float tripSeconds = Mathf.Max(0.5f, (float)tuning.TripSeconds);
             float hitSpeed = (float)tuning.HitSpeed;
             float dizzyFrom = (float)tuning.HitSeconds - dizzySeconds;
@@ -220,7 +239,7 @@ namespace JungleDegree.IdleRecycling
 
                 bool hit = crew != null && crew.IsHit(i);
                 float speed = (hit ? hitSpeed : 1f) * near;
-                CrewMove before = CrewTrip.Stage(progress[i], pickShare, dropShare, out _);
+                CrewMove before = CrewTrip.Stage(progress[i], pickShare, dropShare, out float was, carryRatio);
                 progress[i] += deltaTime * speed / tripSeconds;
                 if (progress[i] >= 1f)
                 {
@@ -229,7 +248,12 @@ namespace JungleDegree.IdleRecycling
                     NewTarget(i);
                 }
 
-                CrewMove move = CrewTrip.Stage(progress[i], pickShare, dropShare, out float along);
+                CrewMove move = CrewTrip.Stage(progress[i], pickShare, dropShare, out float along, carryRatio);
+                if (before == CrewMove.Drop && was < CrewTrip.ThrowLands && (move != CrewMove.Drop || along >= CrewTrip.ThrowLands))
+                {
+                    landed++; // the load went into the funnel's mouth
+                }
+
                 if (before == CrewMove.Pick && move == CrewMove.Carry && thrownPiece[i] >= 0)
                 {
                     tantrum.Take(thrownPiece[i]); // the thrown piece goes up with the load
@@ -254,7 +278,7 @@ namespace JungleDegree.IdleRecycling
                         break;
                 }
 
-                yaws[i] = CrewTrip.Facing(from, positions[i], yaws[i]);
+                yaws[i] = move == CrewMove.Drop ? CrewTrip.Facing(positions[i], mouth, yaws[i]) : CrewTrip.Facing(from, positions[i], yaws[i]);
                 bool dizzy = hit && crew.SlowLeft(i) > dizzyFrom && (move == CrewMove.Walk || move == CrewMove.Carry);
                 moves[i] = dizzy ? CrewMove.Dizzy : move;
                 amounts[i] = along;
@@ -262,6 +286,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             Pose();
+            return landed;
         }
 
         // The cast's stage shows what the crew decided: as many figures as are shown, each at its place, its way and its move.
@@ -288,7 +313,7 @@ namespace JungleDegree.IdleRecycling
                 case CrewMove.Pick:
                     return BibopziStage.Pose.Pick;
                 case CrewMove.Drop:
-                    return BibopziStage.Pose.Cheer; // arms up: the load goes over into the funnel
+                    return BibopziStage.Pose.Cheer; // arms up: the throw into the funnel
                 case CrewMove.Cover:
                     return BibopziStage.Pose.Protect;
                 case CrewMove.Dizzy:
@@ -298,10 +323,21 @@ namespace JungleDegree.IdleRecycling
             }
         }
 
-        // Walking, carrying, picking and dizzy keep the way the Bibopzi goes; tipping, cover and waiting face the camera.
+        // Walking, carrying, picking and dizzy keep the way the Bibopzi goes, throwing faces the funnel; cover and waiting
+        // face the camera.
         private static float YawFor(CrewMove move, float yaw)
         {
-            return move == CrewMove.Drop || move == CrewMove.Cover || move == CrewMove.Stand ? 0f : yaw;
+            return move == CrewMove.Cover || move == CrewMove.Stand ? 0f : yaw;
+        }
+
+        /// <summary>
+        /// True when a figure heading <paramref name="yaw"/> shows its back on the screen (the moves sheet's "away" block:
+        /// the heading is more up the screen than across it, as the cast's shader picks it for a camera looking down -Z).
+        /// </summary>
+        public static bool ShowsBack(float yaw)
+        {
+            float radians = yaw * Mathf.Deg2Rad;
+            return -Mathf.Cos(radians) > Mathf.Abs(Mathf.Sin(radians));
         }
 
         private static float Ease(float t) => t * t * (3f - 2f * t);
@@ -312,8 +348,8 @@ namespace JungleDegree.IdleRecycling
             return new Vector3(spot.x, feetHeight, spot.z);
         }
 
-        // The next load, on the Bibopzi's own side of the line (it never walks through the machines): thrown junk near the
-        // line first, then a piece still on the lot, then the foot of the heap.
+        // The next load, on the field (the line lies below it, D5: no walk crosses the machines): thrown junk nearest the
+        // funnel first, then a piece still on the lot, then the foot of the heap.
         private void NewTarget(int index)
         {
             Vector3 drop = Drop(index);
@@ -326,29 +362,12 @@ namespace JungleDegree.IdleRecycling
 
             thrownPiece[index] = -1;
             int pick = index * 7 + trips[index] * 13;
-            float side = Mathf.Sign(drop.x);
-            if (!areas.TryPieceOnTheGround(pick, side, out Vector3 ground))
+            if (!areas.TryPieceOnTheGround(pick, out Vector3 ground))
             {
-                ground = HeapSpot(pick, side);
+                ground = heapSpots[(int)((uint)pick % (uint)heapSpots.Length)];
             }
 
             targets[index] = new Vector3(ground.x, feetHeight, ground.z);
-        }
-
-        // A heap spot on that side, searched from pick on (any spot when the heap has none there).
-        private Vector3 HeapSpot(int pick, float side)
-        {
-            int count = heapSpots.Length;
-            for (int k = 0; k < count; k++)
-            {
-                Vector3 spot = heapSpots[(int)((uint)(pick + k) % (uint)count)];
-                if (spot.x * side >= 0f)
-                {
-                    return spot;
-                }
-            }
-
-            return heapSpots[(int)((uint)pick % (uint)count)];
         }
 
         private void LateUpdate()
@@ -357,8 +376,8 @@ namespace JungleDegree.IdleRecycling
         }
 
         /// <summary>
-        /// Draws the crew's shadows and the loads going into the funnel (for <paramref name="camera"/> only, or every camera
-        /// when null); the cast's stage draws the figures itself. Captures call it.
+        /// Draws the crew's shadows and the loads (thrown into the funnel, and carried away from the camera) for
+        /// <paramref name="camera"/> only, or every camera when null; the cast's stage draws the figures itself. Captures call it.
         /// </summary>
         public void Frame(Camera camera)
         {
@@ -369,11 +388,16 @@ namespace JungleDegree.IdleRecycling
             {
                 Vector3 feet = positions[i];
                 shadows.Add(ShadowLook, new Vector3(feet.x, shadowHeight, feet.z), Quaternion.identity, shadowSize);
-                if (moves[i] == CrewMove.Drop && amounts[i] < 0.6f)
+                if (moves[i] == CrewMove.Drop
+                    && CrewTrip.Thrown(feet + Vector3.up * loadHeight, mouth, amounts[i], throwHeight, out Vector3 flying))
                 {
-                    // The carry clip holds its own package; tipping it in, the load goes up over the head and into the funnel.
-                    float lift = 1f + 0.3f * amounts[i];
-                    loads.Add(LoadLook, feet + Vector3.up * (loadHeight * lift), Quaternion.Euler(0f, i * 40f, 0f), 1f);
+                    // The carry clip holds its own box; throwing, the box goes up over the head and flies into the funnel.
+                    loads.Add(LoadLook, flying, Quaternion.Euler(amounts[i] * 220f, yaws[i], 0f), 1f);
+                }
+                else if (moves[i] == CrewMove.Carry && ShowsBack(yaws[i]))
+                {
+                    // Seen from behind, the sheet's box is hidden by the body: draw it over the shoulders, on the camera's side.
+                    loads.Add(LoadLook, feet + new Vector3(0f, backCarryHeight, backCarryForward), Quaternion.Euler(0f, yaws[i], 0f), 1f);
                 }
             }
 

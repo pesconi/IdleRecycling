@@ -15,79 +15,162 @@ namespace JungleDegree.IdleRecycling.Editor
     /// <summary>
     /// The playable lot (IR.4) over the stage of IR.3, built into the same scene as data: the three machines in their four
     /// models (body, ink and shadow each, one shown), the villain in its three moods, the crew of Bibopzis that carry the
-    /// junk to the funnel and the junk the villain throws in a tantrum (D4, IR.4c), the lot's areas with their loose junk,
-    /// the line's path for the kit's item flow, the bursts, the sounds and the <see cref="LineGame"/> that drives them. Every number of the layout is here, in Unity metres on the
+    /// junk to the funnel and throw it in, the junk the villain throws in a tantrum (D4, IR.4c), the truck that takes the
+    /// bales (D5, IR.4d), the lot's areas with their loose junk, the line's path for the kit's item flow, the bursts, the
+    /// sounds and the <see cref="LineGame"/> that drives them. Every number of the layout is here, in Unity metres on the
     /// lot of <see cref="StageScene.Lot"/>.
     /// </summary>
     public static class PlayScene
     {
-        /// <summary>Where each machine stands (funnel, belt, crusher) and its yaw: the placements of IR.3's level-1 line.</summary>
+        // The layout of D5 (IR.4d): the line lies across the bottom of the lot in two rows joined by a U, the field of junk in
+        // the middle, the villain at the top. Unity metres; the camera looks at the lot from +z turned 180 degrees about y,
+        // so a bigger z is lower on the screen and the screen's right is -x (ScreenRight).
+
+        /// <summary>Unity's x towards the screen's right.</summary>
+        public const float ScreenRight = -1f;
+
+        /// <summary>The machines at this size of the sheet's models, so the last ones ("bigger and doubled", level 50) fit the
+        /// width of the screen side by side (the U belt and the truck are modelled at this size already).</summary>
+        public const float LineScale = 0.8f;
+
+        /// <summary>The line's two rows: funnel → belt → crusher → the U on top; the press, the bales and the truck below.</summary>
+        public const float UpperRow = 1.15f;
+        public const float CurveRadius = 0.85f;
+        public const float LowerRow = UpperRow + 2f * CurveRadius;
+
+        /// <summary>Where each machine stands (funnel, belt, crusher, left to right) and its yaw (their fronts face the camera).</summary>
         public static readonly (Vector3 position, float yaw)[] MachinePlaces =
         {
-            (new Vector3(0f, 0f, -2.2f), 0f),
-            (new Vector3(0f, 0f, -0.45f), -90f),
-            (new Vector3(0f, 0f, 1.35f), 0f),
+            (new Vector3(1.9f, 0f, UpperRow), 0f),
+            (new Vector3(0.5f, 0f, UpperRow), 0f),
+            (new Vector3(-0.94f, 0f, UpperRow), 0f),
         };
 
+        /// <summary>Where the U belt starts (beside the crusher): it is a part of the belt's model of the same tier.</summary>
+        public static readonly Vector3 CurveStart = new Vector3(-1.3f, 0f, UpperRow);
+
+        /// <summary>stage_models.py's U belt: its straight start, its flat stretch back and how high it lifts the junk.</summary>
+        public const float CurveIn = 0.55f;
+        public const float CurveOut = 1.15f;
+        public const float CurveFlat = 0.25f;
+        public const float CurveEndHeight = 1.08f;
+
         /// <summary>
-        /// How much higher each model carries the junk than the first (the sheet scales a model by 1, 1.15, 1.32 and 1.5): the
-        /// funnel's mouth (its top), the belt's surface (0.49 m on the first model) and half the crusher's growth (its chute).
+        /// How much higher each model carries the junk than the first (the sheet scales a model by 1, 1.15, 1.32 and 1.5), at
+        /// the line's scale: the funnel's mouth (its top), the belts' surface (0.39 m on the first model) and half the
+        /// crusher's growth (its chute).
         /// </summary>
         public static readonly float[][] MachineLifts =
         {
-            new[] { 0f, 0.25f, 0.69f, 0.99f },
-            new[] { 0f, 0.074f, 0.157f, 0.245f },
-            new[] { 0f, 0.065f, 0.26f, 0.5f },
+            new[] { 0f, 0.2f, 0.552f, 0.792f },
+            new[] { 0f, 0.059f, 0.126f, 0.196f },
+            new[] { 0f, 0.052f, 0.208f, 0.4f },
         };
 
+        /// <summary>The villain at the top of the lot. Its moods are drawn at this scale (until IR.4c they were scaled twice,
+        /// 1.05 × 1.05: this keeps the size the player saw).</summary>
         public static readonly Vector3 VillainPosition = new Vector3(0f, 0f, -6.2f);
-        public const float VillainScale = 1.05f;
+        public const float VillainScale = 1.1f;
+
+        /// <summary>The press and where the bales slide to the truck, on the lower row.</summary>
+        public static readonly Vector3 PressPlace = new Vector3(-0.45f, 0f, LowerRow);
+
+        /// <summary>Where the bales slide to from the press: the back of the parked truck (declared before the path, which uses it).</summary>
+        public static readonly Vector3 TruckRamp = new Vector3(0.6f, 0.02f, LowerRow + 0.05f);
 
         /// <summary>
-        /// The line's path (tier-0 heights), with the machine that lifts each segment: tipped into the funnel's mouth by the
-        /// Bibopzis (D4), falling through it, along the belt, through the crusher (a station), tossed into the press (a
-        /// station), onto the pile.
+        /// The line's path (tier-0 heights), with the machine that lifts each segment: thrown into the funnel's mouth by the
+        /// Bibopzis (D5), out of its chute onto the belt, through the crusher (a station), round the U and up over the press,
+        /// into the press (a station) and out to the truck.
         /// </summary>
-        public static readonly (ItemSegment segment, int machine)[] Path =
+        public static readonly (ItemSegment segment, int machine)[] Path = BuildPath();
+
+        private static (ItemSegment, int)[] BuildPath()
         {
-            (new ItemSegment(ItemSegmentKind.Fall, new Vector3(0f, 1.95f, -2.3f), new Vector3(0f, 1.55f, -2.25f), 3f), 0),
-            (new ItemSegment(ItemSegmentKind.Fall, new Vector3(0f, 1.55f, -2.25f), new Vector3(0f, 0.75f, -2.2f), 2.5f), 0),
-            (new ItemSegment(ItemSegmentKind.Conveyor, new Vector3(0f, 0.5f, -1.45f), new Vector3(0f, 0.5f, 0.85f), 0.75f), 1),
-            (new ItemSegment(ItemSegmentKind.Station, new Vector3(0f, 0.5f, 0.95f), new Vector3(0f, 0.35f, 1.7f), 0.8f, 1d), 2),
-            (new ItemSegment(ItemSegmentKind.Conveyor, new Vector3(0f, 0.55f, 1.75f), new Vector3(0f, 1.85f, 2.45f), 2.2f), 2),
-            (new ItemSegment(ItemSegmentKind.Fall, new Vector3(0f, 1.85f, 2.45f), new Vector3(0f, 1.3f, 3.05f), 3f), -1),
-            (new ItemSegment(ItemSegmentKind.Station, new Vector3(0f, 1.2f, 3.05f), new Vector3(0f, 0.25f, 3.05f), 0.9f, 1d), -1),
-            (new ItemSegment(ItemSegmentKind.Conveyor, new Vector3(-0.35f, 0.02f, 3.25f), new Vector3(-0.72f, 0.02f, 3.32f), 0.6f), -1),
-        };
+            const float Funnel = 1.9f;
+            const float OnBelt = 0.405f; // the junk lying on a belt of the first model
+            const float Round = 1.1f; // the crushed blocks go round the U faster than the junk on the straight belt: spaced out
+            var path = new List<(ItemSegment, int)>
+            {
+                (new ItemSegment(ItemSegmentKind.Fall, new Vector3(Funnel, 1.3f, UpperRow), new Vector3(Funnel, 0.95f, UpperRow), 3f), 0),
+                (new ItemSegment(ItemSegmentKind.Fall, new Vector3(Funnel, 0.95f, UpperRow), new Vector3(1.15f, OnBelt + 0.02f, UpperRow), 2.5f), 0),
+                (new ItemSegment(ItemSegmentKind.Conveyor, new Vector3(1.1f, OnBelt, UpperRow), new Vector3(-0.65f, OnBelt, UpperRow), 0.75f), 1),
+                (new ItemSegment(ItemSegmentKind.Station, new Vector3(-0.7f, 0.42f, UpperRow), new Vector3(-1.23f, 0.36f, UpperRow), 0.8f, 1d), 2),
+                (new ItemSegment(ItemSegmentKind.Conveyor, new Vector3(CurveStart.x, OnBelt, UpperRow),
+                    new Vector3(CurveStart.x + ScreenRight * CurveIn, OnBelt, UpperRow), Round), 1),
+            };
+
+            // The half turn in chords, then the flat stretch back and the climb over the press.
+            const int Chords = 12;
+            float centre = CurveStart.x + ScreenRight * CurveIn;
+            Vector3 last = new Vector3(centre, OnBelt, UpperRow);
+            for (int i = 1; i <= Chords; i++)
+            {
+                float angle = Mathf.PI * i / Chords;
+                var next = new Vector3(centre + ScreenRight * CurveRadius * Mathf.Sin(angle), OnBelt, UpperRow + CurveRadius - CurveRadius * Mathf.Cos(angle));
+                path.Add((new ItemSegment(ItemSegmentKind.Conveyor, last, next, Round), 1));
+                last = next;
+            }
+
+            var flat = new Vector3(centre - ScreenRight * CurveFlat, OnBelt, LowerRow);
+            var top = new Vector3(centre - ScreenRight * CurveOut, CurveEndHeight + 0.02f, LowerRow);
+            path.Add((new ItemSegment(ItemSegmentKind.Conveyor, last, flat, Round), 1));
+            path.Add((new ItemSegment(ItemSegmentKind.Conveyor, flat, top, Round), 1));
+            path.Add((new ItemSegment(ItemSegmentKind.Fall, top, PressPlace + new Vector3(-0.05f, 0.88f, 0f), 3f), -1));
+            path.Add((new ItemSegment(ItemSegmentKind.Station, PressPlace + new Vector3(0f, 0.85f, 0f), PressPlace + new Vector3(0f, 0.2f, 0f), 0.9f, 1d), -1));
+            path.Add((new ItemSegment(ItemSegmentKind.Conveyor, PressPlace + new Vector3(0.32f, 0.02f, 0.05f), TruckRamp, 0.6f), -1));
+            return path.ToArray();
+        }
 
         /// <summary>The line's looks: the four kinds of junk, the crushed block (a small bale) and the bale, with their sizes.</summary>
         public static readonly (string model, float scale)[] FlowLooks =
         {
-            ("item_bottle", 0.75f), ("item_can", 0.8f), ("item_box", 0.8f), ("item_bag", 0.75f), ("bale", 0.42f), ("bale", 0.85f),
+            ("item_bottle", 0.62f), ("item_can", 0.66f), ("item_box", 0.66f), ("item_bag", 0.62f), ("bale", 0.3f), ("bale", 0.68f),
+        };
+
+        /// <summary>The truck (D5, only a look): its row, where it parks, where it comes from, and the bales on its bed (in
+        /// its own frame: three along, two across) and in the pile while it is away.</summary>
+        public const float TruckRow = LowerRow + 0.1f;
+        public const float TruckParked = 1.75f;
+        public const float TruckAway = 7.2f;
+        public const float BaleOnTruck = 0.7f;
+
+        /// <summary>The model's cab faces its -x: turned to face the screen's left, it backs in towards the press.</summary>
+        public const float TruckYaw = 180f;
+
+        public static readonly Vector3[] BedSlots =
+        {
+            new Vector3(0.79f, 0.47f, -0.2f), new Vector3(0.79f, 0.47f, 0.2f), new Vector3(0.42f, 0.47f, -0.2f),
+            new Vector3(0.42f, 0.47f, 0.2f), new Vector3(0.05f, 0.47f, -0.2f), new Vector3(0.05f, 0.47f, 0.2f),
+        };
+
+        public static readonly Vector3[] PileSlots =
+        {
+            new Vector3(1.0f, 0.02f, LowerRow - 0.1f), new Vector3(1.05f, 0.02f, LowerRow + 0.3f), new Vector3(1.02f, 0.34f, LowerRow + 0.1f),
         };
 
         /// <summary>
-        /// Around the funnel, where the Bibopzis tip their loads in: one per Bibopzi shown (no two stand on one spot), clear
-        /// of the funnel's widest model, the nearest first.
+        /// Beside and behind the funnel on the field's side, where the Bibopzis throw their loads in: one per Bibopzi shown
+        /// (no two stand on one spot), clear of the funnel's widest model and out of its way to the camera, the nearest first.
         /// </summary>
         public static readonly Vector3[] DropSpots =
         {
-            new Vector3(-1.05f, 0f, -2.95f), new Vector3(1.05f, 0f, -2.95f), new Vector3(-1.25f, 0f, -2.2f), new Vector3(1.25f, 0f, -2.2f),
-            new Vector3(-1.55f, 0f, -3.45f), new Vector3(1.55f, 0f, -3.45f), new Vector3(-1.7f, 0f, -2.65f), new Vector3(1.7f, 0f, -2.65f),
+            new Vector3(1.0f, 0f, 0.45f), new Vector3(2.8f, 0f, 0.5f), new Vector3(0.75f, 0f, -0.05f), new Vector3(3.0f, 0f, 0f),
+            new Vector3(1.3f, 0f, -0.35f), new Vector3(2.5f, 0f, -0.35f), new Vector3(0.4f, 0f, 0.35f), new Vector3(1.9f, 0f, -0.6f),
         };
 
-        /// <summary>The foot of the heap, where the Bibopzis fetch junk once the lot is clean (each side's own, off the line).</summary>
+        /// <summary>The foot of the heap, where the Bibopzis fetch junk once the lot is clean.</summary>
         public static readonly Vector3[] HeapSpots =
         {
-            new Vector3(-1.9f, 0f, -5.0f), new Vector3(1.9f, 0f, -5.0f), new Vector3(-1.2f, 0f, -4.35f), new Vector3(1.2f, 0f, -4.35f),
+            new Vector3(-1.4f, 0f, -4.5f), new Vector3(1.4f, 0f, -4.5f), new Vector3(-0.7f, 0f, -4.1f), new Vector3(0.7f, 0f, -4.1f),
         };
 
-        /// <summary>Where the junk of a tantrum lands when it hits nobody: around the funnel and the belt (D4).</summary>
+        /// <summary>Where the junk of a tantrum lands when it hits nobody: on the field only (D5: the machines are out of reach).</summary>
         public static readonly Vector3[] LandingSpots =
         {
-            new Vector3(-1.6f, 0f, -3.6f), new Vector3(1.7f, 0f, -3.3f), new Vector3(-2.1f, 0f, -1.6f), new Vector3(2.0f, 0f, -1.2f),
-            new Vector3(-1.7f, 0f, 0.2f), new Vector3(1.8f, 0f, 0.6f), new Vector3(-2.4f, 0f, -2.6f), new Vector3(2.5f, 0f, -2.4f),
-            new Vector3(-0.9f, 0f, -3.95f), new Vector3(1.0f, 0f, -4.0f),
+            new Vector3(1.0f, 0f, -0.9f), new Vector3(-0.5f, 0f, -0.2f), new Vector3(2.9f, 0f, -1.2f), new Vector3(-1.7f, 0f, -0.8f),
+            new Vector3(0.2f, 0f, -1.6f), new Vector3(-2.7f, 0f, -1.4f), new Vector3(1.9f, 0f, -2.0f), new Vector3(-0.8f, 0f, -2.6f),
+            new Vector3(0.6f, 0f, 0.0f), new Vector3(-2.0f, 0f, -2.3f),
         };
 
         /// <summary>Where the villain's fists let the junk go.</summary>
@@ -99,19 +182,23 @@ namespace JungleDegree.IdleRecycling.Editor
             ("item_bottle", 0.8f), ("item_can", 0.85f), ("item_box", 0.85f), ("item_bag", 0.8f),
         };
 
-        /// <summary>The load a Bibopzi carries over its head.</summary>
-        public const string LoadModel = "item_bag";
+        /// <summary>The load a Bibopzi throws into the funnel: the carry clip's cardboard box (and over the shoulders when
+        /// the sheet's own hides behind the body).</summary>
+        public const string LoadModel = "item_box";
         public const float LoadScale = 0.9f;
 
-        /// <summary>The lot's areas in the order they are cleaned (the line's corridor stays clear).</summary>
+        /// <summary>The field's edge towards the line: no junk lies below it (the line's rows are there).</summary>
+        public const float FieldEdge = 0.3f;
+
+        /// <summary>The lot's areas in the order they are cleaned, all on the field (the nearest the funnel first).</summary>
         public static readonly TerrainAreas.Area[] Areas =
         {
-            new TerrainAreas.Area { center = new Vector3(-2.3f, 0f, 3.0f), radius = 1.0f },
-            new TerrainAreas.Area { center = new Vector3(2.3f, 0f, 2.6f), radius = 1.1f },
-            new TerrainAreas.Area { center = new Vector3(-2.6f, 0f, 0.3f), radius = 1.2f },
-            new TerrainAreas.Area { center = new Vector3(2.7f, 0f, -0.4f), radius = 1.2f },
-            new TerrainAreas.Area { center = new Vector3(-3.0f, 0f, -3.0f), radius = 1.3f },
-            new TerrainAreas.Area { center = new Vector3(3.1f, 0f, -3.4f), radius = 1.3f },
+            new TerrainAreas.Area { center = new Vector3(0.1f, 0f, -0.5f), radius = 0.9f },
+            new TerrainAreas.Area { center = new Vector3(-2.2f, 0f, -0.3f), radius = 1.0f },
+            new TerrainAreas.Area { center = new Vector3(1.4f, 0f, -1.8f), radius = 0.9f },
+            new TerrainAreas.Area { center = new Vector3(-1.1f, 0f, -2.0f), radius = 1.0f },
+            new TerrainAreas.Area { center = new Vector3(2.8f, 0f, -2.6f), radius = 0.9f },
+            new TerrainAreas.Area { center = new Vector3(-2.6f, 0f, -3.2f), radius = 0.9f },
         };
 
         /// <summary>The loose junk's looks (bottle, can, box, bag, tire, plank): how it lies, how high and its shadow.</summary>
@@ -127,7 +214,6 @@ namespace JungleDegree.IdleRecycling.Editor
 
         public const int JunkPerArea = 10;
         public const int JunkSeed = 4242;
-        public const float LineCorridor = 1.35f;
 
         public const string ParticlesFolder = StageLook.Folder;
 
@@ -141,6 +227,7 @@ namespace JungleDegree.IdleRecycling.Editor
             public TantrumView Tantrum;
             public TerrainAreas Areas;
             public LineAudio Audio;
+            public TruckView Truck;
         }
 
         /// <summary>Builds the lot's playable pieces under <paramref name="lot"/>; the HUD is bound afterwards.</summary>
@@ -154,6 +241,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 Areas = BuildAreas(lot, meshes, look, disc),
                 Flow = BuildFlow(lot, meshes, look),
                 Tantrum = BuildTantrum(lot, meshes, look, disc),
+                Truck = BuildTruck(lot, meshes, look),
             };
             built.Crew = BuildCrew(lot, cast, meshes, look, disc, built.Areas, built.Tantrum);
 
@@ -171,6 +259,7 @@ namespace JungleDegree.IdleRecycling.Editor
             game.FindProperty("crew").objectReferenceValue = built.Crew;
             game.FindProperty("tantrum").objectReferenceValue = built.Tantrum;
             game.FindProperty("areas").objectReferenceValue = built.Areas;
+            game.FindProperty("truck").objectReferenceValue = built.Truck;
             game.FindProperty("sound").objectReferenceValue = built.Audio;
             game.FindProperty("confetti").objectReferenceValue = confetti;
             game.FindProperty("puff").objectReferenceValue = puff;
@@ -179,15 +268,20 @@ namespace JungleDegree.IdleRecycling.Editor
             return built;
         }
 
-        /// <summary>A body with its ink at a placement, and its own ground shadow (projected in the world, kept level).</summary>
+        /// <summary>
+        /// A body with its ink at a placement in <paramref name="parent"/>'s frame, and its own ground shadow (projected in
+        /// the world, kept level).
+        /// </summary>
         private static GameObject Model(string name, Transform parent, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look,
-            Matrix4x4 world, string shadowPath)
+            Matrix4x4 local, string shadowPath)
         {
             StageModels.Model model = StageModels.Find(name);
             (Mesh body, Mesh outline) = meshes[name];
             GameObject piece = StageScene.Renderer(name, parent, body, look.Bodies[model.Finish]);
-            piece.transform.SetPositionAndRotation(world.GetColumn(3), world.rotation);
-            piece.transform.localScale = world.lossyScale;
+            piece.transform.localPosition = local.GetColumn(3);
+            piece.transform.localRotation = local.rotation;
+            piece.transform.localScale = local.lossyScale;
+            Matrix4x4 world = piece.transform.localToWorldMatrix;
             if (outline != null)
             {
                 StageScene.Renderer("Outline", piece.transform, outline, look.Outlines[model.Outline]);
@@ -197,10 +291,10 @@ namespace JungleDegree.IdleRecycling.Editor
                 StageLook.ShadowHeight, name + " Shadow"), shadowPath);
             GameObject shade = StageScene.Renderer("Shadow", piece.transform, shadow, look.Shadow);
             // The shadow mesh is in world space: undo the model's placement.
-            Matrix4x4 local = piece.transform.worldToLocalMatrix;
-            shade.transform.localPosition = local.GetColumn(3);
-            shade.transform.localRotation = local.rotation;
-            shade.transform.localScale = local.lossyScale;
+            Matrix4x4 undo = piece.transform.worldToLocalMatrix;
+            shade.transform.localPosition = undo.GetColumn(3);
+            shade.transform.localRotation = undo.rotation;
+            shade.transform.localScale = undo.lossyScale;
             return piece;
         }
 
@@ -219,12 +313,25 @@ namespace JungleDegree.IdleRecycling.Editor
                 string[] names = StageModels.MachineModels[m];
                 models.arraySize = names.Length;
                 lifts.arraySize = names.Length;
-                Matrix4x4 world = Matrix4x4.TRS(MachinePlaces[m].position, Quaternion.Euler(0f, MachinePlaces[m].yaw, 0f), Vector3.one);
+                // A model shown is a group at the machine's place (its pop squashes it there): the sheet's model at the
+                // line's scale and, for the belt, the U belt of the same tier from the crusher round to the press.
+                Quaternion yaw = Quaternion.Euler(0f, MachinePlaces[m].yaw, 0f);
+                Matrix4x4 scaled = Matrix4x4.Scale(Vector3.one * LineScale);
+                Matrix4x4 curve = Matrix4x4.TRS(Quaternion.Inverse(yaw) * (CurveStart - MachinePlaces[m].position), Quaternion.Inverse(yaw), Vector3.one);
                 for (int t = 0; t < names.Length; t++)
                 {
-                    GameObject model = Model(names[t], root.transform, meshes, look, world, $"{StageModels.MeshFolder}/{names[t]} Shadow.asset");
-                    model.SetActive(t == 0);
-                    models.GetArrayElementAtIndex(t).objectReferenceValue = model;
+                    var group = new GameObject(names[t]);
+                    group.transform.SetParent(root.transform, false);
+                    group.transform.SetLocalPositionAndRotation(MachinePlaces[m].position, yaw);
+                    Model(names[t], group.transform, meshes, look, scaled, $"{StageModels.MeshFolder}/{names[t]} Shadow.asset");
+                    if (m == 1)
+                    {
+                        string bend = StageModels.CurveModels[t];
+                        Model(bend, group.transform, meshes, look, curve, $"{StageModels.MeshFolder}/{bend} Shadow.asset");
+                    }
+
+                    group.SetActive(t == 0);
+                    models.GetArrayElementAtIndex(t).objectReferenceValue = group;
                     lifts.GetArrayElementAtIndex(t).floatValue = MachineLifts[m][t];
                 }
             }
@@ -242,11 +349,10 @@ namespace JungleDegree.IdleRecycling.Editor
             var villain = new SerializedObject(root.GetComponent<MontaoView>());
             SerializedProperty moods = villain.FindProperty("moods");
             moods.arraySize = StageModels.VillainModels.Length;
-            Matrix4x4 world = Matrix4x4.TRS(VillainPosition, Quaternion.identity, Vector3.one * VillainScale);
             for (int i = 0; i < StageModels.VillainModels.Length; i++)
             {
                 string name = StageModels.VillainModels[i];
-                GameObject mood = Model(name, root.transform, meshes, look, world, $"{StageModels.MeshFolder}/{name} Shadow.asset");
+                GameObject mood = Model(name, root.transform, meshes, look, Matrix4x4.identity, $"{StageModels.MeshFolder}/{name} Shadow.asset");
                 mood.SetActive(i == 0);
                 moods.GetArrayElementAtIndex(i).objectReferenceValue = mood;
             }
@@ -311,6 +417,25 @@ namespace JungleDegree.IdleRecycling.Editor
             SetPoints(tantrum.FindProperty("landingSpots"), LandingSpots);
             tantrum.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<TantrumView>();
+        }
+
+        /// <summary>The truck (D5): its model parked at the lower row's left end, the bales it carries and the pile.</summary>
+        private static TruckView BuildTruck(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
+        {
+            var root = new GameObject("Truck", typeof(TruckView));
+            root.transform.SetParent(lot, false);
+            GameObject body = Model(StageModels.TruckModel, root.transform, meshes, look,
+                Matrix4x4.TRS(new Vector3(TruckParked, 0f, TruckRow), Quaternion.Euler(0f, TruckYaw, 0f), Vector3.one), $"{StageModels.MeshFolder}/{StageModels.TruckModel} Shadow.asset");
+
+            var truck = new SerializedObject(root.GetComponent<TruckView>());
+            truck.FindProperty("body").objectReferenceValue = body.transform;
+            truck.FindProperty("parkedX").floatValue = TruckParked;
+            truck.FindProperty("awayX").floatValue = TruckAway;
+            SetLook(truck.FindProperty("bale"), Look("bale", BaleOnTruck, meshes, look));
+            SetPoints(truck.FindProperty("bedSlots"), BedSlots);
+            SetPoints(truck.FindProperty("pileSlots"), PileSlots);
+            truck.ApplyModifiedPropertiesWithoutUndo();
+            return root.GetComponent<TruckView>();
         }
 
         private static void SetPoints(SerializedProperty list, Vector3[] points)
@@ -385,7 +510,7 @@ namespace JungleDegree.IdleRecycling.Editor
             return root.GetComponent<LineFlow>();
         }
 
-        /// <summary>The loose junk of every area: <see cref="JunkPerArea"/> pieces each, from a fixed seed, off the line's corridor.</summary>
+        /// <summary>The loose junk of every area: <see cref="JunkPerArea"/> pieces each, from a fixed seed, on the field (above <see cref="FieldEdge"/>).</summary>
         public static List<TerrainAreas.Piece> Junk()
         {
             var random = new System.Random(JunkSeed);
@@ -408,7 +533,7 @@ namespace JungleDegree.IdleRecycling.Editor
                         double angle = random.NextDouble() * Math.PI * 2d;
                         double reach = Math.Sqrt(random.NextDouble()) * at.radius;
                         place = at.center + new Vector3((float)(Math.Cos(angle) * reach), 0f, (float)(Math.Sin(angle) * reach));
-                        if (Mathf.Abs(place.x) > LineCorridor)
+                        if (place.z < FieldEdge)
                         {
                             break;
                         }

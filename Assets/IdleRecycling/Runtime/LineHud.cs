@@ -54,6 +54,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private GameObject tantrumBanner;
         [SerializeField] private TMP_Text tantrumLine;
         [SerializeField] private Button protectButton;
+        [Tooltip("What the \"proteger\" button takes the place of while it shows (D5: the money and the bar's line, under the thumb, off the line).")]
+        [SerializeField] private GameObject[] hiddenByProtect = Array.Empty<GameObject>();
 
         private readonly HudText moneyText = new HudText();
         private readonly HudText barText = new HudText();
@@ -141,7 +143,14 @@ namespace JungleDegree.IdleRecycling
             tantrumShown = phase;
             coverShown = covering;
             tantrumBanner.SetActive(phase != TantrumPhase.Calm);
-            protectButton.gameObject.SetActive(phase != TantrumPhase.Calm && !covering);
+            bool protect = phase != TantrumPhase.Calm && !covering;
+            protectButton.gameObject.SetActive(protect);
+            foreach (GameObject piece in hiddenByProtect)
+            {
+                // The bar's line also gives way to the park's button; the park never comes during a tantrum.
+                piece.SetActive(!protect && !(parkButton.gameObject.activeSelf && Array.IndexOf(hiddenByPark, piece) >= 0));
+            }
+
             if (phase != TantrumPhase.Calm)
             {
                 tantrumLine.text = covering ? "BIBOPZIS PROTEGIDOS!" : phase == TantrumPhase.Warning ? "O MONTÃO VAI TER UMA BIRRA!" : "BIRRA!";

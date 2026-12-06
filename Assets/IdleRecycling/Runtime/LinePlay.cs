@@ -1,0 +1,44 @@
+using JungleDegree.IdleRecycling.Economy;
+
+namespace JungleDegree.IdleRecycling
+{
+    /// <summary>
+    /// One step of the lot's play (decisions D4, D5), the same for the game (<see cref="LineGame"/>) and its captures: the
+    /// session's clock (the tantrum), the Bibopzis' trips, the junk the villain threw, the loads that landed in the funnel
+    /// fed to the line, the line taking them out at what the machines carry, and the bales that reached the end loaded on the
+    /// truck. Returns the real items sold this step: the truck's load when it drives off (the money and the cleaning are
+    /// counted then, <see cref="LineSession.Deliver"/>). Allocates nothing.
+    /// </summary>
+    public static class LinePlay
+    {
+        /// <summary>
+        /// The funnel holds this many seconds of what the machines carry, or one load (the larger): more spills, as the
+        /// economy's surplus over the machines (it never counts it).
+        /// </summary>
+        public const double FunnelSeconds = 6d;
+
+        public static double Step(float deltaTime, LineSession session, bool party, float speed, HelperCrew crew, TantrumView tantrum,
+            LineFlow flow, TruckView truck)
+        {
+            if (!party)
+            {
+                session.Tick(deltaTime);
+            }
+
+            LineTuning numbers = session.Tuning;
+            LineRates rates = session.Rates;
+            int landed = crew.Run(deltaTime, session.Crew, numbers);
+            tantrum.Run(deltaTime, session.Crew, crew, (float)numbers.TantrumThrowSeconds);
+            if (landed > 0 && crew.Shown > 0)
+            {
+                // Each figure shown throws for its share of the Bibopzis (8 shown, the rest are a number).
+                double load = rates.Load * rates.Helpers / crew.Shown;
+                flow.Feed(landed * load, rates.Capacity * FunnelSeconds);
+            }
+
+            flow.Run(deltaTime, party ? 0d : rates.Capacity, speed); // at the party the Bibopzis cheer: the line empties
+            truck.Receive(flow.StepItems, flow.StepBales);
+            return truck.Run(deltaTime);
+        }
+    }
+}

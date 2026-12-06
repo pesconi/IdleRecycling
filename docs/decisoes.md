@@ -387,3 +387,40 @@ personagem).
 - **Som:** `Tantrum` (aviso), `Throw` (arremesso, vibra) e `Bonk` (Bibopzi atingido, vibra), sintetizados por
   `Tools/audio/line_sounds.py` (determinístico, [`licencas.md`](licencas.md)).
 - **Linha:** o lixo entra pela boca do funil (despejado pelos Bibopzis); o trecho do Montão ao funil saiu do caminho.
+
+### 2026-12-06 — T13 — Técnica da linha em U e do arremesso (IR.4d) — técnica — decidida pelo maestro
+
+Como a D5 (duas fileiras em U, caminhão só visual) e os pedidos do usuário sobre o Bibopzi entraram no código:
+- **Disposição** (`PlayScene`, números todos ali): a câmera olha o lote girada 180° em y, então a direita da tela é o
+  -x do Unity (`ScreenRight`). Fileira de cima em z = 1,15, da esquerda para a direita: funil, esteira, triturador e
+  o começo do U; fileira de baixo em z = 2,85 (raio do U 0,85 m): a curva volta sobre a prensa, os fardos deslizam até
+  o caminhão estacionado à esquerda. As máquinas aparecem a **0,8 do tamanho da ficha** (`LineScale`), para os modelos
+  do nível 50 ("maior e duplicado") caberem lado a lado; cada modelo mostrado é um grupo no lugar da máquina (o "pop"
+  da troca amassa o grupo a partir de 1), com o modelo da ficha em escala 0,8 e, na esteira, a curva do mesmo nível.
+  Os modelos agora são posicionados no frame do pai (corrige o Montão escalado duas vezes, 1,05 × 1,05; agora 1,1 uma
+  vez, o mesmo tamanho na tela).
+- **Curva** (`belt_curve_1..4`) e **caminhão** (`truck`) por script em `Tools/blender/stage_models.py`, com a varredura
+  de perfil `sweep` nova em `ir_geometry.py`; a curva já no tamanho da linha, um modelo por nível da esteira (madeira
+  e lona; aço com rebites; guarda-corpo e giroflex; arcos), 4.544–5.970 triângulos; caminhão 5.502. No `ItemPath` do
+  kit a meia-volta são 12 cordas retas; a curva anda a 1,1 contra 0,75 da esteira reta (os blocos triturados se
+  espaçam).
+- **O lixo só entra quando um Bibopzi o arremessa** (`LineFlow.Feed`): cada carga que pousa no funil soma
+  `carga × Bibopzis / figuras` itens a um estoque do funil (cabe 6 s do que as máquinas levam; o resto se perde, como
+  o excedente da economia), e a linha tira desse estoque no ritmo das máquinas: no longo prazo anda no menor dos dois,
+  como `LineModel`. Um passo do jogo é `LinePlay.Step`, o mesmo no jogo e nas capturas.
+- **Arremesso visível** (`CrewTrip.Thrown`): no movimento de despejo a caixa fica na mão até 30% do gesto e voa numa
+  parábola (0,6 m acima da reta) até a boca do funil (que sobe com o modelo do funil), pousando aos 80%; só então a
+  carga conta. O Bibopzi vira para o funil.
+- **Caixa de costas:** os quadros de "carregar de costas" da folha de movimentos do kit escondem a caixa atrás do corpo
+  (só uma tira laranja aparece). O jogo desenha a sua caixa sobre os ombros, do lado da câmera, quando o Bibopzi anda
+  de costas (`HelperCrew.ShowsBack`). Pedido ao kit (K.x 5, no plano): quadros de costas com a caixa visível.
+- **Viagem:** pela distância média da disposição nova (3,3 m, pontos de arremesso × áreas) e a velocidade sem
+  escorregar do kit, `tripSeconds` 8 → 14 e `baseLoad` 8 → 14 (mesmo lixo por segundo por Bibopzi; `check` PASS,
+  [`economia.md`](economia.md)).
+- **Caminhão** (`TruckView`): chega de ré pela esquerda (1,6 s), carrega até 6 fardos ou 6 s depois do primeiro, sai
+  e volta em 0,8 s; fardos que chegam com ele fora esperam numa pilha e sobem primeiro. O dinheiro e a limpeza entram
+  quando ele sai (`LineSession.Deliver`), com o número de ganho e a poeira sobre ele.
+- **Birra só no campo:** o lixo da birra pousa só no campo (z < 0,3) e o lixo do terreno também; as máquinas ficam fora
+  do alcance. "PROTEGER!" ocupa o lugar do dinheiro e da linha da barra enquanto aparece (some com eles de volta).
+- **Enquadramento:** com a linha embaixo, o que um celular mais alto mostra a mais vai 60% para cima (campo, Montão)
+  e 40% para baixo (`PortraitFraming.topShare` 0,25 → 0,6).

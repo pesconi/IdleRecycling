@@ -212,8 +212,8 @@ namespace JungleDegree.IdleRecycling
         }
 
         /// <summary>
-        /// A lying piece for a Bibopzi starting a trip from <paramref name="near"/>: the nearest one nobody took on its side
-        /// of the line (never across it). False when none is left there.
+        /// A lying piece for a Bibopzi starting a trip from <paramref name="near"/>: the nearest one nobody took (all of them
+        /// lie on the field, D5). False when none is left.
         /// </summary>
         public bool TryReserve(Vector3 near, out int piece, out Vector3 at)
         {
@@ -223,7 +223,7 @@ namespace JungleDegree.IdleRecycling
             float best = float.MaxValue;
             for (int i = 0; i < states.Length; i++)
             {
-                if (states[i] != Lying || to[i].x * near.x < 0f)
+                if (states[i] != Lying)
                 {
                     continue;
                 }

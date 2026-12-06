@@ -82,12 +82,17 @@ namespace JungleDegree.IdleRecycling.Editor
             new Model("belt_2", 4000, Finish.Metal, 0.02f),
             new Model("belt_3", 5000, Finish.Metal, 0.02f),
             new Model("belt_4", 5000, Finish.Metal, 0.02f),
+            new Model("belt_curve_1", 6000, Finish.Metal, 0.016f),
+            new Model("belt_curve_2", 6000, Finish.Metal, 0.016f),
+            new Model("belt_curve_3", 7000, Finish.Metal, 0.016f),
+            new Model("belt_curve_4", 7000, Finish.Metal, 0.016f),
             new Model("crusher_1", 12000, Finish.Metal, 0.02f),
             new Model("crusher_2", 12000, Finish.Metal, 0.02f),
             new Model("crusher_3", 12000, Finish.Metal, 0.02f),
             new Model("crusher_4", 24000, Finish.Metal, 0.02f),
             new Model("press_1", 4000, Finish.Metal, 0.02f),
             new Model("bale", 1200, Finish.Matte, 0.014f),
+            new Model("truck", 7000, Finish.Metal, 0.018f),
             new Model("ground_lot1", 2000, Finish.Matte, 0f),
             new Model("scenery_lot1", 12000, Finish.Matte, 0.025f),
             new Model("item_bottle", 600, Finish.Plastic, 0.012f),
@@ -105,6 +110,15 @@ namespace JungleDegree.IdleRecycling.Editor
             new[] { "belt_1", "belt_2", "belt_3", "belt_4" },
             new[] { "crusher_1", "crusher_2", "crusher_3", "crusher_4" },
         };
+
+        /// <summary>
+        /// The U belt (D5) in the straight belt's four models: shown with the belt's model of the same tier (a child of it),
+        /// modelled at the line's scale already (<c>stage_models.py</c>, LINE_SCALE).
+        /// </summary>
+        public static readonly string[] CurveModels = { "belt_curve_1", "belt_curve_2", "belt_curve_3", "belt_curve_4" };
+
+        /// <summary>The truck that takes the bales away (D5, only a look).</summary>
+        public const string TruckModel = "truck";
 
         /// <summary>The villain's moods in order (angry, worried, defeated).</summary>
         public static readonly string[] VillainModels = { "montao_angry", "montao_worried", "montao_defeated" };

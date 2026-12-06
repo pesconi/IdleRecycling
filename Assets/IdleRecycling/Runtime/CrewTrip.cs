@@ -13,7 +13,7 @@ namespace JungleDegree.IdleRecycling
         Pick = 2,
         /// <summary>Walking back with the load.</summary>
         Carry = 3,
-        /// <summary>Tipping the load into the funnel.</summary>
+        /// <summary>Throwing the load into the funnel (D5: it flies from the hands in an arc).</summary>
         Drop = 4,
         /// <summary>In cover from the villain's throw.</summary>
         Cover = 5,
@@ -23,7 +23,9 @@ namespace JungleDegree.IdleRecycling
 
     /// <summary>
     /// One Bibopzi's round trip as a fraction of its length (decision D4): walk to the junk, pick a load up, carry it back,
-    /// tip it into the funnel. The pick and the drop take fixed shares; the two walks share the rest. Pure, no state.
+    /// throw it into the funnel (D5). The pick and the throw take fixed shares; the two walks share the rest, the carry
+    /// <c>carryRatio</c> times as long as the walk out (the kit's figures carry slower than they walk:
+    /// <c>BibopziMoves.WalkSpeed / CarrySpeed</c>), so both legs cover the same ground. Pure, no state.
     /// </summary>
     public static class CrewTrip
     {
@@ -31,12 +33,15 @@ namespace JungleDegree.IdleRecycling
         /// The move at <paramref name="progress"/> (0 to 1) of a trip, and in <paramref name="along"/> how far into that
         /// move it is (0 to 1).
         /// </summary>
-        public static CrewMove Stage(float progress, float pickShare, float dropShare, out float along)
+        public static CrewMove Stage(float progress, float pickShare, float dropShare, out float along, float carryRatio = 1f)
         {
             pickShare = Mathf.Clamp(pickShare, 0f, 0.45f);
             dropShare = Mathf.Clamp(dropShare, 0f, 0.45f);
+            carryRatio = Mathf.Clamp(carryRatio, 0.25f, 4f);
             progress = Mathf.Repeat(progress, 1f);
-            float walk = (1f - pickShare - dropShare) * 0.5f;
+            float walking = 1f - pickShare - dropShare;
+            float walk = walking / (1f + carryRatio);
+            float carry = walking - walk;
             if (progress < walk)
             {
                 along = progress / walk;
@@ -51,15 +56,39 @@ namespace JungleDegree.IdleRecycling
             }
 
             progress -= pickShare;
-            if (progress < walk)
+            if (progress < carry)
             {
-                along = progress / walk;
+                along = progress / carry;
                 return CrewMove.Carry;
             }
 
-            progress -= walk;
+            progress -= carry;
             along = dropShare > 0f ? Mathf.Clamp01(progress / dropShare) : 1f;
             return CrewMove.Drop;
+        }
+
+        /// <summary>Shares of the throw (the drop move): the load leaves the hands here, after the swing...</summary>
+        public const float ThrowLeaves = 0.3f;
+
+        /// <summary>...and lands in the funnel here; the rest is the follow-through.</summary>
+        public const float ThrowLands = 0.8f;
+
+        /// <summary>
+        /// Where a load thrown from <paramref name="hands"/> to <paramref name="mouth"/> is at <paramref name="along"/> of the
+        /// drop move: held up while the Bibopzi swings, then a parabola <paramref name="height"/> over the straight line.
+        /// False once it has landed (nothing to draw).
+        /// </summary>
+        public static bool Thrown(Vector3 hands, Vector3 mouth, float along, float height, out Vector3 position)
+        {
+            if (along >= ThrowLands)
+            {
+                position = mouth;
+                return false;
+            }
+
+            float t = Mathf.Clamp01((along - ThrowLeaves) / (ThrowLands - ThrowLeaves));
+            position = Vector3.Lerp(hands, mouth, t) + Vector3.up * (4f * height * t * (1f - t));
+            return true;
         }
 
         /// <summary>Degrees about Y that face the walk from <paramref name="from"/> to <paramref name="to"/> (0 faces the camera, +Z).</summary>

@@ -93,22 +93,45 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.IsNotNull(game, "game");
             Assert.IsNull(game.Validate());
 
-            // Every machine in its four models (one shown), each with its ink and its own shadow; the heaviest ones count.
+            // Every machine in its four models (one shown, a group at its place), each with its ink and its own shadow, the
+            // belt's with the U belt of its tier (D5); the heaviest ones count.
             Transform machines = lot.Find("Machines");
-            foreach (string[] models in StageModels.MachineModels)
+            for (int machine = 0; machine < StageModels.MachineModels.Length; machine++)
             {
+                string[] models = StageModels.MachineModels[machine];
                 int heaviest = 0;
                 for (int tier = 0; tier < models.Length; tier++)
                 {
-                    Transform model = machines.Find(models[tier]);
-                    Assert.IsNotNull(model, models[tier]);
-                    Assert.AreEqual(tier == 0, model.gameObject.activeSelf, models[tier] + " shown");
+                    Transform group = machines.Find(models[tier]);
+                    Assert.IsNotNull(group, models[tier]);
+                    Assert.AreEqual(tier == 0, group.gameObject.activeSelf, models[tier] + " shown");
+                    Assert.AreEqual(Vector3.one, group.localScale, models[tier] + ": the pop squashes the group from 1");
+                    Transform model = group.Find(models[tier]);
+                    Assert.IsNotNull(model, models[tier] + " model");
                     Assert.IsNotNull(model.Find("Shadow"), models[tier] + " shadow");
-                    heaviest = Mathf.Max(heaviest, Triangles(model, models[tier]));
+                    int weight = Triangles(model, models[tier]);
+                    if (machine == 1)
+                    {
+                        string bend = StageModels.CurveModels[tier];
+                        Transform curve = group.Find(bend);
+                        Assert.IsNotNull(curve, bend);
+                        Assert.IsNotNull(curve.Find("Shadow"), bend + " shadow");
+                        weight += Triangles(curve, bend);
+                    }
+
+                    heaviest = Mathf.Max(heaviest, weight);
                 }
 
                 triangles += heaviest;
             }
+
+            // The truck that takes the bales (D5): one model, its shadow riding along.
+            TruckView truck = Object.FindAnyObjectByType<TruckView>();
+            Assert.IsNotNull(truck, "the truck");
+            Assert.IsNull(truck.Validate(), "the truck");
+            Transform truckModel = truck.transform.Find(StageModels.TruckModel);
+            Assert.IsNotNull(truckModel.Find("Shadow"), "the truck's shadow");
+            triangles += Triangles(truckModel, StageModels.TruckModel);
 
             Transform villain = lot.Find("Montao");
             int heaviestMood = 0;
@@ -179,9 +202,9 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
-        public void ATallerPhoneSendsMostOfItsExtraViewUnderTheHud()
+        public void ATallerPhoneSharesItsExtraViewBetweenTopAndBottom()
         {
-            const float Fov = 22f, Pitch = 48f, Reference = 9f / 16f, Share = 0.25f;
+            const float Fov = 22f, Pitch = 48f, Reference = 9f / 16f, Share = 0.6f;
             Assert.AreEqual(Pitch, PortraitFraming.PitchFor(Pitch, Fov, Reference, Reference, Share), 1e-4f);
             float tall = 1080f / 2520f;
             float extra = PortraitFraming.VerticalFov(Fov, tall) - PortraitFraming.VerticalFov(Fov, Reference);

@@ -6,10 +6,11 @@ using UnityEngine;
 namespace JungleDegree.IdleRecycling
 {
     /// <summary>
-    /// The playable lot (IR.4, loop of D4 in IR.4c): one <see cref="LineSession"/> (economy, terrain, the Bibopzis and the
-    /// villain's tantrum, save) and the views it drives. Each frame the session's clock runs, the Bibopzis walk their trips
-    /// (<see cref="HelperCrew"/>), the line runs at what they bring up to what the machines take (<see cref="LineFlow"/>), what
-    /// reaches the pile is sold (money and cleaning, with a number, a puff and a sound), and the tantrum shows its warning, its
+    /// The playable lot (IR.4, loop of D4 in IR.4c, the U line of D5 in IR.4d): one <see cref="LineSession"/> (economy,
+    /// terrain, the Bibopzis and the villain's tantrum, save) and the views it drives. Each frame runs one
+    /// <see cref="LinePlay.Step"/>: the Bibopzis walk their trips and throw their loads into the funnel, the line takes them
+    /// at what the machines carry, the bales go onto the truck, and what the truck takes away is sold as it drives off (money
+    /// and cleaning, with a number, a puff and a sound); the tantrum shows its warning, its
     /// throw and the junk it threw (<see cref="TantrumView"/>, the villain, the HUD's banner and "proteger" button). When the
     /// state changed, the machines show their model, the crew its count, the lot and the villain the cleaning, and the HUD the
     /// money, the bar and the prices. At 100% the player reveals the park (the villain sinks, the crew cheers, confetti, the
@@ -33,6 +34,7 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private HelperCrew crew;
         [SerializeField] private TantrumView tantrum;
         [SerializeField] private TerrainAreas areas;
+        [SerializeField] private TruckView truck;
         [SerializeField] private LineHud hud;
         [SerializeField] private LineAudio sound;
         [SerializeField] private ParticleSystem confetti;
@@ -42,16 +44,12 @@ namespace JungleDegree.IdleRecycling
         [SerializeField, Min(1)] private int confettiCount = 140;
         [Tooltip("Each belt model makes everything move this much faster (0.2 = 20%).")]
         [SerializeField, Min(0f)] private float speedPerBeltModel = 0.2f;
-        [Tooltip("Seconds between two numbers off the pile (the sales in between add up).")]
-        [SerializeField, Min(0.1f)] private float gainSeconds = 0.6f;
         [SerializeField, Min(1f)] private float saveSeconds = 10f;
         [Tooltip("Seconds from the reveal to the park's card.")]
         [SerializeField, Min(0f)] private float cardDelay = 1.1f;
 
         private LineSession session;
         private int shownRevision = int.MinValue;
-        private double pendingGain;
-        private float gainLeft;
         private float saveLeft;
         private bool party;
         private float cardLeft = -1f;
@@ -71,8 +69,8 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (flow == null || machines == null || villain == null || crew == null || tantrum == null || areas == null || hud == null
-                || sound == null || confetti == null || puff == null)
+            if (flow == null || machines == null || villain == null || crew == null || tantrum == null || areas == null || truck == null
+                || hud == null || sound == null || confetti == null || puff == null)
             {
                 return "a piece of the lot is missing";
             }
@@ -83,7 +81,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             return flow.Validate() ?? machines.Validate() ?? villain.Validate() ?? crew.Validate() ?? tantrum.Validate() ?? areas.Validate()
-                ?? hud.Validate();
+                ?? truck.Validate() ?? hud.Validate();
         }
 
         private void Awake()
@@ -169,35 +167,17 @@ namespace JungleDegree.IdleRecycling
         {
             float dt = Time.deltaTime;
             activeSeconds += dt;
-            float speed = 1f + speedPerBeltModel * machines.Shown(1);
-            if (!party)
-            {
-                session.Tick(dt);
-            }
-
-            LineTuning numbers = session.Tuning;
-            crew.Run(dt, session.Crew, numbers);
-            tantrum.Run(dt, session.Crew, crew, (float)numbers.TantrumThrowSeconds);
-            flow.Run(dt, party ? 0d : session.ItemsPerSecond, speed); // at the party the Bibopzis cheer: no more junk comes
+            double sold = LinePlay.Step(dt, session, party, BeltSpeed(machines.Shown(1)), crew, tantrum, flow, truck);
             ShowTantrum();
-            double items = flow.StepItems;
-            if (items > 0d)
+            if (sold > 0d)
             {
-                pendingGain += session.Deliver(items);
+                hud.ShowGain(session.Deliver(sold));
                 sound.Sold();
+                Puff(truck.SalePoint, 8);
                 if (!party)
                 {
                     villain.Shudder();
                 }
-            }
-
-            gainLeft -= dt;
-            if (gainLeft <= 0f && pendingGain > 0d)
-            {
-                hud.ShowGain(pendingGain);
-                Puff(flow.SellPoint, 6);
-                pendingGain = 0d;
-                gainLeft = gainSeconds;
             }
 
             if (session.Revision != shownRevision)
@@ -239,11 +219,7 @@ namespace JungleDegree.IdleRecycling
                 }
             }
 
-            for (int segment = 0; segment < flow.SegmentCount; segment++)
-            {
-                flow.SetLift(segment, machines.Lift(flow.MachineOf(segment)));
-            }
-
+            ShowLifts(machines, flow, crew);
             if (crew.SetCount(session.Helpers) && effects)
             {
                 sound.HelperArrived();
@@ -267,6 +243,20 @@ namespace JungleDegree.IdleRecycling
 
             hud.Show(session, party);
             shownRevision = session.Revision;
+        }
+
+        /// <summary>How much faster everything on the line moves with the belt's model <paramref name="beltModel"/> (0 to 3).</summary>
+        public float BeltSpeed(int beltModel) => 1f + speedPerBeltModel * Mathf.Max(0, beltModel);
+
+        /// <summary>The machines' models raise the line where they carry it, and the funnel's mouth the Bibopzis throw into.</summary>
+        public static void ShowLifts(LineMachines machines, LineFlow flow, HelperCrew crew)
+        {
+            for (int segment = 0; segment < flow.SegmentCount; segment++)
+            {
+                flow.SetLift(segment, machines.Lift(flow.MachineOf(segment)));
+            }
+
+            crew.SetMouth(flow.Mouth + Vector3.up * machines.Lift(0));
         }
 
         /// <summary>The tantrum on the villain, the HUD and in sound: what changed since the last frame.</summary>

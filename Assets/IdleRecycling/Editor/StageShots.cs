@@ -220,6 +220,8 @@ namespace JungleDegree.IdleRecycling.Editor
             private readonly HelperCrew crew;
             private readonly TantrumView tantrum;
             private readonly TerrainAreas areas;
+            private readonly TruckView truck;
+            private readonly LineGame game;
             private readonly LineHud hud;
             private readonly ParticleSystem confetti;
             private readonly Vector3 confettiPoint;
@@ -244,7 +246,7 @@ namespace JungleDegree.IdleRecycling.Editor
 
                 ToonVinylLookApplier.ApplyGlobally(set.Look, sun);
                 ToonPaletteApplier.ApplyGlobally(set.Palette, set.Sky);
-                LineGame game = UnityEngine.Object.FindAnyObjectByType<LineGame>() ?? throw new InvalidOperationException("the stage has no game");
+                game = UnityEngine.Object.FindAnyObjectByType<LineGame>() ?? throw new InvalidOperationException("the stage has no game");
                 string error = game.Validate();
                 if (error != null)
                 {
@@ -260,6 +262,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 // In edit mode nothing enables the cast's stage; the capture does (as the cast's own sample test does).
                 Message(crew.Figures, "OnEnable")();
                 areas = (TerrainAreas)wiring.FindProperty("areas").objectReferenceValue;
+                truck = (TruckView)wiring.FindProperty("truck").objectReferenceValue;
                 hud = (LineHud)wiring.FindProperty("hud").objectReferenceValue;
                 confetti = (ParticleSystem)wiring.FindProperty("confetti").objectReferenceValue;
                 confettiPoint = wiring.FindProperty("confettiPoint").vector3Value;
@@ -280,10 +283,7 @@ namespace JungleDegree.IdleRecycling.Editor
                     machines.SetTier(machine, session.Tier((LineUpgrade)machine));
                 }
 
-                for (int segment = 0; segment < flow.SegmentCount; segment++)
-                {
-                    flow.SetLift(segment, machines.Lift(flow.MachineOf(segment)));
-                }
+                LineGame.ShowLifts(machines, flow, crew);
 
                 areas.SetCleaned(session.Terrain.Fraction);
                 villain.Return();
@@ -295,7 +295,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 crew.Scatter();
                 tantrum.Clear();
                 flow.Clear();
-                float speed = 1f + 0.2f * machines.Shown(1);
+                truck.Clear();
+                float speed = game.BeltSpeed(machines.Shown(1));
                 for (float t = 0f; t < WarmSeconds; t += Step)
                 {
                     Play(session, speed, false);
@@ -346,18 +347,10 @@ namespace JungleDegree.IdleRecycling.Editor
             // The cast's clock in the capture: each clip has run a while, the figures out of step (the stage offsets them).
             private const float Clock = 0.4f;
 
-            // One step of play, as the game's Update runs it (the session's crew, the figures, the thrown junk, the line).
+            // One step of play, as the game's Update runs it (the sales are not counted: a capture shows a session as posed).
             private void Play(LineSession session, float speed, bool party)
             {
-                LineTuning numbers = session.Tuning;
-                if (!party)
-                {
-                    session.Tick(Step);
-                }
-
-                crew.Run(Step, session.Crew, numbers);
-                tantrum.Run(Step, session.Crew, crew, (float)numbers.TantrumThrowSeconds);
-                flow.Run(Step, party ? 0d : session.ItemsPerSecond, speed);
+                LinePlay.Step(Step, session, party, speed, crew, tantrum, flow, truck);
             }
 
             /// <summary>One frame at <paramref name="width"/> × <paramref name="height"/>: framed, laid out, drawn.</summary>
@@ -384,6 +377,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 tantrum.Frame(Camera);
                 areas.Frame(Camera);
                 flow.Frame(0.4f, Camera);
+                truck.Frame(Camera);
                 Camera.Render();
                 return target;
             }
@@ -403,6 +397,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 Message(tantrum, "OnDestroy")();
                 Message(flow, "OnDestroy")();
                 Message(areas, "OnDestroy")();
+                Message(truck, "OnDestroy")();
 
                 ShaderUtil.allowAsyncCompilation = asyncShaders;
                 EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);

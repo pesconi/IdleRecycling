@@ -76,18 +76,17 @@ namespace JungleDegree.IdleRecycling
         }
 
         /// <summary>
-        /// A piece still lying on the lot (mostly whole) on the <paramref name="side"/> of the line (the sign of x; 0 for
-        /// either), searched from <paramref name="start"/> on: where the Bibopzis go for a load (D4), never across the line.
-        /// False when that side is clean.
+        /// A piece still lying on the lot (mostly whole), searched from <paramref name="start"/> on: where the Bibopzis go for
+        /// a load (D4; the field is above the whole line since D5, so any piece will do). False when the lot is clean.
         /// </summary>
-        public bool TryPieceOnTheGround(int start, float side, out Vector3 position)
+        public bool TryPieceOnTheGround(int start, out Vector3 position)
         {
             Prepare();
             int count = pieces.Length;
             for (int k = 0; k < count; k++)
             {
                 int i = (int)((uint)(start + k) % (uint)count);
-                if (pieceScales[i] > 0.5f && pieces[i].position.x * side >= 0f)
+                if (pieceScales[i] > 0.5f)
                 {
                     position = pieces[i].position;
                     return true;

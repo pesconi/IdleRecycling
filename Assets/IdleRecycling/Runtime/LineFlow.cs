@@ -6,8 +6,13 @@ namespace JungleDegree.IdleRecycling
 {
     /// <summary>
     /// The junk on its way down the line, on the kit's item flow (<see cref="ItemFlowSimulation"/>, fixed arrays, one
-    /// <c>Step</c> per frame): tossed off the villain into the funnel, along the belt, through the crusher (a station: it
-    /// comes out a crushed block), tossed into the press (a station: it comes out a bale) and onto the pile where it is sold.
+    /// <c>Step</c> per frame): thrown into the funnel by the Bibopzis, along the belt, through the crusher (a station: it
+    /// comes out a crushed block), round the U of the line (D5), up into the press (a station: it comes out a bale) and on
+    /// to the truck that takes it away.
+    /// <para>Junk only enters when a Bibopzi throws it in (D5): <see cref="Feed"/> puts a load in the funnel and the
+    /// machines take it out at what they can carry (<see cref="Run"/>), so the line runs at the least of the two, as the
+    /// economy counts it (<see cref="Economy.LineModel"/>). The funnel holds a bounded amount; what does not fit spills,
+    /// like the economy's surplus over what the machines take.</para>
     /// <para>The line's economy is the game's (<see cref="Economy.LineSession"/>): the flow pays nothing itself. Each item it
     /// carries stands for <see cref="Batch"/> real items (its value is that count), so the screen never shows more than about
     /// <see cref="visualRate"/> items a second whatever the line makes; <see cref="StepItems"/> is what reached the pile in the
@@ -44,21 +49,28 @@ namespace JungleDegree.IdleRecycling
         private float[] lifts;
         private float[] keys;
         private int[] order;
+        private double waiting;
 
         /// <summary>Real items each item on the screen stands for (set by <see cref="Run"/>).</summary>
         public int Batch { get; private set; } = 1;
 
-        /// <summary>Real items that reached the pile in the last step.</summary>
+        /// <summary>Real items that reached the end of the line in the last step.</summary>
         public double StepItems => simulation == null ? 0d : simulation.StepValue;
+
+        /// <summary>Items on the screen (bales) that reached the end of the line in the last step.</summary>
+        public int StepBales => simulation == null ? 0 : simulation.StepDelivered;
+
+        /// <summary>Real items thrown into the funnel and not yet taken by the machines.</summary>
+        public double Waiting => waiting;
+
+        /// <summary>The middle of the funnel's mouth on its first model (the machines' lift raises it), where loads are thrown.</summary>
+        public Vector3 Mouth => segments.Length == 0 ? transform.position : segments[0].Start;
 
         /// <summary>Items on the line now.</summary>
         public int Count => simulation == null ? 0 : simulation.Count;
 
         public int SegmentCount => segments.Length;
         public int MachineOf(int segment) => segmentMachine != null && segment < segmentMachine.Length ? segmentMachine[segment] : -1;
-
-        /// <summary>Where the bales are sold (the end of the line).</summary>
-        public Vector3 SellPoint => segments.Length == 0 ? transform.position : segments[segments.Length - 1].End;
 
         public int DrawCalls => batches == null ? 0 : batches.DrawCalls;
 
@@ -149,24 +161,42 @@ namespace JungleDegree.IdleRecycling
         }
 
         /// <summary>
-        /// Moves the line <paramref name="deltaTime"/> seconds: spawns at <paramref name="itemsPerSecond"/> real items (in
-        /// batches), everything moving at <paramref name="speed"/> times the path's own speeds. <see cref="StepItems"/> then
-        /// holds the real items sold.
+        /// A Bibopzi threw <paramref name="items"/> real items into the funnel; it holds at most <paramref name="most"/> (or
+        /// the one load, if bigger): the rest spills, as the economy's surplus over what the machines take.
         /// </summary>
-        public void Run(float deltaTime, double itemsPerSecond, float speed)
+        public void Feed(double items, double most)
+        {
+            if (items > 0d && !double.IsInfinity(items))
+            {
+                waiting = Math.Min(Math.Max(most, items), waiting + items);
+            }
+        }
+
+        /// <summary>
+        /// Moves the line <paramref name="deltaTime"/> seconds: the machines take the thrown junk out of the funnel at up to
+        /// <paramref name="capacity"/> real items a second (in batches of <see cref="Batch"/>), everything moving at
+        /// <paramref name="speed"/> times the path's own speeds. <see cref="StepItems"/> then holds the real items that
+        /// reached the end.
+        /// </summary>
+        public void Run(float deltaTime, double capacity, float speed)
         {
             Prepare();
             speed = Mathf.Max(0.1f, speed);
-            Batch = BatchFor(itemsPerSecond, visualRate);
+            Batch = BatchFor(capacity, visualRate);
+            double rate = waiting >= Batch && capacity > 0d && deltaTime > 0f ? Math.Min(capacity, waiting / deltaTime) : 0d;
+            long before = simulation.TotalDelivered + simulation.Count;
             simulation.TrySetItemValue(Batch);
-            simulation.TrySetSpawnPerSecond(itemsPerSecond > 0d ? (float)(itemsPerSecond / Batch / speed) : 0f);
+            simulation.TrySetSpawnPerSecond(rate > 0d ? (float)(rate / Batch / speed) : 0f);
             simulation.Step(deltaTime * speed, null, null);
+            long spawned = simulation.TotalDelivered + simulation.Count - before;
+            waiting = Math.Max(0d, waiting - spawned * (double)Batch);
         }
 
-        /// <summary>Removes every item (a new terrain starts with an empty line).</summary>
+        /// <summary>Removes every item and the junk in the funnel (a new terrain starts with an empty line).</summary>
         public void Clear()
         {
             simulation?.Clear();
+            waiting = 0d;
         }
 
         private void LateUpdate()

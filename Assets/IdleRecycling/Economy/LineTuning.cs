@@ -59,9 +59,9 @@ namespace JungleDegree.IdleRecycling.Economy
         [Tooltip("Most Bibopzis in all (the upgrade's last level is this minus the starting ones).")]
         [SerializeField, Min(1)] private int maxHelpers = 40;
         [Tooltip("Seconds of one round trip: walk to the junk, pick a load, carry it to the funnel, drop it.")]
-        [SerializeField] private double tripSeconds = 8d;
+        [SerializeField] private double tripSeconds = 14d;
         [Tooltip("Items in one load before any machine level.")]
-        [SerializeField] private double baseLoad = 8d;
+        [SerializeField] private double baseLoad = 14d;
         [Tooltip("The load grows by this × the sum of the three machines' levels (a bigger line takes bigger loads).")]
         [SerializeField] private double loadPerMachineLevel = 0.15d;
 

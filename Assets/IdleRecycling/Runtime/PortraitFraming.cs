@@ -5,9 +5,9 @@ namespace JungleDegree.IdleRecycling
     /// <summary>
     /// Keeps the line the same size on every portrait phone: the camera's horizontal field of view is fixed and the
     /// vertical one follows the screen's shape. A phone taller than the reference shape shows more of the lot, and the
-    /// camera tilts so most of that extra goes to the bottom of the screen, under the HUD, instead of to the sky: the top
-    /// edge moves up by only <see cref="TopShare"/> of the extra. Recomputed only when the shape changes (a frame allocates
-    /// nothing).
+    /// camera tilts to share that extra: the top edge moves up by <see cref="TopShare"/> of it, the bottom edge down by the
+    /// rest (D5: the line lies at the bottom, just over the HUD, so most of the extra goes to the field and the villain).
+    /// Recomputed only when the shape changes (a frame allocates nothing).
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class PortraitFraming : MonoBehaviour
@@ -25,7 +25,7 @@ namespace JungleDegree.IdleRecycling
         [Range(0.3f, 1f)] [SerializeField] private float referenceAspect = 9f / 16f;
 
         [Tooltip("Share of a taller phone's extra view that goes to the top of the screen; the rest goes to the bottom.")]
-        [Range(0f, 1f)] [SerializeField] private float topShare = 0.25f;
+        [Range(0f, 1f)] [SerializeField] private float topShare = 0.6f;
 
         private Camera view;
         private float framedAspect = -1f;

@@ -71,15 +71,14 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         /// <summary>
-        /// The lot's still part (IR.4): the ground, the props, the press and a bale beside it. The machines, the villain, the
+        /// The lot's still part (IR.4): the ground, the props and the press (D5: on the line's lower row; the bales go onto the truck). The machines, the villain, the
         /// crew, the junk and the items on the line change while playing and are built by <see cref="PlayScene"/>.
         /// </summary>
         public static readonly Placement[] Lot =
         {
             new Placement("ground_lot1", Vector3.zero, 0f),
             new Placement("scenery_lot1", Vector3.zero, 0f),
-            new Placement("press_1", new Vector3(0f, 0f, 3.05f), 0f),
-            new Placement("bale", new Vector3(-0.95f, 0f, 3.35f), 12f),
+            new Placement("press_1", PlayScene.PressPlace, 0f, PlayScene.LineScale),
         };
 
         public static readonly string[] Unshadowed = { "ground_lot1" };

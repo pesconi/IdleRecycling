@@ -269,6 +269,48 @@ def tube(points, radius, segments=12, radius_end=None):
     return verts, faces
 
 
+def sweep(points, profile, caps=True):
+    """A closed cross-section swept along a polyline (a belt that bends and climbs). profile = [(side, up), ...] around
+    the path point, side to the left of the travel and up square to it (z stays up while the path turns). Capped at both
+    ends; faces turned away from the section's own middle."""
+    n = len(points)
+    m = len(profile)
+    mid = (sum(p[0] for p in profile) / m, sum(p[1] for p in profile) / m)
+    verts, faces, centers = [], [], []
+    for i, p in enumerate(points):
+        t = vnorm(vsub(points[min(i + 1, n - 1)], points[max(i - 1, 0)]))
+        side = vnorm(vcross((0.0, 0.0, 1.0), t))
+        up = vcross(t, side)
+        centers.append(vadd(p, vadd(vmul(side, mid[0]), vmul(up, mid[1]))))
+        for a, b in profile:
+            verts.append(vadd(p, vadd(vmul(side, a), vmul(up, b))))
+    for i in range(n - 1):
+        for j in range(m):
+            k = (j + 1) % m
+            faces.append((i * m + j, i * m + k, (i + 1) * m + k, (i + 1) * m + j))
+
+    def nearest(c):
+        best, best_d = centers[0], 1e9
+        for q in centers:
+            d = vlen(vsub(c, q))
+            if d < best_d:
+                best, best_d = q, d
+        return best
+
+    faces = _orient(verts, faces, nearest)
+    if caps:
+        for ring, ahead in ((0, -1.0), (n - 1, 1.0)):
+            t = vnorm(vsub(points[min(ring + 1, n - 1)], points[max(ring - 1, 0)]))
+            c = len(verts)
+            verts.append(centers[ring])
+            for j in range(m):
+                face = (c, ring * m + j, ring * m + (j + 1) % m)
+                pts = [verts[i] for i in face]
+                normal = vcross(vsub(pts[1], pts[0]), vsub(pts[2], pts[0]))
+                faces.append(face if vdot(normal, t) * ahead >= 0.0 else tuple(reversed(face)))
+    return verts, faces
+
+
 def icosphere(radius, subdivisions=2):
     t = (1.0 + math.sqrt(5.0)) / 2.0
     verts = [vnorm(v) for v in [(-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t), (0, -1, -t),

@@ -8,6 +8,7 @@ Run (Git Bash, from the repository root):
 Commit this script, the scripts it imports and the JSON together: the validator refuses one without the other.
 """
 
+import math
 import os
 import sys
 
@@ -20,7 +21,7 @@ sys.path.insert(0, HERE)
 import simple_mesh  # noqa: E402
 import ficha_models as f  # noqa: E402
 import ir_geometry as g  # noqa: E402
-from ir_geometry import Shape, xform, rbox, blob, sphere  # noqa: E402
+from ir_geometry import Shape, xform, rbox, blob, sphere, tube, cylinder  # noqa: E402
 
 BLENDER = "5.3"
 OUT = os.path.join(HERE, "out")
@@ -55,6 +56,187 @@ def item(kind):
     return s, pal, {"height": 0.35}
 
 
+def U(x, y, z):
+    """A point given in Unity's frame (x right, y up, z towards the camera) in Blender's (simple_mesh.to_blender)."""
+    return (-x, -z, y)
+
+
+# The U of the line (D5): the belt that leaves the crusher, turns 180 degrees towards the camera and climbs over the
+# press on the row below. Unity metres, the origin under the belt's start (the crusher's side), already at the line's
+# scale (LINE_SCALE of the sheet's belt): straight for CURVE_IN, a half turn of CURVE_RADIUS (centre line), back along
+# the lower row for CURVE_OUT, flat for CURVE_FLAT and then climbing to CURVE_END_HEIGHT over the press's mouth.
+# The camera looks at the lot from the front turned 180 degrees about y, so the screen's right is Unity's -x: the U
+# turns that way (CURVE_TURN).
+LINE_SCALE = 0.8
+CURVE_IN = 0.55
+CURVE_RADIUS = 0.85
+CURVE_OUT = 1.15
+CURVE_FLAT = 0.25
+CURVE_END_HEIGHT = 1.08
+TIER_K = (1.0, 1.15, 1.32, 1.5)
+CURVE_TURN = -1.0
+
+
+def curve_path(surface):
+    """The belt's centre line on its surface (Unity points): the straight start, the half turn, the climb."""
+    pts = []
+    for i in range(6):
+        pts.append((CURVE_TURN * CURVE_IN * i / 5, surface, 0.0))
+    for i in range(1, 25):
+        a = math.pi * i / 24
+        pts.append((CURVE_TURN * (CURVE_IN + CURVE_RADIUS * math.sin(a)), surface, CURVE_RADIUS - CURVE_RADIUS * math.cos(a)))
+    z = 2 * CURVE_RADIUS
+    pts.append((CURVE_TURN * (CURVE_IN - CURVE_FLAT), surface, z))
+    for i in range(1, 7):
+        f = i / 6
+        pts.append((CURVE_TURN * (CURVE_IN - CURVE_FLAT - (CURVE_OUT - CURVE_FLAT) * f), surface + (CURVE_END_HEIGHT - surface) * f, z))
+    return pts
+
+
+def curve_surface(tier):
+    """Height of the curve's belt surface on model `tier`: the straight belt's own (sheet: h + 0.065 k), at the line's scale."""
+    return (0.42 + 0.065) * TIER_K[tier] * LINE_SCALE
+
+
+def belt_curve(tier):
+    """The U belt in the straight belt's four models (wood and canvas; steel with rivets; safety rail and beacon; hoops),
+    one footprint for all: only the height and the width grow with the model, like the straight belt's."""
+    pal = f.Palette()
+    c = f.machine_pal(pal, tier)
+    s = Shape()
+    k = TIER_K[tier] * LINE_SCALE
+    surface = curve_surface(tier)
+    W = 0.24 * k
+    path_u = curve_path(surface)
+    path = [U(*p) for p in path_u]
+    belt_part = c["canvas"] if tier == 0 else c["rubber"]
+    s.add(g.sweep(path, [(-W, -0.06 * k), (W, -0.06 * k), (W, 0.0), (-W, 0.0)]), belt_part)
+    for side in (-1, 1):
+        inner, outer = side * (W + 0.006), side * (W + 0.045 * k)
+        s.add(g.sweep(path, [(inner, -0.07 * k), (outer, -0.07 * k), (outer, 0.05 * k), (inner, 0.05 * k)]), c["body"])
+    s.add(g.sweep(path, [(-W + 0.01, -0.15 * k), (W - 0.01, -0.15 * k), (W - 0.01, -0.06 * k), (-W + 0.01, -0.06 * k)]),
+          c["frame"])
+
+    def frame_at(i):
+        p = path[i]
+        t = g.vnorm(g.vsub(path[min(i + 1, len(path) - 1)], path[max(i - 1, 0)]))
+        side = g.vnorm(g.vcross((0.0, 0.0, 1.0), t))
+        return p, t, side
+
+    # Rollers at both ends, legs every few points, cleats along the belt.
+    for i in (0, len(path) - 1):
+        p, t, side = frame_at(i)
+        axle = g.vadd(p, (0.0, 0.0, -0.06 * k))
+        s.add(tube([g.vadd(axle, g.vmul(side, -(W + 0.01))), g.vadd(axle, g.vmul(side, W + 0.01))], 0.065 * k, 14), c["steel"])
+    for i in range(0, len(path), 4):
+        p, t, side = frame_at(i)
+        top = p[2] - 0.15 * k
+        for sgn in (-1, 1):
+            foot = g.vadd(p, g.vmul(side, sgn * W * 0.8))
+            s.add(rbox(0.028 * k, 0.028 * k, top / 2, r=0.01), c["frame"], xform(pos=(foot[0], foot[1], top / 2)))
+    for i in range(1, len(path) - 1, 2):
+        p, t, side = frame_at(i)
+        a, b = g.vadd(p, g.vmul(t, -0.012)), g.vadd(p, g.vmul(t, 0.012))
+        s.add(g.sweep([a, b], [(-W * 0.9, 0.0), (W * 0.9, 0.0), (W * 0.9, 0.014 * k), (-W * 0.9, 0.014 * k)]),
+              c["steel"] if tier else c["frame"])
+    # The outer side of the turn: the arc's middle point minus the turn's centre.
+    mid = len(path) // 2
+    p, t, side = frame_at(mid)
+    centre = U(CURVE_TURN * CURVE_IN, surface, CURVE_RADIUS)
+    outer = 1.0 if g.vdot(side, g.vsub(p, centre)) > 0 else -1.0
+    if tier == 0:  # rope lashings on the wooden legs
+        for i in range(0, len(path), 8):
+            p, t, side = frame_at(i)
+            for sgn in (-1, 1):
+                foot = g.vadd(p, g.vmul(side, sgn * W * 0.8))
+                s.add(cylinder(0.04 * k, 0.03 * k, 0.005, 10), c["band"], xform(pos=(foot[0], foot[1], p[2] * 0.45)))
+        return s, pal, {"height": CURVE_END_HEIGHT}
+    for i in range(1, len(path) - 1, 2):
+        p, t, side = frame_at(i)
+        rivet = g.vadd(p, g.vadd(g.vmul(side, outer * (W + 0.05 * k)), (0.0, 0.0, -0.01)))
+        s.add(sphere(0.016 * k, 6, 4), c["rivet"], xform(pos=rivet))
+    if tier >= 2:
+        rail = []
+        for i in range(2, len(path) - 2):
+            p, t, side = frame_at(i)
+            rail.append(g.vadd(p, g.vadd(g.vmul(side, outer * (W + 0.03 * k)), (0.0, 0.0, 0.18 * k))))
+        s.add(tube(rail, 0.017 * k, 8), c["accent"])
+        for i in range(2, len(path) - 2, 6):
+            p, t, side = frame_at(i)
+            post = g.vadd(p, g.vmul(side, outer * (W + 0.03 * k)))
+            s.add(tube([g.vadd(post, (0.0, 0.0, 0.04 * k)), g.vadd(post, (0.0, 0.0, 0.18 * k))], 0.014 * k, 8), c["accent"])
+        p, t, side = frame_at(mid)
+        f.beacon(s, c, g.vadd(p, g.vadd(g.vmul(side, outer * (W + 0.03 * k)), (0.0, 0.0, 0.19 * k))), k * 0.8)
+    if tier >= 3:
+        for i in (mid - 8, mid, mid + 8):
+            p, t, side = frame_at(i)
+            hoop = [g.vadd(p, g.vadd(g.vmul(side, -(W + 0.04 * k) * math.cos(a)), (0.0, 0.0, 0.05 * k + 0.22 * k * math.sin(a))))
+                    for a in [math.pi * j / 8 for j in range(9)]]
+            s.add(tube(hoop, 0.018 * k, 8), c["frame"])
+    return s, pal, {"height": CURVE_END_HEIGHT}
+
+
+def truck():
+    """The truck that takes the bales away (D5: only a look, no rule): a cab facing Unity -x (PlayScene turns it
+    to face the screen's left, where it backs in from and drives off to), a low bed for the bales at +x, four
+    wheels, a beacon like the machines'. Unity metres, the middle of the bed's floor over the origin."""
+    pal = f.Palette()
+    body = pal.add("metal.truck", "#3E9E74")
+    trim = pal.add("paper.trim", "#EFE3C8")
+    frame = pal.add("metal.frame", "#34475A")
+    glass = pal.add("plastic.glass", "#35506A")
+    shine = pal.add("plastic.shine", "#BFD8E6")
+    tire = pal.add("plastic.rubber", "#2C2A33")
+    steel = pal.add("metal.steel", "#A9B6C0")
+    lamp = pal.add("glow.lamp", "#FFE6A3")
+    accent = pal.add("metal.accent", "#F2B33D")
+    stripe = pal.add("metal.stripe", "#2B2C33")
+    c = {"stripe": stripe, "lamp": pal.add("glow.beacon", "#FF8A3D")}
+    s = Shape()
+
+    def box(cx, cy, cz, lx, ly, lz, part, r=0.03, inner=1):
+        s.add(rbox(lx / 2, lz / 2, ly / 2, r=r, inner=inner), part, xform(pos=U(cx, cy, cz)))
+
+    # Chassis and bumpers.
+    box(0.05, 0.33, 0.0, 2.0, 0.12, 0.78, frame, r=0.03)
+    box(-0.98, 0.36, 0.0, 0.1, 0.14, 0.88, steel, r=0.04)
+    box(1.06, 0.34, 0.0, 0.08, 0.1, 0.8, stripe, r=0.03)
+    # The cab: a rounded box with a cream band, windscreen, side windows, lights, grille and mirrors.
+    box(-0.62, 0.74, 0.0, 0.66, 0.66, 0.84, body, r=0.12, inner=2)
+    box(-0.62, 0.52, 0.0, 0.68, 0.08, 0.86, trim, r=0.03)
+    box(-0.955, 0.86, 0.0, 0.03, 0.26, 0.66, glass, r=0.012)
+    box(-0.968, 0.93, 0.2, 0.012, 0.06, 0.16, shine, r=0.004)
+    for side in (-1, 1):
+        box(-0.6, 0.86, side * 0.425, 0.4, 0.24, 0.03, glass, r=0.012)
+        box(-0.66, 0.92, side * 0.432, 0.14, 0.06, 0.012, shine, r=0.004)
+        s.add(cylinder(0.06, 0.03, 0.008, 14), lamp, xform(pos=U(-0.96, 0.6, side * 0.3), rot=(0, 90, 0)))
+        s.add(cylinder(0.075, 0.02, 0.006, 14), stripe, xform(pos=U(-0.955, 0.6, side * 0.3), rot=(0, 90, 0)))
+        box(-0.9, 0.95, side * 0.5, 0.04, 0.14, 0.05, stripe, r=0.01)
+        s.add(tube([U(-0.88, 0.88, side * 0.43), U(-0.9, 0.9, side * 0.5)], 0.012, 6), stripe)
+    for z in (-0.12, 0.0, 0.12):
+        box(-0.958, 0.6, z, 0.02, 0.12, 0.05, stripe, r=0.008)
+    f.beacon(s, c, U(-0.62, 1.07, 0.0), 0.9)
+    s.add(tube([U(-0.24, 0.4, 0.36), U(-0.24, 1.12, 0.36), U(-0.2, 1.18, 0.36)], 0.035, 10), steel)
+    # The bed: a floor and low side boards with the recycling green band.
+    box(0.38, 0.44, 0.0, 1.32, 0.06, 0.86, frame, r=0.02)
+    for side in (-1, 1):
+        box(0.38, 0.56, side * 0.42, 1.32, 0.2, 0.04, trim, r=0.015)
+        box(0.38, 0.58, side * 0.445, 1.2, 0.05, 0.012, body, r=0.006)
+    box(1.03, 0.56, 0.0, 0.04, 0.2, 0.86, trim, r=0.015)
+    box(-0.27, 0.62, 0.0, 0.04, 0.32, 0.86, frame, r=0.015)
+    for z in (-0.25, 0.25):  # hazard stripes on the tailboard
+        for i in range(3):
+            box(1.055, 0.56, z + (i - 1) * 0.07, 0.012, 0.16, 0.035, accent if i % 2 == 0 else stripe, r=0.004)
+    # Wheels and mudguards.
+    for x in (-0.62, 0.62):
+        for side in (-1, 1):
+            # A cylinder turned 90 degrees about x grows towards the camera from its base: centre it on the wheel.
+            s.add(cylinder(0.2, 0.14, 0.03, 20), tire, xform(pos=U(x, 0.2, side * 0.39 - 0.07), rot=(90, 0, 0)))
+            s.add(cylinder(0.1, 0.15, 0.02, 14), steel, xform(pos=U(x, 0.2, side * 0.39 - 0.075), rot=(90, 0, 0)))
+            box(x, 0.43, side * 0.4, 0.5, 0.05, 0.16, stripe, r=0.02)
+    return s, pal, {"height": 1.2}
+
+
 def bale():
     """The bale the press makes, on its own (it waits beside the press to be sold)."""
     pal = f.Palette()
@@ -81,6 +263,8 @@ for _tier in range(4):
     MODELS[f"funnel_{_tier + 1}"] = (lambda t=_tier: f.funnel(t))
     MODELS[f"belt_{_tier + 1}"] = (lambda t=_tier: f.belt(t))
     MODELS[f"crusher_{_tier + 1}"] = (lambda t=_tier: f.crusher(t))
+    MODELS[f"belt_curve_{_tier + 1}"] = (lambda t=_tier: belt_curve(t))
+MODELS["truck"] = truck
 for _kind in ("bottle", "can", "box", "bag", "tire", "plank"):
     MODELS[f"item_{_kind}"] = (lambda k=_kind: item(k))
 
