@@ -9,28 +9,27 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **Próxima entrega: IR.4 — fatia jogável (terreno 1).** Começa quando a IR.3 estiver aceita (capturas aprovadas e
-  gate 3× PASS no aparelho). Prompt no fim deste arquivo.
-- **Aceite pendente da IR.3 (usuário):** (1) olhar e aprovar as capturas na página privada
-  https://claude.ai/artifact/8qGusd6prF6hgJjAoTc2HR; (2) instalar o APK de desenvolvimento pelo gerenciador de arquivos do Xiaomi (o MIUI sem chip não libera instalar
-  pelo cabo: `INSTALL_FAILED_USER_RESTRICTED`) e deixar o aparelho
-  conectado e desbloqueado: feito pelo arquivo em Downloads. **1º gate: GPU p95 14,5 ms > 11 ms (falha);** o build
-  de medição (MSAA 2×, opções pelo comando de abertura) está em Downloads para o usuário instalar por cima.
+- **Próxima entrega: IR.4 — fatia jogável (terreno 1).** Começa quando o usuário aprovar as capturas da IR.3 (o gate
+  3× no aparelho já passou). Prompt no fim deste arquivo.
+- **Aceite pendente da IR.3 (usuário):** olhar e aprovar as capturas na página privada
+  https://claude.ai/artifact/8qGusd6prF6hgJjAoTc2HR. **Gate 3× PASS** no Xiaomi com MSAA 2× (GPU p95 9,8–10,0 ms; o 1º
+  gate com MSAA 4× falhou na GPU com 14,5 ms); app removido e APK apagado do aparelho.
 - **Pedido ao kit (K.x, novo):** os quatro chapéus da ficha D1 no `com.jungledegree.studiocast` (capacete de obra
   primeiro); até lá o Bibopzi usa o chapéu `base` com a pintura "Obra" (T9).
 - **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
   kit (T3; a lista do jogo é `Assets/Editor/StudioKitIsolationTerms.txt`).
 - **Decisões pendentes do usuário:** D2 nome na loja e application ID, D3 mercado e idioma
   ([`decisoes.md`](decisoes.md#pendentes)). A D1 foi decidida (A, vilão Montão).
-- **O que vai exigir o usuário:** aprovar as capturas da IR.3 e liberar a instalação pelo cabo no Xiaomi (agora);
+- **O que vai exigir o usuário:** aprovar as capturas da IR.3 (agora); instalar cada APK de teste pelo gerenciador de arquivos do Xiaomi (o MIUI sem
+  chip não libera instalar pelo cabo);
   aparelho de gate conectado e desbloqueado em toda entrega; ouvir os sons na página de escuta (IR.4); D2 e D3 antes da
   loja.
-- **Aceites pendentes:** IR.3 — capturas para aprovar e gate 3× no aparelho (acima).
+- **Aceites pendentes:** IR.3 — capturas para aprovar (acima); o gate 3× passou.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit (compila; EditMode e isolamento PASS), regras, plano e curva de
   economia dos terrenos 1–3 com simulador (`check` PASS) (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código
   do estúdio, revistas por um revisor independente, e a ficha D1 ao usuário (2026-12-06). ~~IR.3~~ cena de palco: a tela
   inteira parada no padrão de arte, nos 4 formatos, com APK de desenvolvimento; EditMode, isolamento e `check` PASS
-  (2026-12-06; aceite pendente: capturas e gate).
+  (2026-12-06; gate 3× PASS; aceite pendente: capturas).
 - **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ cena de palco (aceite pendente) → IR.4 fatia jogável (terreno 1 do
   começo ao fim, a "primeira versão") → IR.5 terrenos 2–3 e economia fina → IR.6 anúncios premiados e offline → IR.7
   som completo, ícone e loja.
@@ -92,7 +91,7 @@ escreva no mesmo repositório.
   como conteúdo do kit, para este jogo vestir sem copiar nada do jogo de corrida.
 - **Junto:** os termos deste jogo na lista de isolamento do `TestProject` do kit (T3).
 
-### IR.3 — Cena de palco (feita em 2026-12-06; aceite pendente: capturas e gate)
+### IR.3 — Cena de palco (feita em 2026-12-06; gate 3× PASS; aceite pendente: capturas)
 
 - **Repositório:** este. **Depende de:** IR.2 aprovada e K.v4f no kit.
 - **O quê:** a tela vertical inteira, parada e sem jogo: o terreno 1 com o vilão/alvo da ficha, a linha completa
@@ -124,11 +123,16 @@ escreva no mesmo repositório.
   `bash ../studiokit/com.jungledegree.studiokit/Tools~/scene-measure-run.sh ir3-<n> com.jungledegree.idlerecycling.dev 20 10`:
   ritmo 30,4 qps, p95 33 ms, 0% > 50 ms, nada descartado; CPU principal p95 5,4–6,0 ms; render p95 1,4–1,6 ms; PSS
   240–243 MB; **GPU p95 14,4–14,6 ms: FALHA** (limite 11 ms). A única alocação é 4,2 KB num quadro por janela, a linha
-  de log do próprio medidor [I]. Próximo passo: o build de medição (MSAA 2× por padrão; em build de desenvolvimento
-  aceita `-irMsaa` e `-irRenderScale` no comando de abertura, `GameBoot`) mede várias opções numa instalação só; o
-  usuário instala pelo gerenciador de arquivos (Downloads → IdleRecycling-dev.apk) e a sessão roda o gate com
-  `SCENE_EXTRA='-e unity "-irMsaa 2 -irRenderScale 0.85"'`. Depois do gate: `adb uninstall com.jungledegree.idlerecycling.dev`
-  e `adb shell rm /sdcard/Download/IdleRecycling-dev.apk`. Página privada:
+  de log do próprio medidor [I].
+  **Gate 3× (2ª rodada, 2026-12-06, build `47a8c3f`, MSAA 2×, escala 1,0, sem argumentos): PASS.** Instalado pelo
+  usuário por cima, a partir de Downloads; o log do app confirma `[Boot] msaa=2 renderScale=1.00`; três vezes
+  `bash ../studiokit/com.jungledegree.studiokit/Tools~/scene-measure-run.sh msaa2-<a|b|c> com.jungledegree.idlerecycling.dev 20 10`:
+  ritmo 30,36–30,37 qps, p95 33 ms, p99 34 ms, 0% > 50 ms, nada descartado; CPU principal p95 5,6–6,4 ms; render p95
+  1,3–1,5 ms; **GPU p95 9,8–10,0 ms** (limite 11 ms); PSS 231–233 MB; alocação só os 4,2 KB num quadro por janela do
+  medidor [I], gc+=0. A margem da GPU é de ~1 ms: a IR.4 (itens andando, efeitos) mede de novo e, se passar do limite,
+  a primeira alavanca é `-irRenderScale` (o build de desenvolvimento aceita `-irMsaa`/`-irRenderScale` pelo
+  `SCENE_EXTRA='-e unity "..."'` do script). Depois do gate: `adb uninstall com.jungledegree.idlerecycling.dev` e
+  `adb shell rm /sdcard/Download/IdleRecycling-dev.apk` (feitos). Página privada:
   https://claude.ai/artifact/8qGusd6prF6hgJjAoTc2HR.
 
 ### IR.4 — Fatia jogável: o terreno 1 do começo ao fim (a "primeira versão")
@@ -166,13 +170,16 @@ escreva no mesmo repositório.
 - 2026-12-06 — IR.2 feita: ficha de arte e 9 prévias por código (T8); ficha D1 levada ao usuário (recomendação A, vilão Montão).
 - 2026-12-06 — IR.3 feita: cena de palco, fonte, SDK de anúncios com ID de exemplo, APK de desenvolvimento (T9, T10);
   aceite pendente: capturas e gate 3× (instalação bloqueada no aparelho).
+- 2026-12-06 — IR.3 gate 3× no aparelho: 1ª rodada com MSAA 4× falhou na GPU (14,5 ms); com MSAA 2× PASS (GPU p95
+  9,8–10,0 ms). App removido e APK apagado; aceite pendente: capturas.
 
 ## Prompt da próxima sessão
 
 ### Prompt da IR.4
 
-Só comece quando a IR.3 estiver aceita: capturas aprovadas pelo usuário e gate 3× PASS no aparelho. Se o gate da IR.3
-ainda não rodou e o aparelho aceitar instalar, rode-o primeiro (comandos no Resultado da IR.3) e registre os números.
+Só comece quando a IR.3 estiver aceita: capturas aprovadas pelo usuário (o gate 3× da IR.3 já passou com MSAA 2×;
+números e comandos no Resultado da IR.3). O Xiaomi não instala pelo cabo: copie o APK para Downloads e peça ao usuário
+para instalar pelo gerenciador de arquivos.
 
 ```text
 Entrega IR.4 — Fatia jogável do IdleRecycling: o terreno 1 do começo ao fim (a "primeira versão").

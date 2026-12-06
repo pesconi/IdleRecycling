@@ -250,9 +250,10 @@ personagem).
 - **HUD:** peças do kit (`UiBuilder`, `ClayUi`) num canvas de câmera 1080 de largura, na coluna de 60 de margem e 24 de
   espaço: dinheiro, barra "TERRENO LIMPO" e as quatro melhorias de dois em dois; a que o dinheiro paga fica no verde da
   ação principal, as outras no "indisponível" do kit. Preços tirados de `LineTuning` (nenhum número da economia no HUD).
-- **Aparelho:** 30 qps alvo (`GameBoot`), sem HDR; MSAA e escala de render decididos pelo gate (o 1º gate com MSAA 4×
-  e escala 1,0 deu GPU p95 14,5 ms, acima dos 11 ms; o build de medição usa MSAA 2× e lê `-irMsaa`/`-irRenderScale`
-  do comando de abertura, só em build de desenvolvimento, com os valores validados); o build de desenvolvimento liga as estatísticas de quadro e
+- **Aparelho:** 30 qps alvo (`GameBoot`), sem HDR; MSAA 2× e escala de render 1,0, decididos pelo gate (com MSAA 4×
+  a GPU deu p95 14,5 ms, acima dos 11 ms; com MSAA 2× deu 9,8–10,0 ms, gate 3× PASS em 2026-12-06); o build de
+  desenvolvimento lê `-irMsaa`/`-irRenderScale` do comando de abertura, com os valores validados, para medir opções
+  numa instalação só; o build de desenvolvimento liga as estatísticas de quadro e
   o medidor do kit (`DevFrameTimingProbe`). O gate 3× decide.
 - **Pacote do TMP:** o import de `.unitypackage` do Editor é adiado em batchmode; a configuração escreve os arquivos dos
   recursos essenciais do TMP direto do pacote do uGUI (`UnityPackageFiles`, só dentro de `Assets/TextMesh Pro`).
