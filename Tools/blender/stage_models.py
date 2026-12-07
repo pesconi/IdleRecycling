@@ -27,6 +27,10 @@ BLENDER = "5.3"
 OUT = os.path.join(HERE, "out")
 LEVEL = "stage"
 
+# How far the field's back (fence, far props, the slab) lies behind the sheet's lot: the deeper field of IR.4e (decision T17);
+# PlayScene.FieldBack carries the same number.
+FIELD_BACK = 2.5
+
 
 def item(kind):
     """One item of the line on its own (the sheet shows them in a row): it lies on the belt or falls into the funnel."""
@@ -246,6 +250,51 @@ def bale():
     return s, pal, {"height": 0.46}
 
 
+# The far land behind the lot (IR.4e, D10 "B+"): a row of low rounded hills just past the field's back and a range of
+# mountains behind them, under the kit's sky gradient. Dusty and paler than the lot (the art standard's background at
+# 60-70% of the characters' saturation); the IR.4b only enriches it. Unity metres: the hills stand on the far ground
+# (StageScene.FarGround, z ~ -10 to -15) and cover its end; everything is sunk below the ground so no gap shows.
+HILLS_Z = -13.6
+MOUNTAINS_Z = -19.0
+
+
+def backdrop():
+    import random
+    rng = random.Random(31)
+    pal = f.Palette()
+    hill = pal.add("paper.hill", "#94806A")
+    hill_light = pal.add("paper.hilllight", "#A99377")
+    rock = pal.add("paper.mountain", "#8E8AA3")
+    ridge = pal.add("paper.mountainridge", "#A7A3B8")
+    s = Shape()
+    # Mountains: rounded cones of different heights and widths, each with a paler cap (its secondary detail), overlapping
+    # into one ridge from side to side.
+    x = -22.0
+    while x <= 22.0:
+        height = rng.uniform(1.0, 2.0)
+        radius = rng.uniform(2.8, 3.8)
+        z = MOUNTAINS_Z - rng.uniform(0.0, 1.5)
+        profile = [(radius, -2.5), (radius * 0.86, 0.0), (radius * 0.6, height * 0.42), (radius * 0.34, height * 0.74),
+                   (radius * 0.14, height * 0.95), (0.0, height)]
+        squash = (1.0, rng.uniform(0.55, 0.75))
+        s.add(g.lathe(profile, 14, scale_xy=squash), rock, xform(pos=U(x, 0.0, z), rot=(0, 0, rng.uniform(0, 30))))
+        cap = [(radius * 0.36, height * 0.72), (radius * 0.16, height * 0.95), (0.0, height + 0.03)]
+        s.add(g.lathe([(radius * 0.37, height * 0.68)] + cap, 14, cap_bottom=False, scale_xy=(1.02, squash[1] * 1.02)), ridge,
+              xform(pos=U(x, 0.0, z + 0.02), rot=(0, 0, rng.uniform(0, 30))))
+        x += radius * rng.uniform(1.0, 1.3)
+    # Hills: soft lumps in front of the mountains, a lighter one here and there.
+    x = -20.0
+    i = 0
+    while x <= 20.0:
+        r = rng.uniform(1.6, 2.3)
+        part = hill_light if i % 3 == 1 else hill
+        s.add(blob(r, 500 + i, 0.08, 2, flat_bottom=-0.2, scale=(1.4, 0.8, rng.uniform(0.3, 0.42))), part,
+              xform(pos=U(x, -0.3, HILLS_Z - rng.uniform(-0.6, 0.6))))
+        x += r * rng.uniform(1.6, 2.0)
+        i += 1
+    return s, pal, {"height": 2.4}
+
+
 # The first lot: the line's three upgraded machines in their four models (wood with metal straps, steel blue with
 # rivets, safety bands and beacon, bigger and doubled: the sheet's tiers 0-3, the game's levels 0, 10, 25 and 50), the
 # press, the villain in its three moods (angry, worried, defeated), the lot's ground and fixed props (the loose junk is
@@ -256,8 +305,8 @@ MODELS = {
     "montao_defeated": lambda: f.villain_heap("defeated"),
     "press_1": lambda: f.press(0),
     "bale": bale,
-    "ground_lot1": lambda: f.ground("before"),
-    "scenery_lot1": lambda: f.scenery("before", junk=False),
+    "ground_lot1": lambda: f.ground("before", back=FIELD_BACK),
+    "scenery_lot1": lambda: f.scenery("before", junk=False, back=FIELD_BACK),
 }
 for _tier in range(4):
     MODELS[f"funnel_{_tier + 1}"] = (lambda t=_tier: f.funnel(t))
@@ -265,6 +314,7 @@ for _tier in range(4):
     MODELS[f"crusher_{_tier + 1}"] = (lambda t=_tier: f.crusher(t))
     MODELS[f"belt_curve_{_tier + 1}"] = (lambda t=_tier: belt_curve(t))
 MODELS["truck"] = truck
+MODELS["backdrop_lot1"] = backdrop
 for _kind in ("bottle", "can", "box", "bag", "tire", "plank"):
     MODELS[f"item_{_kind}"] = (lambda k=_kind: item(k))
 

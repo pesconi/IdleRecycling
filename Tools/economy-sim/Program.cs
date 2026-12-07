@@ -271,6 +271,22 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 return true;
             }
 
+            if (field.FieldType == typeof(double[]))
+            {
+                string[] parts = text.Split(';');
+                var values = new double[parts.Length];
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    if (!double.TryParse(parts[i], NumberStyles.Float, Invariant, out values[i]) || !double.IsFinite(values[i]))
+                    {
+                        return false;
+                    }
+                }
+
+                field.SetValue(tuning, values);
+                return true;
+            }
+
             return false;
         }
 

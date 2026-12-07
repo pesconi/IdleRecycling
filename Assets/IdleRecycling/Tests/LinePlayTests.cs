@@ -108,6 +108,32 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
+        public void EachAreasTripMatchesItsDistanceAtTheCastsPace()
+        {
+            // IR.4e (T17): the economy's trip per area is the walk there and back at the cast's pace, from where the loads
+            // are thrown in; the areas are cleaned nearest first, so the trips only grow.
+            var tuning = new JungleDegree.IdleRecycling.Economy.LineTuning();
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ProjectSetup.ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            float size = new SerializedObject(Object.FindAnyObjectByType<HelperCrew>()).FindProperty("figureSize").floatValue;
+            Assert.AreEqual(PlayScene.Areas.Length, tuning.TripAreaCount, "one trip per area");
+            Vector3 drop = Vector3.zero;
+            foreach (Vector3 spot in PlayScene.DropSpots)
+            {
+                drop += spot / PlayScene.DropSpots.Length;
+            }
+
+            for (int area = 0; area < PlayScene.Areas.Length; area++)
+            {
+                float metres = Vector3.Distance(drop, PlayScene.Areas[area].center);
+                Assert.AreEqual(CrewTrip.TripSeconds(metres, size), (float)tuning.TripSecondsOfArea(area), 0.3f, "area " + area);
+                if (area > 0)
+                {
+                    Assert.Greater(tuning.TripSecondsOfArea(area), tuning.TripSecondsOfArea(area - 1), "nearest first");
+                }
+            }
+        }
+
+        [Test]
         public void TheTantrumAndTheJunkStayOnTheField()
         {
             foreach (Vector3 spot in PlayScene.LandingSpots)

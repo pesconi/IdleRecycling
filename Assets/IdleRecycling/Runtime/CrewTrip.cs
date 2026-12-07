@@ -1,3 +1,4 @@
+using JungleDegree.StudioCast;
 using UnityEngine;
 
 namespace JungleDegree.IdleRecycling
@@ -29,6 +30,21 @@ namespace JungleDegree.IdleRecycling
     /// </summary>
     public static class CrewTrip
     {
+        /// <summary>Seconds a Bibopzi takes to pick a load up, and to throw it into the funnel (IR.4e: fixed times, the walks
+        /// take the rest of the trip).</summary>
+        public const float PickSeconds = 1.0f;
+        public const float DropSeconds = 1.1f;
+
+        /// <summary>
+        /// The round trip to junk <paramref name="metres"/> from where the load is thrown in, at the cast's pace for a figure of
+        /// <paramref name="figureSize"/> (out at <c>BibopziMoves.WalkSpeed</c>, back at <c>CarrySpeed</c>, both times the size),
+        /// with the pick and the throw: the economy's trip times
+        /// (<c>LineTuning</c>'s table per area) come from this, so the step never slides (IR.4e, T17).
+        /// </summary>
+        public static float TripSeconds(float metres, float figureSize) =>
+            PickSeconds + DropSeconds
+            + Mathf.Max(0f, metres) / Mathf.Max(0.01f, figureSize) * (1f / BibopziMoves.WalkSpeed + 1f / BibopziMoves.CarrySpeed);
+
         /// <summary>
         /// The move at <paramref name="progress"/> (0 to 1) of a trip, and in <paramref name="along"/> how far into that
         /// move it is (0 to 1).

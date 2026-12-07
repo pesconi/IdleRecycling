@@ -69,8 +69,23 @@ namespace JungleDegree.IdleRecycling.Editor
 
         /// <summary>The villain at the top of the lot. Its moods are drawn at this scale (until IR.4c they were scaled twice,
         /// 1.05 × 1.05: this keeps the size the player saw).</summary>
-        public static readonly Vector3 VillainPosition = new Vector3(0f, 0f, -6.2f);
+        public static readonly Vector3 VillainPosition = new Vector3(0f, 0f, -6.2f - FieldBack);
         public const float VillainScale = 1.1f;
+
+        /// <summary>
+        /// How far the field's back (the villain, the fence, the heap, the far areas) moved away from the line in IR.4e (D6,
+        /// decision T17), so the Bibopzis' field is ~50% deeper. The ground and the fence of stage_models.py
+        /// (<c>FIELD_BACK</c>) carry the same number.
+        /// </summary>
+        public const float FieldBack = 2.5f;
+
+        /// <summary>The villain's top over the ground (the framing keeps it under the tantrum's banner).</summary>
+        public const float VillainHeight = 2.4f;
+        public static Vector3 VillainTop => VillainPosition + new Vector3(0f, VillainHeight, 0f);
+
+        /// <summary>The line's lowest edge on the screen: the ground under the bale pile and the truck, nearest the camera
+        /// (the framing sets it on the HUD's top).</summary>
+        public static readonly Vector3 LineBottom = new Vector3(0f, 0f, LowerRow + 0.5f);
 
         /// <summary>The press and where the bales slide to the truck, on the lower row.</summary>
         public static readonly Vector3 PressPlace = new Vector3(-0.45f, 0f, LowerRow);
@@ -162,19 +177,20 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The foot of the heap, where the Bibopzis fetch junk once the lot is clean.</summary>
         public static readonly Vector3[] HeapSpots =
         {
-            new Vector3(-1.4f, 0f, -4.5f), new Vector3(1.4f, 0f, -4.5f), new Vector3(-0.7f, 0f, -4.1f), new Vector3(0.7f, 0f, -4.1f),
+            new Vector3(-1.4f, 0f, -4.5f - FieldBack), new Vector3(1.4f, 0f, -4.5f - FieldBack),
+            new Vector3(-0.7f, 0f, -4.1f - FieldBack), new Vector3(0.7f, 0f, -4.1f - FieldBack),
         };
 
         /// <summary>Where the junk of a tantrum lands when it hits nobody: on the field only (D5: the machines are out of reach).</summary>
         public static readonly Vector3[] LandingSpots =
         {
-            new Vector3(1.0f, 0f, -0.9f), new Vector3(-0.5f, 0f, -0.2f), new Vector3(2.9f, 0f, -1.2f), new Vector3(-1.7f, 0f, -0.8f),
-            new Vector3(0.2f, 0f, -1.6f), new Vector3(-2.7f, 0f, -1.4f), new Vector3(1.9f, 0f, -2.0f), new Vector3(-0.8f, 0f, -2.6f),
-            new Vector3(0.6f, 0f, 0.0f), new Vector3(-2.0f, 0f, -2.3f),
+            new Vector3(1.0f, 0f, -1.2f), new Vector3(-0.5f, 0f, -0.3f), new Vector3(3.3f, 0f, -1.8f), new Vector3(-2.0f, 0f, -1.1f),
+            new Vector3(0.2f, 0f, -2.4f), new Vector3(-3.2f, 0f, -2.2f), new Vector3(2.2f, 0f, -3.1f), new Vector3(-1.0f, 0f, -3.9f),
+            new Vector3(0.6f, 0f, 0.0f), new Vector3(-2.4f, 0f, -3.5f), new Vector3(1.4f, 0f, -4.6f), new Vector3(-0.2f, 0f, -5.4f),
         };
 
         /// <summary>Where the villain's fists let the junk go.</summary>
-        public static readonly Vector3 ThrowFrom = new Vector3(0f, 2.4f, -5.4f);
+        public static readonly Vector3 ThrowFrom = new Vector3(0f, 2.4f, -5.4f - FieldBack);
 
         /// <summary>The junk that flies in a tantrum: the line's four kinds.</summary>
         public static readonly (string model, float scale)[] ThrownLooks =
@@ -190,15 +206,18 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The field's edge towards the line: no junk lies below it (the line's rows are there).</summary>
         public const float FieldEdge = 0.3f;
 
-        /// <summary>The lot's areas in the order they are cleaned, all on the field (the nearest the funnel first).</summary>
+        /// <summary>The lot's areas in the order they are cleaned, all on the field, the nearest the funnel first (IR.4e: 8, each
+        /// with its trip in <c>LineTuning</c>'s table, checked against this layout by the tests).</summary>
         public static readonly TerrainAreas.Area[] Areas =
         {
-            new TerrainAreas.Area { center = new Vector3(0.1f, 0f, -0.5f), radius = 0.9f },
-            new TerrainAreas.Area { center = new Vector3(-2.2f, 0f, -0.3f), radius = 1.0f },
-            new TerrainAreas.Area { center = new Vector3(1.4f, 0f, -1.8f), radius = 0.9f },
-            new TerrainAreas.Area { center = new Vector3(-1.1f, 0f, -2.0f), radius = 1.0f },
-            new TerrainAreas.Area { center = new Vector3(2.8f, 0f, -2.6f), radius = 0.9f },
-            new TerrainAreas.Area { center = new Vector3(-2.6f, 0f, -3.2f), radius = 0.9f },
+            new TerrainAreas.Area { center = new Vector3(0.3f, 0f, -0.5f), radius = 0.9f },
+            new TerrainAreas.Area { center = new Vector3(2.0f, 0f, -1.9f), radius = 0.95f },
+            new TerrainAreas.Area { center = new Vector3(-0.9f, 0f, -2.2f), radius = 1.0f },
+            new TerrainAreas.Area { center = new Vector3(3.0f, 0f, -3.5f), radius = 0.95f },
+            new TerrainAreas.Area { center = new Vector3(-2.3f, 0f, -0.4f), radius = 1.0f },
+            new TerrainAreas.Area { center = new Vector3(0.9f, 0f, -4.6f), radius = 1.0f },
+            new TerrainAreas.Area { center = new Vector3(-2.9f, 0f, -3.3f), radius = 1.0f },
+            new TerrainAreas.Area { center = new Vector3(-1.5f, 0f, -5.5f), radius = 1.0f },
         };
 
         /// <summary>The loose junk's looks (bottle, can, box, bag, tire, plank): how it lies, how high and its shadow.</summary>

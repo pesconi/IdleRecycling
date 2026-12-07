@@ -27,7 +27,7 @@ namespace JungleDegree.IdleRecycling
 
             LineTuning numbers = session.Tuning;
             LineRates rates = session.Rates;
-            int landed = crew.Run(deltaTime, session.Crew, numbers);
+            int landed = crew.Run(deltaTime, session.Crew, numbers, session.Terrain.Fraction);
             tantrum.Run(deltaTime, session.Crew, crew, (float)numbers.TantrumThrowSeconds);
             if (landed > 0 && crew.Shown > 0)
             {

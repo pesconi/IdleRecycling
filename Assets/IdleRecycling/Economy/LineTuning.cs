@@ -58,10 +58,11 @@ namespace JungleDegree.IdleRecycling.Economy
         [SerializeField, Min(1)] private int startingHelpers = 1;
         [Tooltip("Most Bibopzis in all (the upgrade's last level is this minus the starting ones).")]
         [SerializeField, Min(1)] private int maxHelpers = 40;
-        [Tooltip("Seconds of one round trip: walk to the junk, pick a load, carry it to the funnel, drop it.")]
-        [SerializeField] private double tripSeconds = 14d;
+        [Tooltip("Seconds of one round trip (walk to the junk, pick a load, carry it to the funnel, throw it in) to each area of "
+                 + "the lot, in the order they are cleaned (the nearest first): the trips grow as the lot gets cleaner (IR.4e, T17).")]
+        [SerializeField] private double[] tripSecondsByArea = { 7.8d, 9.5d, 15.1d, 16.3d, 17.5d, 19.9d, 23.7d, 26.4d };
         [Tooltip("Items in one load before any machine level.")]
-        [SerializeField] private double baseLoad = 14d;
+        [SerializeField] private double baseLoad = 17d;
         [Tooltip("The load grows by this × the sum of the three machines' levels (a bigger line takes bigger loads).")]
         [SerializeField] private double loadPerMachineLevel = 0.15d;
 
@@ -112,7 +113,21 @@ namespace JungleDegree.IdleRecycling.Economy
         public double ValuePerCrusherLevel => valuePerCrusherLevel;
         public int StartingHelpers => startingHelpers;
         public int MaxHelpers => maxHelpers;
-        public double TripSeconds => tripSeconds;
+        /// <summary>Areas of the lot, as many as trip times (the game's lot has the same count, checked by its tests).</summary>
+        public int TripAreaCount => tripSecondsByArea.Length;
+
+        /// <summary>The area the Bibopzis fetch from when <paramref name="cleaned"/> (0 to 1) of the lot is clean: the first one not clean yet.</summary>
+        public int TripArea(double cleaned)
+        {
+            double share = double.IsNaN(cleaned) ? 0d : Math.Max(0d, Math.Min(1d, cleaned));
+            return Math.Min(tripSecondsByArea.Length - 1, (int)(share * tripSecondsByArea.Length));
+        }
+
+        /// <summary>Seconds of one round trip when <paramref name="cleaned"/> (0 to 1) of the lot is clean.</summary>
+        public double TripSeconds(double cleaned) => tripSecondsByArea[TripArea(cleaned)];
+
+        /// <summary>The trip of area <paramref name="area"/> (in cleaning order).</summary>
+        public double TripSecondsOfArea(int area) => tripSecondsByArea[area];
         public double BaseLoad => baseLoad;
         public double LoadPerMachineLevel => loadPerMachineLevel;
         public double TantrumCalmSeconds => tantrumCalmSeconds;
@@ -175,7 +190,7 @@ namespace JungleDegree.IdleRecycling.Economy
             {
                 problem = "per-level steps must not be negative";
             }
-            else if (!(startingHelpers >= 1 && maxHelpers > startingHelpers && tripSeconds > 0d && baseLoad > 0d))
+            else if (!(startingHelpers >= 1 && maxHelpers > startingHelpers && IsPositive(tripSecondsByArea) && baseLoad > 0d))
             {
                 problem = "the Bibopzis need a start below their most, a trip time and a load";
             }
@@ -200,6 +215,24 @@ namespace JungleDegree.IdleRecycling.Economy
             }
 
             return problem == null;
+        }
+
+        private static bool IsPositive(double[] values)
+        {
+            if (values == null || values.Length == 0)
+            {
+                return false;
+            }
+
+            foreach (double value in values)
+            {
+                if (!(value > 0d) || double.IsInfinity(value))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private static bool IsAscendingPositive(int[] levels)

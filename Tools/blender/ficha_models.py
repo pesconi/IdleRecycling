@@ -645,7 +645,8 @@ def paint_can():
 
 # --- scenery of the first lot (before) and of the park (after) ----------------------------------------------------
 
-def ground(kind):
+def ground(kind, back=0.0):
+    """The lot's slab; back > 0 lengthens it that many metres behind the field (the game's deeper field, IR.4e)."""
     pal = Palette()
     if kind == "before":
         top = pal.add("paper.dirt", "#9B8263")
@@ -656,8 +657,8 @@ def ground(kind):
         side = pal.add("paper.soil", "#7A5C42")
         spot = pal.add("paper.path", "#E2CFA4")
     s = Shape()
-    s.add(rbox(6.2, 7.4, 0.3, r=0.12, inner=1), side, xform(pos=(0, 0, -0.3)))
-    s.add(rbox(6.15, 7.35, 0.02, r=0.01, inner=1), top, xform(pos=(0, 0, 0.0)))
+    s.add(rbox(6.2, 7.4 + back / 2, 0.3, r=0.12, inner=1), side, xform(pos=(0, back / 2, -0.3)))
+    s.add(rbox(6.15, 7.35 + back / 2, 0.02, r=0.01, inner=1), top, xform(pos=(0, back / 2, 0.0)))
     if kind == "before":
         for i, (x, y, r) in enumerate([(-2.6, -1.5, 0.6), (2.8, 2.5, 0.8), (-2.9, 4.6, 0.5)]):
             s.add(blob(r, 200 + i, 0.15, 2, scale=(1.4, 1.0, 0.04)), spot, xform(pos=(x, y, 0.02)))
@@ -671,9 +672,10 @@ def ground(kind):
     return s, pal, {"height": 0.0}
 
 
-def scenery(kind, junk=True):
+def scenery(kind, junk=True, back=0.0):
     """Props of the lot: dead stumps, fence, tire stacks (before); trees, bushes, flowers, bench, pond, lamp (after).
-    junk=False leaves out the loose junk and the tire stacks of "before" (the game lays them per area, IR.4)."""
+    junk=False leaves out the loose junk and the tire stacks of "before" (the game lays them per area, IR.4); back moves the
+    fence and the props of the far half that many metres further back (the game's deeper field, IR.4e)."""
     import random
     rng = random.Random(7 if kind == "before" else 8)
     pal = Palette()
@@ -686,10 +688,11 @@ def scenery(kind, junk=True):
         for i in range(9):  # broken fence along the back and the left edge
             x = -4.2 + i * 1.05
             tilt = rng.uniform(-14, 14)
-            s.add(rbox(0.06, 0.06, 0.45, r=0.02), wood, xform(pos=(x, 7.0, 0.42), rot=(tilt, tilt * 0.5, 0)))
+            s.add(rbox(0.06, 0.06, 0.45, r=0.02), wood, xform(pos=(x, 7.0 + back, 0.42), rot=(tilt, tilt * 0.5, 0)))
             if i % 3 != 2:
-                s.add(rbox(0.5, 0.012, 0.012, r=0.004), wire, xform(pos=(x + 0.52, 7.0, 0.6 + rng.uniform(-0.1, 0.1)), rot=(0, rng.uniform(-8, 8), 0)))
+                s.add(rbox(0.5, 0.012, 0.012, r=0.004), wire, xform(pos=(x + 0.52, 7.0 + back, 0.6 + rng.uniform(-0.1, 0.1)), rot=(0, rng.uniform(-8, 8), 0)))
         for (x, y) in [(-3.4, 3.0), (-3.6, -2.8), (3.5, 5.5)]:
+            y += back if y > 0 else 0.0
             s.add(lathe([(0.24, 0.0), (0.2, 0.08), (0.18, 0.32), (0.15, 0.36), (0.0, 0.37)], 14), stump, xform(pos=(x, y, 0)))
             s.add(tube([(x, y, 0.3), (x + 0.2, y - 0.05, 0.62), (x + 0.32, y - 0.08, 0.7)], 0.05, 8, radius_end=0.02), stump)
         for (x, y, n) in ([(-3.2, 0.8, 3), (3.3, -3.6, 2), (3.4, 1.0, 4)] if junk else []):

@@ -3,35 +3,55 @@ using UnityEngine;
 namespace JungleDegree.IdleRecycling
 {
     /// <summary>
-    /// Keeps the line the same size on every portrait phone: the camera's horizontal field of view is fixed and the
-    /// vertical one follows the screen's shape. A phone taller than the reference shape shows more of the lot, and the
-    /// camera tilts to share that extra: the top edge moves up by <see cref="TopShare"/> of it, the bottom edge down by the
-    /// rest (D5: the line lies at the bottom, just over the HUD, so most of the extra goes to the field and the villain).
-    /// Recomputed only when the shape changes (a frame allocates nothing).
+    /// Frames the lot on every portrait phone (IR.4e): the camera's horizontal field of view is fixed (the line keeps its
+    /// width) and the vertical one follows the screen's shape; the camera tilts so the line's lowest edge (the truck) sits
+    /// just over the HUD (D5: the line at the bottom, over the money) and the field fills the rest up to the villain. On a
+    /// screen too short for the villain's top to stay under the tantrum's banner (16:9), the camera also moves back from
+    /// <see cref="pivot"/> until it fits, so the whole scene shows a little smaller there (decision T17, a technical
+    /// exception to T10). The world is the same on every phone: only the camera changes. Recomputed only when the shape or
+    /// the safe area changes (a frame allocates nothing).
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class PortraitFraming : MonoBehaviour
     {
-        [Tooltip("Degrees across the screen's width.")]
-        [Range(5f, 120f)] [SerializeField] private float horizontalFov = 20f;
+        /// <summary>How far the camera may move back at most (the line at 1/1.3 of its size).</summary>
+        public const float MostDistance = 1.3f;
 
-        [Tooltip("Degrees below the horizon the camera looks on the reference shape.")]
-        [Range(0f, 90f)] [SerializeField] private float pitch = 45f;
+        [Tooltip("Degrees across the screen's width.")]
+        [Range(5f, 120f)] [SerializeField] private float horizontalFov = 22f;
 
         [Tooltip("Heading of the camera, degrees about the vertical.")]
-        [SerializeField] private float yaw;
+        [SerializeField] private float yaw = 180f;
 
-        [Tooltip("Width / height of the shape the pitch is set for (16:9 portrait, the shortest of the four).")]
-        [Range(0.3f, 1f)] [SerializeField] private float referenceAspect = 9f / 16f;
+        [Tooltip("Where the camera stands on a tall enough screen.")]
+        [SerializeField] private Vector3 basePosition = new Vector3(0f, 15f, 14f);
 
-        [Tooltip("Share of a taller phone's extra view that goes to the top of the screen; the rest goes to the bottom.")]
-        [Range(0f, 1f)] [SerializeField] private float topShare = 0.6f;
+        [Tooltip("The point the camera moves away from when the screen is too short (the lot's middle).")]
+        [SerializeField] private Vector3 pivot = Vector3.zero;
+
+        [Tooltip("The line's lowest edge on the ground, nearest the camera: it sits on the HUD's top.")]
+        [SerializeField] private Vector3 lineBottom = new Vector3(0f, 0f, 3.35f);
+
+        [Tooltip("The HUD's top over the safe area's bottom, canvas units (with a small margin).")]
+        [SerializeField, Min(0f)] private float hudTop = 582f;
+
+        [Tooltip("The villain's top: it stays under the tantrum's banner.")]
+        [SerializeField] private Vector3 villainTop = new Vector3(0f, 2.4f, -8.7f);
+
+        [Tooltip("The tantrum banner's bottom under the safe area's top, canvas units (with a small margin).")]
+        [SerializeField, Min(0f)] private float bannerBottom = 168f;
+
+        [Tooltip("The canvas's width in units (the HUD scales with the screen's width).")]
+        [SerializeField, Min(1f)] private float canvasWidth = 1080f;
 
         private Camera view;
         private float framedAspect = -1f;
+        private Rect framedSafe;
 
         public float HorizontalFov => horizontalFov;
-        public float TopShare => topShare;
+
+        /// <summary>The camera's distance from <see cref="pivot"/> in the last framing, as a multiple of the base one.</summary>
+        public float Distance { get; private set; } = 1f;
 
         /// <summary>The vertical field of view (degrees) that shows <paramref name="horizontalDegrees"/> across a screen of <paramref name="aspect"/> (width / height).</summary>
         public static float VerticalFov(float horizontalDegrees, float aspect)
@@ -40,24 +60,82 @@ namespace JungleDegree.IdleRecycling
             return 2f * Mathf.Atan(halfWidth / Mathf.Max(0.01f, aspect)) * Mathf.Rad2Deg;
         }
 
-        /// <summary>The camera's pitch on a screen of <paramref name="aspect"/>: the reference pitch, turned down by the
-        /// part of the extra view that goes to the bottom.</summary>
-        public static float PitchFor(float referencePitch, float horizontalDegrees, float referenceAspect, float aspect, float topShare)
+        /// <summary>Degrees below the horizon from <paramref name="camera"/> to <paramref name="point"/>, looking along <paramref name="yawDegrees"/>.</summary>
+        public static float Depression(Vector3 camera, Vector3 point, float yawDegrees)
         {
-            float extra = VerticalFov(horizontalDegrees, aspect) - VerticalFov(horizontalDegrees, referenceAspect);
-            return referencePitch + extra * (0.5f - topShare);
+            Vector3 ahead = Quaternion.Euler(0f, yawDegrees, 0f) * Vector3.forward;
+            float along = Vector3.Dot(point - camera, ahead);
+            return Mathf.Atan2(camera.y - point.y, along) * Mathf.Rad2Deg;
         }
 
-        /// <summary>Frames the camera for <paramref name="aspect"/> (captures call it for a render texture's shape).</summary>
-        public void Frame(float aspect)
+        /// <summary>The pitch (degrees down) that shows <paramref name="point"/> at <paramref name="viewportY"/> (0 bottom, 1 top).</summary>
+        public static float PitchToPin(Vector3 camera, Vector3 point, float viewportY, float verticalFov, float yawDegrees)
+        {
+            float halfTan = Mathf.Tan(verticalFov * 0.5f * Mathf.Deg2Rad);
+            return Depression(camera, point, yawDegrees) - Mathf.Atan((1f - 2f * viewportY) * halfTan) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>Where <paramref name="point"/> shows on the screen's height (0 bottom, 1 top) from a camera at <paramref name="pitch"/>.</summary>
+        public static float ViewportY(Vector3 camera, float pitch, Vector3 point, float verticalFov, float yawDegrees)
+        {
+            float below = (Depression(camera, point, yawDegrees) - pitch) * Mathf.Deg2Rad;
+            return 0.5f - Mathf.Tan(below) / (2f * Mathf.Tan(verticalFov * 0.5f * Mathf.Deg2Rad));
+        }
+
+        /// <summary>
+        /// The framing for a screen of <paramref name="aspect"/> whose safe area leaves <paramref name="safeBottom"/> and
+        /// <paramref name="safeTop"/> of its height out: the camera's position and pitch, and its distance as a multiple of
+        /// the base one (1 when the villain fits).
+        /// </summary>
+        public void Solve(float aspect, float safeBottom, float safeTop, out Vector3 position, out float pitch, out float distance)
+        {
+            float vertical = VerticalFov(horizontalFov, aspect);
+            float unit = aspect / canvasWidth; // one canvas unit, as a share of the screen's height
+            float bottom = safeBottom + hudTop * unit;
+            float top = 1f - safeTop - bannerBottom * unit;
+            distance = 1f;
+            if (!Fits(distance, vertical, bottom, top, out position, out pitch))
+            {
+                float near = 1f, far = MostDistance;
+                for (int step = 0; step < 24; step++)
+                {
+                    float middle = 0.5f * (near + far);
+                    if (Fits(middle, vertical, bottom, top, out _, out _))
+                    {
+                        far = middle;
+                    }
+                    else
+                    {
+                        near = middle;
+                    }
+                }
+
+                distance = far;
+                Fits(distance, vertical, bottom, top, out position, out pitch);
+            }
+        }
+
+        private bool Fits(float distance, float vertical, float bottom, float top, out Vector3 position, out float pitch)
+        {
+            position = pivot + (basePosition - pivot) * distance;
+            pitch = PitchToPin(position, lineBottom, bottom, vertical, yaw);
+            return ViewportY(position, pitch, villainTop, vertical, yaw) <= top;
+        }
+
+        /// <summary>Frames the camera for <paramref name="aspect"/> with no safe-area insets (captures call it for a render texture's shape).</summary>
+        public void Frame(float aspect) => Frame(aspect, 0f, 0f);
+
+        public void Frame(float aspect, float safeBottom, float safeTop)
         {
             if (view == null)
             {
                 view = GetComponent<Camera>();
             }
 
+            Solve(aspect, safeBottom, safeTop, out Vector3 position, out float pitch, out float distance);
             view.fieldOfView = VerticalFov(horizontalFov, aspect);
-            transform.rotation = Quaternion.Euler(PitchFor(pitch, horizontalFov, referenceAspect, aspect, topShare), yaw, 0f);
+            transform.SetPositionAndRotation(position, Quaternion.Euler(pitch, yaw, 0f));
+            Distance = distance;
             framedAspect = aspect;
         }
 
@@ -69,10 +147,15 @@ namespace JungleDegree.IdleRecycling
             }
 
             float aspect = view.aspect;
-            if (!Mathf.Approximately(aspect, framedAspect))
+            Rect safe = Screen.safeArea;
+            if (Mathf.Approximately(aspect, framedAspect) && safe == framedSafe)
             {
-                Frame(aspect);
+                return;
             }
+
+            framedSafe = safe;
+            float height = Mathf.Max(1f, Screen.height);
+            Frame(aspect, safe.yMin / height, (height - safe.yMax) / height);
         }
     }
 }

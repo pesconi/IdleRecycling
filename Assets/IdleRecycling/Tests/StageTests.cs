@@ -202,15 +202,33 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
-        public void ATallerPhoneSharesItsExtraViewBetweenTopAndBottom()
+        public void TheLineSitsOnTheHudAndTheVillainUnderTheBannerOnEveryShape()
         {
-            const float Fov = 22f, Pitch = 48f, Reference = 9f / 16f, Share = 0.6f;
-            Assert.AreEqual(Pitch, PortraitFraming.PitchFor(Pitch, Fov, Reference, Reference, Share), 1e-4f);
-            float tall = 1080f / 2520f;
-            float extra = PortraitFraming.VerticalFov(Fov, tall) - PortraitFraming.VerticalFov(Fov, Reference);
-            float topEdge = PortraitFraming.PitchFor(Pitch, Fov, Reference, tall, Share) - PortraitFraming.VerticalFov(Fov, tall) * 0.5f;
-            float referenceTop = Pitch - PortraitFraming.VerticalFov(Fov, Reference) * 0.5f;
-            Assert.AreEqual(referenceTop - Share * extra, topEdge, 1e-3f, "the top edge rises by its share only");
+            // IR.4e (T17): the line's lowest edge on the HUD's top on every shape; the villain's top under the tantrum's
+            // banner; the camera moves back only where the villain would not fit (16:9), and not much.
+            EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
+            var framing = Object.FindAnyObjectByType<PortraitFraming>();
+            for (int shape = 0; shape < ScreenFit.Heights.Length; shape++)
+            {
+                float aspect = (float)ScreenFit.Width / ScreenFit.Heights[shape];
+                float unit = 1f / ScreenFit.Heights[shape];
+                framing.Solve(aspect, 0f, 0f, out Vector3 position, out float pitch, out float distance);
+                float vertical = PortraitFraming.VerticalFov(framing.HorizontalFov, aspect);
+                string where = ScreenFit.ShapeNames[shape];
+                Assert.AreEqual((StageHud.Top + StageScene.FramingMargin) * unit,
+                    PortraitFraming.ViewportY(position, pitch, PlayScene.LineBottom, vertical, StageScene.CameraYaw), 1e-3f, where + ": line on the HUD");
+                Assert.LessOrEqual(PortraitFraming.ViewportY(position, pitch, PlayScene.VillainTop, vertical, StageScene.CameraYaw),
+                    1f - (StageHud.BannerBottom + StageScene.FramingMargin) * unit + 1e-4f, where + ": villain under the banner");
+                if (shape == 0)
+                {
+                    Assert.Greater(distance, 1f, where + ": the camera moves back");
+                    Assert.LessOrEqual(distance, 1.2f, where + ": the line keeps most of its size");
+                }
+                else
+                {
+                    Assert.AreEqual(1f, distance, 1e-5f, where + ": the camera stays");
+                }
+            }
         }
 
         [Test]
@@ -232,7 +250,8 @@ namespace JungleDegree.IdleRecycling.Tests
         public void TheSceneSteersItsQualityWithTheLaddersData()
         {
             // D8 / T16: the adaptive quality rides on the boot object with the ladder as data and, as its details, only the
-            // scenery's ink and shadows (characters, machines and the truck keep theirs on every step).
+            // scenery's ink and shadows (characters, machines and the truck keep theirs on every step); since IR.4e the far
+            // backdrop's ink is scenery too.
             EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
             AdaptiveQuality quality = GameObject.Find("Boot").GetComponent<AdaptiveQuality>();
             Assert.IsNotNull(quality, "adaptive quality");
@@ -240,8 +259,9 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.AreEqual(StageQuality.Tiers, quality.Tiers);
             Assert.AreEqual(StageQuality.Steering, quality.Steering);
             Renderer sceneryInk = GameObject.Find("Lot/" + StageScene.SceneryModel + "/Outline").GetComponent<Renderer>();
+            Renderer backdropInk = GameObject.Find("Lot/" + StageScene.BackdropModel + "/Outline").GetComponent<Renderer>();
             Renderer sceneryShadows = GameObject.Find("Lot/Scenery Shadows").GetComponent<Renderer>();
-            CollectionAssert.AreEqual(new[] { sceneryInk }, quality.DetailOutlines);
+            CollectionAssert.AreEquivalent(new[] { sceneryInk, backdropInk }, quality.DetailOutlines);
             CollectionAssert.AreEqual(new[] { sceneryShadows }, quality.DetailShadows);
             Assert.IsTrue(sceneryInk.enabled && sceneryShadows.enabled, "the scene is saved at the best step");
             Assert.AreEqual(ProjectSetup.Msaa, ((UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)
@@ -264,7 +284,8 @@ namespace JungleDegree.IdleRecycling.Tests
 
                 Assert.AreEqual(StageScene.ApronHeight, apron.bounds.max.y, 1e-5f, "over the slab's border");
                 Assert.LessOrEqual(apron.bounds.min.z, ground.bounds.min.z + 1e-4f, "reaches the slab's back edge on the sides");
-                Assert.AreEqual(12, apron.vertexCount, "a frame of three pieces, no sheet under the slab");
+                Assert.AreEqual(16, apron.vertexCount, "a frame of four pieces (IR.4e: one behind, under the far hills), no sheet under the slab");
+                Assert.AreEqual(StageScene.FarGroundEnd, apron.bounds.min.z, 1e-4f, "the far ground ends under the hills");
             }
             finally
             {

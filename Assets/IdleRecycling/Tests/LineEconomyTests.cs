@@ -48,7 +48,7 @@ namespace JungleDegree.IdleRecycling.Tests
             LineRates start = LineModel.Compute(tuning, economy, 0);
 
             Assert.AreEqual(tuning.StartingHelpers, start.Helpers, "the game starts with the first Bibopzi");
-            Assert.AreEqual(start.Helpers * start.Load / tuning.TripSeconds, start.Supply, 1e-9);
+            Assert.AreEqual(start.Helpers * start.Load / tuning.TripSeconds(0d), start.Supply, 1e-9);
             Assert.AreEqual(LineUpgrade.Helpers, start.Bottleneck, "one Bibopzi brings less than the first machines take");
             Assert.AreEqual(start.Supply, start.ItemsPerSecond, 1e-9);
 

@@ -168,6 +168,26 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-07 — D10 — Campo maior: a linha desce até o dinheiro e o Montão vai 2,5 m para trás — B+ — usuário
+
+Origem: ficha D10 da entrega IR.4e, com capturas de prévia do jogo (hoje × proposta B, nos 4 formatos); revisada por um
+agente fable, que concordou com a B só com o usuário avisado da faixa bege acima do Montão nos celulares altos e
+preferiu a B+. Resposta: "B+".
+
+Texto aprovado:
+- Esta é a B: em todo celular a linha fica presa logo acima do dinheiro. O Montão, a cerca e o fundo do campo vão 2,5 m
+  para trás, e as áreas passam de 6 para 8. Só no 16:9 a cena aparece a 92%. O HUD não muda.
+- **Mais (o "+"):** nesta entrega entra um céu simples no alto, com céu e silhueta de montanhas, sem os detalhes da
+  IR.4b, para que nenhuma parte da tela pareça inacabada.
+  - Se for preciso, mexer na câmera ou no fundo para o horizonte aparecer (o bege é chão com neblina e o horizonte fica
+    acima da borda; um degradê sozinho não resolve).
+  - O céu vem das fábricas do kit ou de código do estúdio, sem IA externa (regra 5).
+  - Entra nos degraus da qualidade adaptável, se pesar.
+  - A IR.4b depois só enriquece esse céu.
+
+Números da ficha (conta da câmera do jogo, a mesma das capturas): campo na tela 16:9 21,7% → 28,6% (câmera ×1,09, linha
+a 92%); 19,5:9 17,8% → 25,0%; 20:9 17,4% → 24,4%; 21:9 16,5% → 23,2%. Ajustes técnicos do revisor: na T17.
+
 ### 2026-12-07 — D9 — Aparelho de teste: OPPO no dia a dia, Xiaomi nos marcos — A — usuário
 
 Origem: a esposa do usuário passou a usar o Xiaomi, e o usuário disse "vamos voltar a usar o Oppo pra teste". Ficha
@@ -228,6 +248,10 @@ Pedido do usuário depois de jogar a IR.4d, analisado por uma sessão só de lei
    como dado. **Só visual**, sem ganho no jogo por agora. "Cada mapa diferente" fica para a IR.5 (terrenos 2–3), com
    ficha de tema antes. Ficha curta do mapa 1 revelado antes da IR.4b; se a GPU exigir menos nitidez, ficha ao usuário.
 Ordem: IR.4d (termina de medir) → IR.4e → IR.4f → IR.4b → IR.5.
+
+Nota de correção (2026-12-07, IR.4e): os "~88%" do 16:9 no item 1 vinham de uma estimativa (câmera ×1,14). Com o
+enquadramento da IR.4e, medido na conta da câmera e nas capturas, a câmera se afasta ×1,09 e a linha aparece a **92%**
+(D10, T17).
 
 ### 2026-12-06 — D5 — Linha de produção na horizontal, embaixo — A — usuário
 
@@ -658,3 +682,78 @@ de 80 s com birra, num save avançado do terreno 1 (ele cresceu de ~31% para ~88
   `FrameTimingManager`: as linhas `[Quality] status ... signal=gpu gpu p95=12,3–13,2`.
 - **Pelo ícone, sem argumentos** (`monkey`), nos dois apps: a cena abre inteira e o ajuste começa no degrau 0. O app de
   medição saiu sem a marca "Development Build" e foi removido; o dev ficou instalado com o save zerado.
+
+### 2026-12-07 — T17 — Técnica do campo maior e do céu (IR.4e, D10) — técnica — decidida pelo maestro
+
+**Enquadramento (`PortraitFraming`).** O mundo é o mesmo em todo celular; muda só a câmera.
+- O ângulo da câmera sai de uma conta fechada que prende um ponto do chão a uma altura da tela:
+  `θ = depressão − atan((1 − 2y) · tan(V/2))`. O ponto é a frente da linha (`PlayScene.LineBottom`) e a altura é o topo
+  do HUD mais 12 px de folga (`StageHud.Top + FramingMargin`). Assim, em todo formato, a linha fica logo acima do
+  dinheiro.
+- A câmera só recua (busca binária a partir de um pivô, no máximo ×1,3) quando o topo do Montão passaria a faixa do
+  aviso de birra (`StageHud.BannerBottom` + 12 px). Isso só acontece no 16:9: câmera ×1,09, a cena aparece a 92%
+  (teste `TheLineSitsOnTheHudAndTheVillainUnderTheBannerOnEveryShape`; a D6 dizia 88%, corrigida na nota dela).
+- Lê a `Screen.safeArea` em tempo de jogo e reenquadra quando o formato ou a área segura mudam (sem alocação).
+- Campo na tela: 16:9 21,7% → 28,6%; 19,5:9 17,8% → 25,0%; 20:9 17,4% → 24,4%; 21:9 16,5% → 23,2%.
+
+**Campo.** `PlayScene.FieldBack = 2,5 m`: o Montão, o ponto do arremesso da birra, os montes, a cerca e os tocos do fundo
+vão 2,5 m para trás (o chão e o cenário saem do Blender com `back = FIELD_BACK`). As áreas passam de 6 para 8, em ordem
+de distância; os 12 pontos de queda da birra se espalham pelo campo mais fundo.
+
+**Viagem por área.** Detalhes e números em [`economia.md`](economia.md) (seção 1).
+- `LineTuning.tripSecondsByArea`: uma viagem por área, a ida e volta no passo das figuras (`CrewTrip.TripSeconds`, que
+  agora conta o tamanho da figura, 1,11).
+- `HelperCrew` divide a viagem pelos segundos fixos de pegar (1,0 s) e arremessar (1,1 s), não por fração.
+- A carga foi de 14 para 17 para o terreno 1 casual ficar em ~12 min.
+- Teste `EachAreasTripMatchesItsDistanceAtTheCastsPace`: a tabela bate com a cena (folga de 0,3 s) e só cresce.
+
+**Céu (o "+" da D10).**
+- O céu é o degradê do kit (paleta: topo `#9FB4C4`, horizonte na poeira `#E9CFA3`).
+- Na frente dele, o modelo `backdrop_lot1` (`Tools/blender/stage_models.py`, `backdrop()`): colinas a −13,6 m e
+  montanhas a −19 m, cones e bolhas do `ir_geometry` com sementes fixas, fosco, ~6 900 triângulos, tinta de 0,05.
+- O chão longe é um quarto pedaço do avental de terra, de trás da laje até −14 m, sob as colinas.
+- Nada vem de IA externa (regra 5).
+- A tinta das montanhas entra nos detalhes da qualidade adaptável (sai em "contornos simples", como a do cenário), e
+  elas não projetam sombra.
+
+**Ajustes do revisor da D10.**
+1. **Folga caminhão–HUD**, conferida nas capturas `aviso`, `birra` e `meio` dos 4 formatos (`StageShots`, pasta
+   `C:\temp\idlerecycling\ir4e\d`):
+   - as rodas do caminhão ficam ~16 px (0,6% da altura, 21:9) acima da placa do dinheiro;
+   - o "PROTEGER!" fica no centro, embaixo da linha, e o caminhão à esquerda, sem se cobrirem;
+   - os números de ganho (`StageHud.GainHome`, 150 px acima do HUD, à esquerda) nascem sobre o caminhão, onde a venda
+     acontece, e não mudaram.
+   - Para a mesa de fardos da IR.4f: o canto entre o caminhão e a prensa já tem a pilha de fardos. A mesa deve ocupar
+     esse canto sem descer abaixo das rodas do caminhão; o que não couber sobe pela lateral esquerda do campo.
+2. **Saves de 6 áreas carregam com 8:** o save guarda só o progresso do terreno, nunca o número de áreas, então não há
+   migração. O teste `ASaveFromTheSixAreaLotLoadsOntoTheEightAreaLot` prova que a mesma fração limpa vale para 6 e 8
+   áreas, limpando em ordem (regra 10: chaves e formato iguais, `IR2`).
+3. **Economia** (`dotnet run --project Tools/economy-sim -- check`, PASS; o "antes" é o mesmo comando com
+   `--set "tripSecondsByArea=14;14;14;14;14;14;14;14" --set baseLoad=14`):
+   - terreno 1 casual: 12,6 → 11,8 min;
+   - primeira melhoria ao alcance: 6 → 3 s;
+   - primeira compra: casual 20 → 20 s, eficiente 31 → 7 s. A 1ª compra não ficou mais lenta.
+   - Com 1 Bibopzi, uma entrega a cada 7,8 s na área 1 (eram 14 s) até 26,4 s na última.
+4. **Nota de correção na D6** (92% / ×1,09 medidos, não 88% / 14%): feita.
+
+**Validação no Editor:** `ConfigureAndQuit` PASS; EditMode 56/56; `StageShots` PASS; isolamento do kit PASS.
+
+**Medido no OPPO CPH2791** (D9: alarme relativo, não aprova), APK dev da IR.4e:
+- **Primeiro parque** com `-irFresh -irAutoplay`: 13,48 min (808,5 s; níveis 35/32/29/7). Na IR.4d eram 14,85 min no
+  Xiaomi; o simulador dá 11,8 min ao casual (o automático no aparelho olha a cada 20 s em tempo real).
+- **Alarme**, comando `C:\temp\idlerecycling\ir4e\oppo.sh` (o `scene-measure-run.sh` do kit, 80 s, 10 s de acomodação,
+  `logcat -G 16M`, `-irQuality max|min`; com birra; save do começo do terreno 2, cheio de lixo). GPU p95 da pior janela,
+  sem a primeira:
+
+  | Rodadas | IR.4e | IR.4g (T16) | Razão | Limite do alarme | CPU principal p95 |
+  |---|---|---|---|---|---|
+  | 3× máxima | 15,9 / 15,8 / 15,8 | 14,1 / 14,4 / 14,5 | ×1,10 | ×1,5 (~22 ms) | ≤ 11,6 |
+  | 3× mínima | 5,2 / 5,2 / 5,2 | 4,8 / 4,9 / 4,8 | ×1,07 | ~7 ms | ≤ 11,8 |
+
+  Sem alarme. Pela proporção da T16, ~12,2 ms na máxima e ~8,3 ms na mínima estimados no Xiaomi [I]. Frame pacing nas
+  6: 30,3 qps, quadro p95 33 ms, 0% acima de 50 ms, 0 quadros perdidos; PSS 279–283 MB (era 267 MB no dev da IR.4g);
+  1–2 quadros com alocação por janela de 5 s, ~4–5 KB, como antes.
+- **Pelo ícone, sem argumentos** (`monkey`): a cena abre inteira com céu e montanhas, a qualidade começa no degrau 0, e
+  um toque em "FUNIL" comprou o nível 36. Depois o save foi zerado com `-irFresh` (o OPPO recusa `pm clear` pelo
+  adb: falta `CLEAR_APP_USER_DATA`), conferido pelo ícone (nível 0, dinheiro 0), e o app dev ficou instalado para o
+  aceite do usuário.

@@ -39,6 +39,10 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The lot's dirt (the ground model's "paper.dirt", the palette's ground).</summary>
         public static readonly Color Dirt = UiRoleColors.Hex(0x9b8263);
 
+        /// <summary>The top of the sky over the far mountains (IR.4e, D10): a dusty blue that fades into the dust of the haze
+        /// (#E9CFA3) towards the horizon; until IR.4e the sky was all dust (#C9C4B6), and the screen's top read as unfinished.</summary>
+        public static readonly Color SkyTop = UiRoleColors.Hex(0x9fb4c4);
+
         /// <summary>The lot's earth in the long shadows: the dirt (#9B8263) under a violet shade.</summary>
         public static readonly Color GroundShadow = UiRoleColors.Hex(0x6b5660);
 
@@ -189,7 +193,7 @@ namespace JungleDegree.IdleRecycling.Editor
             return look;
         }
 
-        // Sky and haze of the sheet (dust #E9CFA3 to #C9C4B6); the rest of the kit's palette slots carry the lot's colours
+        // Sky and haze of the sheet (a dusty blue top, IR.4e, to the dust #E9CFA3); the rest of the kit's palette slots carry the lot's colours
         // (earth, wood, metal) so nothing reads as an unset white.
         private static ToonPalette EnsurePalette()
         {
@@ -197,7 +201,7 @@ namespace JungleDegree.IdleRecycling.Editor
             Color dust = UiRoleColors.Hex(0xe9cfa3);
             Color[] colors =
             {
-                UiRoleColors.Hex(0xc9c4b6), dust, dust, Dirt, Dirt,
+                SkyTop, dust, dust, Dirt, Dirt,
                 UiRoleColors.Hex(0x6e5a45), UiRoleColors.Hex(0xff8a2b), UiRoleColors.Hex(0x6f5a47), UiRoleColors.Hex(0x8f6b48),
                 UiRoleColors.Hex(0x6f5a47), UiRoleColors.Hex(0x6f7368), UiRoleColors.Hex(0x3dbe6b), Ink,
                 UiRoleColors.Hex(0xa9825a), UiRoleColors.Hex(0x7a5a3c), UiRoleColors.Hex(0x6e7c88), UiRoleColors.Hex(0x5a6870),

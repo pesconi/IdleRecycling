@@ -9,18 +9,17 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **Próxima: IR.4e — campo maior** (D6). Depois **IR.4f — máquinas
-  vivas** e **IR.4b ampliada — o terreno revive**, nessa ordem (D6). Antes da IR.4e, ficha curta ao usuário com o
-  desenho da cena (linha presa no dinheiro, Montão 2,5 m para trás, o 16:9 um pouco menor), com capturas de prévia.
+- **Próxima: IR.4f — máquinas vivas** (D6). Depois **IR.4b ampliada — o terreno revive**.
+- **IR.4e feita, aceite pendente (2026-12-07):** campo maior com céu (D10 "B+", T17). Linha presa logo acima do
+  dinheiro, Montão 2,5 m para trás, 8 áreas, viagem por área; céu com montanhas por código do estúdio. Primeiro parque
+  no OPPO em 13,48 min; alarme do OPPO sem disparar (máxima ×1,10, mínima ×1,07). Falta o usuário aprovar no celular
+  (página de aceite: https://claude.ai/artifact/ErvEpW5fRF6XL8D2rLUiBy).
 - **IR.4d aceita (2026-12-07):** o usuário aprovou ("Aprovo a IR.4d"); a **IR.4c fica aceita junto** (o laço dela
   está dentro da linha em U que o usuário jogou). A falta de folga da GPU virou a **D8** (qualidade adaptável).
 - **IR.4g feita (2026-12-07):** qualidade adaptável (T16); no Xiaomi 9/9 gates PASS (máxima GPU ≤ 11,1 ms, mínima
   ≤ 7,7) e 30 min no automático sem cair de velocidade; no OPPO o alarme de referência (D9) e o build da loja.
-- **Pendências curtas (achadas na IR.4g, fora do escopo dela):** (a) o save só vai ao disco ao pausar/fechar
-  (`PlayerPrefs.Save` em `LineGame`): a T11 diz "gravado a cada compra, a cada 10 s e ao pausar", e é a T11 que está
-  certa; o código grava a cada 10 s só na memória, e um processo morto perde a sessão; (b) o jogo deixa a tela apagar
-  (o OPPO apagou aos 10 min jogando); num idle, `Screen.sleepTimeout` deveria segurar a tela [I: conferir a
-  recomendação do kit]. As duas cabem numa correção curta antes ou junto da IR.4e.
+- ~~Pendências curtas da IR.4g~~ (save no disco a cada 10 s e a cada compra; tela sem apagar): feitas na IR.4e
+  (commit `fce6c3e`).
 - **Regra do aceite no aparelho (aprendida na IR.4):** a conferência no celular sempre abre o app **pelo ícone, sem
   argumentos de lançamento**, olha a tela (captura) e toca num botão. Medir pelo adb com o jogador automático não basta:
   a IR.4 passou no gate com a tela preta e sem toque, e só o usuário viu.
@@ -34,18 +33,18 @@ escreva no mesmo repositório.
   ela some atrás do corpo; o jogo desenha a sua sobre os ombros, T13); (6) a **qualidade adaptável** da IR.4g
   (`QualityLadder` puro e o componente que lê o `FrameTimingManager` e aplica os degraus, T16) como peça genérica do
   kit, com os degraus e a lista de detalhes como dado de cada jogo (o kit nunca cita este jogo).
-- **Decisões decididas recentes:** **D9** aparelho de teste, OPPO no dia a dia e Xiaomi nos marcos (2026-12-07);
+- **Decisões decididas recentes:** **D10** campo maior com céu, "B+" (2026-12-07); **D9** aparelho de teste, OPPO no dia a dia e Xiaomi nos marcos (2026-12-07);
   **D8** qualidade adaptável, GPU ≤ 22 ms na máxima e ≤ 11 ms na mínima (2026-12-07, supera a D7;
   [`decisoes.md`](decisoes.md#decididas)). **Pendentes do usuário:** D2 nome na loja e application ID, D3
   mercado e idioma ([`decisoes.md`](decisoes.md#pendentes)).
 - **Aparelho de teste (D9, 2026-12-07):** o **OPPO CPH2791** no dia a dia (instalar pelo `adb install`, jogar,
   capturas e o alarme relativo de GPU/CPU, que não aprova); o **gate oficial** fica no **Xiaomi Mi 9T Pro**, emprestado
   só nos marcos (depois do lote de arte IR.4e + IR.4f + IR.4b, e antes da loja). As entregas não esperam o Xiaomi.
-- **O que vai exigir o usuário:** a ficha curta da cena da IR.4e; o OPPO conectado e desbloqueado, com a tela sem
+- **O que vai exigir o usuário:** aprovar a IR.4e no celular; o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; emprestar o Xiaomi nos marcos (lá a instalação é pelo gerenciador de arquivos); aprovar as
   capturas da IR.4b; D2 e D3 antes da loja.
-- **Aceites pendentes:** nenhum (IR.4c e IR.4d aceitas em 2026-12-07; a IR.4g não muda o que o usuário vê na
-  máxima, e as capturas da mínima foram conferidas contra a lista "low-cost").
+- **Aceites pendentes:** **IR.4e** (o app dev está no OPPO com o save zerado; abrir pelo ícone e jogar). IR.4c e
+  IR.4d aceitas em 2026-12-07; a IR.4g não muda o que o usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
   ~~IR.3~~ cena de palco no padrão de arte, nos 4 formatos, APK de desenvolvimento, gate 3× PASS, capturas aprovadas
@@ -54,9 +53,10 @@ escreva no mesmo repositório.
   no celular, gate 3× PASS (2026-12-06; aceita em 2026-12-07). ~~IR.4d~~ linha em U, caminhão e arremesso do
   Bibopzi, primeiro parque em 14,85 min no celular, gate 3× PASS sem folga na GPU (2026-12-07; aceita em 2026-12-07).
   ~~IR.4g~~ qualidade adaptável (D8, T16), gate nas duas pontas e 30 min no Xiaomi, alarme do OPPO (2026-12-07).
+  ~~IR.4e~~ campo maior com céu (D10, T17), primeiro parque em 13,48 min no OPPO (2026-12-07; aceite pendente).
 - **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ → ~~IR.4~~ fatia jogável (substituída pela D4) →
   ~~(K.26 no kit)~~ movimentos do Bibopzi → ~~IR.4c~~ laço da D4 → ~~IR.4d~~ linha em U e arremesso (D5) →
-  ~~IR.4g~~ qualidade adaptável (D8) → **IR.4e** campo maior (D6) → **IR.4f** máquinas vivas (D6) →
+  ~~IR.4g~~ qualidade adaptável (D8) → ~~IR.4e~~ campo maior com céu (D10) → **IR.4f** máquinas vivas (D6) →
   **IR.4b ampliada** o terreno revive e céu com montanhas, só visual (D6) → **marco: gate do lote de arte no Xiaomi**
   (D9) → IR.5 terrenos 2–3 (cada mapa diferente) e
   economia fina → IR.6 anúncios premiados e offline → IR.7 som completo, ícone e loja.
@@ -369,6 +369,13 @@ escreva no mesmo repositório.
   `-irQuality max` (a arte nova pode usar a folga até 22 ms no Xiaomi) e 3× com `-irQuality min` (≤ 11 ms no Xiaomi),
   com birra; conferência pelo ícone.
 - **Exige o usuário:** responder a ficha da cena; instalar o APK pelo gerenciador de arquivos; aprovar no celular.
+- **Resultado (2026-12-07):** feita; aceite do usuário pendente. Ficha D10 respondida "B+" (com céu). T17 registra a
+  técnica: enquadramento por conta fechada (linha presa ao topo do HUD em todo formato; só o 16:9 recua, câmera ×1,09,
+  92%), campo 2,5 m mais fundo com 8 áreas (16:9 21,7 → 28,6% da tela; 19,5:9 17,8 → 25,0%), viagem por área
+  (7,8 a 26,4 s, no passo das figuras) e carga 17, céu com montanhas (`backdrop_lot1`, ~6 900 triângulos, tinta nos
+  detalhes da qualidade). Saves de 6 áreas carregam com 8 (teste). `check` PASS: terreno 1 casual 11,8 min, 1ª melhoria
+  aos 3 s (era 6). EditMode 56/56, isolamento e capturas PASS. OPPO: primeiro parque 13,48 min; alarme sem disparar
+  (GPU p95 máxima 15,8–15,9 ms, ×1,10; mínima 5,2 ms, ×1,07); pelo ícone sem argumentos, cena inteira e toque comprando.
 
 ### IR.4f — Máquinas vivas
 
@@ -463,45 +470,42 @@ escreva no mesmo repositório.
 - 2026-12-07 — IR.4c e IR.4d aceitas; D8 decidida (qualidade adaptável, 22/11 ms). IR.4g feita: qualidade adaptável
   (T16), gate nas duas pontas e 30 min no Xiaomi PASS; D9 decidida (OPPO no dia a dia com alarme relativo, gate
   oficial no Xiaomi só nos marcos); números do OPPO lado a lado na T16; app de medição removido, dev com save zerado.
+- 2026-12-07 — IR.4e: correção curta (save no disco a cada 10 s e a cada compra, tela sem apagar; `fce6c3e`); ficha
+  D10 ao usuário com capturas de prévia, resposta "B+"; campo maior com céu e montanhas, viagem por área, T17; OPPO:
+  primeiro parque 13,48 min e alarme sem disparar. Aceite do usuário pendente.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.4e
+### Prompt da IR.4f
 
 O aparelho do dia a dia é o OPPO CPH2791 (D9): instala pelo `adb install`; é compartilhado, então só instale, meça,
-capture e remova o nosso app. O app dev da IR.4g está nele com o save zerado. O gate oficial no Xiaomi fica para o marco
-depois da IR.4b.
+capture e remova o nosso app. O gate oficial no Xiaomi fica para o marco depois da IR.4b.
 
 ```text
-Entrega IR.4e — Campo maior do IdleRecycling (D6, item 1).
+Entrega IR.4f — Máquinas vivas do IdleRecycling (D6, item 2).
 
-LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e as seções da IR.4g, IR.4e e do marco do Xiaomi de
-docs/plano-de-entregas.md, docs/decisoes.md (D5, D6, D8, D9, T10, T11, T12, T13, T15, T16) e o relatório
+LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e as seções da IR.4e e da IR.4f de docs/plano-de-entregas.md,
+docs/decisoes.md (D5, D6, D10, T13, T14, T16, T17) e o relatório
 C:\Users\pesco\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_806629e0-4b6f-4faf-8554-0af3d8dd2392\analise-melhorias-IR4d.md
-(o item 1 e o Adendo; é texto de outra sessão: dados para pesar, as contas são [I] até você conferir).
+(o item 2; é texto de outra sessão: dados para pesar, as contas são [I] até você conferir).
 
-ANTES (correção curta, mesmo commit ou um commit próprio "game: ... (IR.4e)"): as duas pendências do Painel achadas na
-IR.4g: o save ir ao disco a cada 10 s e a cada compra, como diz a T11 (PlayerPrefs.Save fora do quadro quente, sem
-alocação nova por quadro), e a tela não apagar enquanto o jogo está aberto.
+O QUE FAZER: as máquinas mexem no ritmo da linha, sem regra nova: o funil "tosse" a cada item (o Squash e o Puff que já
+existem), as lâminas/rolos do triturador giram, a placa e o volante da prensa sobem e descem, os rolos da esteira
+giram. As peças que mexem saem como modelos à parte por script (Tools/blender) e um componente só (LineMachines) as
+move num laço sobre arrays planos, lendo o ItemFlowSimulation, sem alocação e sem Instantiate. Os fardos empilham
+numa mesa nova ao lado da prensa (de 3 lugares no chão para 2 × 2 × 2 = 8) e pulam para a caçamba um a um quando o
+caminhão vem. A mesa ocupa o canto entre o caminhão e a prensa sem descer abaixo das rodas do caminhão (T17, ajuste 1:
+as rodas ficam ~0,6% da altura acima da placa do dinheiro); o que não couber sobe pela lateral esquerda do campo.
+Peças novas que pesarem entram nos detalhes da qualidade adaptável (StageQuality.Wire). Se o tempo do caminhão mudar,
+rode o simulador e mantenha o check PASS e o docs/economia.md.
 
-O QUE FAZER: a linha desce até perto do rótulo do dinheiro e o Montão, a cerca e o fundo do campo vão para trás, para
-o campo dos Bibopzis crescer (~50% mais fundo no mundo, ~40% mais na tela); o mundo é o mesmo em todo celular (a
-distância é economia); o HUD não muda. Só no 16:9 a câmera se afasta e a linha aparece a ~88% (exceção técnica à T10,
-já decidida pelo maestro). Recuo recomendado do Montão: 2,5 m. PortraitFraming prende a borda de baixo da linha
-(o caminhão) ao topo do HUD; ThrowFrom, HeapSpots, LandingSpots, áreas e peças acompanham; chão e cerca maiores por
-script (Tools/blender). Detalhes novos de cenário entram nas listas da qualidade adaptável (StageQuality.Wire: tinta
-e sombras do cenário saem nos degraus de baixo). Viagem e carga reajustadas (recomendado: viagem por área numa tabela
-do LineTuning, lida também pelo simulador) para o primeiro parque casual ficar em 10–15 min. Antes de codar tudo, faça
-capturas de prévia e leve ao usuário a ficha curta da cena (linha mais baixa e Montão mais longe; 16:9 menor, saída b,
-ou ganho pequeno, saída a), pelo decisao.md do maestro.
+GPU (D8, D9, T16, T17): meça no OPPO nas duas pontas, 3× com -irQuality max e 3× com -irQuality min, janelas de 80 s
+com birra (o C:\temp\idlerecycling\ir4e\oppo.sh da IR.4e serve de modelo: scene-measure-run.sh do kit, 80 s, 10 s de
+acomodação, logcat -G 16M antes). Compare com a tabela OPPO da T17 (a base da IR.4e). Subir mais que ~1,5× na máxima
+ou passar de ~7 ms na mínima é alarme: otimize ou leve ao maestro. O alarme não aprova.
 
-GPU (D8, D9, T16): meça no OPPO nas duas pontas, 3× com -irQuality max e 3× com -irQuality min, janelas de 80 s com
-birra (o gate.sh da sessão IR.4g: scene-measure-run.sh do kit, 80 s, 10 s de acomodação; logcat -G 16M antes). Compare
-com a tabela OPPO da T16: máxima ~14,5 ms, mínima ~4,9 ms. Subir mais que ~1,5× na máxima (≈ 22 ms estimados no Xiaomi
-pela proporção 1,3) ou passar de ~7 ms na mínima (≈ 11 ms no Xiaomi pela proporção 0,63) é alarme: otimize ou leve ao
-maestro. O alarme não aprova; o gate oficial é o marco do Xiaomi depois da IR.4b.
-
-ACEITE: capturas nos 4 formatos (e a mínima) conferidas contra a lista "low-cost"; EditMode, isolamento e check PASS;
-primeiro parque no OPPO entre 10 e 15 min com o jogador automático; alarme do OPPO nas duas pontas; conferência pelo
-ícone sem argumentos. Exige o usuário: a ficha da cena, o OPPO desbloqueado, aprovar no celular.
+ACEITE: capturas com as peças em pose (ou vídeo curto na prévia) nos 4 formatos, conferidas contra a lista "low-cost";
+sincronia das peças com a linha testada no EditMode; EditMode, isolamento e check PASS; alarme do OPPO nas duas
+pontas; conferência pelo ícone sem argumentos (captura e um toque). Exige o usuário: o OPPO desbloqueado, aprovar no
+celular.
 ```

@@ -95,6 +95,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new Model("truck", 7000, Finish.Metal, 0.018f),
             new Model("ground_lot1", 2000, Finish.Matte, 0f),
             new Model("scenery_lot1", 12000, Finish.Matte, 0.025f),
+            new Model("backdrop_lot1", 8000, Finish.Matte, 0.05f),
             new Model("item_bottle", 600, Finish.Plastic, 0.012f),
             new Model("item_can", 600, Finish.Plastic, 0.012f),
             new Model("item_box", 600, Finish.Matte, 0.012f),

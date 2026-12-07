@@ -36,12 +36,14 @@ namespace JungleDegree.IdleRecycling.Editor
         public const float BibopziHeight = 0.95f;
 
         /// <summary>
-        /// The camera of the sheet's lot picture: high behind the press, looking up the line at the villain. On the shortest
-        /// shape (16:9) the villain's head keeps a band of sky and the press stays clear of the HUD; taller phones see more
-        /// ground under the HUD (<see cref="PortraitFraming"/>).
+        /// The camera of the sheet's lot picture: high behind the press, looking up the line at the villain. Its pitch comes
+        /// from the screen (IR.4e, <see cref="PortraitFraming"/>): the line's lowest edge sits just over the HUD and the
+        /// field fills the rest; on 16:9 the camera also moves back until the villain's top clears the tantrum's banner.
         /// </summary>
         public static readonly Vector3 CameraPosition = new Vector3(0f, 15.05f, 14.04f);
-        public const float CameraPitch = 48f;
+
+        /// <summary>Canvas units kept clear between the line and the HUD's top, and between the villain and the banner.</summary>
+        public const float FramingMargin = 12f;
         public const float CameraYaw = 180f;
         public const float HorizontalFov = 22f;
 
@@ -51,6 +53,10 @@ namespace JungleDegree.IdleRecycling.Editor
         /// side colour), just above the earth's bumps (0.02) and under the shadow sheet.</summary>
         public const float ApronHeight = 0.03f;
         public const float ApronInset = 0.2f;
+
+        /// <summary>Where the far ground behind the lot ends: under the hills of <see cref="BackdropModel"/> (stage_models.py
+        /// HILLS_Z), which hide its edge; past it the kit's sky shows above the mountains (IR.4e, D10).</summary>
+        public const float FarGroundEnd = -14f;
 
         /// <summary>A model on the lot: Unity metres, yaw in degrees about +Y (the sheet's Blender layout, converted).</summary>
         public readonly struct Placement
@@ -77,15 +83,20 @@ namespace JungleDegree.IdleRecycling.Editor
         public static readonly Placement[] Lot =
         {
             new Placement("ground_lot1", Vector3.zero, 0f),
+            new Placement(BackdropModel, Vector3.zero, 0f),
             new Placement(SceneryModel, Vector3.zero, 0f),
             new Placement("press_1", PlayScene.PressPlace, 0f, PlayScene.LineScale),
         };
 
-        public static readonly string[] Unshadowed = { "ground_lot1" };
+        public static readonly string[] Unshadowed = { "ground_lot1", BackdropModel };
 
         /// <summary>The fence and the props: their ink and projected shadows are the details the adaptive quality's lowest
         /// steps leave out (decision T16), so their shadows are a sheet of their own.</summary>
         public const string SceneryModel = "scenery_lot1";
+
+        /// <summary>The far hills and mountains under the sky (IR.4e, D10 "B+"): scenery, so their ink is a detail the
+        /// adaptive quality's lowest steps leave out; they cast no projected shadow.</summary>
+        public const string BackdropModel = "backdrop_lot1";
 
         [MenuItem("Tools/IdleRecycling/Build Stage Scene")]
         public static void BuildMenu()
@@ -117,7 +128,12 @@ namespace JungleDegree.IdleRecycling.Editor
             camera.transform.position = CameraPosition;
             var framing = new SerializedObject(cameraObject.GetComponent<PortraitFraming>());
             framing.FindProperty("horizontalFov").floatValue = HorizontalFov;
-            framing.FindProperty("pitch").floatValue = CameraPitch;
+            framing.FindProperty("basePosition").vector3Value = CameraPosition;
+            framing.FindProperty("lineBottom").vector3Value = PlayScene.LineBottom;
+            framing.FindProperty("hudTop").floatValue = StageHud.Top + FramingMargin;
+            framing.FindProperty("villainTop").vector3Value = PlayScene.VillainTop;
+            framing.FindProperty("bannerBottom").floatValue = StageHud.BannerBottom + FramingMargin;
+            framing.FindProperty("canvasWidth").floatValue = ScreenFit.Width;
             framing.FindProperty("yaw").floatValue = CameraYaw;
             framing.ApplyModifiedPropertiesWithoutUndo();
             cameraObject.GetComponent<PortraitFraming>().Frame(1080f / 2340f);
@@ -159,7 +175,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 GameObject piece = Renderer(model.Name, lot, body, material);
                 piece.transform.SetPositionAndRotation(placement.Position, Quaternion.Euler(0f, placement.Yaw, 0f));
                 piece.transform.localScale = Vector3.one * placement.Scale;
-                bool scenery = model.Name == SceneryModel;
+                bool scenery = model.Name == SceneryModel || model.Name == BackdropModel;
                 if (outline != null)
                 {
                     GameObject ink = Renderer("Outline", piece.transform, outline, look.Outlines[model.Outline]);
@@ -229,7 +245,8 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>
         /// A flat sheet of the ground's own earth around the slab (colour and marks copied from a top vertex of the slab in the
         /// dirt's colour, <see cref="StageLook.Dirt"/>): a frame from the slab's edges out to <see cref="ApronReach"/> in
-        /// front of it (towards the camera) and on both sides, none behind (the fence and the sky are there).
+        /// front of it (towards the camera), on both sides and behind it out to <see cref="FarGroundEnd"/>, under the far
+        /// hills of <see cref="BackdropModel"/> (IR.4e: past them, the sky).
         /// </summary>
         public static Mesh Apron(Mesh ground)
         {
@@ -258,8 +275,9 @@ namespace JungleDegree.IdleRecycling.Editor
             Rect[] pieces =
             {
                 Rect.MinMaxRect(-ApronReach, slab.max.z, ApronReach, ApronReach), // in front
-                Rect.MinMaxRect(-ApronReach, ground.bounds.min.z, slab.min.x, slab.max.z), // left
-                Rect.MinMaxRect(slab.max.x, ground.bounds.min.z, ApronReach, slab.max.z), // right
+                Rect.MinMaxRect(-ApronReach, slab.min.z, slab.min.x, slab.max.z), // left
+                Rect.MinMaxRect(slab.max.x, slab.min.z, ApronReach, slab.max.z), // right
+                Rect.MinMaxRect(-ApronReach, FarGroundEnd, ApronReach, slab.min.z), // behind, under the far hills (IR.4e)
             };
             Vector4 mark = marks.Count > pick ? marks[pick] : Vector4.zero;
             var corners = new List<Vector3>();

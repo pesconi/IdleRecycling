@@ -30,6 +30,7 @@ namespace JungleDegree.IdleRecycling.Economy
         private LineRates rates;
         private int ratesEconomyRevision = -1;
         private int ratesTerrainStage = -1;
+        private int ratesArea = -1;
 
         public LineSession(LineTuning tuning)
         {
@@ -59,16 +60,18 @@ namespace JungleDegree.IdleRecycling.Economy
         /// <summary>Grows on every change of money, levels or terrain (the HUD and the views redraw on it).</summary>
         public int Revision => economy.Revision + terrain.Revision;
 
-        /// <summary>What the line does now (recomputed when a level or the terrain changed).</summary>
+        /// <summary>What the line does now (recomputed when a level, the terrain or the area being cleaned changed).</summary>
         public LineRates Rates
         {
             get
             {
-                if (ratesEconomyRevision != economy.Revision || ratesTerrainStage != terrain.Stage)
+                int area = tuning.TripArea(terrain.Fraction);
+                if (ratesEconomyRevision != economy.Revision || ratesTerrainStage != terrain.Stage || ratesArea != area)
                 {
-                    rates = LineModel.Compute(tuning, economy, terrain.Stage);
+                    rates = LineModel.Compute(tuning, economy, terrain.Stage, terrain.Fraction);
                     ratesEconomyRevision = economy.Revision;
                     ratesTerrainStage = terrain.Stage;
+                    ratesArea = area;
                 }
 
                 return rates;

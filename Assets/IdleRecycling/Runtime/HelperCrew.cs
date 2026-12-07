@@ -8,7 +8,8 @@ namespace JungleDegree.IdleRecycling
     /// <summary>
     /// The Bibopzis at work on the lot (decisions D4, D5): each one walks to junk lying on the field (a piece of the lot still
     /// there, junk the villain threw, or the foot of the heap), picks a load up, carries it down to the funnel and throws it
-    /// in, again and again. A trip lasts the economy's <see cref="LineTuning.TripSeconds"/>, slower for a Bibopzi the throw
+    /// in, again and again. A trip lasts the economy's <see cref="LineTuning.TripSeconds"/> to the area being cleaned (IR.4e: it grows as the
+    /// nearer areas are cleaned, and the walk keeps the cast's pace), slower for a Bibopzi the throw
     /// hit and shorter while thrown junk lies near (<see cref="LineCrew"/>). The load flies from the hands into the funnel's
     /// mouth in an arc, and only then does it reach the line (<see cref="Run"/> counts the loads that landed), so what the
     /// player sees is what the line gets. In cover they crouch where they are; at the park's party they cheer. Up to
@@ -58,9 +59,10 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private TerrainAreas areas;
         [SerializeField] private TantrumView tantrum;
 
-        [Header("The trip (shares of its time)")]
-        [SerializeField, Range(0.02f, 0.4f)] private float pickShare = 0.07f;
-        [SerializeField, Range(0.02f, 0.4f)] private float dropShare = 0.08f;
+        [Header("The trip")]
+        [Tooltip("Seconds of a trip spent picking the load up and throwing it in (the rest is the walk out and the carry back).")]
+        [SerializeField, Min(0.1f)] private float pickSeconds = CrewTrip.PickSeconds;
+        [SerializeField, Min(0.1f)] private float dropSeconds = CrewTrip.DropSeconds;
         [Tooltip("The carry back lasts this many times the walk out (the cast walks faster than it carries).")]
         [SerializeField, Range(0.25f, 4f)] private float carryRatio = BibopziMoves.WalkSpeed / BibopziMoves.CarrySpeed;
 
@@ -209,14 +211,16 @@ namespace JungleDegree.IdleRecycling
 
         /// <summary>
         /// Moves every shown Bibopzi <paramref name="deltaTime"/> seconds along its trip (the economy's
-        /// <see cref="LineTuning.TripSeconds"/>), as <paramref name="crew"/> leaves it (cover, a hit, junk near the line), and
+        /// <see cref="LineTuning.TripSeconds"/> when <paramref name="cleaned"/> of the lot is clean), as <paramref name="crew"/> leaves it (cover, a hit, junk near the line), and
         /// tells the cast's stage where each one is and what it does. Returns how many thrown loads landed in the funnel.
         /// </summary>
-        public int Run(float deltaTime, LineCrew crew, LineTuning tuning)
+        public int Run(float deltaTime, LineCrew crew, LineTuning tuning, float cleaned)
         {
             Prepare();
             int landed = 0;
-            float tripSeconds = Mathf.Max(0.5f, (float)tuning.TripSeconds);
+            float tripSeconds = Mathf.Max(0.5f, (float)tuning.TripSeconds(cleaned));
+            float pickShare = pickSeconds / tripSeconds;
+            float dropShare = dropSeconds / tripSeconds;
             float hitSpeed = (float)tuning.HitSpeed;
             float dizzyFrom = (float)tuning.HitSeconds - dizzySeconds;
             float near = crew != null && crew.NearLeft > 0d ? 1f / Mathf.Max(0.1f, (float)tuning.NearTripFraction) : 1f;

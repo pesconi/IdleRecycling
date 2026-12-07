@@ -28,14 +28,14 @@ namespace JungleDegree.IdleRecycling.Economy
 
     /// <summary>
     /// The single line (hopper → belt → crusher → press → sold block) fed by the Bibopzis (decision D4) as pure math over the
-    /// kit's economy: the Bibopzis bring <c>helpers × load / trip</c> items a second, the machines take as much as the slowest
+    /// kit's economy: the Bibopzis bring <c>helpers × load / trip</c> items a second (the trip to the area being cleaned), the machines take as much as the slowest
     /// of them, the crusher sets the value of each item and each terrain's items are worth more. Machine models change at the
     /// tier levels and double their rate. No state and no allocation: the game calls it when the economy's Revision changes.
     /// The tantrum's effect on the Bibopzis (<see cref="LineCrew.WorkFactor"/>) multiplies the supply on top of this.
     /// </summary>
     public static class LineModel
     {
-        public static LineRates Compute(LineTuning tuning, IncrementalEconomy economy, int terrain)
+        public static LineRates Compute(LineTuning tuning, IncrementalEconomy economy, int terrain, double cleaned = 0d)
         {
             if (tuning == null || economy == null)
             {
@@ -47,12 +47,13 @@ namespace JungleDegree.IdleRecycling.Economy
                 economy.Level((int)LineUpgrade.Belt),
                 economy.Level((int)LineUpgrade.Crusher),
                 economy.Level((int)LineUpgrade.Helpers),
-                terrain);
+                terrain, cleaned);
         }
 
-        /// <summary>The rates at explicit levels (used to preview a purchase without buying it).</summary>
+        /// <summary>The rates at explicit levels (used to preview a purchase without buying it), with <paramref name="cleaned"/>
+        /// (0 to 1) of the terrain clean: it picks the area the Bibopzis walk to, and so their trip (IR.4e).</summary>
         public static LineRates Compute(LineTuning tuning, IncrementalEconomy economy,
-            int hopperLevel, int beltLevel, int crusherLevel, int helperLevel, int terrain)
+            int hopperLevel, int beltLevel, int crusherLevel, int helperLevel, int terrain, double cleaned = 0d)
         {
             var rates = new LineRates
             {
@@ -77,7 +78,7 @@ namespace JungleDegree.IdleRecycling.Economy
                 rates.Bottleneck = LineUpgrade.Crusher;
             }
 
-            rates.Supply = Clamp(rates.Helpers * rates.Load / tuning.TripSeconds);
+            rates.Supply = Clamp(rates.Helpers * rates.Load / tuning.TripSeconds(cleaned));
             if (rates.Supply < rates.Capacity)
             {
                 rates.Bottleneck = LineUpgrade.Helpers;

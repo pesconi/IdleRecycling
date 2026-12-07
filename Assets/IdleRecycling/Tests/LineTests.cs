@@ -86,6 +86,39 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
+        public void ASaveFromTheSixAreaLotLoadsOntoTheEightAreaLot()
+        {
+            // IR.4e (T17): the lot went from 6 to 8 areas. The save holds the terrain's progress only, never an area count, so
+            // a save of the old lot loads unchanged and the new lot shows the same share of it cleaned, area by area in order.
+            LineSession before = Fresh();
+            before.Terrain.Add(before.Terrain.Goal * 0.43d);
+            string text = before.Save(638000000000000000L);
+            StringAssert.DoesNotContain("area", text.ToLowerInvariant());
+
+            LineSession after = Fresh();
+            Assert.IsTrue(after.TryLoad(text, out _));
+            float cleaned = after.Terrain.Fraction;
+            Assert.AreEqual(0.43f, cleaned, 1e-5f);
+            Assert.AreEqual(Share(cleaned, 6), Share(cleaned, 8), 1e-5f, "the same share of the lot is clean");
+            for (int area = 1; area < 8; area++)
+            {
+                Assert.LessOrEqual(TerrainCleanup.AreaState(cleaned, area, 8), TerrainCleanup.AreaState(cleaned, area - 1, 8),
+                    "the areas clean in order");
+            }
+        }
+
+        private static float Share(float cleaned, int areas)
+        {
+            float sum = 0f;
+            for (int area = 0; area < areas; area++)
+            {
+                sum += TerrainCleanup.AreaState(cleaned, area, areas);
+            }
+
+            return sum / areas;
+        }
+
+        [Test]
         public void ABadSaveIsRefusedAndChangesNothing()
         {
             LineSession session = Fresh();

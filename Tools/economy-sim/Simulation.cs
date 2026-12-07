@@ -142,7 +142,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     break;
                 }
 
-                LineRates rates = LineModel.Compute(tuning, economy, terrain.Stage);
+                LineRates rates = LineModel.Compute(tuning, economy, terrain.Stage, terrain.Fraction);
                 if (active >= nextSample && terrain.Stage < TargetTerrains)
                 {
                     result.Timeline.Add(Sample(active, terrain, economy, rates));
@@ -188,7 +188,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 }
 
                 int bought = scenario.Policy == BuyPolicy.Efficient
-                    ? BuyEfficient(tuning, economy, terrain.Stage)
+                    ? BuyEfficient(tuning, economy, terrain.Stage, terrain.Fraction)
                     : (active >= nextLook ? BuyCheapest(economy) : 0);
                 if (scenario.Policy == BuyPolicy.Casual && active >= nextLook)
                 {
@@ -212,14 +212,14 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 }
             }
 
-            result.Timeline.Add(Sample(active, terrain, economy, LineModel.Compute(tuning, economy, terrain.Stage)));
+            result.Timeline.Add(Sample(active, terrain, economy, LineModel.Compute(tuning, economy, terrain.Stage, terrain.Fraction)));
             return result;
         }
 
         private static void ComeBack(LineTuning tuning, Scenario scenario, IncrementalEconomy economy, StageProgress terrain,
             TimedMultiplier ad, OfflineEarnings offline, SimulationResult result, int session, ref double wall)
         {
-            LineRates rates = LineModel.Compute(tuning, economy, terrain.Stage);
+            LineRates rates = LineModel.Compute(tuning, economy, terrain.Stage, terrain.Fraction);
             long savedAt = TimeSpan.FromSeconds(1d).Ticks;
             long now = savedAt + TimeSpan.FromSeconds(scenario.AwaySeconds).Ticks;
             double credited = offline.CreditedSeconds(savedAt, now);
@@ -253,11 +253,11 @@ namespace JungleDegree.IdleRecycling.EconomySim
         }
 
         // Buys the plan that pays for itself soonest, the moment all of it is affordable, until none is.
-        private static int BuyEfficient(LineTuning tuning, IncrementalEconomy economy, int terrainIndex)
+        private static int BuyEfficient(LineTuning tuning, IncrementalEconomy economy, int terrainIndex, double cleaned)
         {
             int bought = 0;
             var plan = new int[LineTuning.UpgradeCount];
-            while (BestPlan(tuning, economy, terrainIndex, plan) && CostOf(economy, plan) <= economy.Balance(LineTuning.MoneyCurrency))
+            while (BestPlan(tuning, economy, terrainIndex, plan, cleaned) && CostOf(economy, plan) <= economy.Balance(LineTuning.MoneyCurrency))
             {
                 for (int i = 0; i < plan.Length; i++)
                 {
@@ -277,9 +277,9 @@ namespace JungleDegree.IdleRecycling.EconomySim
         /// item), one more Bibopzi (more junk arriving), and the line step: the levels that lift every machine at least to
         /// the slowest machine's next level, since a single machine above the slowest one adds nothing.
         /// </summary>
-        public static bool BestPlan(LineTuning tuning, IncrementalEconomy economy, int terrainIndex, int[] best)
+        public static bool BestPlan(LineTuning tuning, IncrementalEconomy economy, int terrainIndex, int[] best, double cleaned = 0d)
         {
-            LineRates now = LineModel.Compute(tuning, economy, terrainIndex);
+            LineRates now = LineModel.Compute(tuning, economy, terrainIndex, cleaned);
             double balance = economy.Balance(LineTuning.MoneyCurrency);
             var plan = new int[LineTuning.UpgradeCount];
             double bestSeconds = double.PositiveInfinity;
@@ -306,7 +306,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
 
                 LineRates next = LineModel.Compute(tuning, economy,
                     economy.Level(0) + plan[0], economy.Level(1) + plan[1], economy.Level(2) + plan[2],
-                    economy.Level(3) + plan[3], terrainIndex);
+                    economy.Level(3) + plan[3], terrainIndex, cleaned);
                 double extra = next.MoneyPerSecond - now.MoneyPerSecond;
                 if (!(extra > 0d))
                 {

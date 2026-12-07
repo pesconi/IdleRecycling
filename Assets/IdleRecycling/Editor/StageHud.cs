@@ -243,6 +243,9 @@ namespace JungleDegree.IdleRecycling.Editor
         /// </summary>
         public const float BannerY = -110f;
 
+        /// <summary>The banner's bottom under the top of the safe area, canvas units (the framing keeps the villain under it).</summary>
+        public const float BannerBottom = -BannerY + MoneyHeight * 0.5f;
+
         /// <summary>The tantrum (D4): a banner in the danger colour and the button that sends the Bibopzis to cover.</summary>
         private static (GameObject, TMP_Text, Button) Tantrum(UiBuilder ui, RectTransform safe, UiRoleColors colors, float protectY)
         {
