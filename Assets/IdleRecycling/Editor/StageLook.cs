@@ -22,6 +22,13 @@ namespace JungleDegree.IdleRecycling.Editor
         public const string ShadowMeshPath = Folder + "/Lot1 Shadows.asset";
         public const string ApronMeshPath = Folder + "/Lot1 Apron.asset";
 
+        // The opaque draw order (IR.4d, GPU gate): the bodies first, then what they mostly hide, so the depth test drops the
+        // hidden pixels before they are shaded: the ink's inner hull, the shadow sheet, and last the ground under it all.
+        // The picture is the same (all opaque and depth-tested); only the order changes.
+        public const int OutlineQueue = 2001;
+        public const int ShadowQueue = 2002;
+        public const int GroundQueue = 2003;
+
         /// <summary>The ink of every outline: dark violet, never pure black (sheet: #2A2233).</summary>
         public static readonly Color Ink = UiRoleColors.Hex(0x2a2233);
 
@@ -44,6 +51,9 @@ namespace JungleDegree.IdleRecycling.Editor
             public Material Sky;
             public Material Shadow;
             public Dictionary<StageModels.Finish, Material> Bodies;
+
+            /// <summary>The ground's matte body, drawn after everything standing on it (<see cref="GroundQueue"/>).</summary>
+            public Material Ground;
             public Dictionary<float, Material> Outlines;
 
             /// <summary>The same materials with GPU instancing on, for what is drawn in batches (items, junk, shadows).</summary>
@@ -67,6 +77,9 @@ namespace JungleDegree.IdleRecycling.Editor
                 {
                     material.SetColor("_BaseColor", GroundShadow);
                     material.enableInstancing = false;
+                    // URP's Unlit recomputes its queue from the surface type plus this offset when it validates the material.
+                    material.SetFloat("_QueueOffset", ShadowQueue - (int)UnityEngine.Rendering.RenderQueue.Geometry);
+                    material.renderQueue = ShadowQueue;
                 }),
                 Bodies = new Dictionary<StageModels.Finish, Material>(),
                 Outlines = new Dictionary<float, Material>(),
@@ -90,6 +103,8 @@ namespace JungleDegree.IdleRecycling.Editor
             set.Bodies[StageModels.Finish.Matte] = Body("Matte", 0f, 0.3f, 0.6f);
             set.Bodies[StageModels.Finish.Metal] = Body("Metal", 0.55f, 0.18f, 1f);
             set.Bodies[StageModels.Finish.Plastic] = Body("Plastic", 0.4f, 0.32f, 1f);
+            set.Ground = Body("Ground", 0f, 0.3f, 0.6f);
+            set.Ground.renderQueue = GroundQueue;
             set.InstancedBodies[StageModels.Finish.Matte] = Body("Matte Instanced", 0f, 0.3f, 0.6f, true);
             set.InstancedBodies[StageModels.Finish.Metal] = Body("Metal Instanced", 0.55f, 0.18f, 1f, true);
             set.InstancedBodies[StageModels.Finish.Plastic] = Body("Plastic Instanced", 0.4f, 0.32f, 1f, true);
@@ -142,6 +157,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 material.SetColor(ToonShaderIds.OutlineColor, Ink);
                 material.SetFloat(ToonShaderIds.OutlineWidth, width);
                 SetInstanced(material, instanced);
+                material.renderQueue = OutlineQueue;
             });
         }
 

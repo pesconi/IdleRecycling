@@ -9,9 +9,13 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **Em andamento: IR.4d — linha em U e arremesso do Bibopzi** (código, testes e capturas feitos; esperando o usuário
-  instalar o APK que está em Downloads para medir no aparelho). **Depois: IR.4b — restauração visual e paisagem**, com
-  a IR.4d aceita. Prompt no fim deste arquivo.
+- **Próxima: IR.4e — campo maior** (D6; prompt no fim deste arquivo). Depois **IR.4f — máquinas vivas** e **IR.4b
+  ampliada — o terreno revive**, nessa ordem (D6). Antes da IR.4e, ficha curta ao usuário com o desenho da cena
+  (linha presa no dinheiro, Montão 2,5 m para trás, o 16:9 um pouco menor), com capturas de prévia.
+- **IR.4d feita (2026-12-07), aceite do usuário pendente:** linha em U com caminhão e o arremesso do Bibopzi estão no
+  celular, **instalados e com o save zerado**: abrir pelo ícone, jogar o terreno 1 (~15 min até o parque), aprovar a
+  linha em U e ouvir os sons. **Gate:** tudo passa menos a GPU nos 5 s da birra (11,1–11,2 ms, limite 11): **ficha
+  D7** (nitidez 95%, recomendada) em [`decisoes.md`](decisoes.md#pendentes); a IR.4e espera a resposta.
 - **IR.4c feita (2026-12-06), aceite do usuário pendente:** o laço da D4 com os movimentos do kit (K.26) está no
   celular, **instalado e com o save zerado**: abrir pelo ícone, jogar o terreno 1 até o parque (~13 min), tocar
   "PROTEGER!" numa birra e ouvir os sons (inclusive aviso, arremesso e "bonk" novos).
@@ -26,24 +30,29 @@ escreva no mesmo repositório.
   o jogo põe à mão nos números de ganho) e um `EventSystem` com o módulo do Input System montado pelo kit junto do
   canvas (o jogo monta o seu desde a correção da IR.4); (5) quadros de "carregar de costas" com a caixa visível (hoje
   ela some atrás do corpo; o jogo desenha a sua sobre os ombros, T13).
-- **Decisões pendentes do usuário:** D2 nome na loja e application ID, D3 mercado e idioma
+- **Decisões pendentes do usuário:** **D7 nitidez contra o limite da GPU (bloqueia o aceite de desempenho da IR.4d e
+  a IR.4e)**, D2 nome na loja e application ID, D3 mercado e idioma
   ([`decisoes.md`](decisoes.md#pendentes)).
-- **O que vai exigir o usuário:** jogar o terreno 1 da IR.4c e ouvir os sons (o app já está no celular); instalar cada APK de teste pelo
+- **O que vai exigir o usuário:** jogar o terreno 1 da IR.4d e ouvir os sons (o app já está no celular); a ficha
+  curta da cena da IR.4e; instalar cada APK de teste pelo
   gerenciador de arquivos do Xiaomi (o MIUI sem chip não libera instalar pelo cabo nem injetar toques pelo adb);
   aparelho de gate conectado e desbloqueado em toda entrega; aprovar as capturas da IR.4b; D2 e D3 antes da loja.
-- **Aceites pendentes:** IR.4c — o usuário jogar o terreno 1 e ouvir os sons (herdado da IR.4); IR.4d — instalar o
-  APK de Downloads, jogar o terreno 1, aprovar a linha em U ([prévia](https://claude.ai/artifact/QisW3cAhddUKn4wUjbZqhq))
+- **Aceites pendentes:** IR.4c — o usuário jogar o terreno 1 e ouvir os sons (herdado da IR.4); IR.4d — o app já
+  está no celular: jogar o terreno 1, aprovar a linha em U ([prévia](https://claude.ai/artifact/QisW3cAhddUKn4wUjbZqhq))
   e ouvir os sons.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
   ~~IR.3~~ cena de palco no padrão de arte, nos 4 formatos, APK de desenvolvimento, gate 3× PASS, capturas aprovadas
   (2026-12-06, A1). ~~IR.4~~ fatia jogável do terreno 1 e correção da tela preta (2026-12-06; substituída pela D4).
   ~~K.26~~ (no kit) movimentos do Bibopzi. ~~IR.4c~~ laço da D4 com os movimentos do kit, primeiro parque em 13,75 min
-  no celular, gate 3× PASS (2026-12-06; aceite do usuário pendente).
+  no celular, gate 3× PASS (2026-12-06; aceite do usuário pendente). ~~IR.4d~~ linha em U, caminhão e arremesso do
+  Bibopzi, primeiro parque em 14,85 min no celular, gate com a GPU 0,1–0,2 ms acima na birra (ficha D7) (2026-12-07;
+  aceite do usuário pendente).
 - **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ → ~~IR.4~~ fatia jogável (substituída pela D4) →
-  ~~(K.26 no kit)~~ movimentos do Bibopzi → ~~IR.4c~~ laço da D4 (aceite do usuário pendente) → **IR.4d** linha em U
-  e arremesso (D5) → **IR.4b** restauração visual e paisagem (cada área limpa ganha relva, flores e o lago; céu pintado com montanhas atrás do Montão) → IR.5 terrenos
-  2–3 e economia fina → IR.6 anúncios premiados e offline → IR.7 som completo, ícone e loja.
+  ~~(K.26 no kit)~~ movimentos do Bibopzi → ~~IR.4c~~ laço da D4 (aceite do usuário pendente) → ~~IR.4d~~ linha em U
+  e arremesso (D5; aceite do usuário pendente) → **IR.4e** campo maior (D6) → **IR.4f** máquinas vivas (D6) →
+  **IR.4b ampliada** o terreno revive e céu com montanhas, só visual (D6) → IR.5 terrenos 2–3 (cada mapa diferente) e
+  economia fina → IR.6 anúncios premiados e offline → IR.7 som completo, ícone e loja.
 
 ---
 
@@ -249,7 +258,7 @@ escreva no mesmo repositório.
   para o usuário jogar. **Fica para a IR.4b:** o passo das figuras nem sempre bate com o chão (viagem com o tempo da
   economia contra a velocidade sem deslizar do kit, `BibopziMoves.WalkSpeed`).
 
-### IR.4d — Linha em U e arremesso do Bibopzi (código feito em 2026-12-06; aparelho e aceite do usuário pendentes)
+### IR.4d — Linha em U e arremesso do Bibopzi (feita em 2026-12-07; gate: GPU 0,1–0,2 ms acima na birra, ficha D7; aceite do usuário pendente)
 
 - **Repositório:** este. **Depende de:** D5 e o ajuste do mesmo dia (duas fileiras em U, caminhão só visual).
 - **Origem:** D5 ([`decisoes.md`](decisoes.md#decididas)), que reabre a P2 e a A1, e os pedidos do usuário sobre o
@@ -279,12 +288,72 @@ escreva no mesmo repositório.
   isolamento PASS, `PASS shots` nas 7 poses e 4 formatos (`ScreenFit`), conferidas contra a lista "low-cost"
   (corrigido na sessão: linha espelhada na tela, caminhão cortado na borda, blocos triturados encavalados na curva).
   Prévia privada: <https://claude.ai/artifact/QisW3cAhddUKn4wUjbZqhq>. APK de 66 MB (sha256 `830514a6…`) copiado para
-  `Downloads/IdleRecycling-IR4d.apk`; **no aparelho: pendente** (o usuário instalar; depois primeiro parque com o
-  jogador automático, gate 3× com birra e conferência pelo ícone).
+  `Downloads/IdleRecycling-IR4d.apk`.
+- **No aparelho (2026-12-07, Xiaomi Mi 9T Pro):** **primeiro parque com o jogador automático em 14,85 min**
+  (`[Autoplay] park 1 at 891.1 s`, níveis 35/32/28/7; aberto com `-irFresh -irAutoplay`; simulador 12,6 min, alvo
+  10–15). **Gate 3× com birra** (APK final, sha256 `9cc54bec…`; save do começo do terreno 2, celular frio; a birra cai
+  na janela 16, aos 76 s), três vezes
+  `bash ../studiokit/com.jungledegree.studiokit/Tools~/scene-measure-run.sh ir4d-<a|b|c> com.jungledegree.idlerecycling.dev 80 10`:
+  30,38–30,40 qps, p95 33 ms, p99 34 ms, 0% > 50 ms, nada descartado; CPU principal p95 6,1–7,4 ms; PSS 255–262 MB;
+  **GPU p95 10,6–11,0 ms fora da birra e 11,1–11,2 ms na janela da birra: FALHA por 0,1–0,2 ms** (a primeira janela,
+  12,6 ms, é a carga da cena e fica fora, como nas outras entregas). Alocação: não por quadro; 4–42 KB em 1–3 quadros por
+  janela (o save, como na IR.4c).
+- **Diagnóstico** (APK descartável com sondas temporárias, nada versionado): a primeira rodada do gate, logo depois dos
+  15 min do jogador automático, deu CPU principal p95 até 15 ms — o celular aquecido [I: frio, 6–7,4 ms, com os scripts
+  em 0,3–0,5 ms e o resto espera da tela]. GPU, por partes (p95 das janelas 5–9): base 10,7–11,1; sem contornos
+  10,3–10,4; sem sombras 10,5–10,7; sem caminhão 10,5–10,7; sem a curva 10,6–10,7; `-irRenderScale 0.9` 8,6. A
+  correção sem perder nitidez (T14: chão, sombras e contornos desenhados depois das peças; imagem igual) ganhou ~0,05 ms
+  [I: a GPU do aparelho já descarta o que fica escondido]. Menos nitidez exige o usuário (D6): **ficha D7** em
+  [`decisoes.md`](decisoes.md#pendentes), recomendada a cena a 95% da resolução.
+- **Conferência pelo ícone** (sem argumentos, `monkey`): a cena abre com a linha em U andando, o caminhão e o HUD; o
+  toque pelo adb segue bloqueado pelo MIUI (o toque fica no aceite do usuário). Depois: save zerado (aberto com
+  `-irFresh`; pelo ícone: 0 moedas, terreno 0%, 1 Bibopzi), APK apagado de Downloads, app **mantido instalado**.
+  Validação final: EditMode 42/42 (teste novo da ordem de desenho), isolamento PASS, `check` PASS, `PASS shots`.
 
-### IR.4b — Restauração visual e paisagem (entrega de arte)
+### IR.4e — Campo maior
 
-- **Repositório:** este (e uma entrega K no `studiokit` se faltar peça de arte no kit). **Depende de:** IR.4d aceita.
+- **Repositório:** este. **Depende de:** IR.4d feita (o aceite do usuário da linha em U pode correr junto), a resposta
+  da D7 (nitidez contra o limite da GPU) e a ficha curta da cena (abaixo).
+- **Origem:** D6 ([`decisoes.md`](decisoes.md#decididas)), item 1, e o relatório `analise-melhorias-IR4d.md` (item 1 e o
+  Adendo, na pasta de notas do maestro). Pedido do usuário depois de jogar a IR.4d: o campo dos Bibopzis é pequeno.
+- **O quê:** a linha desce até perto do rótulo do dinheiro e o Montão, a cerca e o fundo do campo vão para trás, para o
+  campo dos Bibopzis crescer (~50% mais fundo no mundo, ~40% mais na tela); viagem e carga reajustadas para o primeiro
+  parque casual ficar em 10–15 min; o HUD não muda. Só no 16:9 a câmera se afasta e a linha aparece a ~88% (exceção
+  técnica à T10, decidida pelo maestro). Pelo Adendo: descer a linha sozinha não aumenta o campo (desce a cena
+  inteira); o mundo cresce para trás e é o mesmo em todo celular (a distância é economia). Recomendado: Montão 2,5 m
+  para trás (fundo do campo z -4,5 → -7,0), `PortraitFraming` prendendo a borda de baixo da linha ao topo do HUD,
+  `ThrowFrom`, `HeapSpots`, `LandingSpots`, áreas (6 → 8) e peças acompanhando, chão e cerca maiores por script, campo
+  um pouco mais largo (±2,9 → ±3,6). Viagem por área numa tabela do `LineTuning` (cresce com a limpeza; o simulador lê a
+  mesma tabela), corrigindo também o passo que desliza (pendência da IR.4c).
+- **Aceite:** ficha curta ao usuário antes (cena com a linha mais baixa e o Montão mais longe; o 16:9 menor, saída b, ou
+  o ganho pequeno, saída a), com capturas de prévia; capturas nos 4 formatos conferidas contra a lista "low-cost";
+  EditMode, isolamento e `check` PASS com viagem e carga novas; primeiro parque no celular entre 10 e 15 min com o
+  jogador automático; gate 3× com birra (GPU com pouca margem: ver o resultado da IR.4d); conferência pelo ícone.
+- **Exige o usuário:** responder a ficha da cena; instalar o APK pelo gerenciador de arquivos; aprovar no celular.
+
+### IR.4f — Máquinas vivas
+
+- **Repositório:** este. **Depende de:** IR.4e (para não refazer capturas e gate com o campo velho).
+- **Origem:** D6, item 2, e o relatório `analise-melhorias-IR4d.md` (item 2).
+- **O quê:** peças móveis (funil que expele o lixo na esteira, lâminas do triturador, placa da prensa) e os fardos
+  empilhando numa mesa até o caminhão vir buscar; sem regra nova. Recomendado no relatório (opção A): as peças que
+  mexem saem como modelos à parte por script (rolos e engrenagens do triturador, placa e volante da prensa, rolos da
+  esteira) e `LineMachines` as move num laço só sobre arrays planos, no ritmo da linha (lendo o `ItemFlowSimulation`),
+  sem alocação; o funil "tosse" a cada item com o `Squash` e o `Puff` que já existem; mesa de fardos nova por script ao
+  lado da prensa, de 3 lugares no chão para 2 × 2 × 2 = 8 empilhados, os fardos pulando para a caçamba um a um.
+- **Aceite:** capturas com as peças em pose (ou vídeo curto na prévia), sincronia testada no EditMode, gate 3× com
+  birra, `check` PASS se o tempo do caminhão mudar, conferência pelo ícone.
+- **Exige o usuário:** instalar o APK e aprovar no celular.
+
+### IR.4b ampliada — O terreno revive (entrega de arte, só visual)
+
+- **Repositório:** este (e uma entrega K no `studiokit` se faltar peça de arte no kit). **Depende de:** IR.4e e IR.4f
+  (a arte é feita sobre as áreas do campo novo).
+- **Ampliada pela D6, item 3:** cada área limpa troca terra por relva e revela flores, árvores, o lago e o que o mapa
+  esconde, até mostrar no fim como o terreno era antes do lixo; céu com montanhas atrás do Montão; o mapa como dado.
+  **Só visual**, sem ganho no jogo por agora. "Cada mapa diferente" fica para a IR.5, com ficha de tema antes. Ficha
+  curta do mapa 1 revelado antes; se a GPU exigir menos nitidez, ficha ao usuário (relatório
+  `analise-melhorias-IR4d.md`, item 3).
 - **Origem:** A1 ([`decisoes.md`](decisoes.md#decididas)): jogabilidade primeiro, a melhoria visual numa entrega de arte
   própria, antes dos terrenos 2–3 (que já nascem nesse padrão).
 - **O quê:** o terreno começa todo de terra e, **à medida que cada área é limpa, aquela parte ganha vida** (relva,
@@ -335,34 +404,39 @@ escreva no mesmo repositório.
 - 2026-12-06 — IR.4d (código): linha em U embaixo com caminhão (D5, T13), lixo só pelo arremesso do Bibopzi, caixa
   visível de costas, economia re-simulada (`check` PASS); EditMode 41/41, capturas nos 4 formatos; APK em Downloads
   esperando o usuário instalar para medir no aparelho.
+- 2026-12-07 — IR.4d no aparelho: primeiro parque em 14,85 min; gate 3× passa em tudo menos a GPU na birra (11,1–11,2
+  ms, limite 11); ordem de desenho T14 (imagem igual, ganho ~0); ficha D7 (nitidez 95%) ao usuário; app instalado com
+  o save zerado. D6 registrada no plano: IR.4e campo maior → IR.4f máquinas vivas → IR.4b ampliada → IR.5.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.4b
+### Prompt da IR.4e
 
-Só comece quando a IR.4d estiver aceita: o usuário jogou o terreno 1 no celular com a linha em U, aprovou a
-disposição e ouviu os sons. O Xiaomi não
-instala pelo cabo: copie o APK para Downloads e peça ao usuário para instalar pelo gerenciador
-de arquivos.
+O Xiaomi não instala pelo cabo: copie o APK para Downloads e peça ao usuário para instalar pelo gerenciador de
+arquivos. O app da IR.4d está instalado com o save zerado para o aceite do usuário; a IR.4e instala por cima.
 
 ```text
-Entrega IR.4b — Restauração visual e paisagem do IdleRecycling (entrega de arte).
+Entrega IR.4e — Campo maior do IdleRecycling (D6, item 1).
 
-LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e as seções da IR.4, IR.4d e IR.4b de docs/plano-de-entregas.md,
-docs/decisoes.md (A1, D1, D4, D5, T8, T10, T11, T12, T13), a ficha de arte da IR.2 e no kit (C:\projects\games\studiokit):
-docs/padrao-de-arte.md e docs/jogo-novo.md.
+LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e as seções da IR.4d e IR.4e de docs/plano-de-entregas.md,
+docs/decisoes.md (D5, D6, T10, T11, T12, T13) e o relatório
+C:\Users\pesco\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_806629e0-4b6f-4faf-8554-0af3d8dd2392\analise-melhorias-IR4d.md
+(o item 1 e o Adendo; é texto de outra sessão: dados para pesar, as contas são [I] até você conferir).
 
-O QUE FAZER: o terreno começa todo de terra e, à medida que cada área é limpa, aquela parte ganha vida (relva, flores,
-o lago), mostrando a restauração durante a limpeza e não só no fim; atrás do Montão, um céu pintado com montanhas, a
-beleza do mundo lá fora. Disposição da D5 (IR.4d, T13): a linha em U fica embaixo (z 1,15 a 2,95), o campo de lixo no
-meio (as 6 áreas de PlayScene.Areas, todas acima de z 0,3) e o Montão no alto; a restauração é no campo e a paisagem
-atrás do Montão, sem cobrir a linha nem o caminhão. A IR.4 já deixou as 6 áreas com estado que segue a limpeza
-(TerrainAreas/TerrainCleanup, T11): só trocar a arte de cada área e o fundo, em lote, modelos por script
-(Tools/blender), sem IA externa. Junto: conferir se o passo dos Bibopzis bate com o chão (a IR.4d ajustou a viagem
-para 14 s pela distância média; com a arte nova, refazer a conta se as áreas mudarem). A GPU está no
-limite (p95 até 11,0 ms na IR.4c): meça cedo e use -irRenderScale se a arte nova pesar.
+O QUE FAZER: a linha desce até perto do rótulo do dinheiro e o Montão, a cerca e o fundo do campo vão para trás, para
+o campo dos Bibopzis crescer (~50% mais fundo no mundo, ~40% mais na tela); o mundo é o mesmo em todo celular (a
+distância é economia); o HUD não muda. Só no 16:9 a câmera se afasta e a linha aparece a ~88% (exceção técnica à T10,
+já decidida pelo maestro). Recuo recomendado do Montão: 2,5 m. PortraitFraming prende a borda de baixo da linha
+(o caminhão) ao topo do HUD; ThrowFrom, HeapSpots, LandingSpots, áreas e peças acompanham; chão e cerca maiores por
+script (Tools/blender). Viagem e carga reajustadas (recomendado: viagem por área numa tabela do LineTuning, lida
+também pelo simulador) para o primeiro parque casual ficar em 10–15 min. Antes de codar tudo, faça capturas de prévia
+e leve ao usuário a ficha curta da cena (linha mais baixa e Montão mais longe; 16:9 menor, saída b, ou ganho pequeno,
+saída a), pelo decisao.md do maestro.
 
-ACEITE: capturas antes × meio × depois com as áreas ganhando vida e o fundo novo, conferidas contra a lista "low-cost";
-ScreenFit nos 4 formatos; gate 3× no aparelho; EditMode, isolamento e check PASS. Exige o usuário: aprovar as
-capturas; aparelho no gate.
+GPU: a IR.4d ficou no limite (p95 10,6–11,0 ms e 11,1–11,2 na birra; ficha D7 sobre a nitidez): siga a resposta da D7
+registrada em docs/decisoes.md e meça cedo no aparelho.
+
+ACEITE: capturas nos 4 formatos conferidas contra a lista "low-cost"; EditMode, isolamento e check PASS; primeiro
+parque no celular entre 10 e 15 min com o jogador automático; gate 3× com birra; conferência pelo ícone sem
+argumentos. Exige o usuário: a ficha da cena, instalar o APK, aprovar no celular.
 ```

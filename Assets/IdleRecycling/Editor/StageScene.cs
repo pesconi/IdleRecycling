@@ -149,7 +149,8 @@ namespace JungleDegree.IdleRecycling.Editor
             {
                 StageModels.Model model = StageModels.Find(placement.Model);
                 (Mesh body, Mesh outline) = meshes[model.Name];
-                GameObject piece = Renderer(model.Name, lot, body, look.Bodies[model.Finish]);
+                Material material = placement.Model == Lot[0].Model ? look.Ground : look.Bodies[model.Finish];
+                GameObject piece = Renderer(model.Name, lot, body, material);
                 piece.transform.SetPositionAndRotation(placement.Position, Quaternion.Euler(0f, placement.Yaw, 0f));
                 piece.transform.localScale = Vector3.one * placement.Scale;
                 if (outline != null)
@@ -164,7 +165,7 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             (Mesh ground, _) = meshes[Lot[0].Model];
-            Renderer("Apron", lot, StageAssets.SaveMesh(Apron(ground), StageLook.ApronMeshPath), look.Bodies[StageModels.Finish.Matte]);
+            Renderer("Apron", lot, StageAssets.SaveMesh(Apron(ground), StageLook.ApronMeshPath), look.Ground);
             Mesh shadows = StageAssets.SaveMesh(PlanarShadow.Build(casters, StageLook.SunTravel, StageLook.ShadowHeight, "Lot1 Shadows"),
                 StageLook.ShadowMeshPath);
             Renderer("Shadows", lot, shadows, look.Shadow);

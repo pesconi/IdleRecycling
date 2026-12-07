@@ -214,6 +214,20 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
+        public void WhatTheBodiesHideIsDrawnAfterThem()
+        {
+            // IR.4d GPU gate: the ink, the shadow sheet and the ground come after the bodies, so the depth test drops what
+            // the bodies cover before it is shaded.
+            EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
+            int Queue(string path) => GameObject.Find(path).GetComponent<Renderer>().sharedMaterial.renderQueue;
+            int body = Queue("Lot/press_1");
+            Assert.Less(body, Queue("Lot/press_1/Outline"));
+            Assert.Less(Queue("Lot/press_1/Outline"), Queue("Lot/Shadows"));
+            Assert.Less(Queue("Lot/Shadows"), Queue("Lot/ground_lot1"));
+            Assert.AreEqual(Queue("Lot/ground_lot1"), Queue("Lot/Apron"));
+        }
+
+        [Test]
         public void TheApronIsTheDirtFramingTheSlabOverItsBorder()
         {
             var ground = AssetDatabase.LoadAssetAtPath<Mesh>(StageModels.Find("ground_lot1").BodyPath);

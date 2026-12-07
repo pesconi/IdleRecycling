@@ -91,3 +91,9 @@ repositório: `CLAUDE.md`.
 - 2026-12-06 (IR.4c): o kit vem por `file:` da pasta do studiokit; com uma sessão K editando o kit ao mesmo tempo, o
   Unity daqui compila o trabalho dela pela metade e pode reescrever materiais deste jogo. Confira
   `git -C ../studiokit status` antes de rodar o Unity.
+- 2026-12-07 (IR.4d): **não rode o gate logo depois dos 15 min do jogador automático**: o celular aquece e o CPU
+  principal sobe de ~7 para até 15 ms. Espere esfriar (ou meça o gate antes do primeiro parque). O MIUI também
+  bloqueia `input keyevent` (HOME) pelo adb: para zerar o save, abra com `-irFresh`, espere ~12 s (o save grava a cada
+  10 s) e `am force-stop`; confira pelo ícone. Para medir a GPU por partes, um APK de diagnóstico com sondas
+  temporárias (desligar objetos/renderizadores por argumento) responde em uma instalação; a ordem de desenho
+  quase não muda a GPU do Adreno.

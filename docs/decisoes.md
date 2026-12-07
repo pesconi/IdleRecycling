@@ -14,6 +14,63 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D1 | Ficha de arte do jogo (vilão/alvo com rosto, paleta e luz do primeiro terreno, fonte, tom do som, público), com imagens | **decidida em 2026-12-06: A (vilão Montão)** | — (a IR.3 foi feita sobre ela em 2026-12-06) |
 | D2 | Nome na loja (sugestões do usuário: "Scrap Bots", "Trash to Park"; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação |
 | D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
+| D7 | Nitidez da imagem contra o limite da GPU (gate da IR.4d passou do limite por 0,1–0,2 ms na birra) | **agora** | o aceite de desempenho da IR.4d e a IR.4e |
+
+### Ficha D7 (2026-12-07, entrega IR.4d)
+
+```text
+DECISÃO D7 — Deixar a imagem 5% menos nítida para caber no limite da placa de vídeo
+
+O que você está aprovando: o jogo passa a desenhar a cena a 95% da resolução da tela (a
+interface — dinheiro, botões e textos — continua na resolução cheia), para a placa de vídeo do
+celular de referência ficar abaixo de 11 ms por quadro com folga, inclusive na birra.
+
+Por que agora: o teste de desempenho da IR.4d (3 rodadas de 80 s no Xiaomi Mi 9T Pro) passou
+em tudo menos na placa de vídeo durante a birra. Sem resolver, a IR.4d não tem desempenho
+aprovado, e a IR.4e (campo maior) e a IR.4b (terreno que revive) só acrescentam desenho.
+
+Contexto que você precisa saber:
+- Regra do estúdio: a placa de vídeo (GPU) tem de levar no máximo 11 ms por quadro em 95% dos
+  quadros, medida no celular. Na IR.4d: 10,6–11,0 ms fora da birra e 11,1–11,2 ms nos 5 s da
+  birra (fato, medido; o resto do teste passou: 30 quadros por segundo firmes, nenhum quadro
+  acima de 50 ms, processador 6–7,4 ms, memória 255–262 MB).
+- A IR.4c já estava no limite (até 11,0 ms); a linha em U somou a curva e o caminhão.
+- Medido com uma versão de diagnóstico (fato): a 90% da resolução a GPU cai 2,3 ms; sem os
+  contornos pretos cai 0,5 ms; sem as sombras 0,3 ms. Mudar a ordem de desenho (já feito,
+  imagem igual) ganhou quase nada (~0,05 ms).
+- A 95% a queda estimada é ~1,1 ms (inferência nossa, metade da medida a 90%). Num celular de
+  1080 × 2340 a diferença de nitidez quase não se nota com a suavização de bordas já ligada
+  (inferência nossa; vai nas capturas e no celular para você conferir).
+- A D6 (sua) diz: se a GPU exigir menos nitidez, ficha ao usuário. Por isso esta ficha.
+
+Opções:
+A) Nitidez 95% — a cena a 95% da resolução, a interface cheia.
+   + Cabe no limite com ~1 ms de folga, que a IR.4e e a IR.4b vão precisar.
+   - Riscos: imagem um pouco mais macia (chance: média; impacto: baixo) — você confere no
+     celular e volta atrás se não gostar.
+   Custo: uma linha de configuração, um APK novo para instalar e o teste de novo.
+   Dá para voltar atrás? sim, fácil.
+B) Nitidez cheia e cortar desenho — contornos só nas peças grandes ou sombras mais simples.
+   + Imagem na resolução cheia.
+   - Riscos: o padrão de arte perde um pouco (contorno e sombra são marca da ficha D1)
+     (chance: alta; impacto: médio); ganho de 0,3–0,5 ms, pouca folga para a IR.4e/IR.4b.
+   Custo: meio dia e 1–2 APKs para instalar. Dá para voltar atrás? sim.
+C) Deixar como está — aceitar 0,1–0,2 ms acima do limite só na birra.
+   + Nada muda.
+   - Riscos: abre exceção na regra de desempenho do estúdio (chance: certa); as próximas
+     entregas pioram o número (chance: alta; impacto: médio).
+   Custo: nenhum agora. Dá para voltar atrás? sim.
+D) Adiar para a IR.4e — medir de novo lá, com o campo maior.
+   + Decide com a cena nova.
+   - Riscos: a IR.4d fica sem desempenho aprovado; a IR.4e começa sem folga.
+
+Recomendação: A — é a única que dá folga real sem mexer na arte, e se volta atrás com uma
+linha.
+Segunda opinião: a fazer pelo maestro antes de apresentar.
+Se você não responder: a IR.4d fica com o aceite de desempenho pendente; nada mais é mudado.
+
+Responda: A, B, C ou D, ou "explica melhor".
+```
 
 ### Ficha D1 (2026-12-06, entrega IR.2)
 
@@ -440,3 +497,17 @@ Como a D5 (duas fileiras em U, caminhão só visual) e os pedidos do usuário so
   do alcance. "PROTEGER!" ocupa o lugar do dinheiro e da linha da barra enquanto aparece (some com eles de volta).
 - **Enquadramento:** com a linha embaixo, o que um celular mais alto mostra a mais vai 60% para cima (campo, Montão)
   e 40% para baixo (`PortraitFraming.topShare` 0,25 → 0,6).
+
+### 2026-12-07 — T14 — Ordem de desenho do que as peças escondem (gate da IR.4d) — técnica — decidida pelo maestro
+
+O gate da IR.4d deu GPU p95 até 11,1–11,2 ms nas janelas do fim (limite 11) no aparelho de referência, com o celular
+frio; o CPU principal ficou em 6–7,4 ms. Medição por partes com um APK de diagnóstico (descartado): sem contornos
+−0,5 ms, sem sombras −0,3, sem caminhão −0,3, sem a curva −0,2, com `-irRenderScale 0.9` −2,3 ms. Menos nitidez exige
+ficha ao usuário (D6); tirar contornos, sombras ou peças fere o padrão de arte. A causa é o que se pinta à toa: no
+mesmo "Geometry" o URP agrupa por material antes da ordem de perto para longe, e o chão, as sombras e os cascos de
+contorno eram pintados e depois cobertos pelas peças. **Decisão:** as peças primeiro (2000), depois o casco do
+contorno (2001), a folha de sombras (2002, pelo `_QueueOffset` do Unlit do URP, que recalcula a fila ao validar o
+material) e por último o chão e a aba (2003, material "Lot1 Ground", igual ao fosco). Tudo é opaco e com teste de
+profundidade: a imagem é a mesma (capturas conferidas), só o teste de profundidade descarta antes os pixels cobertos.
+Constantes em `StageLook` (`OutlineQueue`, `ShadowQueue`, `GroundQueue`), teste `WhatTheBodiesHideIsDrawnAfterThem`.
+Resultado no aparelho: ganho de ~0,05 ms [I: a GPU já descartava o que fica escondido]; fica por ser barato e não mudar a imagem. A falta de margem vai ao usuário (ficha D7).
