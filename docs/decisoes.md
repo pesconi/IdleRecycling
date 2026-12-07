@@ -14,9 +14,9 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D1 | Ficha de arte do jogo (vilão/alvo com rosto, paleta e luz do primeiro terreno, fonte, tom do som, público), com imagens | **decidida em 2026-12-06: A (vilão Montão)** | — (a IR.3 foi feita sobre ela em 2026-12-06) |
 | D2 | Nome na loja (sugestões do usuário: "Scrap Bots", "Trash to Park"; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação |
 | D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
-| D7 | Folga da placa de vídeo: nitidez cheia agora e 92% como reserva para a IR.4e/4f/4b (a IR.4d passou sem folga) | antes da IR.4e | não bloqueia; a IR.4e para se passar de 11 ms |
+| D7 | Folga da placa de vídeo: nitidez cheia agora e 92% como reserva para a IR.4e/4f/4b (a IR.4d passou sem folga) | **superada em 2026-12-07 pela D8 (A, qualidade adaptável)** | — |
 
-### Ficha D7 (2026-12-07, entrega IR.4d; reescrita com números medidos)
+### Ficha D7 (2026-12-07, entrega IR.4d; reescrita com números medidos) — superada pela D8, fica como histórico
 
 ```text
 DECISÃO D7 — Folga da placa de vídeo para o campo maior e o terreno que revive
@@ -167,6 +167,34 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-07 — D8 — Qualidade gráfica que se ajusta a cada celular, com mais folga para a arte — A (22 ms) — usuário
+
+Origem: o usuário perguntou de onde vem o limite de 11 ms (é a regra de 2026-11-16 do jogo de corrida,
+`MultiplierRunner/SISTEMA.md` §5.4: folga 3× sobre 33,3 ms para celulares de entrada) e pediu "o mais bonito possível
+e o mais liso sem engasgos", aceitando medir e ajustar os gráficos a cada celular. Ficha revisada por um agente fable
+(concordou com a A; pediu as cinco correções incorporadas). Resposta: "A, adaptável 22 ms". **Supera a D7.**
+
+Texto aprovado:
+- **Muda a regra 3 do `CLAUDE.md` neste jogo, só para a GPU.** O jogo mede o próprio desempenho e ajusta a qualidade
+  em degraus para ficar sempre liso: primeiro a resolução da cena (piso 70%), depois sombras e contornos. O MSAA
+  (suavização de bordas) **nunca** é desligado; dinheiro, botões e textos ficam sempre na resolução cheia.
+- No aparelho de referência (Xiaomi Mi 9T Pro), em qualidade máxima: **GPU p95 ≤ 22 ms**, confirmada por **30 min
+  seguidos** jogando; se aquecer a ponto de cair de velocidade, o teto baixa (ex.: 16 ms) até passar.
+- Na qualidade mínima: **GPU p95 ≤ 11 ms**, mantendo a folga 3× para celulares de entrada.
+- CPU principal, quadro (p95 ≤ 33,3 ms a 30 fps), picos (< 5% > 50 ms), PSS e alocação seguem como estão.
+- Os outros jogos do estúdio não mudam; o componente nasce aqui e vai depois ao kit (entrega `K.x`), para quem quiser.
+
+Cuidados técnicos (do revisor; das sessões):
+- `enableFrameTimingStats` está em 0 no ProjectSettings e a `DevFrameTimingProbe` só existe em `DEVELOPMENT_BUILD` /
+  `RELEASE_MEASUREMENT`: o ajuste precisa funcionar no build da loja, com o tempo total do quadro como sinal quando o
+  aparelho não informa a GPU; o gate mede também o build da loja.
+- Trocar MSAA em tempo de execução realoca os alvos de desenho (engasgo): o MSAA não está entre os degraus.
+- Histerese com tempo mínimo por degrau, para não oscilar e conseguir subir de volta.
+- A qualidade mínima é conferida nas capturas contra a lista "low-cost" do padrão de arte.
+
+Técnica — decidida pelo maestro: a qualidade adaptável é uma entrega própria, antes da IR.4e (que passa a medir nas
+duas pontas: máxima ≤ 22 ms e mínima ≤ 11 ms); o teste de 30 min entra no gate dessa entrega e das entregas de arte.
 
 ### 2026-12-07 — D6 — Campo maior, máquinas animadas e terreno que revive — ordem e escopo — usuário
 

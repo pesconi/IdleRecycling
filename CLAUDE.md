@@ -19,6 +19,12 @@ em [`.claude/sessao.md`](.claude/sessao.md). O guia do estúdio para jogo novo m
    PSS ≤ 450 MB, sem alocação por quadro). O aparelho é confirmado na IR.3 (hoje o estúdio mede no Xiaomi Mi 9T Pro;
    é compartilhado com outros jogos: só instalar e remover o nosso app). Compilar ou rodar no Editor não aprova
    desempenho. Arte bonita que não passa no gate não entra.
+   **Exceção deste jogo, só para a GPU (decisão D8 do usuário, 2026-12-07):** a qualidade se ajusta a cada celular.
+   No aparelho de referência, em qualidade máxima, GPU p95 ≤ 22 ms, confirmada por 30 min seguidos jogando sem
+   aquecer a ponto de cair de velocidade (se cair, o teto baixa, ex.: 16 ms, até passar); na qualidade mínima,
+   GPU p95 ≤ 11 ms (a folga 3× para celulares de entrada). Os degraus baixam primeiro a resolução da cena (piso 70%)
+   e depois sombras e contornos; o MSAA nunca é desligado e o HUD fica sempre na resolução cheia. Os demais limites
+   (CPU principal, quadro, picos, PSS, alocação) não mudam. Detalhes em [`docs/decisoes.md`](docs/decisoes.md).
 4. **Padrão de arte do estúdio desde a primeira versão** ([`padrao-de-arte.md`](../studiokit/docs/padrao-de-arte.md)):
    nada da lista "low-cost" em nada mostrado ao usuário. Protótipo de formas simples só existe dentro de uma sessão,
    para medir; **nunca é mostrado nem entregue**. Antes de mostrar, conferir as capturas contra a lista.
