@@ -101,6 +101,22 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-07 — D6 — Campo maior, máquinas animadas e terreno que revive — ordem e escopo — usuário
+
+Pedido do usuário depois de jogar a IR.4d, analisado por uma sessão só de leitura (relatório
+`analise-melhorias-IR4d.md` na pasta de notas do maestro). Texto aprovado ("Sim, segue"):
+1. **IR.4e — campo maior:** a linha desce até perto do rótulo do dinheiro e o Montão, a cerca e o fundo do campo vão
+   para trás, para o campo dos Bibopzis crescer (~50% mais fundo no mundo, ~40% mais na tela); viagem e carga
+   reajustadas para o primeiro parque casual ficar em 10–15 min; o HUD não muda. Só no 16:9 a câmera se afasta e a linha
+   aparece a ~88% (exceção técnica à T10, decidida pelo maestro).
+2. **IR.4f — máquinas vivas:** peças móveis (funil que expele o lixo na esteira, lâminas do triturador, placa da
+   prensa) e os fardos empilhando numa mesa até o caminhão vir buscar; sem regra nova.
+3. **IR.4b ampliada — o terreno revive:** cada área limpa troca terra por relva e revela flores, árvores, o lago e o
+   que o mapa esconde, até mostrar no fim como o terreno era antes do lixo; céu com montanhas atrás do Montão; o mapa
+   como dado. **Só visual**, sem ganho no jogo por agora. "Cada mapa diferente" fica para a IR.5 (terrenos 2–3), com
+   ficha de tema antes. Ficha curta do mapa 1 revelado antes da IR.4b; se a GPU exigir menos nitidez, ficha ao usuário.
+Ordem: IR.4d (termina de medir) → IR.4e → IR.4f → IR.4b → IR.5.
+
 ### 2026-12-06 — D5 — Linha de produção na horizontal, embaixo — A — usuário
 
 Reabre a P2 ("desce uma linha só", na vertical) e a A1 (capturas da IR.3 com a linha vertical). Texto aprovado: a
