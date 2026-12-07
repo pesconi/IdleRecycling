@@ -139,9 +139,14 @@ namespace JungleDegree.IdleRecycling
             }
         }
 
+        /// <summary>
+        /// Writes the session to disk (decision T11): on every purchase, every <see cref="saveSeconds"/> and when the app
+        /// pauses or quits, so a killed process loses at most those seconds. Never per frame.
+        /// </summary>
         private void Save()
         {
             PlayerPrefs.SetString(SaveKey, session.Save(DateTime.UtcNow.Ticks));
+            PlayerPrefs.Save();
             saveLeft = saveSeconds;
         }
 
@@ -150,7 +155,6 @@ namespace JungleDegree.IdleRecycling
             if (paused && session != null)
             {
                 Save();
-                PlayerPrefs.Save();
             }
         }
 
@@ -159,7 +163,6 @@ namespace JungleDegree.IdleRecycling
             if (session != null)
             {
                 Save();
-                PlayerPrefs.Save();
             }
         }
 

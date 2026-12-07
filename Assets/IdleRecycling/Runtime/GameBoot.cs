@@ -7,7 +7,8 @@ using UnityEngine.Rendering.Universal;
 namespace JungleDegree.IdleRecycling
 {
     /// <summary>
-    /// What the game sets once at launch: the frame rate of an idle game (decision T10: 30 fps, the gate's budget) and, in a
+    /// What the game sets once at launch: the frame rate of an idle game (decision T10: 30 fps, the gate's budget), a screen
+    /// that does not sleep while the game is open and, in a
     /// development build on Android, the kit's frame timing probe for the device gate (it only exists in those builds).
     /// A development build also takes the gate's render settings from the launch command (<see cref="MsaaArgument"/>,
     /// <see cref="RenderScaleArgument"/>, passed as <c>am start ... -e unity "-irMsaa 2 -irRenderScale 0.85"</c>), so one
@@ -27,6 +28,10 @@ namespace JungleDegree.IdleRecycling
                 QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = FrameRate;
             }
+
+            // An idle game is watched, not touched: the screen stays on while the game is in front (Android lets it sleep
+            // again as soon as the app leaves the foreground).
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
 #if (DEVELOPMENT_BUILD || RELEASE_MEASUREMENT) && UNITY_ANDROID && !UNITY_EDITOR
             ApplyRenderArguments(Environment.GetCommandLineArgs(), GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset);
             gameObject.AddComponent<JungleDegree.StudioKit.Crowd.DevFrameTimingProbe>();
