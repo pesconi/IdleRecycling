@@ -50,6 +50,11 @@ namespace JungleDegree.IdleRecycling
         private float[] keys;
         private int[] order;
         private double waiting;
+        private int belt = -1;
+        private int crusherStation = -1;
+        private int pressStation = -1;
+        private long pastFunnel;
+        private long pastOffset;
 
         /// <summary>Real items each item on the screen stands for (set by <see cref="Run"/>).</summary>
         public int Batch { get; private set; } = 1;
@@ -68,6 +73,21 @@ namespace JungleDegree.IdleRecycling
 
         /// <summary>Items on the line now.</summary>
         public int Count => simulation == null ? 0 : simulation.Count;
+
+        /// <summary>
+        /// Items that ever left the funnel's chute onto the belt (it only grows; a cleared line keeps it): the funnel coughs
+        /// each one out (IR.4f). Counted after each <see cref="Run"/>, like the two below.
+        /// </summary>
+        public long PastFunnel => pastFunnel;
+
+        /// <summary>Items in the crusher now (its rollers turn while there is one).</summary>
+        public int InCrusher { get; private set; }
+
+        /// <summary>The highest base of an item in the press now (the plate rests on it), or -infinity when it is empty.</summary>
+        public float PressTop { get; private set; } = float.NegativeInfinity;
+
+        /// <summary>Where the funnel's chute drops the junk on the belt (at its model's height): its cough's puff.</summary>
+        public Vector3 Chute => belt < 0 ? Mouth : segments[belt].Start + Vector3.up * lifts[belt];
 
         public int SegmentCount => segments.Length;
         public int MachineOf(int segment) => segmentMachine != null && segment < segmentMachine.Length ? segmentMachine[segment] : -1;
@@ -151,6 +171,51 @@ namespace JungleDegree.IdleRecycling
             lifts = new float[segments.Length];
             keys = new float[capacity];
             order = new int[capacity];
+
+            // The machines' stretches of the path: the first belt after the funnel's falls, the first station (the crusher)
+            // and the last (the press).
+            for (int i = 0; i < segments.Length; i++)
+            {
+                if (belt < 0 && segments[i].Kind == ItemSegmentKind.Conveyor)
+                {
+                    belt = i;
+                }
+
+                if (segments[i].Kind == ItemSegmentKind.Station)
+                {
+                    crusherStation = crusherStation < 0 ? i : crusherStation;
+                    pressStation = i;
+                }
+            }
+        }
+
+        // What the machines show (IR.4f): counted over the items once per step, nothing allocated.
+        private void Survey()
+        {
+            int inCrusher = 0;
+            long past = simulation.TotalDelivered;
+            float top = float.NegativeInfinity;
+            for (int i = 0; i < simulation.Count; i++)
+            {
+                int segment = simulation.SegmentOf(i);
+                if (segment >= belt)
+                {
+                    past++;
+                }
+
+                if (segment == crusherStation)
+                {
+                    inCrusher++;
+                }
+                else if (segment == pressStation)
+                {
+                    top = Mathf.Max(top, simulation.PositionOf(i).y + lifts[segment]);
+                }
+            }
+
+            pastFunnel = past + pastOffset;
+            InCrusher = inCrusher;
+            PressTop = top;
         }
 
         /// <summary>Raises a segment by <paramref name="lift"/> metres (its machine grew).</summary>
@@ -190,6 +255,7 @@ namespace JungleDegree.IdleRecycling
             simulation.Step(deltaTime * speed, null, null);
             long spawned = simulation.TotalDelivered + simulation.Count - before;
             waiting = Math.Max(0d, waiting - spawned * (double)Batch);
+            Survey();
         }
 
         /// <summary>Removes every item and the junk in the funnel (a new terrain starts with an empty line).</summary>
@@ -197,6 +263,10 @@ namespace JungleDegree.IdleRecycling
         {
             simulation?.Clear();
             waiting = 0d;
+            // The funnel goes on counting from where it was: it only coughs for what leaves it from now on.
+            pastOffset = pastFunnel - (simulation?.TotalDelivered ?? 0L);
+            InCrusher = 0;
+            PressTop = float.NegativeInfinity;
         }
 
         private void LateUpdate()
@@ -255,9 +325,10 @@ namespace JungleDegree.IdleRecycling
                 position.y += lifts[segment];
                 float spin = (hash >> 8) % 360u;
                 Quaternion rotation;
-                if (segments[segment].Kind == ItemSegmentKind.Conveyor && segments[segment].Start.y == segments[segment].End.y)
+                if (segments[segment].Kind == ItemSegmentKind.Station
+                    || (segments[segment].Kind == ItemSegmentKind.Conveyor && segments[segment].Start.y == segments[segment].End.y))
                 {
-                    rotation = Quaternion.Euler(0f, spin, 0f); // lying on a belt or the pile
+                    rotation = Quaternion.Euler(0f, spin, 0f); // lying on a belt or the pile, upright in a machine (the press's plate comes down on it)
                 }
                 else
                 {

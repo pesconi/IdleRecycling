@@ -36,7 +36,7 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The crops, as fractions of the screen from its bottom-left corner: the line and the lot with the villain.</summary>
         public static readonly (string name, Rect area)[] Crops =
         {
-            ("crop-line", new Rect(0.12f, 0.34f, 0.76f, 0.36f)),
+            ("crop-line", new Rect(0.04f, 0.24f, 0.92f, 0.3f)), // the U line since IR.4e, with the press, the table and the truck
             ("crop-lot", new Rect(0.04f, 0.56f, 0.92f, 0.36f)),
         };
 
@@ -79,6 +79,14 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("aviso", 9, 6, 4, 1, 0.05f, false, 1.6f),
             new Pose("birra", 25, 22, 19, 4, 0.2f, false, 4.4f),
         };
+
+        /// <summary>
+        /// The machines moving (IR.4f): frames of the line's crop at <see cref="MotionStep"/> seconds apart in a pose with every
+        /// machine working, written as numbered JPEGs into a "movimento" folder (the acceptance page plays them).
+        /// </summary>
+        public static readonly Pose MotionPose = new Pose("movimento", 31, 27, 24, 6, 0.5f);
+        public const int MotionFrames = 30;
+        public const float MotionStep = 0.1f;
 
         public static void CaptureAndQuit()
         {
@@ -139,6 +147,22 @@ namespace JungleDegree.IdleRecycling.Editor
                     }
 
                     stage.Release(big);
+                }
+
+                string motion = Path.Combine(folder, MotionPose.Name);
+                Directory.CreateDirectory(motion);
+                stage.Show(MotionPose);
+                (string _, Rect line) = Crops[0];
+                for (int frame = 0; frame < MotionFrames; frame++)
+                {
+                    RenderTexture target = stage.Draw(ScreenFit.Width, ScreenFit.Heights[CropShape]);
+                    var pixels = new RectInt(Mathf.RoundToInt(line.x * target.width), Mathf.RoundToInt(line.y * target.height),
+                        Mathf.RoundToInt(line.width * target.width), Mathf.RoundToInt(line.height * target.height));
+                    Texture2D image = Read(target, pixels);
+                    File.WriteAllBytes(Path.Combine(motion, frame.ToString("00") + ".jpg"), image.EncodeToJPG(82));
+                    UnityEngine.Object.DestroyImmediate(image);
+                    stage.Release(target);
+                    stage.Advance(MotionStep);
                 }
             }
 
@@ -279,6 +303,8 @@ namespace JungleDegree.IdleRecycling.Editor
             public void Show(Pose pose)
             {
                 LineSession session = Session(pose);
+                posed = session;
+                clock = Clock;
                 for (int machine = 0; machine < LineMachines.Count; machine++)
                 {
                     machines.SetTier(machine, session.Tier((LineUpgrade)machine));
@@ -297,7 +323,9 @@ namespace JungleDegree.IdleRecycling.Editor
                 tantrum.Clear();
                 flow.Clear();
                 truck.Clear();
+                machines.Clear();
                 float speed = game.BeltSpeed(machines.Shown(1));
+                posedSpeed = speed;
                 for (float t = 0f; t < WarmSeconds; t += Step)
                 {
                     Play(session, speed, false);
@@ -347,11 +375,25 @@ namespace JungleDegree.IdleRecycling.Editor
 
             // The cast's clock in the capture: each clip has run a while, the figures out of step (the stage offsets them).
             private const float Clock = 0.4f;
+            private float clock = Clock;
+            private LineSession posed;
+            private float posedSpeed = 1f;
+
+            /// <summary>Plays the shown pose on for <paramref name="seconds"/> (the figures' clips too): the next frame of a motion.</summary>
+            public void Advance(float seconds)
+            {
+                for (float t = 0f; t < seconds - 1e-4f; t += Step)
+                {
+                    Play(posed, posedSpeed, false);
+                }
+
+                clock += seconds;
+            }
 
             // One step of play, as the game's Update runs it (the sales are not counted: a capture shows a session as posed).
             private void Play(LineSession session, float speed, bool party)
             {
-                LinePlay.Step(Step, session, party, speed, crew, tantrum, flow, truck);
+                LinePlay.Step(Step, session, party, speed, crew, tantrum, flow, machines, truck);
             }
 
             /// <summary>One frame at <paramref name="width"/> × <paramref name="height"/>: framed, laid out, drawn.</summary>
@@ -373,11 +415,12 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
 
                 Canvas.ForceUpdateCanvases();
-                crew.Figures.Frame(Clock, Camera);
+                crew.Figures.Frame(clock, Camera);
                 crew.Frame(Camera);
                 tantrum.Frame(Camera);
                 areas.Frame(Camera);
                 flow.Frame(0.4f, Camera);
+                machines.Frame(Camera);
                 truck.Frame(Camera);
                 Camera.Render();
                 return target;
@@ -399,6 +442,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 Message(flow, "OnDestroy")();
                 Message(areas, "OnDestroy")();
                 Message(truck, "OnDestroy")();
+                Message(machines, "OnDestroy")();
 
                 ShaderUtil.allowAsyncCompilation = asyncShaders;
                 EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);

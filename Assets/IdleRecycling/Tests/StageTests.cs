@@ -110,6 +110,15 @@ namespace JungleDegree.IdleRecycling.Tests
                     Assert.IsNotNull(model, models[tier] + " model");
                     Assert.IsNotNull(model.Find("Shadow"), models[tier] + " shadow");
                     int weight = Triangles(model, models[tier]);
+                    // IR.4f: the crusher's rollers and gears are pieces of their own in its group.
+                    foreach (Transform piece in group)
+                    {
+                        if (piece.name == StageModels.RollerModels[tier] || piece.name == StageModels.GearModel)
+                        {
+                            weight += Triangles(piece, piece.name);
+                        }
+                    }
+
                     if (machine == 1)
                     {
                         string bend = StageModels.CurveModels[tier];
@@ -132,6 +141,14 @@ namespace JungleDegree.IdleRecycling.Tests
             Transform truckModel = truck.transform.Find(StageModels.TruckModel);
             Assert.IsNotNull(truckModel.Find("Shadow"), "the truck's shadow");
             triangles += Triangles(truckModel, StageModels.TruckModel);
+
+            // IR.4f: the bale table beside the press, and the press's plate and screw, pieces of their own.
+            Transform table = truck.transform.Find(StageModels.TableModel);
+            Assert.IsNotNull(table, "the bale table");
+            Assert.IsNotNull(table.Find("Shadow"), "the bale table's shadow");
+            triangles += Triangles(table, StageModels.TableModel);
+            triangles += Triangles(machines.Find(StageModels.PlateModel), StageModels.PlateModel);
+            triangles += Triangles(machines.Find(StageModels.ScrewModel), StageModels.ScrewModel);
 
             Transform villain = lot.Find("Montao");
             int heaviestMood = 0;

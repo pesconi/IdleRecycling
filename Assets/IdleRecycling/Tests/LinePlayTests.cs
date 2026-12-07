@@ -52,6 +52,7 @@ namespace JungleDegree.IdleRecycling.Tests
                 SetPoints(wiring.FindProperty("bedSlots"), new Vector3[2]);
                 SetPoints(wiring.FindProperty("pileSlots"), new Vector3[3]);
                 wiring.FindProperty("loadSeconds").floatValue = 5f;
+                wiring.FindProperty("hopSeconds").floatValue = 0.3f;
                 wiring.ApplyModifiedPropertiesWithoutUndo();
                 truck.Clear();
 
@@ -64,7 +65,7 @@ namespace JungleDegree.IdleRecycling.Tests
                 Assert.IsFalse(truck.Parked);
 
                 truck.Receive(25d, 1);
-                Assert.AreEqual(1, truck.Waiting, "bales wait in the pile while it is away");
+                Assert.AreEqual(1, truck.Waiting, "bales wait on the table while it is away");
                 double sold = 0d;
                 for (int i = 0; i < 200 && !truck.Parked; i++)
                 {
@@ -73,7 +74,10 @@ namespace JungleDegree.IdleRecycling.Tests
 
                 Assert.IsTrue(truck.Parked, "back at the line");
                 Assert.AreEqual(0d, sold);
-                Assert.AreEqual(1, truck.OnBed, "the pile went up first");
+                Assert.AreEqual(1, truck.Hopping, "the table's bale hops up first");
+                Assert.AreEqual(0d, truck.Run(0.31f));
+                Assert.AreEqual(1, truck.OnBed, "on the bed");
+                Assert.AreEqual(0, truck.Waiting);
                 Assert.AreEqual(25d, truck.Run(5.1f), "and is sold with this truck");
                 truck.Receive(double.NaN, 1);
                 truck.Receive(-1d, 1);

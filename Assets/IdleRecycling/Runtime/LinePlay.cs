@@ -5,7 +5,7 @@ namespace JungleDegree.IdleRecycling
     /// <summary>
     /// One step of the lot's play (decisions D4, D5), the same for the game (<see cref="LineGame"/>) and its captures: the
     /// session's clock (the tantrum), the Bibopzis' trips, the junk the villain threw, the loads that landed in the funnel
-    /// fed to the line, the line taking them out at what the machines carry, and the bales that reached the end loaded on the
+    /// fed to the line, the line taking them out at what the machines carry, the machines moving with it, and the bales that reached the end loaded on the
     /// truck. Returns the real items sold this step: the truck's load when it drives off (the money and the cleaning are
     /// counted then, <see cref="LineSession.Deliver"/>). Allocates nothing.
     /// </summary>
@@ -18,7 +18,7 @@ namespace JungleDegree.IdleRecycling
         public const double FunnelSeconds = 6d;
 
         public static double Step(float deltaTime, LineSession session, bool party, float speed, HelperCrew crew, TantrumView tantrum,
-            LineFlow flow, TruckView truck)
+            LineFlow flow, LineMachines machines, TruckView truck)
         {
             if (!party)
             {
@@ -37,6 +37,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             flow.Run(deltaTime, party ? 0d : rates.Capacity, speed); // at the party the Bibopzis cheer: the line empties
+            machines.Run(deltaTime, flow, speed); // the machines move with what the line holds (IR.4f)
             truck.Receive(flow.StepItems, flow.StepBales);
             return truck.Run(deltaTime);
         }

@@ -93,6 +93,29 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>Where the bales slide to from the press: the back of the parked truck (declared before the path, which uses it).</summary>
         public static readonly Vector3 TruckRamp = new Vector3(0.6f, 0.02f, LowerRow + 0.05f);
 
+        /// <summary>Path speeds of the junk on the straight belt and round the U (the crushed blocks go faster: spaced out); the
+        /// belts' cleats run at the same speeds.</summary>
+        public const float StraightSpeed = 0.75f;
+        public const float RoundSpeed = 1.1f;
+
+        /// <summary>
+        /// The press (IR.4f): a block comes in at <see cref="PressIn"/> over the press's floor, under the plate at rest, and is
+        /// pressed down to <see cref="PressFloor"/>; the plate's middle rests at <see cref="PlateRest"/> (stage_models.py's
+        /// PRESS_PLATE_REST at the line's scale) and lies <see cref="PlateOverBlock"/> over the block's base (the crushed
+        /// block's height and half the plate's), never lower than <see cref="PlateLowest"/>.
+        /// </summary>
+        public const float PressIn = 0.58f;
+        public const float PressFloor = 0.2f;
+        public const float PlateRest = 0.95f * LineScale;
+        public const float PlateOverBlock = 0.46f * 0.3f + 0.035f * LineScale;
+        public const float PlateLowest = PressFloor + PlateOverBlock - 0.01f;
+
+        /// <summary>Degrees the press's screw turns for a metre of the plate's stroke (two turns down, two up).</summary>
+        public const float ScrewTurn = 720f / (PlateRest - PlateLowest);
+
+        /// <summary>The sheet's sizes of the four models (stage_models.py TIER_K).</summary>
+        public static readonly float[] TierK = { 1f, 1.15f, 1.32f, 1.5f };
+
         /// <summary>
         /// The line's path (tier-0 heights), with the machine that lifts each segment: thrown into the funnel's mouth by the
         /// Bibopzis (D5), out of its chute onto the belt, through the crusher (a station), round the U and up over the press,
@@ -104,15 +127,14 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             const float Funnel = 1.9f;
             const float OnBelt = 0.405f; // the junk lying on a belt of the first model
-            const float Round = 1.1f; // the crushed blocks go round the U faster than the junk on the straight belt: spaced out
             var path = new List<(ItemSegment, int)>
             {
                 (new ItemSegment(ItemSegmentKind.Fall, new Vector3(Funnel, 1.3f, UpperRow), new Vector3(Funnel, 0.95f, UpperRow), 3f), 0),
                 (new ItemSegment(ItemSegmentKind.Fall, new Vector3(Funnel, 0.95f, UpperRow), new Vector3(1.15f, OnBelt + 0.02f, UpperRow), 2.5f), 0),
-                (new ItemSegment(ItemSegmentKind.Conveyor, new Vector3(1.1f, OnBelt, UpperRow), new Vector3(-0.65f, OnBelt, UpperRow), 0.75f), 1),
+                (new ItemSegment(ItemSegmentKind.Conveyor, new Vector3(1.1f, OnBelt, UpperRow), new Vector3(-0.65f, OnBelt, UpperRow), StraightSpeed), 1),
                 (new ItemSegment(ItemSegmentKind.Station, new Vector3(-0.7f, 0.42f, UpperRow), new Vector3(-1.23f, 0.36f, UpperRow), 0.8f, 1d), 2),
                 (new ItemSegment(ItemSegmentKind.Conveyor, new Vector3(CurveStart.x, OnBelt, UpperRow),
-                    new Vector3(CurveStart.x + ScreenRight * CurveIn, OnBelt, UpperRow), Round), 1),
+                    new Vector3(CurveStart.x + ScreenRight * CurveIn, OnBelt, UpperRow), RoundSpeed), 1),
             };
 
             // The half turn in chords, then the flat stretch back and the climb over the press.
@@ -123,16 +145,16 @@ namespace JungleDegree.IdleRecycling.Editor
             {
                 float angle = Mathf.PI * i / Chords;
                 var next = new Vector3(centre + ScreenRight * CurveRadius * Mathf.Sin(angle), OnBelt, UpperRow + CurveRadius - CurveRadius * Mathf.Cos(angle));
-                path.Add((new ItemSegment(ItemSegmentKind.Conveyor, last, next, Round), 1));
+                path.Add((new ItemSegment(ItemSegmentKind.Conveyor, last, next, RoundSpeed), 1));
                 last = next;
             }
 
             var flat = new Vector3(centre - ScreenRight * CurveFlat, OnBelt, LowerRow);
             var top = new Vector3(centre - ScreenRight * CurveOut, CurveEndHeight + 0.02f, LowerRow);
-            path.Add((new ItemSegment(ItemSegmentKind.Conveyor, last, flat, Round), 1));
-            path.Add((new ItemSegment(ItemSegmentKind.Conveyor, flat, top, Round), 1));
-            path.Add((new ItemSegment(ItemSegmentKind.Fall, top, PressPlace + new Vector3(-0.05f, 0.88f, 0f), 3f), -1));
-            path.Add((new ItemSegment(ItemSegmentKind.Station, PressPlace + new Vector3(0f, 0.85f, 0f), PressPlace + new Vector3(0f, 0.2f, 0f), 0.9f, 1d), -1));
+            path.Add((new ItemSegment(ItemSegmentKind.Conveyor, last, flat, RoundSpeed), 1));
+            path.Add((new ItemSegment(ItemSegmentKind.Conveyor, flat, top, RoundSpeed), 1));
+            path.Add((new ItemSegment(ItemSegmentKind.Fall, top, PressPlace + new Vector3(-0.05f, PressIn + 0.02f, 0f), 3f), -1));
+            path.Add((new ItemSegment(ItemSegmentKind.Station, PressPlace + new Vector3(0f, PressIn, 0f), PressPlace + new Vector3(0f, PressFloor, 0f), 0.55f, 1d), -1));
             path.Add((new ItemSegment(ItemSegmentKind.Conveyor, PressPlace + new Vector3(0.32f, 0.02f, 0.05f), TruckRamp, 0.6f), -1));
             return path.ToArray();
         }
@@ -159,10 +181,29 @@ namespace JungleDegree.IdleRecycling.Editor
             new Vector3(0.42f, 0.47f, 0.2f), new Vector3(0.05f, 0.47f, -0.2f), new Vector3(0.05f, 0.47f, 0.2f),
         };
 
-        public static readonly Vector3[] PileSlots =
+        /// <summary>
+        /// The bale table (IR.4f) in the corner between the press and the parked truck, behind the end of the line (so no lower
+        /// than the truck's wheels, T17): the middle of its top over <see cref="TablePlace"/>, at <see cref="TableTop"/>
+        /// (stage_models.py's TABLE_TOP); the bales wait on it two by two by two, the bottom layer first.
+        /// </summary>
+        public static readonly Vector3 TablePlace = new Vector3(0.3f, 0f, LowerRow - 0.67f);
+        public const float TableTop = 0.2f;
+        public const float TablePitch = 0.19f;
+        public const float BaleHeight = 0.46f * BaleOnTruck;
+
+        public static Vector3[] TableSlots()
         {
-            new Vector3(1.0f, 0.02f, LowerRow - 0.1f), new Vector3(1.05f, 0.02f, LowerRow + 0.3f), new Vector3(1.02f, 0.34f, LowerRow + 0.1f),
-        };
+            var slots = new Vector3[8];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                int layer = i / 4;
+                float x = (i % 2 == 0 ? -1f : 1f) * TablePitch;
+                float z = (i % 4 < 2 ? 1f : -1f) * TablePitch; // the front pair first
+                slots[i] = TablePlace + new Vector3(x, TableTop + 0.005f + layer * (BaleHeight + 0.01f), z);
+            }
+
+            return slots;
+        }
 
         /// <summary>
         /// Beside and behind the funnel on the field's side, where the Bibopzis throw their loads in: one per Bibopzi shown
@@ -306,6 +347,11 @@ namespace JungleDegree.IdleRecycling.Editor
                 StageScene.Renderer("Outline", piece.transform, outline, look.Outlines[model.Outline]);
             }
 
+            if (shadowPath == null)
+            {
+                return piece; // a moving piece: the body's shadow is enough
+            }
+
             Mesh shadow = StageAssets.SaveMesh(PlanarShadow.Build(new[] { new PlanarShadow.Caster(body, world) }, StageLook.SunTravel,
                 StageLook.ShadowHeight, name + " Shadow"), shadowPath);
             GameObject shade = StageScene.Renderer("Shadow", piece.transform, shadow, look.Shadow);
@@ -322,11 +368,12 @@ namespace JungleDegree.IdleRecycling.Editor
             var root = new GameObject("Machines", typeof(LineMachines));
             root.transform.SetParent(lot, false);
             var machines = new SerializedObject(root.GetComponent<LineMachines>());
-            SerializedProperty list = machines.FindProperty("machines");
-            list.arraySize = LineMachines.Count;
+            SerializedProperty machineList = machines.FindProperty("machines");
+            machineList.arraySize = LineMachines.Count;
+            var parts = new List<(Transform piece, LineMachines.Motion motion, Vector3 axis, float rate)>();
             for (int m = 0; m < LineMachines.Count; m++)
             {
-                SerializedProperty entry = list.GetArrayElementAtIndex(m);
+                SerializedProperty entry = machineList.GetArrayElementAtIndex(m);
                 SerializedProperty models = entry.FindPropertyRelative("models");
                 SerializedProperty lifts = entry.FindPropertyRelative("lifts");
                 string[] names = StageModels.MachineModels[m];
@@ -349,14 +396,176 @@ namespace JungleDegree.IdleRecycling.Editor
                         Model(bend, group.transform, meshes, look, curve, $"{StageModels.MeshFolder}/{bend} Shadow.asset");
                     }
 
+                    if (m == LineMachines.Crusher)
+                    {
+                        CrusherParts(t, group.transform, meshes, look, parts);
+                    }
+
                     group.SetActive(t == 0);
                     models.GetArrayElementAtIndex(t).objectReferenceValue = group;
                     lifts.GetArrayElementAtIndex(t).floatValue = MachineLifts[m][t];
                 }
             }
 
+            // The press's plate and its screw stand on the press's floor (the press itself is the lot's), moved by the stroke.
+            Matrix4x4 plate = Matrix4x4.TRS(PressPlace + Vector3.up * PlateRest, Quaternion.identity, Vector3.one * LineScale);
+            parts.Add((Model(StageModels.PlateModel, root.transform, meshes, look, plate, null).transform, LineMachines.Motion.Press, Vector3.up, 0f));
+            parts.Add((Model(StageModels.ScrewModel, root.transform, meshes, look, plate, null).transform, LineMachines.Motion.Press, Vector3.up, ScrewTurn));
+            SerializedProperty list = machines.FindProperty("parts");
+            list.arraySize = parts.Count;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                SerializedProperty part = list.GetArrayElementAtIndex(i);
+                part.FindPropertyRelative("piece").objectReferenceValue = parts[i].piece;
+                part.FindPropertyRelative("motion").enumValueIndex = (int)parts[i].motion;
+                part.FindPropertyRelative("axis").vector3Value = parts[i].axis;
+                part.FindPropertyRelative("rate").floatValue = parts[i].rate;
+            }
+
+            machines.FindProperty("plateRest").floatValue = PlateRest;
+            machines.FindProperty("plateLowest").floatValue = PlateLowest;
+            machines.FindProperty("plateOverBlock").floatValue = PlateOverBlock;
+
+            List<LineMachines.Track> tracks = CleatTracks();
+            SerializedProperty trackList = machines.FindProperty("tracks");
+            trackList.arraySize = tracks.Count;
+            for (int i = 0; i < tracks.Count; i++)
+            {
+                SerializedProperty track = trackList.GetArrayElementAtIndex(i);
+                track.FindPropertyRelative("model").intValue = tracks[i].model;
+                SetPoints(track.FindPropertyRelative("points"), tracks[i].points);
+                track.FindPropertyRelative("speed").floatValue = tracks[i].speed;
+                track.FindPropertyRelative("spacing").floatValue = tracks[i].spacing;
+                track.FindPropertyRelative("look").intValue = tracks[i].look;
+                track.FindPropertyRelative("scale").floatValue = tracks[i].scale;
+            }
+
+            SerializedProperty cleats = machines.FindProperty("cleats");
+            cleats.arraySize = StageModels.CleatModels.Length;
+            for (int i = 0; i < StageModels.CleatModels.Length; i++)
+            {
+                SetLook(cleats.GetArrayElementAtIndex(i), Look(StageModels.CleatModels[i], 1f, meshes, look));
+            }
+
             machines.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<LineMachines>();
+        }
+
+        /// <summary>
+        /// The crusher's rollers of model <paramref name="tier"/> in its group (ficha_models.crusher_rollers: one pair, two on
+        /// the last model), turning towards each other, and the last model's two side gears turning at half their speed.
+        /// </summary>
+        private static void CrusherParts(int tier, Transform group, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look,
+            List<(Transform piece, LineMachines.Motion motion, Vector3 axis, float rate)> parts)
+        {
+            foreach ((Vector3 pivot, float side) in RollerPivots(tier))
+            {
+                Matrix4x4 at = Matrix4x4.TRS(pivot * LineScale, Quaternion.identity, Vector3.one * LineScale);
+                Transform roller = Model(StageModels.RollerModels[tier], group, meshes, look, at, null).transform;
+                parts.Add((roller, LineMachines.Motion.Roll, Vector3.forward, side));
+            }
+
+            if (tier != TierK.Length - 1)
+            {
+                return;
+            }
+
+            foreach (Vector3 pivot in GearPivots(tier))
+            {
+                Matrix4x4 at = Matrix4x4.TRS(pivot * LineScale, Quaternion.identity, Vector3.one * LineScale);
+                parts.Add((Model(StageModels.GearModel, group, meshes, look, at, null).transform, LineMachines.Motion.Roll, Vector3.right, 0.5f));
+            }
+        }
+
+        /// <summary>
+        /// ficha_models.crusher_rollers in Unity's frame, at the sheet's size: each roller's middle and which way it turns (+1:
+        /// its top towards -x), so the two of a pair pull the junk down between them.
+        /// </summary>
+        public static List<(Vector3 pivot, float turn)> RollerPivots(int tier)
+        {
+            float k = TierK[tier];
+            float hd = 0.36f * k;
+            float top = 2f * 0.32f * k + 0.08f * k;
+            int pairs = tier >= 3 ? 2 : 1;
+            var pivots = new List<(Vector3, float)>();
+            for (int p = 0; p < pairs; p++)
+            {
+                float across = pairs == 1 ? 0f : (-0.5f + p) * hd * 0.8f;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    // Blender (x, y, z) is Unity (-x, z, -y); the roller at Unity +x turns its top towards -x.
+                    pivots.Add((new Vector3(-side * 0.13f * k, top - 0.02f, -across), -side));
+                }
+            }
+
+            return pivots;
+        }
+
+        /// <summary>ficha_models.crusher_gears in Unity's frame, at the sheet's size.</summary>
+        public static Vector3[] GearPivots(int tier)
+        {
+            float k = TierK[tier];
+            float hw = 0.42f * k, hd = 0.36f * k, hh = 0.32f * k;
+            return new[] { new Vector3(hw + 0.05f, hh + 0.08f * k, hd * 0.45f), new Vector3(hw + 0.05f, hh + 0.08f * k, -hd * 0.45f) };
+        }
+
+        /// <summary>
+        /// Where the belts' cleats run, per model of the belt: along the straight belt's surface towards the crusher, and round
+        /// the U belt from the crusher to the press (stage_models.py curve_path, on the model's own surface), one every
+        /// sheet's spacing at the model's size (the sheet's 1.6 L / 6).
+        /// </summary>
+        public static List<LineMachines.Track> CleatTracks()
+        {
+            var tracks = new List<LineMachines.Track>();
+            for (int tier = 0; tier < TierK.Length; tier++)
+            {
+                float k = TierK[tier];
+                float scale = k * LineScale;
+                float spacing = 1.6f * 0.85f / 6f * scale;
+                int cleat = tier == 0 ? 0 : 1;
+                float straightTop = (0.42f + 0.07f) * scale;
+                float half = 0.85f * scale - 0.03f;
+                float beltX = MachinePlaces[LineMachines.Belt].position.x;
+                tracks.Add(new LineMachines.Track
+                {
+                    model = tier,
+                    points = new[] { new Vector3(beltX + half, straightTop, UpperRow), new Vector3(beltX - half, straightTop, UpperRow) },
+                    speed = StraightSpeed,
+                    spacing = spacing,
+                    look = cleat,
+                    scale = scale,
+                });
+
+                float surface = (0.42f + 0.065f) * scale + 0.006f;
+                var curve = new List<Vector3>();
+                for (int i = 0; i < 6; i++)
+                {
+                    curve.Add(new Vector3(ScreenRight * CurveIn * i / 5f, surface, 0f));
+                }
+
+                for (int i = 1; i < 25; i++)
+                {
+                    float a = Mathf.PI * i / 24f;
+                    curve.Add(new Vector3(ScreenRight * (CurveIn + CurveRadius * Mathf.Sin(a)), surface, CurveRadius - CurveRadius * Mathf.Cos(a)));
+                }
+
+                float z = 2f * CurveRadius;
+                curve.Add(new Vector3(ScreenRight * (CurveIn - CurveFlat), surface, z));
+                for (int i = 1; i < 7; i++)
+                {
+                    float f = i / 6f;
+                    curve.Add(new Vector3(ScreenRight * (CurveIn - CurveFlat - (CurveOut - CurveFlat) * f), surface + (CurveEndHeight + 0.006f - surface) * f, z));
+                }
+
+                for (int i = 0; i < curve.Count; i++)
+                {
+                    curve[i] += CurveStart;
+                }
+
+                tracks.Add(new LineMachines.Track { model = tier, points = curve.ToArray(), speed = RoundSpeed, spacing = spacing, look = cleat, scale = scale });
+            }
+
+            return tracks;
         }
 
         private static MontaoView BuildVillain(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
@@ -450,9 +659,12 @@ namespace JungleDegree.IdleRecycling.Editor
             truck.FindProperty("body").objectReferenceValue = body.transform;
             truck.FindProperty("parkedX").floatValue = TruckParked;
             truck.FindProperty("awayX").floatValue = TruckAway;
+            Model(StageModels.TableModel, root.transform, meshes, look, Matrix4x4.Translate(TablePlace),
+                $"{StageModels.MeshFolder}/{StageModels.TableModel} Shadow.asset");
             SetLook(truck.FindProperty("bale"), Look("bale", BaleOnTruck, meshes, look));
             SetPoints(truck.FindProperty("bedSlots"), BedSlots);
-            SetPoints(truck.FindProperty("pileSlots"), PileSlots);
+            SetPoints(truck.FindProperty("pileSlots"), TableSlots());
+            truck.FindProperty("lineEnd").vector3Value = TruckRamp;
             truck.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<TruckView>();
         }

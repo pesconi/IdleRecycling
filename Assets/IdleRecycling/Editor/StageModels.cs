@@ -91,6 +91,18 @@ namespace JungleDegree.IdleRecycling.Editor
             new Model("crusher_3", 12000, Finish.Metal, 0.02f),
             new Model("crusher_4", 24000, Finish.Metal, 0.02f),
             new Model("press_1", 4000, Finish.Metal, 0.02f),
+            // The moving pieces (IR.4f), apart from the bodies: the crusher's rollers per model and the last one's gears, the
+            // press's plate and screw, a belt's cleat (wood, steel; drawn in a batch), and the bale table.
+            new Model("crusher_1_roller", 5000, Finish.Metal, 0.016f),
+            new Model("crusher_2_roller", 5000, Finish.Metal, 0.016f),
+            new Model("crusher_3_roller", 5000, Finish.Metal, 0.016f),
+            new Model("crusher_4_roller", 5000, Finish.Metal, 0.016f),
+            new Model("crusher_4_gear", 1600, Finish.Metal, 0.016f),
+            new Model("press_1_plate", 300, Finish.Metal, 0.02f),
+            new Model("press_1_screw", 1000, Finish.Metal, 0.016f),
+            new Model("belt_cleat_wood", 200, Finish.Matte, 0.012f),
+            new Model("belt_cleat_steel", 200, Finish.Metal, 0.012f),
+            new Model("bale_table", 2200, Finish.Matte, 0.018f),
             new Model("bale", 1200, Finish.Matte, 0.014f),
             new Model("truck", 7000, Finish.Metal, 0.018f),
             new Model("ground_lot1", 2000, Finish.Matte, 0f),
@@ -117,6 +129,20 @@ namespace JungleDegree.IdleRecycling.Editor
         /// modelled at the line's scale already (<c>stage_models.py</c>, LINE_SCALE).
         /// </summary>
         public static readonly string[] CurveModels = { "belt_curve_1", "belt_curve_2", "belt_curve_3", "belt_curve_4" };
+
+        /// <summary>The crusher's roller of each model (one pair, two on the last) and the last model's side gear (IR.4f).</summary>
+        public static readonly string[] RollerModels = { "crusher_1_roller", "crusher_2_roller", "crusher_3_roller", "crusher_4_roller" };
+        public const string GearModel = "crusher_4_gear";
+
+        /// <summary>The press's plate and its screw with the wheel, moved by the game (IR.4f).</summary>
+        public const string PlateModel = "press_1_plate";
+        public const string ScrewModel = "press_1_screw";
+
+        /// <summary>A belt's cleat, wood (the first model) and steel (the others), drawn moving along the belts (IR.4f).</summary>
+        public static readonly string[] CleatModels = { "belt_cleat_wood", "belt_cleat_steel" };
+
+        /// <summary>The table the bales wait on while the truck is away (IR.4f).</summary>
+        public const string TableModel = "bale_table";
 
         /// <summary>The truck that takes the bales away (D5, only a look).</summary>
         public const string TruckModel = "truck";

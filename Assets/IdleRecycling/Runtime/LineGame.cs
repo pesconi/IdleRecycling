@@ -27,6 +27,9 @@ namespace JungleDegree.IdleRecycling
         public const string AutoplayArgument = "-irAutoplay";
         public const float CasualLookSeconds = 20f;
 
+        /// <summary>Dust puffs of a cough of the funnel (IR.4f: a few, small and quick).</summary>
+        public const int CoughPuffs = 2;
+
         [SerializeField] private LineTuning tuning = new LineTuning();
         [SerializeField] private LineFlow flow;
         [SerializeField] private LineMachines machines;
@@ -170,7 +173,12 @@ namespace JungleDegree.IdleRecycling
         {
             float dt = Time.deltaTime;
             activeSeconds += dt;
-            double sold = LinePlay.Step(dt, session, party, BeltSpeed(machines.Shown(1)), crew, tantrum, flow, truck);
+            double sold = LinePlay.Step(dt, session, party, BeltSpeed(machines.Shown(1)), crew, tantrum, flow, machines, truck);
+            if (machines.Coughed)
+            {
+                Puff(flow.Chute, CoughPuffs);
+            }
+
             ShowTantrum();
             if (sold > 0d)
             {

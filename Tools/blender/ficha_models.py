@@ -419,7 +419,7 @@ def funnel(tier):
     return s, pal, {"height": top}
 
 
-def belt(tier):
+def belt(tier, cleats=True):
     pal = Palette()
     c = machine_pal(pal, tier)
     s = Shape()
@@ -435,7 +435,7 @@ def belt(tier):
     s.add(rbox(L - 0.02, W, 0.035 * k, r=0.015, inner=2), surface, xform(pos=(0, 0, h + 0.03 * k)))
     for x in (-L, L):
         s.add(cylinder(0.075 * k, 2 * W + 0.02, 0.012, 18), c["steel"], xform(pos=(x, W + 0.01, h), rot=(90, 0, 0)))
-    for i in range(7):  # cleats on the belt
+    for i in range(7 if cleats else 0):  # cleats on the belt (the game draws its own, moving: stage_models.py)
         s.add(rbox(0.012 * k, W * 0.9, 0.012 * k, r=0.004), c["steel"] if tier else c["frame"],
               xform(pos=(-L * 0.8 + i * L * 1.6 / 6, 0, h + 0.07 * k)))
     if tier == 0:
@@ -468,7 +468,41 @@ def toothed_roller(s, c, pos, length, radius, teeth, rot_z=0.0):
                         phase=i * 15.0), c["rivet"], t)
 
 
-def crusher(tier):
+CRUSHER_K = (1.0, 1.15, 1.32, 1.5)
+
+
+def crusher_rollers(tier):
+    """The crusher's toothed rollers on model `tier`: (centre, length, radius) each, its axle along y (front to back); one
+    pair, two on the last model. The game turns them (stage_models.py writes one apart, PlayScene places it here)."""
+    k = CRUSHER_K[tier]
+    hd, top = 0.36 * k, 2 * 0.32 * k + 0.08 * k
+    pairs = 2 if tier >= 3 else 1
+    out = []
+    for p in range(pairs):
+        yoff = 0.0 if pairs == 1 else (-0.5 + p) * hd * 0.8
+        for side in (-1, 1):
+            out.append(((side * 0.13 * k, yoff, top - 0.02), hd * (1.4 if pairs == 1 else 0.7), 0.08 * k))
+    return out
+
+
+def crusher_gears(tier):
+    """The last model's two side gears (their middles; the axle along x), turned by the game like the rollers."""
+    k = CRUSHER_K[tier]
+    hw, hd, hh = 0.42 * k, 0.36 * k, 0.32 * k
+    return [(-hw - 0.05, side * hd * 0.45, hh + 0.08 * k) for side in (-1, 1)]
+
+
+def crusher_gear(s, c, tier, pivot):
+    """A side gear: a ring of teeth, its disc and the hub, around `pivot`."""
+    k = CRUSHER_K[tier]
+    x, y, z = pivot
+    gear = g.ring_of(rbox(0.03, 0.025, 0.025, r=0.008), 10, 0.16 * k, 0.0)
+    s.add(gear, c["accent"], xform(pos=(x + 0.02, y, z), rot=(0, 90, 0)))
+    s.add(cylinder(0.15 * k, 0.04, 0.01, 18), c["accent"], xform(pos=(x, y, z), rot=(0, 90, 0)))
+    s.add(cylinder(0.05 * k, 0.06, 0.01, 12), c["steel"], xform(pos=(x - 0.04, y, z), rot=(0, 90, 0)))
+
+
+def crusher(tier, rollers=True):
     pal = Palette()
     c = machine_pal(pal, tier)
     s = Shape()
@@ -478,11 +512,8 @@ def crusher(tier):
     s.add(rbox(hw + 0.03, hd + 0.03, 0.06 * k, r=0.02), c["frame"], xform(pos=(0, 0, 0.06 * k)))
     top = 2 * hh + 0.08 * k
     s.add(rbox(hw * 0.82, hd * 0.75, 0.03, r=0.01), c["inner"], xform(pos=(0, 0, top - 0.005)))
-    pairs = 2 if tier >= 3 else 1
-    for p in range(pairs):
-        yoff = 0.0 if pairs == 1 else (-0.5 + p) * hd * 0.8
-        for side in (-1, 1):
-            toothed_roller(s, c, (side * 0.13 * k, yoff, top - 0.02), hd * (1.4 if pairs == 1 else 0.7), 0.08 * k, 10)
+    for pos, length, radius in (crusher_rollers(tier) if rollers else []):
+        toothed_roller(s, c, pos, length, radius, 10)
     # chute flaps around the mouth (it eats from above)
     for side in (-1, 1):
         s.add(rbox(hw * 0.95, 0.03, 0.12 * k, r=0.012), c["frame"], xform(pos=(0, side * (hd * 0.85), top + 0.08 * k), rot=(side * 25, 0, 0)))
@@ -502,17 +533,14 @@ def crusher(tier):
         s.add(tube([(hw + 0.12 * k, 0.12 * k, hh * 0.9 + 0.14 * k), (hw + 0.12 * k, 0.12 * k, top + 0.25 * k),
                     (hw + 0.05 * k, 0.12 * k, top + 0.35 * k)], 0.035 * k, 12), c["steel"])
     if tier >= 3:
-        for side in (-1, 1):
-            gear = g.ring_of(rbox(0.03, 0.025, 0.025, r=0.008), 10, 0.16 * k, 0.0)
-            s.add(gear, c["accent"], xform(pos=(-hw - 0.03, side * hd * 0.45, hh + 0.08 * k), rot=(0, 90, 0)))
-            s.add(cylinder(0.15 * k, 0.04, 0.01, 18), c["accent"], xform(pos=(-hw - 0.05, side * hd * 0.45, hh + 0.08 * k), rot=(0, 90, 0)))
-            s.add(cylinder(0.05 * k, 0.06, 0.01, 12), c["steel"], xform(pos=(-hw - 0.09, side * hd * 0.45, hh + 0.08 * k), rot=(0, 90, 0)))
+        for pivot in (crusher_gears(tier) if rollers else []):
+            crusher_gear(s, c, tier, pivot)
         s.add(cylinder(0.07 * k, 0.5 * k, 0.015, 16), c["frame"], xform(pos=(hw * 0.6, hd * 0.6, top)))
         s.add(cylinder(0.085 * k, 0.05 * k, 0.01, 16), c["stripe"], xform(pos=(hw * 0.6, hd * 0.6, top + 0.5 * k)))
     return s, pal, {"height": top}
 
 
-def press(tier):
+def press(tier, ram=True, filled=True):
     pal = Palette()
     c = machine_pal(pal, tier)
     s = Shape()
@@ -522,10 +550,12 @@ def press(tier):
     for x in (-hw, hw):
         s.add(rbox(0.06 * k, 0.07 * k, H / 2, r=0.02, inner=2), c["body"], xform(pos=(x, 0, H / 2)))
     s.add(rbox(hw + 0.1 * k, hd * 0.6, 0.09 * k, r=0.03), c["body"], xform(pos=(0, 0, H)))
-    bale(s, c, (0, 0, 0.12 * k), k * 0.95)
+    if filled:
+        bale(s, c, (0, 0, 0.12 * k), k * 0.95)
     plate_z = 0.12 * k + 0.46 * k * 0.95 + 0.04
-    s.add(rbox(hw - 0.04, hd * 0.85, 0.035 * k, r=0.012), c["steel"], xform(pos=(0, 0, plate_z)))
-    pistons = [-0.17 * k, 0.17 * k] if tier >= 3 else [0.0]
+    if ram:  # the game moves its own plate and screw (stage_models.py)
+        s.add(rbox(hw - 0.04, hd * 0.85, 0.035 * k, r=0.012), c["steel"], xform(pos=(0, 0, plate_z)))
+    pistons = ([-0.17 * k, 0.17 * k] if tier >= 3 else [0.0]) if ram else []
     for px in pistons:
         if tier == 0:  # a screw with a wheel on top
             s.add(tube([(px, 0, plate_z), (px, 0, H + 0.3 * k)], 0.03 * k, 10), c["band"])

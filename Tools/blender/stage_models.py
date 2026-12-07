@@ -127,7 +127,7 @@ def belt_curve(tier):
         side = g.vnorm(g.vcross((0.0, 0.0, 1.0), t))
         return p, t, side
 
-    # Rollers at both ends, legs every few points, cleats along the belt.
+    # Rollers at both ends, legs every few points.
     for i in (0, len(path) - 1):
         p, t, side = frame_at(i)
         axle = g.vadd(p, (0.0, 0.0, -0.06 * k))
@@ -138,11 +138,7 @@ def belt_curve(tier):
         for sgn in (-1, 1):
             foot = g.vadd(p, g.vmul(side, sgn * W * 0.8))
             s.add(rbox(0.028 * k, 0.028 * k, top / 2, r=0.01), c["frame"], xform(pos=(foot[0], foot[1], top / 2)))
-    for i in range(1, len(path) - 1, 2):
-        p, t, side = frame_at(i)
-        a, b = g.vadd(p, g.vmul(t, -0.012)), g.vadd(p, g.vmul(t, 0.012))
-        s.add(g.sweep([a, b], [(-W * 0.9, 0.0), (W * 0.9, 0.0), (W * 0.9, 0.014 * k), (-W * 0.9, 0.014 * k)]),
-              c["steel"] if tier else c["frame"])
+    # The cleats are the game's, moving along the belt (belt_cleat; IR.4f).
     # The outer side of the turn: the arc's middle point minus the turn's centre.
     mid = len(path) // 2
     p, t, side = frame_at(mid)
@@ -250,6 +246,102 @@ def bale():
     return s, pal, {"height": 0.46}
 
 
+# The machines' moving pieces (IR.4f, D6 item 2): written apart from the bodies (which leave them out) and placed and moved by
+# the game (PlayScene, LineMachines). Each is built round its own pivot, in the sheet's metres (the game scales it by
+# LINE_SCALE): the crusher's toothed rollers (axle front to back) and the last model's side gears (axle across), the press's
+# plate and its screw with the wheel, and one cleat of a belt (the game draws them moving along the belts, in a batch).
+
+# The press's plate at rest, its middle over the press's floor (sheet metres), and how high over the plate the screw's wheel
+# turns: the sheet had the plate low on a bale; the game's press is empty until a block comes, and the plate goes down onto
+# it, so it rests just under the top beam (1.06) and the screw is long enough for the wheel to stay over the beam (1.24) at
+# the bottom of its stroke (PlayScene.PlateRest and PlateLowest, the same numbers at the line's scale).
+PRESS_PLATE_REST = 0.95
+PRESS_WHEEL_OVER_PLATE = 0.85
+
+
+def crusher_roller(tier):
+    pal = f.Palette()
+    c = f.machine_pal(pal, tier)
+    s = Shape()
+    _, length, radius = f.crusher_rollers(tier)[0]
+    f.toothed_roller(s, c, (0.0, 0.0, 0.0), length, radius, 10)
+    return s, pal, {"height": radius}
+
+
+def crusher_gear(tier):
+    pal = f.Palette()
+    c = f.machine_pal(pal, tier)
+    s = Shape()
+    f.crusher_gear(s, c, tier, (0.0, 0.0, 0.0))
+    return s, pal, {"height": 0.2}
+
+
+def press_plate():
+    pal = f.Palette()
+    c = f.machine_pal(pal, 0)
+    s = Shape()
+    hw, hd = 0.42, 0.32
+    s.add(rbox(hw - 0.04, hd * 0.85, 0.035, r=0.012), c["steel"], xform())
+    return s, pal, {"height": 0.035}
+
+
+def press_screw():
+    """The screw standing on the plate's middle, with the sheet's wheel (a ring and three spokes) near its top."""
+    pal = f.Palette()
+    c = f.machine_pal(pal, 0)
+    s = Shape()
+    wheel = PRESS_WHEEL_OVER_PLATE
+    s.add(tube([(0.0, 0.0, 0.0), (0.0, 0.0, wheel + 0.05)], 0.03, 10), c["band"])
+    s.add(f.torus(0.18, 0.02, 22, 6), c["band"], xform(pos=(0, 0, wheel)))
+    for a in (0, 60, 120):
+        s.add(rbox(0.18, 0.012, 0.012, r=0.004), c["band"], xform(pos=(0, 0, wheel), rot=(0, 0, a)))
+    s.add(sphere(0.035, 10, 6), c["band"], xform(pos=(0, 0, wheel + 0.05)))
+    return s, pal, {"height": wheel + 0.08}
+
+
+def belt_cleat(wooden):
+    """One cleat of a belt, as the sheet's (the wooden belt's in its frame wood, the others' in steel), at the first model's
+    size: across the belt along Unity z, thin along x."""
+    pal = f.Palette()
+    c = f.machine_pal(pal, 0 if wooden else 1)
+    s = Shape()
+    s.add(rbox(0.012, 0.24 * 0.9, 0.012, r=0.004), c["frame"] if wooden else c["steel"], xform())
+    return s, pal, {"height": 0.024}
+
+
+# The bale table (IR.4f): bales wait on it, two by two by two, while the truck is away, and hop onto its bed one by one when
+# it is back. A low wooden pallet with metal straps, like the first models of the machines. Unity metres, the middle of its
+# top's floor over the origin at TABLE_TOP (PlayScene.TableTop carries the same number).
+TABLE_TOP = 0.2
+TABLE_HALF = 0.4
+
+
+def bale_table():
+    pal = f.Palette()
+    c = f.machine_pal(pal, 0)
+    s = Shape()
+
+    def box(cx, cy, cz, lx, ly, lz, part, r=0.015, inner=1):
+        s.add(rbox(lx / 2, lz / 2, ly / 2, r=r, inner=inner), part, xform(pos=U(cx, cy, cz)))
+
+    half = TABLE_HALF
+    # Feet and the two runners under the slats.
+    for x in (-half + 0.07, half - 0.07):
+        for z in (-half + 0.07, half - 0.07):
+            box(x, 0.06, z, 0.12, 0.12, 0.12, c["frame"], r=0.02)
+        box(x, 0.14, 0.0, 0.1, 0.05, 2 * half - 0.04, c["frame"], r=0.012)
+    # The top: five slats across, a little gap between them.
+    for i in range(5):
+        x = -half + 0.085 + i * (2 * half - 0.17) / 4
+        box(x, TABLE_TOP - 0.02, 0.0, 0.15, 0.04, 2 * half, c["body"], r=0.01)
+    # Two metal straps along the slats, riveted at the ends.
+    for z in (-half * 0.55, half * 0.55):
+        box(0.0, TABLE_TOP + 0.003, z, 2 * half + 0.02, 0.012, 0.05, c["band"], r=0.004)
+        for x in (-half + 0.03, half - 0.03):
+            s.add(sphere(0.016, 8, 5), c["rivet"], xform(pos=U(x, TABLE_TOP + 0.012, z)))
+    return s, pal, {"height": TABLE_TOP}
+
+
 # The far land behind the lot (IR.4e, D10 "B+"): a row of low rounded hills just past the field's back and a range of
 # mountains behind them, under the kit's sky gradient. Dusty and paler than the lot (the art standard's background at
 # 60-70% of the characters' saturation); the IR.4b only enriches it. Unity metres: the hills stand on the far ground
@@ -303,15 +395,22 @@ MODELS = {
     "montao_angry": lambda: f.villain_heap("angry"),
     "montao_worried": lambda: f.villain_heap("worried"),
     "montao_defeated": lambda: f.villain_heap("defeated"),
-    "press_1": lambda: f.press(0),
+    "press_1": lambda: f.press(0, ram=False, filled=False),
+    "press_1_plate": press_plate,
+    "press_1_screw": press_screw,
+    "crusher_4_gear": lambda: crusher_gear(3),
+    "belt_cleat_wood": lambda: belt_cleat(True),
+    "belt_cleat_steel": lambda: belt_cleat(False),
+    "bale_table": bale_table,
     "bale": bale,
     "ground_lot1": lambda: f.ground("before", back=FIELD_BACK),
     "scenery_lot1": lambda: f.scenery("before", junk=False, back=FIELD_BACK),
 }
 for _tier in range(4):
     MODELS[f"funnel_{_tier + 1}"] = (lambda t=_tier: f.funnel(t))
-    MODELS[f"belt_{_tier + 1}"] = (lambda t=_tier: f.belt(t))
-    MODELS[f"crusher_{_tier + 1}"] = (lambda t=_tier: f.crusher(t))
+    MODELS[f"belt_{_tier + 1}"] = (lambda t=_tier: f.belt(t, cleats=False))
+    MODELS[f"crusher_{_tier + 1}"] = (lambda t=_tier: f.crusher(t, rollers=False))
+    MODELS[f"crusher_{_tier + 1}_roller"] = (lambda t=_tier: crusher_roller(t))
     MODELS[f"belt_curve_{_tier + 1}"] = (lambda t=_tier: belt_curve(t))
 MODELS["truck"] = truck
 MODELS["backdrop_lot1"] = backdrop

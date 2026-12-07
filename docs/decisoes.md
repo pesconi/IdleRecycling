@@ -757,3 +757,57 @@ de distância; os 12 pontos de queda da birra se espalham pelo campo mais fundo.
   um toque em "FUNIL" comprou o nível 36. Depois o save foi zerado com `-irFresh` (o OPPO recusa `pm clear` pelo
   adb: falta `CLEAR_APP_USER_DATA`), conferido pelo ícone (nível 0, dinheiro 0), e o app dev ficou instalado para o
   aceite do usuário.
+
+### 2026-12-07 — T18 — Técnica das máquinas vivas e da mesa de fardos (IR.4f, D6 item 2) — técnica — decidida pelo maestro
+
+**Peças à parte (opção A do relatório).** O que mexe sai como modelo próprio por script e o corpo fica sem ele:
+`ficha_models.py` ganhou chaves que tiram as peças (`belt(cleats=False)`, `crusher(rollers=False)`,
+`press(ram=False, filled=False)`; as prévias da ficha não mudam) e `stage_models.py` escreve `crusher_N_roller` (um rolo,
+colocado 2× ou 4×), `crusher_4_gear`, `press_1_plate`, `press_1_screw` (o fuso com o volante), `belt_cleat_wood` e
+`belt_cleat_steel` e a `bale_table`. As posições dos rolos e engrenagens são as do construtor da ficha
+(`crusher_rollers`, `crusher_gears`), repetidas no `PlayScene` (`RollerPivots`, `GearPivots`). As peças que mexem não têm
+sombra própria (a do corpo basta). Triângulos: os mesmos de antes nas máquinas (só separados); a prensa perdeu o fardo
+modelado dentro (~700); a mesa soma 1 724; as travessas são instâncias (108 cada).
+
+**`LineMachines` (um laço só sobre arrays planos, sem alocação depois do primeiro quadro).**
+- `LineFlow` conta, uma vez por passo, o que as máquinas mostram: `PastFunnel` (itens que já saíram da calha do funil),
+  `InCrusher` e `PressTop` (a base mais alta de um bloco na prensa). Itens dentro de uma estação ficam em pé (sem girar).
+- **Triturador:** os rolos giram um contra o outro (topo para o meio) a 420°/s × a velocidade da esteira só com lixo
+  dentro, com 0,35 s para ganhar ou perder velocidade; as engrenagens do último modelo a meia velocidade.
+- **Prensa:** a placa descansa a 0,76 m (0,95 da ficha × 0,8), logo abaixo da viga, e desce apoiada no bloco
+  (0,166 m acima da base dele), nunca abaixo de 0,356 m; volta a 2,5 m/s; um bloco que entra sob a placa subindo a
+  empurra (a placa nunca corta o bloco). O bloco entra a 0,58 m e é prensado até 0,2 m (velocidade 0,55 no caminho). O
+  fuso, mais comprido que o da ficha para o volante ficar acima da viga no fim do curso, desce com a placa e gira
+  720° no curso inteiro.
+- **Funil:** cada item que sai da calha dá uma tosse (o `Squash` da compra com força 0,3, no máximo uma a cada 0,3 s) e
+  o jogo solta 2 sopros do `Puff` que já existia, na boca da calha.
+- **Travessas:** desenhadas em lote (`InstancedBatches`, 2 desenhos) ao longo de trilhas por modelo da esteira (a reta
+  e a curva em U, da conta do `curve_path` de `stage_models.py`), uma a cada 0,181·k m (o passo da ficha), na velocidade
+  do lixo daquele trecho (0,75 e 1,1 × a da esteira); encolhem nos últimos 6 cm das pontas, como se dessem a volta no
+  rolo.
+
+**Mesa de fardos.** `bale_table` (palete de madeira com duas cintas e rebites, metros do Unity) em
+`PlayScene.TablePlace` (0,3; 0; fileira de baixo − 0,67), no canto entre a prensa e a traseira do caminhão, atrás do fim
+da linha: não desce abaixo das rodas do caminhão (T17, ajuste 1) e fica longe da esteira de cima no maior modelo
+(teste). Oito lugares, 2 × 2 × 2, a camada de baixo primeiro. Com o caminhão fora, o fardo pula do fim da linha para a
+mesa (0,3 s, arco de 0,45 m); quando ele volta, os fardos pulam um a um, o de cima primeiro, levando cada um a sua parte
+do que a mesa guarda; a caçamba cheia para os pulos e o resto espera o próximo caminhão com a sua parte. O caminhão só
+parte depois dos pulos (até 6 × 0,3 s a mais por viagem). A economia não muda (nenhum número no `LineTuning`; `check`
+PASS).
+
+**Capturas.** O recorte "crop-line" do `StageShots` passou a mostrar a linha em U (desde a IR.4e ela fica embaixo; o
+recorte antigo pegava o campo). Novo: 30 quadros da linha trabalhando, 0,1 s entre eles, em `movimento/`, para a página
+de aceite.
+
+**Kit.** Nada obrigatório. Um componente genérico de "peças que giram ou vão e voltam" vira pedido K.x só se outro jogo
+precisar.
+
+**Medido (IR.4f).** EditMode 61/61 (o teste do orçamento de triângulos passou a somar os rolos, as engrenagens, a
+placa, o fuso e a mesa; continua ≤ 90 000), isolamento PASS, `check` PASS (nenhum número no `LineTuning`). Alarme do
+OPPO (D9), APK dev, `C:\temp\idlerecycling\ir4f\oppo.sh` (o `scene-measure-run.sh` do kit, 3 × 80 s com birra em cada
+ponta, `-irQuality max|min`): GPU p95 do pior trecho **15,7–15,8 ms na máxima** (IR.4e 15,8–15,9: ×1,0; IR.4g ×1,09) e
+**5,2 ms na mínima** (×1,0); CPU principal p95 ≤ 10,3 ms; 30,3 fps médios, nenhum quadro > 50 ms, PSS 274–282 MB;
+alocação só em 2–3 quadros por trecho de 5 s (5–22 KB, as mesmas linhas de antes), nenhuma por quadro. **Alarme sem
+disparar; nada entrou no `StageQuality.Wire`** (as peças novas não pesam na GPU). Pelo ícone sem argumentos, com o save
+do usuário: cena inteira, funil soprando, um toque em "Esteira" comprou (nível 2 → 3) e os fardos da mesa pularam para a
+caçamba antes do caminhão vender.
