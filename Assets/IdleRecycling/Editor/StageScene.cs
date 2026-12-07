@@ -171,7 +171,7 @@ namespace JungleDegree.IdleRecycling.Editor
             Renderer("Shadows", lot, shadows, look.Shadow);
 
             PlayScene.Built play = PlayScene.Build(lot, meshes, look, cast);
-            StageHud.Build(camera, fonts, play.Game);
+            StageHud.Build(fonts, play.Game);
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, ProjectSetup.ScenePath);
             return ProjectSetup.ScenePath;

@@ -14,8 +14,8 @@ escreva no mesmo repositório.
   (linha presa no dinheiro, Montão 2,5 m para trás, o 16:9 um pouco menor), com capturas de prévia.
 - **IR.4d feita (2026-12-07), aceite do usuário pendente:** linha em U com caminhão e o arremesso do Bibopzi estão no
   celular, **instalados e com o save zerado**: abrir pelo ícone, jogar o terreno 1 (~15 min até o parque), aprovar a
-  linha em U e ouvir os sons. **Gate:** tudo passa menos a GPU nos 5 s da birra (11,1–11,2 ms, limite 11): **ficha
-  D7** (nitidez 95%, recomendada) em [`decisoes.md`](decisoes.md#pendentes); a IR.4e espera a resposta.
+  linha em U e ouvir os sons. **Gate 3× PASS sem folga** (GPU até 11,0 ms na birra, limite 11, depois da T15):
+  **ficha D7** (nitidez cheia agora, 92% como reserva para a IR.4e/4f/4b) em [`decisoes.md`](decisoes.md#pendentes).
 - **IR.4c feita (2026-12-06), aceite do usuário pendente:** o laço da D4 com os movimentos do kit (K.26) está no
   celular, **instalado e com o save zerado**: abrir pelo ícone, jogar o terreno 1 até o parque (~13 min), tocar
   "PROTEGER!" numa birra e ouvir os sons (inclusive aviso, arremesso e "bonk" novos).
@@ -30,8 +30,7 @@ escreva no mesmo repositório.
   o jogo põe à mão nos números de ganho) e um `EventSystem` com o módulo do Input System montado pelo kit junto do
   canvas (o jogo monta o seu desde a correção da IR.4); (5) quadros de "carregar de costas" com a caixa visível (hoje
   ela some atrás do corpo; o jogo desenha a sua sobre os ombros, T13).
-- **Decisões pendentes do usuário:** **D7 nitidez contra o limite da GPU (bloqueia o aceite de desempenho da IR.4d e
-  a IR.4e)**, D2 nome na loja e application ID, D3 mercado e idioma
+- **Decisões pendentes do usuário:** **D7 folga da GPU (antes da IR.4e; não bloqueia)**, D2 nome na loja e application ID, D3 mercado e idioma
   ([`decisoes.md`](decisoes.md#pendentes)).
 - **O que vai exigir o usuário:** jogar o terreno 1 da IR.4d e ouvir os sons (o app já está no celular); a ficha
   curta da cena da IR.4e; instalar cada APK de teste pelo
@@ -46,8 +45,8 @@ escreva no mesmo repositório.
   (2026-12-06, A1). ~~IR.4~~ fatia jogável do terreno 1 e correção da tela preta (2026-12-06; substituída pela D4).
   ~~K.26~~ (no kit) movimentos do Bibopzi. ~~IR.4c~~ laço da D4 com os movimentos do kit, primeiro parque em 13,75 min
   no celular, gate 3× PASS (2026-12-06; aceite do usuário pendente). ~~IR.4d~~ linha em U, caminhão e arremesso do
-  Bibopzi, primeiro parque em 14,85 min no celular, gate com a GPU 0,1–0,2 ms acima na birra (ficha D7) (2026-12-07;
-  aceite do usuário pendente).
+  Bibopzi, primeiro parque em 14,85 min no celular, gate 3× PASS sem folga na GPU (2026-12-07; aceite do usuário
+  pendente).
 - **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ → ~~IR.4~~ fatia jogável (substituída pela D4) →
   ~~(K.26 no kit)~~ movimentos do Bibopzi → ~~IR.4c~~ laço da D4 (aceite do usuário pendente) → ~~IR.4d~~ linha em U
   e arremesso (D5; aceite do usuário pendente) → **IR.4e** campo maior (D6) → **IR.4f** máquinas vivas (D6) →
@@ -258,7 +257,7 @@ escreva no mesmo repositório.
   para o usuário jogar. **Fica para a IR.4b:** o passo das figuras nem sempre bate com o chão (viagem com o tempo da
   economia contra a velocidade sem deslizar do kit, `BibopziMoves.WalkSpeed`).
 
-### IR.4d — Linha em U e arremesso do Bibopzi (feita em 2026-12-07; gate: GPU 0,1–0,2 ms acima na birra, ficha D7; aceite do usuário pendente)
+### IR.4d — Linha em U e arremesso do Bibopzi (feita em 2026-12-07; gate 3× PASS, sem folga na GPU; aceite do usuário pendente)
 
 - **Repositório:** este. **Depende de:** D5 e o ajuste do mesmo dia (duas fileiras em U, caminhão só visual).
 - **Origem:** D5 ([`decisoes.md`](decisoes.md#decididas)), que reabre a P2 e a A1, e os pedidos do usuário sobre o
@@ -291,29 +290,30 @@ escreva no mesmo repositório.
   `Downloads/IdleRecycling-IR4d.apk`.
 - **No aparelho (2026-12-07, Xiaomi Mi 9T Pro):** **primeiro parque com o jogador automático em 14,85 min**
   (`[Autoplay] park 1 at 891.1 s`, níveis 35/32/28/7; aberto com `-irFresh -irAutoplay`; simulador 12,6 min, alvo
-  10–15). **Gate 3× com birra** (APK final, sha256 `9cc54bec…`; save do começo do terreno 2, celular frio; a birra cai
-  na janela 16, aos 76 s), três vezes
-  `bash ../studiokit/com.jungledegree.studiokit/Tools~/scene-measure-run.sh ir4d-<a|b|c> com.jungledegree.idlerecycling.dev 80 10`:
-  30,38–30,40 qps, p95 33 ms, p99 34 ms, 0% > 50 ms, nada descartado; CPU principal p95 6,1–7,4 ms; PSS 255–262 MB;
-  **GPU p95 10,6–11,0 ms fora da birra e 11,1–11,2 ms na janela da birra: FALHA por 0,1–0,2 ms** (a primeira janela,
-  12,6 ms, é a carga da cena e fica fora, como nas outras entregas). Alocação: não por quadro; 4–42 KB em 1–3 quadros por
-  janela (o save, como na IR.4c).
-- **Diagnóstico** (APK descartável com sondas temporárias, nada versionado): a primeira rodada do gate, logo depois dos
-  15 min do jogador automático, deu CPU principal p95 até 15 ms — o celular aquecido [I: frio, 6–7,4 ms, com os scripts
-  em 0,3–0,5 ms e o resto espera da tela]. GPU, por partes (p95 das janelas 5–9): base 10,7–11,1; sem contornos
-  10,3–10,4; sem sombras 10,5–10,7; sem caminhão 10,5–10,7; sem a curva 10,6–10,7; `-irRenderScale 0.9` 8,6. A
-  correção sem perder nitidez (T14: chão, sombras e contornos desenhados depois das peças; imagem igual) ganhou ~0,05 ms
-  [I: a GPU do aparelho já descarta o que fica escondido]. Menos nitidez exige o usuário (D6): **ficha D7** em
-  [`decisoes.md`](decisoes.md#pendentes), recomendada a cena a 95% da resolução.
+  10–15). **Gate 3× com birra: PASS** (APK com o HUD em overlay, T15, sha256 `8b43b6fc…`; a birra cai na janela 16,
+  aos 76 s), três vezes com o celular frio
+  `bash ../studiokit/com.jungledegree.studiokit/Tools~/scene-measure-run.sh ir4d-e-<a|b|c> com.jungledegree.idlerecycling.dev 80 10`
+  e uma quarta depois de 10 min de jogador automático (`ir4d-e-quente`, níveis 27/24/21/5): 30,37–30,39 qps, p95 33
+  ms, p99 34 ms, 0% > 50 ms, nada descartado; CPU principal p95 6,0–7,2 ms; PSS 254–261 MB; **GPU p95 10,4–10,7 ms
+  fora da birra e 10,9–11,0 na birra** (limite 11; a primeira janela, ~12 ms, é a carga da cena e fica fora, como nas
+  outras entregas). **Sem folga:** ficha D7. Alocação: não por quadro; 4–42 KB em 1–3 quadros por janela (o save).
+- **Diagnóstico e correções** (APK descartável com sondas temporárias, nada versionado): a primeira rodada, logo depois
+  dos 15 min do jogador automático, deu CPU principal p95 até 15 ms — o celular aquecido [I: frio, 6–7,4 ms]. GPU por
+  partes (p95 das janelas 5–9): base 10,7–11,1; sem contornos 10,3–10,4; sem sombras 10,5–10,7; sem caminhão
+  10,5–10,7; sem a curva 10,6–10,7. O APK com só a ordem de desenho (T14, imagem igual) deu 11,1–11,2 na birra: ganho
+  ~0,05 ms [I: a GPU do aparelho já descarta o que fica escondido]. O HUD por cima da cena (T15, imagem igual) ganhou
+  0,3 ms e fez o gate passar. Alavancas medidas para a D7 (pior janela, a birra, pelos argumentos do build de
+  desenvolvimento, `-e unity "'-irRenderScale 0.92'"`): 95% 10,6; 92% 10,2; 90% 10,1; `-irMsaa 1` 8,0 ms.
 - **Conferência pelo ícone** (sem argumentos, `monkey`): a cena abre com a linha em U andando, o caminhão e o HUD; o
   toque pelo adb segue bloqueado pelo MIUI (o toque fica no aceite do usuário). Depois: save zerado (aberto com
   `-irFresh`; pelo ícone: 0 moedas, terreno 0%, 1 Bibopzi), APK apagado de Downloads, app **mantido instalado**.
-  Validação final: EditMode 42/42 (teste novo da ordem de desenho), isolamento PASS, `check` PASS, `PASS shots`.
+  Validação final: EditMode 42/42 (teste novo da ordem de desenho), isolamento PASS, `check` PASS, `PASS shots`. Depois
+  da T15, de novo pelo ícone: HUD visível e save zerado (0 moedas, 0%).
 
 ### IR.4e — Campo maior
 
-- **Repositório:** este. **Depende de:** IR.4d feita (o aceite do usuário da linha em U pode correr junto), a resposta
-  da D7 (nitidez contra o limite da GPU) e a ficha curta da cena (abaixo).
+- **Repositório:** este. **Depende de:** IR.4d feita (o aceite do usuário da linha em U pode correr junto) e a ficha
+  curta da cena (abaixo); a D7 (folga da GPU) é lida antes de medir.
 - **Origem:** D6 ([`decisoes.md`](decisoes.md#decididas)), item 1, e o relatório `analise-melhorias-IR4d.md` (item 1 e o
   Adendo, na pasta de notas do maestro). Pedido do usuário depois de jogar a IR.4d: o campo dos Bibopzis é pequeno.
 - **O quê:** a linha desce até perto do rótulo do dinheiro e o Montão, a cerca e o fundo do campo vão para trás, para o
@@ -404,9 +404,10 @@ escreva no mesmo repositório.
 - 2026-12-06 — IR.4d (código): linha em U embaixo com caminhão (D5, T13), lixo só pelo arremesso do Bibopzi, caixa
   visível de costas, economia re-simulada (`check` PASS); EditMode 41/41, capturas nos 4 formatos; APK em Downloads
   esperando o usuário instalar para medir no aparelho.
-- 2026-12-07 — IR.4d no aparelho: primeiro parque em 14,85 min; gate 3× passa em tudo menos a GPU na birra (11,1–11,2
-  ms, limite 11); ordem de desenho T14 (imagem igual, ganho ~0); ficha D7 (nitidez 95%) ao usuário; app instalado com
-  o save zerado. D6 registrada no plano: IR.4e campo maior → IR.4f máquinas vivas → IR.4b ampliada → IR.5.
+- 2026-12-07 — IR.4d no aparelho: primeiro parque em 14,85 min; a GPU na birra passou do limite (11,1–11,2 ms);
+  ordem de desenho T14 (ganho ~0) e HUD por cima da cena T15 (−0,3 ms, imagem igual): gate 3× PASS e uma rodada quente,
+  GPU até 11,0 ms, sem folga; ficha D7 (nitidez cheia agora, 92% como reserva) ao usuário; app instalado com o save
+  zerado. D6 registrada no plano: IR.4e campo maior → IR.4f máquinas vivas → IR.4b ampliada → IR.5.
 
 ## Prompt da próxima sessão
 
@@ -433,8 +434,8 @@ também pelo simulador) para o primeiro parque casual ficar em 10–15 min. Ante
 e leve ao usuário a ficha curta da cena (linha mais baixa e Montão mais longe; 16:9 menor, saída b, ou ganho pequeno,
 saída a), pelo decisao.md do maestro.
 
-GPU: a IR.4d ficou no limite (p95 10,6–11,0 ms e 11,1–11,2 na birra; ficha D7 sobre a nitidez): siga a resposta da D7
-registrada em docs/decisoes.md e meça cedo no aparelho.
+GPU: a IR.4d passou sem folga (p95 até 11,0 ms na birra, limite 11): siga a resposta da D7 registrada em
+docs/decisoes.md (recomendada: 92% da resolução como reserva, -irRenderScale 0.92 mede sem APK novo) e meça cedo.
 
 ACEITE: capturas nos 4 formatos conferidas contra a lista "low-cost"; EditMode, isolamento e check PASS; primeiro
 parque no celular entre 10 e 15 min com o jogador automático; gate 3× com birra; conferência pelo ícone sem

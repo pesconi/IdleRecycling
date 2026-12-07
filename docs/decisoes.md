@@ -14,60 +14,70 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D1 | Ficha de arte do jogo (vilão/alvo com rosto, paleta e luz do primeiro terreno, fonte, tom do som, público), com imagens | **decidida em 2026-12-06: A (vilão Montão)** | — (a IR.3 foi feita sobre ela em 2026-12-06) |
 | D2 | Nome na loja (sugestões do usuário: "Scrap Bots", "Trash to Park"; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação |
 | D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
-| D7 | Nitidez da imagem contra o limite da GPU (gate da IR.4d passou do limite por 0,1–0,2 ms na birra) | **agora** | o aceite de desempenho da IR.4d e a IR.4e |
+| D7 | Folga da placa de vídeo: nitidez cheia agora e 92% como reserva para a IR.4e/4f/4b (a IR.4d passou sem folga) | antes da IR.4e | não bloqueia; a IR.4e para se passar de 11 ms |
 
-### Ficha D7 (2026-12-07, entrega IR.4d)
+### Ficha D7 (2026-12-07, entrega IR.4d; reescrita com números medidos)
 
 ```text
-DECISÃO D7 — Deixar a imagem 5% menos nítida para caber no limite da placa de vídeo
+DECISÃO D7 — Folga da placa de vídeo para o campo maior e o terreno que revive
 
-O que você está aprovando: o jogo passa a desenhar a cena a 95% da resolução da tela (a
-interface — dinheiro, botões e textos — continua na resolução cheia), para a placa de vídeo do
-celular de referência ficar abaixo de 11 ms por quadro com folga, inclusive na birra.
+O que você está aprovando: a imagem continua na nitidez cheia agora; se a IR.4e (campo maior),
+a IR.4f (máquinas vivas) ou a IR.4b (terreno que revive) passarem do limite da placa de vídeo,
+a cena 3D passa a ser desenhada a 92% da resolução da tela (dinheiro, botões e textos
+continuam na resolução cheia), sem voltar a te perguntar.
 
-Por que agora: o teste de desempenho da IR.4d (3 rodadas de 80 s no Xiaomi Mi 9T Pro) passou
-em tudo menos na placa de vídeo durante a birra. Sem resolver, a IR.4d não tem desempenho
-aprovado, e a IR.4e (campo maior) e a IR.4b (terreno que revive) só acrescentam desenho.
+Por que agora: a IR.4d passou no teste de desempenho, mas sem folga. As três próximas
+entregas acrescentam desenho (campo maior, peças girando, relva, árvores e lago). Decidir
+agora evita parar cada uma delas para perguntar a mesma coisa.
 
 Contexto que você precisa saber:
-- Regra do estúdio: a placa de vídeo (GPU) tem de levar no máximo 11 ms por quadro em 95% dos
-  quadros, medida no celular. Na IR.4d: 10,6–11,0 ms fora da birra e 11,1–11,2 ms nos 5 s da
-  birra (fato, medido; o resto do teste passou: 30 quadros por segundo firmes, nenhum quadro
-  acima de 50 ms, processador 6–7,4 ms, memória 255–262 MB).
-- A IR.4c já estava no limite (até 11,0 ms); a linha em U somou a curva e o caminhão.
-- Medido com uma versão de diagnóstico (fato): a 90% da resolução a GPU cai 2,3 ms; sem os
-  contornos pretos cai 0,5 ms; sem as sombras 0,3 ms. Mudar a ordem de desenho (já feito,
-  imagem igual) ganhou quase nada (~0,05 ms).
-- A 95% a queda estimada é ~1,1 ms (inferência nossa, metade da medida a 90%). Num celular de
-  1080 × 2340 a diferença de nitidez quase não se nota com a suavização de bordas já ligada
-  (inferência nossa; vai nas capturas e no celular para você conferir).
-- A D6 (sua) diz: se a GPU exigir menos nitidez, ficha ao usuário. Por isso esta ficha.
+- Regra do estúdio (inegociável): a placa de vídeo (GPU) leva no máximo 11 ms por quadro em
+  95% dos quadros, medida no celular de referência (Xiaomi Mi 9T Pro). Não existe "aceitar um
+  pouco acima".
+- Já feito sem mudar a imagem (fato, medido): mudar a ordem de desenho (~0 ms) e desenhar os
+  botões e textos por cima da cena pronta (−0,3 ms). Com isso a IR.4d passou: 10,4–10,7 ms
+  no jogo normal e 10,9–11,0 ms nos 5 s da birra, em 3 rodadas com o celular frio e 1
+  depois de 10 min jogando (10,9). Folga: zero.
+- Medido no celular, com os botões já na resolução cheia (fato, pior janela = a birra):
+  95% da resolução → 10,6 ms; 92% → 10,2 ms; 90% → 10,1 ms; suavização de bordas
+  (MSAA, que tira o serrilhado) desligada → 8,0 ms.
+- Sem MSAA o contorno escuro das peças e dos Bibopzis fica serrilhado ("escadinha"), o que a
+  ficha de arte (D1) e o padrão do estúdio não aceitam (inferência nossa; nas capturas da
+  IR.3, o MSAA 4× já tinha caído para 2× pelo mesmo motivo).
+- A 92% a imagem fica um pouco mais macia; num celular de 1080 × 2340 com a suavização de bordas
+  ligada, a diferença é pequena (inferência nossa; conferível no celular antes de valer).
+- Se ~0,8 ms não bastar para as três entregas (inferência nossa: a IR.4b é a mais pesada,
+  relva e árvores no campo todo), as saídas são: cortar desenho na própria entrega (menos
+  peças, malhas mais leves) ou uma nova ficha sobre a arte; 90% quase não ganha mais que 92%
+  e o MSAA desligado fere o padrão.
 
 Opções:
-A) Nitidez 95% — a cena a 95% da resolução, a interface cheia.
-   + Cabe no limite com ~1 ms de folga, que a IR.4e e a IR.4b vão precisar.
-   - Riscos: imagem um pouco mais macia (chance: média; impacto: baixo) — você confere no
-     celular e volta atrás se não gostar.
-   Custo: uma linha de configuração, um APK novo para instalar e o teste de novo.
-   Dá para voltar atrás? sim, fácil.
-B) Nitidez cheia e cortar desenho — contornos só nas peças grandes ou sombras mais simples.
-   + Imagem na resolução cheia.
-   - Riscos: o padrão de arte perde um pouco (contorno e sombra são marca da ficha D1)
-     (chance: alta; impacto: médio); ganho de 0,3–0,5 ms, pouca folga para a IR.4e/IR.4b.
-   Custo: meio dia e 1–2 APKs para instalar. Dá para voltar atrás? sim.
-C) Deixar como está — aceitar 0,1–0,2 ms acima do limite só na birra.
-   + Nada muda.
-   - Riscos: abre exceção na regra de desempenho do estúdio (chance: certa); as próximas
-     entregas pioram o número (chance: alta; impacto: médio).
-   Custo: nenhum agora. Dá para voltar atrás? sim.
-D) Adiar para a IR.4e — medir de novo lá, com o campo maior.
-   + Decide com a cena nova.
-   - Riscos: a IR.4d fica sem desempenho aprovado; a IR.4e começa sem folga.
+A) Nitidez cheia agora, 92% como reserva aprovada (recomendada).
+   + Nada muda hoje; a reserva já está decidida e as entregas não param.
+   - Riscos: imagem um pouco mais macia quando a reserva entrar (chance: média; impacto:
+     baixo); você vê nas capturas e no celular e pode voltar atrás.
+   Custo: nenhum agora. Dá para voltar atrás? sim, fácil (uma linha de configuração).
+B) 92% já na IR.4e — a cena a 92% desde agora.
+   + ~0,8 ms de folga desde já.
+   - Riscos: imagem um pouco mais macia antes de precisar (chance: certa; impacto: baixo).
+   Custo: um APK novo. Dá para voltar atrás? sim, fácil.
+C) Nitidez cheia sempre — cada entrega compensa o que acrescenta, sem reserva.
+   + Imagem sempre na nitidez cheia.
+   - Riscos: a IR.4b pode ter de cortar relva, árvores ou o lago para caber (chance: média;
+     impacto: médio); cada caso volta a você.
+   Custo: tempo de otimização em cada entrega. Dá para voltar atrás? sim.
+D) Desligar a suavização de bordas (MSAA) — 3 ms de folga, contornos serrilhados.
+   + A maior folga.
+   - Riscos: serrilhado visível em todo contorno (chance: certa; impacto: alto para o padrão
+     de arte).
+   Dá para voltar atrás? sim.
+(Aceitar ficar acima de 11 ms não é opção: fere a regra 3 do estúdio, inegociável.)
 
-Recomendação: A — é a única que dá folga real sem mexer na arte, e se volta atrás com uma
-linha.
+Recomendação: A — não muda nada hoje, já deixa decidido o caminho de menor impacto na
+imagem e evita parar as próximas entregas.
 Segunda opinião: a fazer pelo maestro antes de apresentar.
-Se você não responder: a IR.4d fica com o aceite de desempenho pendente; nada mais é mudado.
+Se você não responder: as entregas seguem na nitidez cheia; se alguma passar de 11 ms, ela
+para e volta a esta ficha.
 
 Responda: A, B, C ou D, ou "explica melhor".
 ```
@@ -511,3 +521,17 @@ material) e por último o chão e a aba (2003, material "Lot1 Ground", igual ao 
 profundidade: a imagem é a mesma (capturas conferidas), só o teste de profundidade descarta antes os pixels cobertos.
 Constantes em `StageLook` (`OutlineQueue`, `ShadowQueue`, `GroundQueue`), teste `WhatTheBodiesHideIsDrawnAfterThem`.
 Resultado no aparelho: ganho de ~0,05 ms [I: a GPU já descartava o que fica escondido]; fica por ser barato e não mudar a imagem. A falta de margem vai ao usuário (ficha D7).
+
+### 2026-12-07 — T15 — HUD por cima da cena (Overlay) e a opção E do gate da IR.4d — técnica — maestro, verificada por 2 agentes
+
+Decisão do maestro (verificada por 2 agentes independentes): antes de levar a D7 ao usuário, tentar otimizar sem mudar
+a imagem. Feito: o HUD passa de `ScreenSpaceCamera` para `ScreenSpaceOverlay` (`StageHud`): é desenhado por cima da
+cena pronta, na resolução da tela, fora do MSAA e da escala de resolução da cena; nada no jogo converte posições do
+mundo para o canvas. As capturas desenham numa textura, que um overlay não alcança: `StageShots` põe a sua cópia na
+câmera (`StageHud.UseCamera`). Imagem igual (capturas conferidas, `PASS shots`). Medido no aparelho: GPU −0,3 ms (birra
+11,1–11,2 → 10,9–11,0). Com o HUD em overlay, a escala de resolução rende menos que antes (a 95%, 10,6 contra 9,7 com o
+HUD na câmera [I: a cena reduzida passa a precisar de uma textura intermediária e da ampliação]), mas a interface fica
+na resolução cheia. As outras alavancas da opção E (contornos em lote, malha mais leve do caminhão, sombras, curva)
+mudam a imagem ou cortam desenho; ficam como recursos de cada entrega se precisar (D7). Sombras da luz já estavam
+desligadas (distância 0, sol sem sombra).
+

@@ -235,6 +235,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 Framing = Camera.GetComponent<PortraitFraming>();
                 Canvas = UnityEngine.Object.FindAnyObjectByType<Canvas>() ?? throw new InvalidOperationException("the stage has no HUD");
                 CanvasRect = (RectTransform)Canvas.transform;
+                StageHud.UseCamera(Canvas, Camera);
                 var look = UnityEngine.Object.FindAnyObjectByType<ToonVinylLookApplier>();
                 var palette = UnityEngine.Object.FindAnyObjectByType<ToonPaletteApplier>();
                 StageLook.Set set = StageLook.Ensure();

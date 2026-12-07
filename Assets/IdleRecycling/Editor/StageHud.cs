@@ -54,15 +54,24 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The bar's line sits just over the bar (they read as one piece).</summary>
         public const float PlateGap = 6f;
 
-        public static Canvas Build(Camera camera, StageFonts.Set fonts, LineGame game)
+        /// <summary>Draws <paramref name="canvas"/> through <paramref name="camera"/>, as the captures need (the game's HUD is an overlay).</summary>
+        public static void UseCamera(Canvas canvas, Camera camera)
+        {
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = camera;
+            canvas.planeDistance = camera.nearClipPlane + 0.2f;
+        }
+
+        public static Canvas Build(StageFonts.Set fonts, LineGame game)
         {
             // Touches reach the buttons only through an event system; the project reads input with the Input System only.
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             var root = new GameObject("Hud", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = root.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceCamera;
-            canvas.worldCamera = camera;
-            canvas.planeDistance = camera.nearClipPlane + 0.2f;
+            // Overlay (IR.4d GPU gate, T15): the HUD is drawn over the finished scene at the screen's own resolution, outside
+            // the scene's MSAA and render scale. Captures render to a texture, which an overlay never reaches: StageShots
+            // switches its copy to the camera (UseCamera).
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(ScreenFit.Width, 1920f);
