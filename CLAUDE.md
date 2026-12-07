@@ -25,6 +25,9 @@ em [`.claude/sessao.md`](.claude/sessao.md). O guia do estúdio para jogo novo m
    GPU p95 ≤ 11 ms (a folga 3× para celulares de entrada). Os degraus baixam primeiro a resolução da cena (piso 70%)
    e depois sombras e contornos; o MSAA nunca é desligado e o HUD fica sempre na resolução cheia. Os demais limites
    (CPU principal, quadro, picos, PSS, alocação) não mudam. Detalhes em [`docs/decisoes.md`](docs/decisoes.md).
+   **Aparelhos (D9, 2026-12-07):** o gate oficial roda no Xiaomi Mi 9T Pro só nos marcos (depois do lote de arte
+   IR.4e + IR.4f + IR.4b, e antes da loja). Entre os marcos, as entregas usam o alarme relativo no OPPO CPH2791
+   (tabela da T16), que avisa mas não aprova.
 4. **Padrão de arte do estúdio desde a primeira versão** ([`padrao-de-arte.md`](../studiokit/docs/padrao-de-arte.md)):
    nada da lista "low-cost" em nada mostrado ao usuário. Protótipo de formas simples só existe dentro de uma sessão,
    para medir; **nunca é mostrado nem entregue**. Antes de mostrar, conferir as capturas contra a lista.

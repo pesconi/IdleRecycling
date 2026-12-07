@@ -93,7 +93,13 @@ repositório: `CLAUDE.md`.
   `git -C ../studiokit status` antes de rodar o Unity.
 - 2026-12-07 (IR.4d): **não rode o gate logo depois dos 15 min do jogador automático**: o celular aquece e o CPU
   principal sobe de ~7 para até 15 ms. Espere esfriar (ou meça o gate antes do primeiro parque). O MIUI também
-  bloqueia `input keyevent` (HOME) pelo adb: para zerar o save, abra com `-irFresh`, espere ~12 s (o save grava a cada
-  10 s) e `am force-stop`; confira pelo ícone. Para medir a GPU por partes, um APK de diagnóstico com sondas
+  bloqueia `input keyevent` (HOME) pelo adb: para zerar o save, abra com `-irFresh` e mande o app para a tela inicial (o save só vai ao disco ao pausar;
+  `am force-stop` perde o progresso, IR.4g); confira pelo ícone. Para medir a GPU por partes, um APK de diagnóstico com sondas
   temporárias (desligar objetos/renderizadores por argumento) responde em uma instalação; a ordem de desenho
   quase não muda a GPU do Adreno.
+- 2026-12-07 (IR.4g, D9): **aparelho do dia a dia é o OPPO CPH2791** (serial `3B161Q017KU00000`); o gate oficial é
+  no Xiaomi só nos marcos. O OPPO instala por `adb install` e aceita ir à tela inicial por
+  `am start -c android.intent.category.HOME`; o logcat guarda só 256 KiB: `adb logcat -G 16M` antes de medir. Ele
+  apaga a tela em 10 min e a tela de bloqueio com senha trava o trabalho: peça ao usuário "manter acordado" ou mande
+  `input keyevent KEYCODE_WAKEUP` antes de cada rodada. GPU no OPPO só serve de alarme: compare com a tabela da T16
+  (máxima ~14,5 ms, mínima ~4,9 ms); a relação com o Xiaomi não é linear.
