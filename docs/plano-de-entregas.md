@@ -14,7 +14,9 @@ escreva no mesmo repositório.
 - **IR.4f feita (2026-12-07; aceite pendente):** máquinas vivas (T18): funil que tosse a cada item, travessas andando
   na esteira, rolos do triturador girando com lixo dentro, placa e volante da prensa descendo no bloco, mesa de fardos
   2 × 2 × 2 entre a prensa e o caminhão, fardos pulando um a um. Alarme do OPPO sem disparar (máxima 15,7–15,8 ms,
-  ×1,0 da IR.4e; mínima 5,2 ms). Página de aceite (privada): <https://claude.ai/artifact/GtnTHCsm4UyJw99zkhMQUV>.
+  ×1,0 da IR.4e; mínima 5,2 ms). **Ajuste depois da primeira olhada do usuário:** sem a nuvem de poeira do funil; a
+  tela mostra no máximo 2 itens/s (cada item vale vários; a esteira não lota mais) e o caminhão leva 12 fardos e vai e
+  volta mais rápido (nenhum fardo some); só visual, economia igual (T18). Página de aceite (privada): <https://claude.ai/artifact/GtnTHCsm4UyJw99zkhMQUV>.
 - **IR.4e aceita (2026-12-07):** o usuário aprovou ("Aprovo a IR.4e"). Campo maior com céu (D10 "B+", T17): linha
   presa logo acima do dinheiro, Montão 2,5 m para trás, 8 áreas, viagem por área; céu com montanhas por código do
   estúdio. Primeiro parque no OPPO em 13,48 min; alarme do OPPO sem disparar (máxima ×1,10, mínima ×1,07).
@@ -403,7 +405,9 @@ escreva no mesmo repositório.
   os fardos pulam um a um com a sua parte do valor. EditMode 61/61 (5 testes de sincronia novos), capturas nos 4 formatos
   e 30 quadros da linha trabalhando, isolamento e `check` PASS (economia sem mudança). OPPO: alarme sem disparar
   (GPU p95 máxima 15,7–15,8 ms, ×1,0 da IR.4e; mínima 5,2 ms; CPU principal ≤ 10,3 ms); pelo ícone sem argumentos,
-  cena inteira e toque comprando. Nada no `StageQuality.Wire`. Página de aceite: <https://claude.ai/artifact/GtnTHCsm4UyJw99zkhMQUV>.
+  cena inteira e toque comprando. Nada no `StageQuality.Wire`. Ajuste pedido pelo usuário na primeira olhada (T18):
+  sem poeira no funil, no máximo 2 itens/s na tela, caçamba de 12 e caminhão mais rápido; EditMode 63/63, OPPO máxima
+  15,4 ms e mínima 5,0 ms. Página de aceite: <https://claude.ai/artifact/GtnTHCsm4UyJw99zkhMQUV>.
 
 ### IR.4b ampliada — O terreno revive (entrega de arte, só visual)
 
@@ -487,6 +491,8 @@ escreva no mesmo repositório.
   primeiro parque 13,48 min e alarme sem disparar. Aceite do usuário pendente.
 - 2026-12-07 — IR.4e aceita ("Aprovo a IR.4e"). IR.4f feita: máquinas vivas e mesa de fardos (T18), EditMode 61/61,
   alarme do OPPO sem disparar nas duas pontas, conferência pelo ícone; página de aceite publicada; aceite pendente.
+- 2026-12-07 — IR.4f, primeira olhada do usuário: tirar a poeira do funil, esteira abarrotada, fardos sumindo com a
+  mesa cheia. Ajuste só visual (T18): no máximo 2 itens/s na tela, caçamba de 12, caminhão mais rápido; aceite pendente.
 
 ## Prompt da próxima sessão
 

@@ -11,8 +11,8 @@ namespace JungleDegree.IdleRecycling
     /// <para>The machines live in the line's rhythm (IR.4f, D6 item 2), with no rule of their own: <see cref="Run"/> reads
     /// what the line holds (<see cref="LineFlow"/>) and moves the pieces modelled apart, in one loop over flat arrays — the
     /// crusher's rollers and gears turn while there is junk in it, the press's plate comes down onto the block in it and goes
-    /// back up (its screw turning with it), the funnel coughs each item out onto the belt (<see cref="Coughed"/>: the game
-    /// puffs) — and the belts' cleats run along them at the belt's speed, drawn in one batch (<see cref="Frame"/>). Nothing
+    /// back up (its screw turning with it), the funnel coughs each item out onto the belt (<see cref="Coughed"/>; no dust: it
+    /// cluttered the line) — and the belts' cleats run along them at the belt's speed, drawn in one batch (<see cref="Frame"/>). Nothing
     /// is created or allocated after the first frame.</para>
     /// </summary>
     public sealed class LineMachines : MonoBehaviour

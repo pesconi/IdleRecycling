@@ -86,9 +86,6 @@ namespace JungleDegree.IdleRecycling
         /// <summary>The highest base of an item in the press now (the plate rests on it), or -infinity when it is empty.</summary>
         public float PressTop { get; private set; } = float.NegativeInfinity;
 
-        /// <summary>Where the funnel's chute drops the junk on the belt (at its model's height): its cough's puff.</summary>
-        public Vector3 Chute => belt < 0 ? Mouth : segments[belt].Start + Vector3.up * lifts[belt];
-
         public int SegmentCount => segments.Length;
         public int MachineOf(int segment) => segmentMachine != null && segment < segmentMachine.Length ? segmentMachine[segment] : -1;
 

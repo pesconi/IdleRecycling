@@ -166,7 +166,7 @@ namespace JungleDegree.IdleRecycling.Editor
         };
 
         /// <summary>The truck (D5, only a look): its row, where it parks, where it comes from, and the bales on its bed (in
-        /// its own frame: three along, two across) and in the pile while it is away.</summary>
+        /// its own frame: three along, two across, two high) and on the table while it is away.</summary>
         public const float TruckRow = LowerRow + 0.1f;
         public const float TruckParked = 1.75f;
         public const float TruckAway = 7.2f;
@@ -175,11 +175,35 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The model's cab faces its -x: turned to face the screen's left, it backs in towards the press.</summary>
         public const float TruckYaw = 180f;
 
-        public static readonly Vector3[] BedSlots =
+        public static readonly Vector3[] BedSlots = Bed();
+
+        /// <summary>
+        /// The line shows at most this many items a second (IR.4f): above it each item stands for several real ones (the
+        /// economy counts them all), so the belt never crowds (at the belt's slowest a gap of about two items between two)
+        /// and the truck carries the bales away as fast as they come (<see cref="TruckDriveSeconds"/>).
+        /// </summary>
+        public const float ScreenItemsPerSecond = 2f;
+
+        /// <summary>
+        /// Seconds the truck takes to back in or drive off, and a bale's hop: quick enough that, with the bed two high, the
+        /// table never fills at <see cref="ScreenItemsPerSecond"/> bales a second (IR.4f: nothing vanishes; test).
+        /// </summary>
+        public const float TruckDriveSeconds = 1.2f;
+        public const float BaleHopSeconds = 0.2f;
+
+        // Three along, two across, the bottom layer first; the second on top of it.
+        private static Vector3[] Bed()
         {
-            new Vector3(0.79f, 0.47f, -0.2f), new Vector3(0.79f, 0.47f, 0.2f), new Vector3(0.42f, 0.47f, -0.2f),
-            new Vector3(0.42f, 0.47f, 0.2f), new Vector3(0.05f, 0.47f, -0.2f), new Vector3(0.05f, 0.47f, 0.2f),
-        };
+            float[] along = { 0.79f, 0.42f, 0.05f };
+            var slots = new Vector3[12];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                int layer = i / 6;
+                slots[i] = new Vector3(along[i % 6 / 2], 0.47f + layer * (BaleHeight + 0.01f), i % 2 == 0 ? -0.2f : 0.2f);
+            }
+
+            return slots;
+        }
 
         /// <summary>
         /// The bale table (IR.4f) in the corner between the press and the parked truck, behind the end of the line (so no lower
@@ -665,6 +689,8 @@ namespace JungleDegree.IdleRecycling.Editor
             SetPoints(truck.FindProperty("bedSlots"), BedSlots);
             SetPoints(truck.FindProperty("pileSlots"), TableSlots());
             truck.FindProperty("lineEnd").vector3Value = TruckRamp;
+            truck.FindProperty("driveSeconds").floatValue = TruckDriveSeconds;
+            truck.FindProperty("hopSeconds").floatValue = BaleHopSeconds;
             truck.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<TruckView>();
         }
@@ -737,6 +763,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 SetLook(looks.GetArrayElementAtIndex(i), Look(FlowLooks[i].model, FlowLooks[i].scale, meshes, look));
             }
 
+            flow.FindProperty("visualRate").floatValue = ScreenItemsPerSecond;
             flow.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<LineFlow>();
         }

@@ -779,8 +779,8 @@ modelado dentro (~700); a mesa soma 1 724; as travessas são instâncias (108 ca
   empurra (a placa nunca corta o bloco). O bloco entra a 0,58 m e é prensado até 0,2 m (velocidade 0,55 no caminho). O
   fuso, mais comprido que o da ficha para o volante ficar acima da viga no fim do curso, desce com a placa e gira
   720° no curso inteiro.
-- **Funil:** cada item que sai da calha dá uma tosse (o `Squash` da compra com força 0,3, no máximo uma a cada 0,3 s) e
-  o jogo solta 2 sopros do `Puff` que já existia, na boca da calha.
+- **Funil:** cada item que sai da calha dá uma tosse (o `Squash` da compra com força 0,3, no máximo uma a cada 0,3 s),
+  sem poeira (a nuvem na boca da calha saiu a pedido do usuário: poluía a linha).
 - **Travessas:** desenhadas em lote (`InstancedBatches`, 2 desenhos) ao longo de trilhas por modelo da esteira (a reta
   e a curva em U, da conta do `curve_path` de `stage_models.py`), uma a cada 0,181·k m (o passo da ficha), na velocidade
   do lixo daquele trecho (0,75 e 1,1 × a da esteira); encolhem nos últimos 6 cm das pontas, como se dessem a volta no
@@ -790,9 +790,9 @@ modelado dentro (~700); a mesa soma 1 724; as travessas são instâncias (108 ca
 `PlayScene.TablePlace` (0,3; 0; fileira de baixo − 0,67), no canto entre a prensa e a traseira do caminhão, atrás do fim
 da linha: não desce abaixo das rodas do caminhão (T17, ajuste 1) e fica longe da esteira de cima no maior modelo
 (teste). Oito lugares, 2 × 2 × 2, a camada de baixo primeiro. Com o caminhão fora, o fardo pula do fim da linha para a
-mesa (0,3 s, arco de 0,45 m); quando ele volta, os fardos pulam um a um, o de cima primeiro, levando cada um a sua parte
+mesa (0,2 s, arco de 0,45 m); quando ele volta, os fardos pulam um a um, o de cima primeiro, levando cada um a sua parte
 do que a mesa guarda; a caçamba cheia para os pulos e o resto espera o próximo caminhão com a sua parte. O caminhão só
-parte depois dos pulos (até 6 × 0,3 s a mais por viagem). A economia não muda (nenhum número no `LineTuning`; `check`
+parte depois dos pulos (até 8 × 0,2 s a mais por viagem). A economia não muda (nenhum número no `LineTuning`; `check`
 PASS).
 
 **Capturas.** O recorte "crop-line" do `StageShots` passou a mostrar a linha em U (desde a IR.4e ela fica embaixo; o
@@ -801,6 +801,29 @@ de aceite.
 
 **Kit.** Nada obrigatório. Um componente genérico de "peças que giram ou vão e voltam" vira pedido K.x só se outro jogo
 precisar.
+
+**Ajuste depois da primeira olhada do usuário (2026-12-07).** O usuário pediu para tirar a nuvem de poeira do funil
+(feito: só a chamada e a constante saíram; o `Puff` continua nas compras e vendas) e notou a esteira abarrotada e fardos
+sumindo quando a mesa enchia. Fatos: o jogo roda em velocidade normal (`Time.deltaTime`, nenhum argumento de tempo; pelo
+ícone não há argumento nenhum). O save do OPPO tinha os níveis 6/3/1/2 (funil, esteira, triturador, Bibopzis), 7% limpo.
+Medido no Editor com a cena e esse save (`StageShots.Stage`, 60 s): a linha leva **4,2 itens/s** (o triturador no nível 1
+é o gargalo; os Bibopzis trazem 16,4/s e o excesso transborda do funil, como a economia conta) e a tela mostrava um item
+por item real até 5/s: **41 itens na linha** ao mesmo tempo, e 4,2 fardos/s no fim contra ~1,2/s que o caminhão de 6
+levava: a mesa ficava cheia 78% do tempo e cada fardo que chegava então sumia (o valor nunca se perdeu, só o desenho).
+Decisão (só visual, nenhum número da economia; `check` PASS):
+- **A tela mostra no máximo 2 itens/s** (`PlayScene.ScreenItemsPerSecond`, o `visualRate` do `LineFlow`, que era 5):
+  acima disso cada item vale vários (o `Batch` que já existia). No save do usuário cada item vale 3: **14 itens na linha**,
+  com folga de uns dois itens entre eles na esteira; no fim do jogo (31/27/24/6) cada um vale 25 e são os mesmos ~14.
+- **O caminhão acompanha:** caçamba de duas camadas (12 fardos), ida e volta em 1,2 s (era 1,6) e pulo de 0,2 s (era
+  0,3). Teste: com 2 fardos/s por 4 min a mesa nunca enche (`TheTruckKeepsUpWithTheLineSoNoBaleVanishes`); no save do
+  usuário, medido, a mesa cheia 0 vezes em 60 s (era 465 de 600 amostras).
+- Descartadas: pilha mais alta na mesa (só adia o problema: a 4,2/s qualquer pilha enche); um caminhão a mais (mais
+  regra visual e mais desenho para o mesmo efeito).
+- Medido depois do ajuste: EditMode 63/63 (o teste novo do caminhão), isolamento e `check` PASS, capturas nos 4 formatos.
+  OPPO, uma rodada de 80 s com birra em cada ponta (`oppo2.sh`, a mesma do alarme com 1 rodada): GPU p95 **15,4 ms na
+  máxima** e **5,0 ms na mínima** (menos itens na tela: um pouco abaixo de antes), CPU principal ≤ 7,6 ms, PSS 268–272 MB,
+  nenhum quadro > 50 ms. Pelo ícone sem argumentos: esteira espaçada, sem poeira, caçamba em duas camadas, um toque em
+  "Esteira" comprou (3 → 4).
 
 **Medido (IR.4f).** EditMode 61/61 (o teste do orçamento de triângulos passou a somar os rolos, as engrenagens, a
 placa, o fuso e a mesa; continua ≤ 90 000), isolamento PASS, `check` PASS (nenhum número no `LineTuning`). Alarme do

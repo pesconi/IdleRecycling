@@ -190,6 +190,36 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
+        public void TheTruckKeepsUpWithTheLineSoNoBaleVanishes()
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
+            TruckView truck = Object.FindAnyObjectByType<TruckView>();
+            Assert.IsNull(truck.Validate(), "the truck");
+            truck.Clear();
+
+            // The most bales the line shows: one every 1/ScreenItemsPerSecond seconds, for a few minutes.
+            float gap = 1f / PlayScene.ScreenItemsPerSecond, next = 0f, clock = 0f;
+            int most = 0;
+            double sent = 0d, sold = 0d;
+            for (int i = 0; i < 30 * 240; i++)
+            {
+                clock += Step;
+                if (clock >= next)
+                {
+                    next += gap;
+                    truck.Receive(1d, 1);
+                    sent += 1d;
+                }
+
+                sold += truck.Run(Step);
+                most = Mathf.Max(most, truck.Waiting);
+            }
+
+            Assert.Less(most, truck.TableSize, "the table never fills: no bale vanishes at the end of the line");
+            Assert.Greater(sold, sent * 0.9d, "and they are sold as they come");
+        }
+
+        [Test]
         public void BalesHopFromTheTableOneByOneWithTheirShare()
         {
             var root = new GameObject("Truck", typeof(TruckView));
