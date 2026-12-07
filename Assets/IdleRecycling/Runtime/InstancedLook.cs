@@ -139,7 +139,7 @@ namespace JungleDegree.IdleRecycling
                 draw.Draw(looks[i].body, count, World, camera);
                 int calls = ToonInstanceDraw.Calls(draw.Route, count);
                 DrawCalls += calls;
-                if (looks[i].outline != null)
+                if (looks[i].outline != null && !StageDetail.SimpleOutlines)
                 {
                     draw.DrawShadows(looks[i].outline, count, World, camera);
                     DrawCalls += calls;

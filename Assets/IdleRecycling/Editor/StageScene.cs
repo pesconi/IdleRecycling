@@ -77,11 +77,15 @@ namespace JungleDegree.IdleRecycling.Editor
         public static readonly Placement[] Lot =
         {
             new Placement("ground_lot1", Vector3.zero, 0f),
-            new Placement("scenery_lot1", Vector3.zero, 0f),
+            new Placement(SceneryModel, Vector3.zero, 0f),
             new Placement("press_1", PlayScene.PressPlace, 0f, PlayScene.LineScale),
         };
 
         public static readonly string[] Unshadowed = { "ground_lot1" };
+
+        /// <summary>The fence and the props: their ink and projected shadows are the details the adaptive quality's lowest
+        /// steps leave out (decision T16), so their shadows are a sheet of their own.</summary>
+        public const string SceneryModel = "scenery_lot1";
 
         [MenuItem("Tools/IdleRecycling/Build Stage Scene")]
         public static void BuildMenu()
@@ -102,7 +106,7 @@ namespace JungleDegree.IdleRecycling.Editor
             StageFonts.Set fonts = StageFonts.Ensure();
             Cast cast = BuildCast();
 
-            new GameObject("Boot", typeof(GameBoot));
+            var boot = new GameObject("Boot", typeof(GameBoot), typeof(AdaptiveQuality));
 
             var cameraObject = new GameObject("Camera", typeof(Camera), typeof(PortraitFraming), typeof(AudioListener));
             cameraObject.tag = "MainCamera";
@@ -145,6 +149,8 @@ namespace JungleDegree.IdleRecycling.Editor
 
             var lot = new GameObject("Lot").transform;
             var casters = new List<PlanarShadow.Caster>();
+            var sceneryCasters = new List<PlanarShadow.Caster>();
+            var sceneryInk = new List<Renderer>();
             foreach (Placement placement in Lot)
             {
                 StageModels.Model model = StageModels.Find(placement.Model);
@@ -153,14 +159,19 @@ namespace JungleDegree.IdleRecycling.Editor
                 GameObject piece = Renderer(model.Name, lot, body, material);
                 piece.transform.SetPositionAndRotation(placement.Position, Quaternion.Euler(0f, placement.Yaw, 0f));
                 piece.transform.localScale = Vector3.one * placement.Scale;
+                bool scenery = model.Name == SceneryModel;
                 if (outline != null)
                 {
-                    Renderer("Outline", piece.transform, outline, look.Outlines[model.Outline]);
+                    GameObject ink = Renderer("Outline", piece.transform, outline, look.Outlines[model.Outline]);
+                    if (scenery)
+                    {
+                        sceneryInk.Add(ink.GetComponent<Renderer>());
+                    }
                 }
 
                 if (Array.IndexOf(Unshadowed, model.Name) < 0)
                 {
-                    casters.Add(new PlanarShadow.Caster(body, placement.Matrix));
+                    (scenery ? sceneryCasters : casters).Add(new PlanarShadow.Caster(body, placement.Matrix));
                 }
             }
 
@@ -169,6 +180,10 @@ namespace JungleDegree.IdleRecycling.Editor
             Mesh shadows = StageAssets.SaveMesh(PlanarShadow.Build(casters, StageLook.SunTravel, StageLook.ShadowHeight, "Lot1 Shadows"),
                 StageLook.ShadowMeshPath);
             Renderer("Shadows", lot, shadows, look.Shadow);
+            Mesh sceneryShadows = StageAssets.SaveMesh(PlanarShadow.Build(sceneryCasters, StageLook.SunTravel, StageLook.ShadowHeight,
+                "Lot1 Scenery Shadows"), StageLook.SceneryShadowMeshPath);
+            GameObject sceneryShade = Renderer("Scenery Shadows", lot, sceneryShadows, look.Shadow);
+            StageQuality.Wire(boot.GetComponent<AdaptiveQuality>(), sceneryInk.ToArray(), new[] { sceneryShade.GetComponent<Renderer>() });
 
             PlayScene.Built play = PlayScene.Build(lot, meshes, look, cast);
             StageHud.Build(fonts, play.Game);

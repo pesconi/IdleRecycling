@@ -224,7 +224,29 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.Less(body, Queue("Lot/press_1/Outline"));
             Assert.Less(Queue("Lot/press_1/Outline"), Queue("Lot/Shadows"));
             Assert.Less(Queue("Lot/Shadows"), Queue("Lot/ground_lot1"));
+            Assert.AreEqual(Queue("Lot/Shadows"), Queue("Lot/Scenery Shadows"));
             Assert.AreEqual(Queue("Lot/ground_lot1"), Queue("Lot/Apron"));
+        }
+
+        [Test]
+        public void TheSceneSteersItsQualityWithTheLaddersData()
+        {
+            // D8 / T16: the adaptive quality rides on the boot object with the ladder as data and, as its details, only the
+            // scenery's ink and shadows (characters, machines and the truck keep theirs on every step).
+            EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
+            AdaptiveQuality quality = GameObject.Find("Boot").GetComponent<AdaptiveQuality>();
+            Assert.IsNotNull(quality, "adaptive quality");
+            Assert.IsNull(QualityLadder.Problem(quality.Tiers, quality.Steering));
+            Assert.AreEqual(StageQuality.Tiers, quality.Tiers);
+            Assert.AreEqual(StageQuality.Steering, quality.Steering);
+            Renderer sceneryInk = GameObject.Find("Lot/" + StageScene.SceneryModel + "/Outline").GetComponent<Renderer>();
+            Renderer sceneryShadows = GameObject.Find("Lot/Scenery Shadows").GetComponent<Renderer>();
+            CollectionAssert.AreEqual(new[] { sceneryInk }, quality.DetailOutlines);
+            CollectionAssert.AreEqual(new[] { sceneryShadows }, quality.DetailShadows);
+            Assert.IsTrue(sceneryInk.enabled && sceneryShadows.enabled, "the scene is saved at the best step");
+            Assert.AreEqual(ProjectSetup.Msaa, ((UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)
+                UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline).msaaSampleCount, "multisampling is not a step");
+            Assert.IsTrue(PlayerSettings.enableFrameTimingStats, "every build reads the GPU's time");
         }
 
         [Test]

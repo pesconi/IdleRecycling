@@ -15,6 +15,8 @@ namespace JungleDegree.IdleRecycling.Editor
     ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.ProjectSetup.ConfigureAndQuit
     ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.ProjectSetup.BuildAndroidDevAndQuit
     ///     [-idleRecyclingApk C:\temp\idlerecycling\IdleRecyclingDev.apk]
+    ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.ProjectSetup.BuildAndroidMeasurementAndQuit
+    ///     [-idleRecyclingApk C:\temp\idlerecycling\IdleRecyclingMeasure.apk]
     /// Exit code 0 on PASS, 1 on FAIL. Running the configuration again rewrites the same assets.
     /// </summary>
     public static class ProjectSetup
@@ -59,6 +61,16 @@ namespace JungleDegree.IdleRecycling.Editor
             });
         }
 
+        /// <summary>The measurement APK: a release build (no DEVELOPMENT_BUILD) as a second app (<see cref="AndroidSetup"/>).</summary>
+        public static void BuildAndroidMeasurementAndQuit()
+        {
+            RunAndQuit("android measurement build", () =>
+            {
+                Configure();
+                AndroidSetup.BuildMeasurementApk(Environment.GetCommandLineArgs());
+            });
+        }
+
         // URP like the kit's other consumers: one renderer, used by every quality level; no shadow maps (the lot's
         // shadows are drawn as meshes), no HDR, multisampled.
         private static void ConfigurePipeline()
@@ -89,7 +101,8 @@ namespace JungleDegree.IdleRecycling.Editor
             QualitySettings.SetQualityLevel(currentQuality, false);
         }
 
-        // Android portrait (no autorotation to landscape), Input System only, the provisional development identity.
+        // Android portrait (no autorotation to landscape), Input System only, the provisional development identity, frame
+        // timing stats on.
         private static void ConfigurePlayer()
         {
             PlayerSettings.companyName = GameIdentity.CompanyName;
@@ -97,6 +110,8 @@ namespace JungleDegree.IdleRecycling.Editor
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, GameIdentity.ApplicationId);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)MinAndroidSdk;
+            // The adaptive quality reads the GPU's time in every build, the store's included (decision T16).
+            PlayerSettings.enableFrameTimingStats = true;
             SetPlayerSetting("activeInputHandler", InputSystemOnly);
         }
 

@@ -108,46 +108,77 @@ namespace JungleDegree.IdleRecycling.Editor
             }
         }
 
-        /// <summary>The development APK (frame timing stats on, for the device gate), written outside the project.</summary>
+        /// <summary>The measurement APK's application ID: a second app beside the development one, removed after the gate.</summary>
+        public const string MeasurementApplicationId = "com.jungledegree.idlerecycling.measure";
+        public const string MeasurementProductName = "IdleRecycling M";
+        public const string MeasurementDefine = "RELEASE_MEASUREMENT";
+        public const string DefaultMeasurementApkPath = @"C:\temp\idlerecycling\IdleRecyclingMeasure.apk";
+
+        /// <summary>The development APK (the gate's arguments, the autoplay and the kit's probe), written outside the project.</summary>
         public static string BuildDevelopmentApk(string[] arguments)
+        {
+            return Build(ReadApkPath(arguments, DefaultApkPath), BuildOptions.Development, null, "development");
+        }
+
+        /// <summary>
+        /// A release APK, without DEVELOPMENT_BUILD, that shows the adaptive quality runs as in the store's build (decision
+        /// T16): only <see cref="MeasurementDefine"/> on top, which adds the kit's probe and the gate's arguments. It installs
+        /// as a second app (<see cref="MeasurementApplicationId"/>, signed like the development one); the project's identity
+        /// is put back after the build.
+        /// </summary>
+        public static string BuildMeasurementApk(string[] arguments)
+        {
+            string output = ReadApkPath(arguments, DefaultMeasurementApkPath);
+            string id = PlayerSettings.GetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android);
+            string name = PlayerSettings.productName;
+            try
+            {
+                PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, MeasurementApplicationId);
+                PlayerSettings.productName = MeasurementProductName;
+                return Build(output, BuildOptions.None, new[] { MeasurementDefine }, "measurement (release)");
+            }
+            finally
+            {
+                PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, id);
+                PlayerSettings.productName = name;
+                AssetDatabase.SaveAssets();
+            }
+        }
+
+        private static string Build(string output, BuildOptions options, string[] defines, string label)
         {
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             {
                 throw new InvalidOperationException("run with -buildTarget Android");
             }
 
-            string output = ReadApkPath(arguments);
-            Directory.CreateDirectory(Path.GetDirectoryName(output));
-            bool frameTiming = PlayerSettings.enableFrameTimingStats;
-            try
+            if (!PlayerSettings.enableFrameTimingStats)
             {
-                PlayerSettings.enableFrameTimingStats = true;
-                BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
-                {
-                    scenes = new[] { ProjectSetup.ScenePath },
-                    locationPathName = output,
-                    target = BuildTarget.Android,
-                    options = BuildOptions.Development,
-                });
-                if (report.summary.result != BuildResult.Succeeded)
-                {
-                    throw new InvalidOperationException("Android build " + report.summary.result);
-                }
+                throw new InvalidOperationException("frame timing stats are off: run the configuration first");
+            }
 
-                Debug.Log($"[IdleRecycling] Android development build: {output} ({report.summary.totalSize} bytes)");
-                return output;
-            }
-            finally
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                PlayerSettings.enableFrameTimingStats = frameTiming;
-                AssetDatabase.SaveAssets();
+                scenes = new[] { ProjectSetup.ScenePath },
+                locationPathName = output,
+                target = BuildTarget.Android,
+                options = options,
+                extraScriptingDefines = defines,
+            });
+            if (report.summary.result != BuildResult.Succeeded)
+            {
+                throw new InvalidOperationException("Android build " + report.summary.result);
             }
+
+            Debug.Log($"[IdleRecycling] Android {label} build: {output} ({report.summary.totalSize} bytes)");
+            return output;
         }
 
         /// <summary>The APK path after <see cref="ApkArgument"/>: absolute, ending in .apk, outside the project.</summary>
-        public static string ReadApkPath(string[] arguments)
+        public static string ReadApkPath(string[] arguments, string fallback = DefaultApkPath)
         {
-            string path = DefaultApkPath;
+            string path = fallback;
             for (int i = 0; i < arguments.Length - 1; i++)
             {
                 if (arguments[i] == ApkArgument)

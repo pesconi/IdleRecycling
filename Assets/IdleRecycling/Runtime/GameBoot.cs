@@ -11,7 +11,8 @@ namespace JungleDegree.IdleRecycling
     /// development build on Android, the kit's frame timing probe for the device gate (it only exists in those builds).
     /// A development build also takes the gate's render settings from the launch command (<see cref="MsaaArgument"/>,
     /// <see cref="RenderScaleArgument"/>, passed as <c>am start ... -e unity "-irMsaa 2 -irRenderScale 0.85"</c>), so one
-    /// install measures several settings; a release build never reads them.
+    /// install measures several settings; a release build never reads them. The quality itself is steered at run time by
+    /// <see cref="AdaptiveQuality"/> on the same object, in every build (decision T16); a render scale given here turns it off.
     /// </summary>
     public sealed class GameBoot : MonoBehaviour
     {

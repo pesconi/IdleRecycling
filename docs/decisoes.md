@@ -168,6 +168,23 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-07 — D9 — Aparelho de teste: OPPO no dia a dia, Xiaomi nos marcos — A — usuário
+
+Origem: a esposa do usuário passou a usar o Xiaomi, e o usuário disse "vamos voltar a usar o Oppo pra teste". Ficha
+levada pelo maestro e revisada por um agente fable. Resposta: "A".
+
+Texto aprovado:
+- O **OPPO CPH2791** (MT6993 / Dimensity 9500) é o aparelho do dia a dia: instalar, jogar, capturas, travamentos e um
+  **alarme de regressão** de GPU/CPU.
+- O alarme é relativo: uma proporção OPPO↔Xiaomi medida com o mesmo build da IR.4g (números lado a lado na T16, na
+  máxima, na mínima e no automático).
+- Na conversão os números não escalam de forma linear: GPU Mali × Adreno, o clock da GPU cai em carga leve e a resolução
+  é outra. Por isso o alarme **não aprova nada**.
+- **O gate oficial** (regra 3 com a D8: 22/11 ms e os 30 min de calor) continua no **Xiaomi Mi 9T Pro**, emprestado por
+  cerca de 1 h, só nos marcos: depois do lote de arte (IR.4e + IR.4f + IR.4b) e antes da loja.
+- Riscos aceitos: um problema só aparece no marco e custa retrabalho; o empréstimo depende da esposa.
+- Se o empréstimo ficar difícil, a saída é comprar um celular de entrada usado (é gasto: nova ficha).
+
 ### 2026-12-07 — D8 — Qualidade gráfica que se ajusta a cada celular, com mais folga para a arte — A (22 ms) — usuário
 
 Origem: o usuário perguntou de onde vem o limite de 11 ms (é a regra de 2026-11-16 do jogo de corrida,
@@ -563,3 +580,81 @@ na resolução cheia. As outras alavancas da opção E (contornos em lote, malha
 mudam a imagem ou cortam desenho; ficam como recursos de cada entrega se precisar (D7). Sombras da luz já estavam
 desligadas (distância 0, sol sem sombra).
 
+
+### 2026-12-07 — T16 — Qualidade adaptável: degraus, sinal e histerese (IR.4g, D8) — técnica — decidida pelo maestro
+
+**O que é.** `QualityLadder` (lógica pura, sem alocação depois de criada) decide o degrau; `AdaptiveQuality` (no objeto
+Boot da cena) lê o tempo do quadro e aplica o degrau. Degraus e direção são dado (`StageQuality`, gravados na cena pelo
+configurador; teste `TheSceneSteersItsQualityWithTheLaddersData`).
+- **Degraus:** 100%, 90%, 80% e 70% da resolução da cena (`renderScale` do URP; o piso de 70% é da D8). Depois, a 70%,
+  contornos simples e, por último, sombras simples. O MSAA nunca entra, porque trocá-lo realoca os alvos de desenho. O
+  HUD já é overlay (T15) e fica na resolução cheia.
+- **O que sai nos detalhes, contra o padrão de arte:** "contornos simples" tira a tinta do cenário
+  (`Lot/scenery_lot1/Outline`) e a dos itens desenhados em lote (`StageDetail.SimpleOutlines` no `InstancedLook`).
+  "Sombras simples" tira as sombras projetadas do cenário, que foram para uma folha própria (`Lot/Scenery Shadows`, na
+  mesma fila da folha das peças, T14). Montão, Bibopzis, máquinas e caminhão mantêm a tinta e a sombra; o lixo mantém o
+  sombreado e a sombra de contato. Capturas da mínima conferidas contra a lista "low-cost": nenhum item da lista.
+- **Sinal:** o tempo da GPU pelo `FrameTimingManager`. `PlayerSettings.enableFrameTimingStats` fica ligado em todo
+  build, conferido no build e em teste. Quadros repetidos são descartados pelo `frameStartTimestamp`. O componente só
+  chama `CaptureFrameTimings` quando a `DevFrameTimingProbe` do kit não está no objeto, para não capturar duas vezes por
+  quadro. Se metade da janela vem sem tempo de GPU, julga o tempo do quadro inteiro.
+- **Histerese:** janelas de 1 s julgadas pelo p95, com 1 s ignorado no começo e depois de cada troca.
+  - Com GPU: desce acima de 26 ms e tem folga abaixo de 18 ms. Os 18 ms foram escolhidos para que nem a subida maior
+    (70%→80%, ×1,31 em pixels) passe de 26 ms; há teste disso.
+  - Sem GPU: desce com o quadro p95 acima de 40 ms (quadros perdidos) e tem calma com ≤ 36 ms.
+  - Desce depois de 2 s no degrau. Sobe um degrau por vez depois de 15 s seguidos de folga; sem GPU, tenta subir às
+    cegas depois de 60 s.
+  - Se desce em até 30 s depois de subir, a subida falhou e a calma pedida dobra, até 240 s. Assim não oscila: em
+    30 min são no máximo ~11 tentativas (teste).
+- **Argumentos** (só em `DEVELOPMENT_BUILD` e `RELEASE_MEASUREMENT`, validados): `-irQuality max|min|auto|N` fixa o
+  degrau; valor fora da escada ou inválido vale `auto`. `-irRenderScale` desliga o ajuste (medição à mão).
+  - Testes EditMode (11): descer, subir devagar, entre os limiares nada se mexe, subida que falha, sem sinal de GPU,
+    degrau fixo, argumentos e nenhuma alocação ao julgar.
+- **Build de medição da loja:** `ProjectSetup.BuildAndroidMeasurementAndQuit` gera um APK sem `DEVELOPMENT_BUILD`, com o
+  define `RELEASE_MEASUREMENT`, só para ligar a sonda e os logs. Ele instala como um segundo app,
+  `com.jungledegree.idlerecycling.measure` ("IdleRecycling M"), e a identidade do projeto é restaurada depois do build.
+- **Achado no aparelho:** `Array.Sort` aloca no runtime do Android. O juízo de cada janela, uma vez por segundo, fez as
+  janelas de 5 s irem de 1–3 para 6–9 quadros com alocação. A troca foi por ordenação por inserção num buffer
+  pré-alocado, com o teste `JudgingAllocatesNothing`.
+
+**Medido no Xiaomi Mi 9T Pro** (aparelho de referência, primeiro APK; a correção da alocação não muda a GPU):
+- Comando: `gate.sh` (o `scene-measure-run.sh` do kit, 80 s e 10 s de acomodação, todas as janelas lidas).
+- Frame pacing nos 9 gates: 30,35–30,41 qps, quadro p95 33 ms, 0% acima de 50 ms, 0 quadros perdidos, PSS 236–246 MB.
+- GPU p95 da pior janela:
+
+  | Rodadas | GPU p95 | CPU principal p95 | Teto |
+  |---|---|---|---|
+  | 3× máxima | 11,1 / 10,9 / 10,9 | ≤ 6,9 | 22 |
+  | 3× mínima | 7,6 / 7,6 / 7,7 | ≤ 7,1 | 11 |
+  | 3× automático | 10,9 cada (ficou no 0) | ≤ 7,3 | — |
+  | degrau 3 (só 70%) | 8,0 | — | — |
+  | degrau 4 (70% e contornos simples) | 7,4 | — | — |
+
+  As sombras simples rendem quase 0.
+- **30 min seguidos no automático** (`-irFresh -irAutoplay`, 09:59–10:33): sempre no degrau 0. GPU p95 por bloco de
+  5 min ficou entre 10,6 e 11,1, máximo 12,0; CPU principal p95 até 8,8. Bateria 28,2–29,0 °C, frequência máxima do
+  CPU7 sempre 2841,6 MHz (sem limite por calor). Primeiro parque aos 14,85 min.
+
+**Medido no OPPO CPH2791** (D9: o alarme relativo; não aprova nada), com os APKs corrigidos dev2 e release2. Rodadas
+de 80 s com birra, num save avançado do terreno 1 (ele cresceu de ~31% para ~88% ao longo das rodadas):
+- Frame pacing: 30,3 qps, quadro p95 33 ms, 0% acima de 50 ms, 0 quadros perdidos; PSS 267 MB no dev e 205–215 MB no
+  release.
+- GPU p95 da pior janela, ao lado do Xiaomi (a proporção é a base do alarme da D9):
+
+  | Rodadas | OPPO | Xiaomi | OPPO ÷ Xiaomi | CPU principal p95 (OPPO) |
+  |---|---|---|---|---|
+  | 3× máxima (dev2) | 14,1 / 14,4 / 14,5 | 11,1 / 10,9 / 10,9 | ≈ 1,3 | ≤ 6,5 |
+  | 3× mínima (dev2) | 4,8 / 4,9 / 4,8 | 7,6 / 7,6 / 7,7 | ≈ 0,63 | ≤ 8,2 |
+  | 3× automático (dev2) | 15,2 cada (fica no degrau 0) | 10,9 cada | ≈ 1,4 | ≤ 10,8 |
+  | 3× automático, release2 | 13,4 cada (degrau 0, `signal=gpu`) | — | — | ≤ 8,5 |
+
+- A proporção não é linear: o OPPO é 1,3× mais lento na máxima e 0,63× na mínima. [I] A 30 qps em carga leve a GPU Mali
+  do OPPO baixa o próprio clock (por isso cerca de 13 ms mesmo na primeira janela), e a resolução e a arquitetura são
+  outras. O alarme compara o OPPO com ele mesmo entre builds; a proporção só serve para estimar o Xiaomi.
+- **Alocação** depois da correção: no dev2, 1–3 quadros com alocação por janela de 5 s, cerca de 4 KB, como na IR.4d. O
+  começo da rodada tem mais (até 8 quadros e 18–20 KB, a carga do save). No release2, 0 quadros com alocação nas janelas
+  estáveis.
+- **Build sem `DEVELOPMENT_BUILD`** (release2, `RELEASE_MEASUREMENT`): o ajuste roda e o tempo da GPU chega pelo
+  `FrameTimingManager`: as linhas `[Quality] status ... signal=gpu gpu p95=12,3–13,2`.
+- **Pelo ícone, sem argumentos** (`monkey`), nos dois apps: a cena abre inteira e o ajuste começa no degrau 0. O app de
+  medição saiu sem a marca "Development Build" e foi removido; o dev ficou instalado com o save zerado.
