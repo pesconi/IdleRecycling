@@ -187,6 +187,31 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-08 — D16 — O gate oficial passa a ser no OPPO, com folga para celulares fracos — usuário
+
+Substitui a D9. Palavras do usuário: "esqueça o Xiaomi, temos o OPPO, vamos validar nele, garantir que tenhamos uma
+ótima margem de segurança pra rodar nos celulares fracos." O Xiaomi Mi 9T Pro deixa de ser o aparelho de referência; o
+marco do lote de arte e o gate antes da loja rodam no OPPO CPH2791. A regra 3 do `CLAUDE.md` foi ajustada.
+
+### 2026-12-08 — T21 — Como o OPPO aprova com folga para celular fraco — técnica — decidida pelo maestro
+
+O problema: o OPPO (Dimensity 9500) é muito mais forte que um celular fraco, e a 30 qps a GPU dele baixa o próprio
+relógio (T16: na mínima ele marca 4,8 ms onde o Xiaomi marcava 7,6), então o tempo de GPU a 30 qps não mede a folga.
+Ordem de grandeza [I, por placares públicos de GPU, a confirmar na entrega]: OPPO ≈ 3× o Xiaomi, e um celular de
+entrada (classe Mali-G52/Adreno 610) ≈ 1/3 a 1/6 do Xiaomi; ou seja, ~9–15× mais lento que o OPPO.
+
+Gate no OPPO (o resto da regra 3 continua: p95 do quadro ≤ 33,3 ms a 30 qps, < 5% de quadros > 50 ms, PSS ≤ 450 MB,
+sem alocação por quadro, 3 rodadas no pior momento da T19/T20, app fechado antes de cada abertura):
+- **Máxima:** GPU p95 ≤ 22 ms a 30 qps e 30 min seguidos no automático sem cair de velocidade por calor (D8).
+- **Mínima, a folga do celular fraco:** uma medida de desenvolvimento sem o teto de 30 qps (a GPU no relógio cheio)
+  dá o custo real do quadro; **GPU p95 ≤ 3,7 ms** (33,3 ms ÷ 9) no pior momento. Também vale a 30 qps o limite antigo
+  da mínima (≤ 11 ms).
+- **CPU principal:** p95 ≤ 11 ms a 30 qps, e na mesma medida sem teto ≤ 5,5 ms (o processador do OPPO ≈ 2× o do
+  Xiaomi [I]).
+- **Memória:** PSS ≤ 450 MB e a causa do salto de 266 → 403–451 MB (T19) achada antes de aprovar.
+- Se a mínima não couber, a entrega baixa o custo dela (degraus da T16, mantendo MSAA e HUD em resolução cheia) até
+  caber. Os limites são revistos se um celular fraco real for medido um dia.
+
 ### 2026-12-08 — D14 — Por que limpar, o Montão e os mapas — A — usuário
 
 Origem: a pergunta do usuário depois de jogar a IR.4b ("por que estamos limpando? qual a intenção do chefe? qual a

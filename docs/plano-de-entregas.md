@@ -79,8 +79,8 @@ escreva no mesmo repositório.
   ~~IR.4g~~ qualidade adaptável (D8) → ~~IR.4e~~ campo maior com céu (D10) → ~~IR.4f~~ máquinas vivas (D6) →
   ~~IR.4b~~ ampliada: o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
   birra (D12, D13, D14: ganho de cada melhoria; lixo dourado, conserto e máquina soterrada; falas do Montão) →
-  **marco: gate do lote de arte no Xiaomi**
-  (D9) → IR.5 terrenos 2–3 (cada mapa diferente) e
+  **marco: gate do lote de arte no OPPO**
+  (D16, T21: folga para celular fraco) → IR.5 terrenos 2–3 (cada mapa diferente) e
   economia fina → IR.6 anúncios premiados e offline → IR.7 som completo, ícone e loja.
 
 ---
@@ -473,7 +473,9 @@ escreva no mesmo repositório.
   Save do usuário preservado (terreno 2, mesmo formato) e conferido pelo ícone. Página de aceite:
   <https://claude.ai/artifact/RSs8sxhQCRioM8FagufWw9>. Aceite pendente.
 
-### Marco — gate do lote de arte no Xiaomi (D9)
+### Marco — gate do lote de arte no OPPO (D16, T21; antes no Xiaomi pela D9)
+
+- **Mudado em 2026-12-08 pela D16:** o gate roda no OPPO com os limites da T21; o texto abaixo é o plano antigo do Xiaomi, a reescrever na sessão do marco.
 
 - **Quando:** depois da IR.4b ampliada, antes da IR.5. **Depende de:** IR.4e, IR.4f e IR.4b feitas; o Xiaomi Mi 9T Pro
   emprestado por cerca de 1 h.

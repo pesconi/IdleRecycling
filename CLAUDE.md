@@ -16,7 +16,7 @@ em [`.claude/sessao.md`](.claude/sessao.md). O guia do estúdio para jogo novo m
 2. **Nunca enviar nada ao Play Console nem ao AdMob**, nem clicar/aceitar termos neles. Isso é sempre do usuário.
 3. **Desempenho só é aprovado pelo gate 3× no aparelho de referência**, medido no jogo (limites do `CLAUDE.md` do
    studiokit: CPU principal p95 ≤ 11 ms, GPU p95 ≤ 11 ms, p95 ≤ 33,3 ms a 30 fps, < 5% de quadros > 50 ms,
-   PSS ≤ 450 MB, sem alocação por quadro). O aparelho é confirmado na IR.3 (hoje o estúdio mede no Xiaomi Mi 9T Pro;
+   PSS ≤ 450 MB, sem alocação por quadro). O aparelho é confirmado na IR.3 (neste jogo, o OPPO CPH2791 pela D16;
    é compartilhado com outros jogos: só instalar e remover o nosso app). Compilar ou rodar no Editor não aprova
    desempenho. Arte bonita que não passa no gate não entra.
    **Exceção deste jogo, só para a GPU (decisão D8 do usuário, 2026-12-07):** a qualidade se ajusta a cada celular.
@@ -25,9 +25,9 @@ em [`.claude/sessao.md`](.claude/sessao.md). O guia do estúdio para jogo novo m
    GPU p95 ≤ 11 ms (a folga 3× para celulares de entrada). Os degraus baixam primeiro a resolução da cena (piso 70%)
    e depois sombras e contornos; o MSAA nunca é desligado e o HUD fica sempre na resolução cheia. Os demais limites
    (CPU principal, quadro, picos, PSS, alocação) não mudam. Detalhes em [`docs/decisoes.md`](docs/decisoes.md).
-   **Aparelhos (D9, 2026-12-07):** o gate oficial roda no Xiaomi Mi 9T Pro só nos marcos (depois do lote de arte
-   IR.4e + IR.4f + IR.4b, e antes da loja). Entre os marcos, as entregas usam o alarme relativo no OPPO CPH2791
-   (tabela da T16), que avisa mas não aprova.
+   **Aparelho (D16, 2026-12-08, substitui a D9):** o gate oficial roda no **OPPO CPH2791**; o Xiaomi saiu. Como o
+   OPPO é muito mais forte que um celular fraco, a folga é exigida nele por medida (T21 em [`docs/decisoes.md`](docs/decisoes.md)):
+   na qualidade mínima, a GPU medida com o relógio no máximo precisa caber com folga de ~9× nos 33,3 ms de um celular fraco.
 4. **Padrão de arte do estúdio desde a primeira versão** ([`padrao-de-arte.md`](../studiokit/docs/padrao-de-arte.md)):
    nada da lista "low-cost" em nada mostrado ao usuário. Protótipo de formas simples só existe dentro de uma sessão,
    para medir; **nunca é mostrado nem entregue**. Antes de mostrar, conferir as capturas contra a lista.
