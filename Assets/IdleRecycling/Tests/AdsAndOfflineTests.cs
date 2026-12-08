@@ -98,14 +98,14 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
-        public void TheLineSaveKeepsItsFormatSoThePlayersSaveStillLoads()
+        public void TheLineSaveComesBackWithoutTheBoost()
         {
             var session = new LineSession(new LineTuning());
             session.Deliver(500d);
             session.TryBuy(LineUpgrade.Hopper);
             string text = session.Save(Noon);
             StringAssert.StartsWith(LineSession.SaveVersion + ":", text);
-            Assert.AreEqual("IR2", LineSession.SaveVersion, "IR.6 adds a key of its own; the line's save is unchanged");
+
             var loaded = new LineSession(new LineTuning());
             Assert.IsTrue(loaded.TryLoad(text, out long savedAt));
             Assert.AreEqual(Noon, savedAt);

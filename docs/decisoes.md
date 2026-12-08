@@ -187,6 +187,56 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-08 — T23 — Mundos, Sementes, loja, galeria e a migração do save (IR.5a, D18) — técnica — decidida pelo maestro
+
+- **Economia como dado.** `LineTuning` ganhou os mundos (`worldGoals` 24 mil / 450 mil / 2,5 milhões, `worldValues`
+  1 / 3 / 9, `worldTripScales` 1 / 1 / 1, `worldSeeds` 10 / 30 / 80), o ciclo (`cycleGoalGrowth` 20, `cycleValueGrowth`
+  15, `cycleSeedGrowth` 2,5), as Sementes (`moneyPerSeed` 0,02, `seedAdMultiplier` 2) e a loja. Saíram a série
+  geométrica de terrenos (`firstTerrainGoal`, `terrainGoalGrowth`, `terrainValueGrowth`). `LineModel` recebe um
+  `WorldRun` (valor, escala da viagem, Bibopzis extras) no lugar do índice do terreno. Números e resultado em
+  [`economia.md`](economia.md); `check` PASS.
+- **`WorldLoop`** (lógica pura em `Economy`): mundo, ciclo, parques por mundo, o "2× Sementes" do parque atual e a loja,
+  que é um `IncrementalEconomy` do kit com duas moedas (0 = Sementes para gastar, 1 = Sementes já ganhas). O bônus de
+  dinheiro conta as **ganhas**, não as que sobram: comprar na loja nunca diminui o dinheiro. `LineSession.FinishWorld`
+  credita as Sementes, zera o dinheiro e os níveis e troca o `StageProgress` pelo do mundo seguinte (uma etapa por mundo).
+- **Mundos abertos.** O jogo só abre os mundos que têm arte (`worldsWithArt` = 1 no `LineGame` até a IR.5b): depois do
+  último aberto o laço volta ao mundo 1 no ciclo seguinte. O argumento de desenvolvimento `-irAllWorlds` abre os três
+  (só para medir; a Praia e o Ferro-velho ainda usam o cenário do Lixão e nunca são mostrados como finais). O simulador
+  mede os dois casos (`so-lixao-casual` é a versão da loja de hoje).
+- **Chapéus**: estão na economia (6, preço em Sementes) mas não aparecem na loja até os chapéus do kit (K.27, T9).
+- **HUD** (`SeedsHud`, construído pelo `SeedsHudBuilder` com as peças do kit, tudo criado no Editor, sem
+  `Instantiate`/`Destroy`, textos de buffer fixo): o botão das Sementes à esquerda do dinheiro (some sob o "PROTEGER!"),
+  a página da loja (Sementes, bônus, dois itens com nível e preço, "parques", "fechar") e a galeria (um cartão-postal por
+  mundo aberto; a foto é um render da própria cena do parque, `StageShots.PostcardAndQuit` → `Art/UI/Postcard_Lixao.png`,
+  sem IA externa). O cartão do parque ganhou as Sementes, a nota "a fábrica recomeça do zero", "2× com anúncio" (as
+  Sementes) e "recomeçar". Ícone de semente desenhado por código na folha de ícones da fonte (`StageFonts`).
+- **Save IR3** (mesma chave): `IR3:` + `W1;mundo;ciclo;sementes;ganhas;dobrou;loja×3;parques×3` + `/` + o texto do kit
+  (`I1|...`, etapa sempre 0). Validação de versão, faixas (até 8 mundos, 1000 ciclos, nada negativo ou não finito) e
+  tamanho; um save recusado não muda nada (o laço volta ao que era). O "2× Sementes" fica salvo: fechar o app no cartão
+  não o perde.
+- **Migração IR2 → IR3 (regra justa, D18 "nunca perder sem compensar").** Terreno antigo *s* → Lixão no ciclo *s*;
+  dinheiro, níveis e fração limpa ficam; cada terreno *k < s* já limpo vira um parque do Lixão e dá as Sementes do
+  Lixão no ciclo *k* (`WorldSeeds(0, k)`). Nada é zerado na migração: o recomeço só acontece no próximo parque, com o
+  jogador vendo o cartão. Exemplo testado (`WorldLoopTests`): terreno 2 a 52%, níveis 26/29/22/8 → Lixão ciclo 1 a 52%,
+  mesmos níveis e dinheiro, 10 Sementes, 1 parque.
+- **Alvo relaxado:** maior espera do mundo 3 ≤ 8 min (mundos 1 e 2 seguem 60 s e 6 min): de zero, o Ferro-velho em ~2 h
+  passa por uma parede entre os níveis 50 e 100; o Ímã (IR.5c) é o lugar de aliviá-la.
+- **Verificação (2026-12-08):** EditMode 96/96, isolamento PASS, `check` PASS, capturas nos 4 formatos PASS (poses novas
+  "loja" e "galeria"). OPPO, build de desenvolvimento instalado por cima e aberto pelo ícone: o save real do usuário
+  estava no **terreno 3 antigo** (índice 2) a 98%, níveis 50/51/52 e 12 Bibopzis; virou **Lixão ciclo 2** a 98%, mesmos
+  níveis e dinheiro, **35 Sementes** (10 + 25 pelos terrenos 1 e 2) e "Lixão virou parque 2 vezes" na galeria; loja e
+  galeria abertas por toque. O "recomeçar" foi conferido com `-irCleaned 1` (não grava): cartão com +62 Sementes,
+  depois Lixão ciclo 3 do zero com 97 Sementes (`[Loop] park done: +62 seeds (97 earned), now world 1 cycle 3`); reaberto
+  pelo ícone, o save do usuário continuava em 98% com 35 Sementes. [Nota: uma abertura com o argumento mal citado pelo
+  adb funcionou como abertura normal e pagou o offline ao save do usuário, como abrir pelo ícone faria.] Com a migração
+  o dinheiro por segundo do usuário subiu (valor do item do ciclo 2 = × 225, contra × 2,25 do terreno 3 antigo): ganho,
+  nunca perda, como a D18 pede.
+- **Alarme (1× cada ponta, pior momento, `gate.sh max-a min-a`):** GPU p95 ≤ 17,6 ms na máxima (IR.6 17,2; limite 22) e
+  ≤ 7,2 na mínima (IR.6 6,6; limite 11); 30,3 qps sem quadro > 50 ms; PSS 531 MB (o do SDK de anúncios, T22). **CPU
+  principal p95 até 12,3 ms (máxima) e 11,6 (mínima), acima dos 11:** nos primeiros ~30 s o p50 é 2,3 ms e o p95 ≤ 3,1;
+  depois o p50 salta para ~8 ms com o núcleo principal a 800 MHz, o efeito de núcleos econômicos visto no marco (T21)
+  [I: não é o HUD novo, que só reescreve um texto quando muda]. Fica para o gate oficial antes da loja, junto do PSS.
+
 ### 2026-12-08 — T22 — Anúncio premiado 2× e ganho offline (IR.6) — técnica — decidida pelo maestro
 
 - **Anúncio:** o `RewardedAdService` do kit, num componente do objeto `Game`, com um `AdUnitSettings` próprio do jogo

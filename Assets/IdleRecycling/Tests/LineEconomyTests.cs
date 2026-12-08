@@ -32,27 +32,27 @@ namespace JungleDegree.IdleRecycling.Tests
         [Test]
         public void TheSlowestMachineSetsWhatTheLineTakes()
         {
-            LineRates rates = LineModel.Compute(tuning, economy, 0, 0, 0, 20, 0);
+            LineRates rates = LineModel.Compute(tuning, economy, 0, 0, 0, 20, WorldRun.Plain);
 
             Assert.AreEqual(LineUpgrade.Hopper, rates.Bottleneck, "with Bibopzis to spare the slowest machine limits");
             Assert.AreEqual(rates.HopperRate, rates.Capacity, 1e-9);
             Assert.AreEqual(rates.Capacity, rates.ItemsPerSecond, 1e-9);
 
-            LineRates fasterBelt = LineModel.Compute(tuning, economy, 0, 5, 0, 20, 0);
+            LineRates fasterBelt = LineModel.Compute(tuning, economy, 0, 5, 0, 20, WorldRun.Plain);
             Assert.AreEqual(rates.Capacity, fasterBelt.Capacity, 1e-9, "a machine above the bottleneck adds nothing");
         }
 
         [Test]
         public void TheBibopzisSetHowMuchJunkArrives()
         {
-            LineRates start = LineModel.Compute(tuning, economy, 0);
+            LineRates start = LineModel.Compute(tuning, economy, WorldRun.Plain);
 
             Assert.AreEqual(tuning.StartingHelpers, start.Helpers, "the game starts with the first Bibopzi");
             Assert.AreEqual(start.Helpers * start.Load / tuning.TripSeconds(0d), start.Supply, 1e-9);
             Assert.AreEqual(LineUpgrade.Helpers, start.Bottleneck, "one Bibopzi brings less than the first machines take");
             Assert.AreEqual(start.Supply, start.ItemsPerSecond, 1e-9);
 
-            LineRates two = LineModel.Compute(tuning, economy, 0, 0, 0, 1, 0);
+            LineRates two = LineModel.Compute(tuning, economy, 0, 0, 0, 1, WorldRun.Plain);
             Assert.AreEqual(start.Helpers + 1, two.Helpers);
             Assert.AreEqual(start.Supply * two.Helpers / start.Helpers, two.Supply, 1e-9, "each Bibopzi brings a load a trip");
         }
@@ -71,7 +71,7 @@ namespace JungleDegree.IdleRecycling.Tests
         [Test]
         public void TheWorkFactorScalesOnlyTheArrivals()
         {
-            LineRates rates = LineModel.Compute(tuning, economy, 0, 0, 0, 0, 0);
+            LineRates rates = LineModel.Compute(tuning, economy, 0, 0, 0, 0, WorldRun.Plain);
 
             Assert.AreEqual(rates.Supply * 0.5d, LineModel.Flow(rates, 0.5d), 1e-9);
             Assert.AreEqual(0d, LineModel.Flow(rates, 0d));
@@ -103,8 +103,8 @@ namespace JungleDegree.IdleRecycling.Tests
         [Test]
         public void TheCrusherRaisesTheValueOfEachItem()
         {
-            double first = LineModel.ItemValue(tuning, 0, 0);
-            double later = LineModel.ItemValue(tuning, 5, 0);
+            double first = LineModel.ItemValue(tuning, 0, 1d);
+            double later = LineModel.ItemValue(tuning, 5, 1d);
 
             Assert.AreEqual(tuning.BaseItemValue, first, 1e-9);
             Assert.Greater(later, first);
@@ -116,7 +116,7 @@ namespace JungleDegree.IdleRecycling.Tests
             economy.Earn(LineTuning.MoneyCurrency, 1e6);
             economy.TryBuy((int)LineUpgrade.Hopper, 3);
             economy.TryBuy((int)LineUpgrade.Crusher, 2);
-            LineRates rates = LineModel.Compute(tuning, economy, 1);
+            LineRates rates = LineModel.Compute(tuning, economy, new WorldRun(3d, 1d, 0));
 
             Assert.AreEqual(rates.ItemsPerSecond * rates.ValuePerItem, rates.MoneyPerSecond, 1e-9);
         }

@@ -31,8 +31,8 @@ namespace JungleDegree.IdleRecycling.Tests
             for (int u = 0; u < LineTuning.UpgradeCount; u++)
             {
                 var upgrade = (LineUpgrade)u;
-                double before = LineModel.Compute(tuning, economy, 0).MoneyPerSecond;
-                double gain = LineModel.Gain(tuning, economy, upgrade, 0);
+                double before = LineModel.Compute(tuning, economy, WorldRun.Plain).MoneyPerSecond;
+                double gain = LineModel.Gain(tuning, economy, upgrade, WorldRun.Plain);
                 var copy = new IncrementalEconomy(LineTuning.CurrencyCount, tuning.CreateUpgrades());
                 copy.Earn(LineTuning.MoneyCurrency, 1e9);
                 for (int i = 0; i < 4; i++)
@@ -43,7 +43,7 @@ namespace JungleDegree.IdleRecycling.Tests
                 }
 
                 copy.TryBuy(u);
-                double after = LineModel.Compute(tuning, copy, 0).MoneyPerSecond;
+                double after = LineModel.Compute(tuning, copy, WorldRun.Plain).MoneyPerSecond;
                 Assert.AreEqual(after - before, gain, 1e-9, upgrade + ": the gain shown is what buying it does");
             }
         }
@@ -57,14 +57,14 @@ namespace JungleDegree.IdleRecycling.Tests
                 economy.TryBuy((int)LineUpgrade.Helpers); // plenty of Bibopzis: the machines hold the line
             }
 
-            LineRates rates = LineModel.Compute(tuning, economy, 0);
+            LineRates rates = LineModel.Compute(tuning, economy, WorldRun.Plain);
             Assert.AreEqual(LineUpgrade.Hopper, rates.Bottleneck);
-            double belt = LineModel.Gain(tuning, economy, LineUpgrade.Belt, 0);
+            double belt = LineModel.Gain(tuning, economy, LineUpgrade.Belt, WorldRun.Plain);
             Assert.IsTrue(LineModel.HelpsNothing(belt, rates.MoneyPerSecond), "the belt is not the slowest: \"não ajuda agora\"");
-            Assert.IsFalse(LineModel.HelpsNothing(LineModel.Gain(tuning, economy, LineUpgrade.Hopper, 0), rates.MoneyPerSecond));
-            Assert.IsFalse(LineModel.HelpsNothing(LineModel.Gain(tuning, economy, LineUpgrade.Crusher, 0), rates.MoneyPerSecond),
+            Assert.IsFalse(LineModel.HelpsNothing(LineModel.Gain(tuning, economy, LineUpgrade.Hopper, WorldRun.Plain), rates.MoneyPerSecond));
+            Assert.IsFalse(LineModel.HelpsNothing(LineModel.Gain(tuning, economy, LineUpgrade.Crusher, WorldRun.Plain), rates.MoneyPerSecond),
                 "the crusher always raises the value");
-            Assert.AreEqual(0d, LineModel.Gain(tuning, economy, LineUpgrade.Helpers, 0), 1e-9, "more Bibopzis add nothing past the machines");
+            Assert.AreEqual(0d, LineModel.Gain(tuning, economy, LineUpgrade.Helpers, WorldRun.Plain), 1e-9, "more Bibopzis add nothing past the machines");
         }
 
         [Test]
@@ -97,7 +97,7 @@ namespace JungleDegree.IdleRecycling.Tests
             {
             }
 
-            Assert.AreEqual(0d, LineModel.Gain(tuning, economy, LineUpgrade.Helpers, 0));
+            Assert.AreEqual(0d, LineModel.Gain(tuning, economy, LineUpgrade.Helpers, WorldRun.Plain));
         }
 
         [Test]

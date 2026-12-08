@@ -9,12 +9,21 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.5a feita (2026-12-08): o laço da D18** (T23). Fim de mundo → cartão do parque com as Sementes, "2× com anúncio"
+  e "recomeçar"; a fábrica recomeça do zero no próximo mundo aberto. Sementes dão +2% de dinheiro para sempre; loja
+  (+1 Bibopzi no começo, dinheiro +25%) e galeria de parques (postal renderizado da própria cena) no botão à esquerda do
+  dinheiro. Economia dos 3 mundos como dado: casual 12,2 / 46,2 / 115,5 min, o recomeço rende 1,2–3,1× mais níveis nos 3
+  primeiros min, `check` PASS. A versão da loja abre só o Lixão (os outros entram com a arte na IR.5b/5c) e cicla nele;
+  `-irAllWorlds` abre os três num build de desenvolvimento. Save IR3 com migração do IR2: o save do OPPO
+  (terreno 3 antigo a 98%) virou Lixão ciclo 2, mesmos níveis e dinheiro, 35 Sementes e 2 parques na galeria. Alarme no OPPO: GPU 17,6 / 7,2 ms (limites 22 / 11); a CPU principal passou de 11 ms (até 12,3) depois de ~30 s, nos núcleos econômicos (T21, T23 [I]): fica para o gate antes da loja, junto do PSS.
+  Página de aceite (privada): <https://claude.ai/artifact/AegVkxeA3tts5TwxDdeKX6>. **Próximo: IR.5b** (Praia e Lavadora).
+
 - **IR.6 aceita (2026-12-08): anúncio 2× e ganho offline** (T22). Botão "2×" dourado ao lado do
   dinheiro (anúncio de teste do Google, 2× do dinheiro por 2 min, 20 por dia, 5 min entre ofertas) e o cartão "Enquanto
   você estava fora..." com "2× com anúncio". Conferido no OPPO pelo ícone com o save do usuário; alarme da GPU sem
   disparar. **Atenção para o gate antes da loja:** o SDK de anúncios leva o PSS a 524–539 MB (limite 450); a Unity
   continua em 391 MB (T22). Página de aceite (privada): <https://claude.ai/artifact/5RspEtJEtsPgRjSCQstLzg>.
-  **Próximo: IR.5 enxuta** (D17).
+  (O próximo passou a ser a IR.5a, pela D18.)
 - **Marco feito (2026-12-08): gate oficial do terreno 1 no OPPO com folga para celular fraco** (D16, T21). Pior
   momento, 3× em cada ponta: máxima GPU p95 ≤ 17,1 ms (limite 22), mínima ≤ 6,1 (limite 11), mínima no relógio cheio
   ≤ 0,59 ms por passada (limite 1,3, ~25× de folga para um celular de entrada), automático sempre no degrau máximo;
@@ -72,7 +81,7 @@ escreva no mesmo repositório.
   os limites da T21 (a folga do celular fraco é medida no relógio cheio com `-irGpuLoad`). O Xiaomi saiu.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; D2 e D3 antes da loja.
-- **Aceites pendentes:** nenhum. IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** **IR.5a** (página acima; "Aprovo a IR.5a" no OPPO). IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -90,7 +99,7 @@ escreva no mesmo repositório.
   ~~IR.4b~~ ampliada: o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
   birra (D12, D13, D14: ganho de cada melhoria; lixo dourado, conserto e máquina soterrada; falas do Montão) →
   ~~marco~~ gate do lote de arte no OPPO (D16, T21: folga para celular fraco) → **pela D17 (lançar rápido):**
-  ~~IR.6~~ anúncios premiados e offline → **pela D18: IR.5a** o laço (recomeço, Sementes, loja, galeria, ciclo) → **IR.5b** mundo 2 Praia (Lavadora) → **IR.5c** mundo 3 Ferro-velho (Ímã) → gate no OPPO → IR.7 loja
+  ~~IR.6~~ anúncios premiados e offline → **pela D18:** ~~IR.5a~~ o laço (recomeço, Sementes, loja, galeria, ciclo) → **IR.5b** mundo 2 Praia (Lavadora) → **IR.5c** mundo 3 Ferro-velho (Ímã) → gate no OPPO → IR.7 loja
   (gate oficial só antes dela). Temas e chefes próprios (D14) em atualizações depois do lançamento.
 
 ---
@@ -496,9 +505,20 @@ escreva no mesmo repositório.
   (medida de carga) e `MemoryReport` (contadores de memória do Unity); EditMode 80/80, isolamento PASS. Pendência:
   achar no Profiler as rajadas de ~1 KB/quadro (sem coleta) vistas desde a IR.4h.
 
-### IR.5 — Os 3 mundos (D18: IR.5a laço, IR.5b Praia, IR.5c Ferro-velho)
+### IR.5 — Os 3 mundos (D18: IR.5a laço — feita em 2026-12-08, aceite pendente; IR.5b Praia; IR.5c Ferro-velho)
 
 - **D18 (2026-12-08) substitui a versão enxuta abaixo:** detalhes e texto aprovado em [`decisoes.md`](decisoes.md) (D18). IR.5a: recomeço da fábrica, Sementes e a loja delas, galeria de parques, ciclo depois do mundo 3, save com versão nova e migração, economia dos 3 mundos no simulador. IR.5b: mundo 2 Praia com a Lavadora e o chefe da onda. IR.5c: mundo 3 Ferro-velho com o Ímã e o chefe do entulho. Chapéus pela K.27 do kit.
+
+- **Resultado IR.5a (2026-12-08, T23):** mundos, Sementes, loja, galeria e ciclo como dado em `LineTuning` e na lógica
+  pura `WorldLoop`; cartão do parque com Sementes, "2× com anúncio" e "recomeçar"; botão das Sementes, loja e galeria
+  (`SeedsHud`, postal renderizado da cena); save IR3 com migração do IR2 sem perda. Simulador `check` PASS (casual 12,2 /
+  46,2 / 115,5 min). EditMode 96/96, isolamento e capturas PASS. OPPO pelo ícone: save do usuário convertido (Lixão ciclo
+  2, 35 Sementes); "recomeçar" conferido sem gravar. Alarme: GPU sem disparar; CPU principal até 12,3 ms depois de ~30 s
+  (núcleos econômicos [I]) e PSS com o SDK de anúncios ficam para o gate antes da loja. Página de aceite (privada):
+  <https://claude.ai/artifact/AegVkxeA3tts5TwxDdeKX6>.
+- **Para a IR.5b:** a Praia ganha arte e a Lavadora (melhoria nova: o save do kit carrega o save com menos melhorias);
+  `worldsWithArt` sobe para 2 no `LineGame`, o postal da Praia entra em `SeedsHudBuilder.PostcardPaths[1]` e a viagem do
+  mundo em `worldTripScales`; rodar o simulador e manter o `check`.
 
 - **D17 (2026-12-08):** os terrenos 2 e 3 reaproveitam o mapa do terreno 1 com outra paleta (céu, chão, Montão) e metas maiores; temas e chefes próprios (D14) ficam para atualizações depois do lançamento.
 
@@ -527,6 +547,9 @@ escreva no mesmo repositório.
 - **Exige o usuário:** D2 (nome e application ID), D3 (mercado e idioma), contas e envio ao Play Console (sempre dele).
 
 ## Histórico
+
+- 2026-12-08 — IR.5a feita (T23): laço da D18 (recomeço da fábrica, Sementes, loja, galeria, ciclo), save IR3 com a
+  migração conferida no OPPO pelo ícone (terreno 3 antigo → Lixão ciclo 2, 35 Sementes); aceite pendente.
 
 - 2026-12-06 — IR.1 feita: projeto, regras, plano, decisões P1, P2, T1–T7 e curva de economia dos terrenos 1–3.
 - 2026-12-06 — IR.2 feita: ficha de arte e 9 prévias por código (T8); ficha D1 levada ao usuário (recomendação A, vilão Montão).
@@ -582,19 +605,24 @@ escreva no mesmo repositório.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.5 (enxuta pela D17: terrenos 2 e 3 com o mapa do 1)
+### Prompt da IR.5b (mundo 2 Praia com a Lavadora, D18)
 
 ```text
-IR.5 enxuta — Terrenos 2 e 3 do IdleRecycling (D17: lançar rápido).
+IR.5b — Mundo 2 Praia do IdleRecycling, com a Lavadora (D18).
 
 LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md (nota "lançar rápido"), o Painel e a seção "IR.5" de
-docs/plano-de-entregas.md, docs/economia.md (seção 5) e em docs/decisoes.md a D17, D14, T19, T21 e T22.
+docs/plano-de-entregas.md, docs/economia.md (seções 2, 5 e 6) e em docs/decisoes.md a D18, D14, T19, T21, T22 e T23.
 
-O QUÊ (D17): os terrenos 2 e 3 reaproveitam o mapa do terreno 1 com outra paleta (céu, chão, Montão) e metas maiores;
-temas e chefes próprios ficam para depois do lançamento. Economia só em LineTuning, simulador e check PASS.
+O QUÊ (D18): a Praia como mundo 2 com arte própria (chão, céu, lixo de praia, o chefe da onda) no padrão de arte do
+estúdio, por código; a Lavadora como máquina e melhoria nova (só na Praia em diante; o save do kit carrega saves com
+menos melhorias); o postal da Praia (StageShots.PostcardAndQuit) em SeedsHudBuilder.PostcardPaths[1]; worldsWithArt
+= 2 no LineGame (a versão da loja passa a ir Lixão → Praia → Lixão ciclo 1). Números só em LineTuning
+(worldTripScales, a Lavadora), simulador e check PASS, economia.md atualizada. Save: formato IR3 preservado.
 
-VERIFICAÇÃO ENXUTA: EditMode verde; build de desenvolvimento no OPPO instalado por cima (nunca -irFresh nem pm clear:
-o save do usuário está lá); uma rodada de alarme por ponta (máxima e mínima) no pior momento de um terreno novo; nunca
-compilar no Unity durante uma medida. O gate oficial 3× fica para antes da loja (IR.7), junto do PSS com o SDK de
-anúncios (T22). Conferência pelo ícone com captura; página de aceite curta; commit game: ... (IR.5) e push.
+VERIFICAÇÃO ENXUTA: EditMode verde e isolamento PASS; build de desenvolvimento no OPPO instalado por cima (nunca
+-irFresh nem pm clear: o save do usuário está lá; para ver a Praia sem mexer no save, -irCleaned não grava, e o
+argumento do adb vai entre aspas duplas dentro das simples); uma rodada de alarme por ponta no pior momento da Praia;
+nunca compilar no Unity durante uma medida. O gate oficial 3× fica para antes da loja (IR.7), junto da CPU principal
+nos núcleos econômicos e do PSS com o SDK de anúncios (T22, T23). Conferência pelo ícone com captura; página de aceite
+curta; commit game: ... (IR.5b) e push.
 ```

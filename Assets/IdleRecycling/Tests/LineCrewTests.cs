@@ -225,37 +225,12 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.AreEqual(0d, session.ItemsPerSecond, "nothing arrives while they hide");
 
             string save = session.Save(1L);
-            StringAssert.StartsWith("IR2:", save, "D13 adds nothing to the save: the tantrum is not saved");
+            StringAssert.StartsWith(LineSession.SaveVersion + ":", save);
             var loaded = new LineSession(tuning);
             Assert.IsTrue(loaded.TryLoad(save, out _));
             Assert.AreEqual(TantrumPhase.Calm, loaded.Crew.Phase, "the tantrum is not saved");
             Assert.AreEqual(1d, loaded.Crew.ValueFactor);
             Assert.IsFalse(loaded.TryLoad("IR1:" + save.Substring(4), out _), "the old line's save is refused");
-        }
-
-        [Test]
-        public void ASaveWrittenBeforeD13StillLoads()
-        {
-            // The user's save on the phone, as IR.4b wrote it (format unchanged since IR.4c): terrain 2 at 52%, levels 26/29/22/8.
-            var before = new LineSession(tuning);
-            before.Economy.Earn(LineTuning.MoneyCurrency, 1e12);
-            for (int i = 0; i < 26; i++) before.TryBuy(LineUpgrade.Hopper);
-            for (int i = 0; i < 29; i++) before.TryBuy(LineUpgrade.Belt);
-            for (int i = 0; i < 22; i++) before.TryBuy(LineUpgrade.Crusher);
-            for (int i = 0; i < 8; i++) before.TryBuy(LineUpgrade.Helpers);
-            before.Deliver(before.Terrain.Goal);
-            before.TryOpenNextTerrain();
-            before.Deliver(0.52d * before.Terrain.Goal);
-            string save = before.Save(42L);
-
-            var after = new LineSession(tuning);
-            Assert.IsTrue(after.TryLoad(save, out long savedAt));
-            Assert.AreEqual(42L, savedAt);
-            Assert.AreEqual(1, after.Terrain.Stage);
-            Assert.AreEqual(0.52d, after.Terrain.Fraction, 1e-6); // the fraction is a float
-            Assert.AreEqual(29, after.Level(LineUpgrade.Belt));
-            Assert.AreEqual(9, after.Helpers);
-            Assert.AreEqual(save, after.Save(42L), "the same text back: keys and format kept");
         }
 
         private LineTuning With(string field, object value)

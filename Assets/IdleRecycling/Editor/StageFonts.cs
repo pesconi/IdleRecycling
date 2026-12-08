@@ -41,7 +41,10 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The rewarded ad's mark (IR.6): a play triangle on a white tile.</summary>
         public const string Ad = "ad";
 
-        private static readonly string[] IconNames = { Coin, Ad };
+        /// <summary>The seed (D18): a warm brown seed with a green sprout, in the ink line.</summary>
+        public const string Seed = "seed";
+
+        private static readonly string[] IconNames = { Coin, Ad, Seed };
         private const int IconCell = 128;
 
         // Outline widths (SDF units): the thin line of captions, a thicker one on the HUD's numbers.
@@ -109,6 +112,11 @@ namespace JungleDegree.IdleRecycling.Editor
         // The coin of the sheet: gold rim, a deeper orange face, a small shine top left and the ink line around it.
         private static Color DrawIcon(int icon, Vector2 point)
         {
+            if (icon == 2)
+            {
+                return DrawSeed(point);
+            }
+
             if (icon == 1)
             {
                 return DrawAd(point);
@@ -133,6 +141,44 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             return radius > 0.6f ? UiRoleColors.Hex(0xffc93c) : UiRoleColors.Hex(0xf29a2e);
+        }
+
+        // The seed (D18): a brown seed leaning a little, a shine on it, two green leaves sprouting from its top, all in the ink
+        // line (each shape is an ellipse; a point just outside any of them is the line).
+        private static Color DrawSeed(Vector2 point)
+        {
+            Vector2 p = (point - new Vector2(IconCell * 0.5f, IconCell * 0.5f)) / (IconCell * 0.5f); // -1..1
+            float body = Ellipse(p, new Vector2(0.02f, -0.26f), new Vector2(0.5f, 0.62f), -14f);
+            float left = Ellipse(p, new Vector2(-0.3f, 0.5f), new Vector2(0.34f, 0.17f), 28f);
+            float right = Ellipse(p, new Vector2(0.3f, 0.58f), new Vector2(0.34f, 0.17f), -28f);
+            float nearest = Mathf.Min(body, Mathf.Min(left, right));
+            if (nearest > 1.55f)
+            {
+                return Color.clear;
+            }
+
+            if (nearest > 1f)
+            {
+                return StageLook.Ink;
+            }
+
+            if (body <= 1f)
+            {
+                return Ellipse(p, new Vector2(-0.16f, -0.02f), new Vector2(0.12f, 0.2f), -14f) < 1f
+                    ? UiRoleColors.Hex(0xf6d7a7) : body > 0.55f ? UiRoleColors.Hex(0x9c5f2e) : UiRoleColors.Hex(0xc07a3c);
+            }
+
+            return UiRoleColors.Hex(0x5cc85a);
+        }
+
+        // (x/a)² + (y/b)² of p around centre in an ellipse turned by degrees: under 1 inside.
+        private static float Ellipse(Vector2 p, Vector2 centre, Vector2 radii, float degrees)
+        {
+            Vector2 d = p - centre;
+            float turn = degrees * Mathf.Deg2Rad;
+            float x = d.x * Mathf.Cos(turn) + d.y * Mathf.Sin(turn);
+            float y = -d.x * Mathf.Sin(turn) + d.y * Mathf.Cos(turn);
+            return x * x / (radii.x * radii.x) + y * y / (radii.y * radii.y);
         }
 
         // The ad's mark (IR.6): a white rounded tile with the ink line and an ink play triangle pointing right.

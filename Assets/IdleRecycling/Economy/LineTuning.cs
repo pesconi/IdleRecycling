@@ -100,11 +100,38 @@ namespace JungleDegree.IdleRecycling.Economy
         [Tooltip("Value multiplier per crusher model change.")]
         [SerializeField] private double tierValueMultiplier = 1.25d;
 
-        [Header("Terrains: items to clean and the value of each terrain's items")]
-        [SerializeField] private double firstTerrainGoal = 24000d;
-        [SerializeField] private double terrainGoalGrowth = 6d;
-        [Tooltip("Each terrain's items are worth this many times the previous terrain's.")]
-        [SerializeField] private double terrainValueGrowth = 1.5d;
+        [Header("Worlds (D18): each one starts the factory anew; items to clean, value, trips and seeds of each, in order")]
+        [Tooltip("Items to clean in each world on its first visit (Lixão, Praia, Ferro-velho).")]
+        [SerializeField] private double[] worldGoals = { 24000d, 450000d, 2500000d };
+        [Tooltip("Each world's items are worth this many times a Lixão item (before the cycle, the seeds and the shop).")]
+        [SerializeField] private double[] worldValues = { 1d, 3d, 9d };
+        [Tooltip("Each world's trips take this many times the Lixão's (its own map sets it; 1 while it reuses the Lixão's).")]
+        [SerializeField] private double[] worldTripScales = { 1d, 1d, 1d };
+        [Tooltip("Seeds the player takes from each world when it becomes a park, on its first visit.")]
+        [SerializeField] private double[] worldSeeds = { 10d, 30d, 80d };
+
+        [Header("The cycle (D18): after the last world the worlds come back, harder and paying more seeds")]
+        [SerializeField] private double cycleGoalGrowth = 20d;
+        [SerializeField] private double cycleValueGrowth = 15d;
+        [SerializeField] private double cycleSeedGrowth = 2.5d;
+
+        [Header("Seeds (D18): money for ever, and the seed shop")]
+        [Tooltip("Every seed ever earned adds this to the money multiplier (0.02 = +2%), for ever: spending them keeps it.")]
+        [SerializeField] private double moneyPerSeed = 0.02d;
+        [Tooltip("The park's ad multiplies the seeds of that park by this.")]
+        [SerializeField] private double seedAdMultiplier = 2d;
+        [Tooltip("Shop: one more Bibopzi from the start of every world, per level.")]
+        [SerializeField] private double extraHelperBaseCost = 4d;
+        [SerializeField] private double extraHelperCostGrowth = 3d;
+        [SerializeField, Min(1)] private int extraHelperMax = 4;
+        [Tooltip("Shop: the money multiplier, +this per level.")]
+        [SerializeField] private double shopMultiplierStep = 0.25d;
+        [SerializeField] private double shopMultiplierBaseCost = 6d;
+        [SerializeField] private double shopMultiplierCostGrowth = 1.6d;
+        [Tooltip("Shop: the Bibopzis' hats, one per level, for looks only (they come from the kit, K.27).")]
+        [SerializeField] private double hatBaseCost = 5d;
+        [SerializeField] private double hatCostGrowth = 1.5d;
+        [SerializeField, Min(1)] private int hatCount = 6;
 
         [Header("Offline and rewarded ads")]
         [SerializeField] private double offlineMaxSeconds = 2d * 3600d;
@@ -159,7 +186,43 @@ namespace JungleDegree.IdleRecycling.Economy
         public double NearTripFraction => nearTripFraction;
         public double TierRateMultiplier => tierRateMultiplier;
         public double TierValueMultiplier => tierValueMultiplier;
-        public double TerrainValueGrowth => terrainValueGrowth;
+
+        /// <summary>The worlds of the game as data (the game shows the ones whose art is ready, D18).</summary>
+        public int WorldCount => worldGoals.Length;
+        public double MoneyPerSeed => moneyPerSeed;
+        public double SeedAdMultiplier => seedAdMultiplier;
+        public double ShopMultiplierStep => shopMultiplierStep;
+
+        /// <summary>Items to clean in <paramref name="world"/> on visit <paramref name="cycle"/> (0 = the first).</summary>
+        public double WorldGoal(int world, int cycle) => Math.Ceiling(Grown(worldGoals[world], cycleGoalGrowth, cycle));
+
+        /// <summary>How many times a Lixão item on the first visit an item of <paramref name="world"/> is worth on visit <paramref name="cycle"/>.</summary>
+        public double WorldValue(int world, int cycle) => Grown(worldValues[world], cycleValueGrowth, cycle);
+
+        public double WorldTripScale(int world) => worldTripScales[world];
+
+        /// <summary>Seeds taken from <paramref name="world"/> when it becomes a park on visit <paramref name="cycle"/> (before the ad).</summary>
+        public double WorldSeeds(int world, int cycle) => Math.Round(Grown(worldSeeds[world], cycleSeedGrowth, cycle));
+
+        private static double Grown(double first, double growth, int cycle)
+        {
+            double value = first * Math.Pow(growth, Math.Max(0, cycle));
+            return double.IsNaN(value) ? 0d : Math.Min(double.MaxValue, value);
+        }
+
+        /// <summary>The seed shop as the kit's data, in <see cref="SeedItem"/> order, paid in seeds (one allocation, at load).</summary>
+        public UpgradeDefinition[] CreateSeedShop()
+        {
+            return new[]
+            {
+                new UpgradeDefinition(WorldLoop.SeedCurrency, extraHelperBaseCost, extraHelperCostGrowth, extraHelperMax,
+                    UpgradeEffectGrowth.Additive, 0d, 1d),
+                new UpgradeDefinition(WorldLoop.SeedCurrency, shopMultiplierBaseCost, shopMultiplierCostGrowth, 0,
+                    UpgradeEffectGrowth.Additive, 1d, shopMultiplierStep),
+                new UpgradeDefinition(WorldLoop.SeedCurrency, hatBaseCost, hatCostGrowth, hatCount,
+                    UpgradeEffectGrowth.Additive, 0d, 1d),
+            };
+        }
         public double OfflineAdMultiplier => offlineAdMultiplier;
         public int AdDailyLimit => adDailyLimit;
         public double AdSpacingSeconds => adSpacingSeconds;
@@ -182,7 +245,8 @@ namespace JungleDegree.IdleRecycling.Economy
             };
         }
 
-        public StageGoalCurve CreateTerrainGoals() => new StageGoalCurve(firstTerrainGoal, terrainGoalGrowth);
+        /// <summary>The cleaning of one visit to a world: its goal as the kit's stage (one stage per visit, D18).</summary>
+        public StageGoalCurve CreateWorldGoal(int world, int cycle) => new StageGoalCurve(WorldGoal(world, cycle), 1d);
 
         public OfflineEarnings CreateOffline() => new OfflineEarnings(offlineMaxSeconds, offlineEfficiency, offlineMinSeconds);
 
@@ -227,7 +291,7 @@ namespace JungleDegree.IdleRecycling.Economy
             {
                 problem = "the tantrum's times and factors are invalid";
             }
-            else if (!(tierRateMultiplier >= 1d && tierValueMultiplier >= 1d && terrainValueGrowth >= 1d))
+            else if (!(tierRateMultiplier >= 1d && tierValueMultiplier >= 1d))
             {
                 problem = "multipliers must be at least 1";
             }
@@ -235,13 +299,60 @@ namespace JungleDegree.IdleRecycling.Economy
             {
                 problem = "tier levels must be positive and ascending";
             }
-            else if (!CreateTerrainGoals().IsValid || !CreateOffline().IsValid || !CreateAdBoost().IsValid
+            else if (!WorldsAreValid())
+            {
+                problem = "the worlds need a goal, a value, a trip scale and seeds each, and a cycle that only grows";
+            }
+            else if (!SeedShopIsValid())
+            {
+                problem = "the seeds' bonus, ad or shop is invalid";
+            }
+            else if (!CreateOffline().IsValid || !CreateAdBoost().IsValid
                      || !(offlineAdMultiplier >= 1d) || adDailyLimit < 1 || !(adSpacingSeconds >= 0d) || double.IsInfinity(adSpacingSeconds))
             {
                 problem = "terrain, offline or ad settings are invalid";
             }
 
             return problem == null;
+        }
+
+        private bool WorldsAreValid()
+        {
+            if (!IsPositive(worldGoals) || !IsPositive(worldValues) || !IsPositive(worldTripScales) || !IsPositive(worldSeeds)
+                || worldValues.Length != worldGoals.Length || worldTripScales.Length != worldGoals.Length
+                || worldSeeds.Length != worldGoals.Length || worldGoals.Length > WorldLoop.MostWorlds)
+            {
+                return false;
+            }
+
+            foreach (double growth in new[] { cycleGoalGrowth, cycleValueGrowth, cycleSeedGrowth })
+            {
+                if (!(growth >= 1d) || double.IsInfinity(growth))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private bool SeedShopIsValid()
+        {
+            if (!(moneyPerSeed >= 0d) || double.IsInfinity(moneyPerSeed) || !(seedAdMultiplier >= 1d) || double.IsInfinity(seedAdMultiplier)
+                || !(shopMultiplierStep >= 0d) || double.IsInfinity(shopMultiplierStep))
+            {
+                return false;
+            }
+
+            foreach (UpgradeDefinition item in CreateSeedShop())
+            {
+                if (!item.IsValid)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private static bool IsPositive(double[] values)

@@ -4,35 +4,48 @@ using JungleDegree.StudioKit.Incremental;
 namespace JungleDegree.IdleRecycling.Economy
 {
     /// <summary>
-    /// One player's line: the kit's economy (money and the four upgrades' levels), the terrain being cleaned and the
-    /// Bibopzis with the villain's tantrum (<see cref="LineCrew"/>, decision D4), with the rates of <see cref="LineModel"/>
-    /// cached by revision. The game ticks it (<see cref="Tick"/>), runs the line at <see cref="ItemsPerSecond"/> and delivers
-    /// items here as the line sells them (money and cleaning move together, as in the economy simulation:
-    /// <c>money = items × value × boost</c>, <c>terrain += items</c>), buys upgrades and opens the next terrain once the park
-    /// is revealed. Saved as versioned text (<see cref="Save"/>): <c>IR2:</c> and the kit's validated
-    /// <see cref="IncrementalSaveCodec"/> text (the tantrum is not saved). No allocation per frame.
+    /// One player's line: the kit's economy (money and the four upgrades' levels), the world being cleaned and the loop of
+    /// worlds above it (<see cref="WorldLoop"/>, D18: seeds, their shop, the gallery, the cycle), and the Bibopzis with the
+    /// villain's tantrum (<see cref="LineCrew"/>, decision D4), with the rates of <see cref="LineModel"/> cached by revision.
+    /// The game ticks it (<see cref="Tick"/>), runs the line at <see cref="ItemsPerSecond"/> and delivers items here as the
+    /// line sells them (money and cleaning move together, as in the economy simulation: <c>money = items × value × boost</c>,
+    /// <c>world += items</c>), buys upgrades, and once the park is revealed finishes the world (<see cref="FinishWorld"/>: the
+    /// seeds are earned and the factory starts anew in the next world). Saved as versioned text (<see cref="Save"/>):
+    /// <c>IR3:</c>, the loop's text, '/' and the kit's validated <see cref="IncrementalSaveCodec"/> text (the tantrum is not
+    /// saved); an <c>IR2:</c> save of the terrains before D18 is migrated (<see cref="TryLoad"/>). No allocation per frame.
     /// </summary>
     public sealed class LineSession
     {
         /// <summary>
-        /// Version of the game's save text. IR2 (D4): the Bibopzis' level counts the ones bought beyond the first; the IR1
-        /// saves of the old line (no real players had them) are refused and the line starts anew.
+        /// Version of the game's save text. IR3 (D18): the loop of worlds and seeds before the line. IR2 (D4) saves are
+        /// migrated on load (<see cref="Migrate"/>); IR1 saves (no real players had them) are refused.
         /// </summary>
-        public const string SaveVersion = "IR2";
+        public const string SaveVersion = "IR3";
+
+        /// <summary>The save before D18: one line through terrains of growing goals, money and levels carried along.</summary>
+        public const string LegacySaveVersion = "IR2";
+
+        /// <summary>The goals of the terrains before D18 (<c>ceil(24 000 × 6^terrain)</c>), to carry a legacy save's cleaning over.</summary>
+        public const double LegacyFirstGoal = 24000d;
+        public const double LegacyGoalGrowth = 6d;
 
         private const char VersionSeparator = ':';
+        private const char PartSeparator = '/';
 
         private readonly LineTuning tuning;
         private readonly IncrementalEconomy economy;
-        private readonly StageProgress terrain;
+        private readonly WorldLoop loop;
         private readonly IncrementalSnapshot snapshot;
         private readonly LineCrew crew;
         private readonly TimedMultiplier boost;
         private readonly OfflineEarnings offline;
+        private StageProgress terrain;
+        private int terrainCarry;
         private LineRates rates;
         private int ratesEconomyRevision = -1;
-        private int ratesTerrainStage = -1;
+        private int ratesLoopRevision = -1;
         private int ratesArea = -1;
+        private WorldRun run;
 
         public LineSession(LineTuning tuning)
         {
@@ -48,16 +61,23 @@ namespace JungleDegree.IdleRecycling.Economy
 
             this.tuning = tuning;
             economy = new IncrementalEconomy(LineTuning.CurrencyCount, tuning.CreateUpgrades());
-            terrain = new StageProgress(tuning.CreateTerrainGoals());
+            loop = new WorldLoop(tuning);
             snapshot = new IncrementalSnapshot(LineTuning.CurrencyCount, LineTuning.UpgradeCount);
             crew = new LineCrew(tuning);
             boost = tuning.CreateAdBoost();
             offline = tuning.CreateOffline();
+            terrain = new StageProgress(tuning.CreateWorldGoal(loop.World, loop.Cycle));
+            run = loop.Run;
         }
 
         public LineTuning Tuning => tuning;
         public IncrementalEconomy Economy => economy;
+
+        /// <summary>The cleaning of the world being worked (one stage: the visit's goal, D18).</summary>
         public StageProgress Terrain => terrain;
+
+        /// <summary>The worlds, the seeds and their shop, the gallery (D18).</summary>
+        public WorldLoop Loop => loop;
         public LineCrew Crew => crew;
 
         /// <summary>
@@ -70,20 +90,21 @@ namespace JungleDegree.IdleRecycling.Economy
         public double BoostFactor => boost.Current;
         public double Money => economy.Balance(LineTuning.MoneyCurrency);
 
-        /// <summary>Grows on every change of money, levels or terrain (the HUD and the views redraw on it).</summary>
-        public int Revision => economy.Revision + terrain.Revision;
+        /// <summary>Grows on every change of money, levels, cleaning, world, seeds or shop (the HUD and the views redraw on it).</summary>
+        public int Revision => economy.Revision + terrain.Revision + terrainCarry + loop.Revision;
 
-        /// <summary>What the line does now (recomputed when a level, the terrain or the area being cleaned changed).</summary>
+        /// <summary>What the line does now (recomputed when a level, the world, the seeds, the shop or the area being cleaned changed).</summary>
         public LineRates Rates
         {
             get
             {
                 int area = tuning.TripArea(terrain.Fraction);
-                if (ratesEconomyRevision != economy.Revision || ratesTerrainStage != terrain.Stage || ratesArea != area)
+                if (ratesEconomyRevision != economy.Revision || ratesLoopRevision != loop.Revision || ratesArea != area)
                 {
-                    rates = LineModel.Compute(tuning, economy, terrain.Stage, terrain.Fraction);
+                    run = loop.Run;
+                    rates = LineModel.Compute(tuning, economy, run, terrain.Fraction);
                     ratesEconomyRevision = economy.Revision;
-                    ratesTerrainStage = terrain.Stage;
+                    ratesLoopRevision = loop.Revision;
                     ratesArea = area;
                 }
 
@@ -91,9 +112,19 @@ namespace JungleDegree.IdleRecycling.Economy
             }
         }
 
+        /// <summary>The line on this visit to the world (value, trips, the shop's Bibopzis).</summary>
+        public WorldRun Run
+        {
+            get
+            {
+                _ = Rates; // refreshes the run with the rates
+                return run;
+            }
+        }
+
         public int Level(LineUpgrade upgrade) => economy.Level((int)upgrade);
 
-        /// <summary>Bibopzis on the lot (the starting ones plus the ones bought).</summary>
+        /// <summary>Bibopzis on the lot (the starting ones, the shop's and the ones bought).</summary>
         public int Helpers => Rates.Helpers;
 
         /// <summary>Items per second through the line now: what the Bibopzis bring as the tantrum leaves them, up to the machines.</summary>
@@ -103,7 +134,7 @@ namespace JungleDegree.IdleRecycling.Economy
         public double MachineCapacity => crew.MachineCapacity(Rates);
 
         /// <summary>Money a second one more level of <paramref name="upgrade"/> adds now (D12, <see cref="LineModel.Gain"/>).</summary>
-        public double Gain(LineUpgrade upgrade) => LineModel.Gain(tuning, economy, upgrade, terrain.Stage, terrain.Fraction);
+        public double Gain(LineUpgrade upgrade) => LineModel.Gain(tuning, economy, upgrade, Run, terrain.Fraction);
 
         /// <summary>The rewarded ad was watched: "2× ganho" for its seconds more (false when at its cap).</summary>
         public bool ActivateBoost() => boost.Activate();
@@ -114,7 +145,7 @@ namespace JungleDegree.IdleRecycling.Economy
         /// <summary>
         /// The player is back after the line was saved at <paramref name="savedAtUtcTicks"/> (T6, IR.6): the kit's
         /// <see cref="OfflineEarnings"/> credit the time away (capped; nothing under its minimum or with the clock set back) at
-        /// its share of the calm line's money a second (no tantrum while away, D13), paid now, money only (the terrain is cleaned
+        /// its share of the calm line's money a second (no tantrum while away, D13), paid now, money only (the world is cleaned
         /// only in view). Returns the money paid and the seconds credited (0 and 0 when nothing).
         /// </summary>
         public double ComeBack(long savedAtUtcTicks, long nowUtcTicks, out double creditedSeconds)
@@ -170,11 +201,14 @@ namespace JungleDegree.IdleRecycling.Economy
 
         public bool TryBuy(LineUpgrade upgrade) => economy.TryBuy((int)upgrade);
 
-        /// <summary>The terrain is clean: the park waits for the player to reveal it, and the line no longer cleans.</summary>
+        /// <summary>Buys a level of <paramref name="item"/> in the seed shop (D18) with the seeds to spend.</summary>
+        public bool TryBuySeedItem(SeedItem item) => loop.TryBuy(item);
+
+        /// <summary>The world is clean: the park waits for the player to reveal it, and the line no longer cleans.</summary>
         public bool IsParkReady => terrain.IsGoalReached;
 
         /// <summary>
-        /// Items the line sold: pays <c>items × value × boost</c> and cleans <paramref name="items"/> of the terrain (nothing
+        /// Items the line sold: pays <c>items × value × boost</c> and cleans <paramref name="items"/> of the world (nothing
         /// past its goal). Returns the money earned (0 for a count that is not finite and above 0).
         /// </summary>
         public double Deliver(double items, double boost = 1d)
@@ -190,16 +224,36 @@ namespace JungleDegree.IdleRecycling.Economy
             return money;
         }
 
-        /// <summary>Opens the next terrain once the park was revealed (the goal reached); false otherwise.</summary>
-        public bool TryOpenNextTerrain()
+        /// <summary>The park's ad was watched (D18): this park's seeds count twice (false when not ready or already doubled).</summary>
+        public bool DoubleParkSeeds() => IsParkReady && loop.DoubleParkSeeds();
+
+        /// <summary>
+        /// Once the park was revealed (the goal reached): the seeds of this park are earned, the gallery gets its postcard and the
+        /// factory starts anew (D18: money, levels and Bibopzis back to zero) in the next world among the first
+        /// <paramref name="openWorlds"/> (the ones the game can show), or the first one again on the next cycle. Returns the
+        /// seeds earned (0, and nothing changes, when the park is not ready).
+        /// </summary>
+        public double FinishWorld(int openWorlds)
         {
-            if (!terrain.TryAdvance())
+            if (!IsParkReady)
             {
-                return false;
+                return 0d;
             }
 
+            double seeds = loop.Finish(openWorlds);
+            snapshot.Clear();
+            economy.TryReadFrom(snapshot); // all at zero: the factory starts anew
+            StartWorld(0d);
+            return seeds;
+        }
+
+        // The cleaning of the loop's current visit, with progress items already cleaned.
+        private void StartWorld(double progress)
+        {
+            terrainCarry += terrain.Revision + 1; // the revision keeps growing across the replaced stage
+            terrain = new StageProgress(tuning.CreateWorldGoal(loop.World, loop.Cycle)); // once per world, never per frame
+            terrain.TryRestore(0, progress);
             crew.Reset();
-            return true;
         }
 
         /// <summary>
@@ -231,55 +285,110 @@ namespace JungleDegree.IdleRecycling.Economy
             }
         }
 
-        /// <summary>The save text at <paramref name="nowUtcTicks"/>: <see cref="SaveVersion"/>, ':' and the kit's codec text.</summary>
+        /// <summary>The save text at <paramref name="nowUtcTicks"/>: <see cref="SaveVersion"/>, ':', the loop, '/' and the kit's codec text.</summary>
         public string Save(long nowUtcTicks)
         {
             economy.WriteTo(snapshot);
-            snapshot.Stage = terrain.Stage;
+            snapshot.Stage = 0;
             snapshot.StageProgress = terrain.Progress;
             snapshot.SavedAtUtcTicks = Math.Max(0L, nowUtcTicks);
-            return SaveVersion + VersionSeparator + IncrementalSaveCodec.Write(snapshot);
+            return SaveVersion + VersionSeparator + loop.Write() + PartSeparator + IncrementalSaveCodec.Write(snapshot);
         }
 
         /// <summary>
-        /// Restores a save written by <see cref="Save"/>. False, and the line keeps its state, for a missing or unknown
-        /// version, a codec refusal (size, format, values) or levels and money the economy refuses. Returns the save time
-        /// in <paramref name="savedAtUtcTicks"/> (0 on false).
+        /// Restores a save written by <see cref="Save"/>, or migrates an <see cref="LegacySaveVersion"/> one (<see cref="Migrate"/>).
+        /// False, and the line keeps its state, for a missing or unknown version, a refused part (size, format, values) or
+        /// levels and money the economy refuses. Returns the save time in <paramref name="savedAtUtcTicks"/> (0 on false).
         /// </summary>
         public bool TryLoad(string text, out long savedAtUtcTicks)
         {
             savedAtUtcTicks = 0L;
-            int prefix = SaveVersion.Length + 1;
-            if (text == null || text.Length <= prefix || text.Length > IncrementalSaveCodec.MaxTextLength + prefix
-                || string.CompareOrdinal(text, 0, SaveVersion, 0, SaveVersion.Length) != 0 || text[SaveVersion.Length] != VersionSeparator)
+            if (text == null || text.Length > IncrementalSaveCodec.MaxTextLength + WorldLoop.MaxTextLength + SaveVersion.Length + 2)
             {
                 return false;
             }
 
-            if (!IncrementalSaveCodec.TryRead(text.Substring(prefix), snapshot) || snapshot.Stage < 0)
+            if (HasVersion(text, LegacySaveVersion))
+            {
+                return Migrate(text.Substring(LegacySaveVersion.Length + 1), out savedAtUtcTicks);
+            }
+
+            if (!HasVersion(text, SaveVersion))
             {
                 return false;
             }
 
-            int stage = snapshot.Stage;
-            double progress = snapshot.StageProgress;
+            int start = SaveVersion.Length + 1;
+            int split = text.IndexOf(PartSeparator, start);
+            if (split < 0 || !IncrementalSaveCodec.TryRead(text.Substring(split + 1), snapshot) || snapshot.Stage != 0)
+            {
+                return false;
+            }
+
+            string loopText = text.Substring(start, split - start);
+            string before = loop.Write();
+            if (!loop.TryRead(loopText))
+            {
+                return false;
+            }
+
+            return Restore(snapshot.StageProgress, before, out savedAtUtcTicks);
+        }
+
+        /// <summary>
+        /// The save of the terrains before D18 (<c>IR2:</c> and the kit's codec text): the terrains were the Lixão's map again
+        /// and again with bigger goals and more value, as the cycle is now. The rule (T23): the player is in the Lixão on visit
+        /// <c>terrain</c> (terrain 2 = the Lixão's second visit), keeping money, levels and the share of the terrain cleaned; every
+        /// terrain cleaned before counts as a Lixão park in the gallery and gives its seeds (without the ad), so nothing is lost
+        /// and the next park starts the new loop.
+        /// </summary>
+        private bool Migrate(string codecText, out long savedAtUtcTicks)
+        {
+            savedAtUtcTicks = 0L;
+            if (!IncrementalSaveCodec.TryRead(codecText, snapshot) || snapshot.Stage < 0 || snapshot.Stage > WorldLoop.MostCycles)
+            {
+                return false;
+            }
+
+            int cleanedTerrains = snapshot.Stage;
+            double legacyGoal = Math.Ceiling(LegacyFirstGoal * Math.Pow(LegacyGoalGrowth, cleanedTerrains));
+            double share = Math.Min(1d, snapshot.StageProgress / legacyGoal);
+            double seeds = 0d;
+            for (int visit = 0; visit < cleanedTerrains; visit++)
+            {
+                seeds += tuning.WorldSeeds(0, visit);
+            }
+
+            string before = loop.Write();
+            if (!loop.TryStartAt(0, cleanedTerrains, seeds, cleanedTerrains))
+            {
+                return false;
+            }
+
+            return Restore(share * tuning.WorldGoal(0, cleanedTerrains), before, out savedAtUtcTicks);
+        }
+
+        // The loop was read: the snapshot's money and levels go into the economy and the world's cleaning restarts at progress.
+        // When the economy refuses them, the loop goes back to what it was (before) and the line keeps all of its state.
+        private bool Restore(double progress, string loopBefore, out long savedAtUtcTicks)
+        {
+            savedAtUtcTicks = 0L;
             long savedAt = snapshot.SavedAtUtcTicks;
-            int oldStage = terrain.Stage;
-            double oldProgress = terrain.Progress;
-            if (!terrain.TryRestore(stage, progress))
+            if (!(progress >= 0d) || double.IsInfinity(progress) || !economy.TryReadFrom(snapshot))
             {
+                loop.TryRead(loopBefore);
                 return false;
             }
 
-            if (!economy.TryReadFrom(snapshot))
-            {
-                terrain.TryRestore(oldStage, oldProgress); // the economy refused: the line keeps all of its state
-                return false;
-            }
-
+            StartWorld(progress);
             savedAtUtcTicks = savedAt;
-            crew.Reset();
             return true;
+        }
+
+        private static bool HasVersion(string text, string version)
+        {
+            return text.Length > version.Length + 1 && string.CompareOrdinal(text, 0, version, 0, version.Length) == 0
+                && text[version.Length] == VersionSeparator;
         }
     }
 }

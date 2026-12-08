@@ -1,0 +1,37 @@
+item,nivel,custo_do_proximo_em_sementes,custo_acumulado,efeito
+Bibopzi extra,0,4,0,0
+Bibopzi extra,1,12,4,1
+Bibopzi extra,2,36,16,2
+Bibopzi extra,3,108,52,3
+Bibopzi extra,4,max,160,4
+Multiplicador,0,6,0,1
+Multiplicador,1,9.6,6,1.25
+Multiplicador,2,15.36,15.6,1.5
+Multiplicador,3,24.58,30.96,1.75
+Multiplicador,4,39.32,55.54,2
+Multiplicador,5,62.91,94.86,2.25
+Multiplicador,6,100.7,157.8,2.5
+Multiplicador,7,161.1,258.4,2.75
+Multiplicador,8,257.7,419.5,3
+Multiplicador,9,412.3,677.2,3.25
+Multiplicador,10,659.7,1090,3.5
+Multiplicador,11,1056,1749,3.75
+Multiplicador,12,1689,2805,4
+Chapeu,0,5,0,0
+Chapeu,1,7.5,5,1
+Chapeu,2,11.25,12.5,2
+Chapeu,3,16.88,23.75,3
+Chapeu,4,25.31,40.62,4
+Chapeu,5,37.97,65.94,5
+Chapeu,6,max,103.9,6
+
+mundo,ciclo,meta_itens,valor_do_item_x,sementes_do_parque
+1,0,24000,1,10
+2,0,450000,3,30
+3,0,2500000,9,80
+1,1,480000,15,25
+2,1,9000000,45,75
+3,1,50000000,135,200
+1,2,9600000,225,62
+2,2,180000000,675,188
+3,2,1000000000,2025,500

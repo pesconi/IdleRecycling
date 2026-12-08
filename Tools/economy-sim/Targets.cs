@@ -6,9 +6,9 @@ using System.IO;
 namespace JungleDegree.IdleRecycling.EconomySim
 {
     /// <summary>
-    /// The economy targets of docs/economia.md section 2 (decision T5), checked against the scenarios of
+    /// The economy targets of docs/economia.md section 3 (decision T5), checked against the scenarios of
     /// <see cref="Program.Scenarios"/>: 0 = active efficient, 1 = with ads, 2 = active casual, 3 = casual with ads,
-    /// 4 = sessions, 5 = sessions with ads, 6 = active casual that sends the Bibopzis to cover at every tantrum (D4).
+    /// 4 = sessions, 5 = sessions with ads, 6 = active casual that covers at every tantrum (D4), 7 and 8 = reads the gains (D12), without and with cover, 9 = the store build of IR.5a (the Lixão only, D18).
     /// </summary>
     public static class Targets
     {
@@ -26,10 +26,11 @@ namespace JungleDegree.IdleRecycling.EconomySim
             SimulationResult covering = results[6];
             SimulationResult reader = results[7];
             SimulationResult readerCovering = results[8];
+            SimulationResult lixaoOnly = results[9];
 
             foreach (SimulationResult result in results)
             {
-                missed += Expect(log, result.Scenario.Name + " finishes " + result.Scenario.Terrains + " terrains", !result.TimedOut && result.Terrains.Count == result.Scenario.Terrains);
+                missed += Expect(log, result.Scenario.Name + " finishes " + result.Scenario.Worlds + " worlds", !result.TimedOut && result.Worlds.Count == result.Scenario.Worlds);
             }
 
             if (missed > 0)
@@ -37,33 +38,60 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 return missed;
             }
 
-            // The casual player (buys the cheapest upgrades every 20 s) is the reference; the efficient one is the
-            // fastest a player can go and only has a floor.
-            missed += Range(log, "terrain 1, casual (min)", Minutes(casual, 0), 10d, 15d);
-            missed += Range(log, "terrain 2, casual (min)", Minutes(casual, 1), 20d, 40d);
-            missed += Range(log, "terrain 3, casual (min)", Minutes(casual, 2), 60d, 120d);
-            missed += Range(log, "terrain 1, efficient (min)", Minutes(efficient, 0), 6d, 15d);
-            missed += Range(log, "terrain 3, efficient (min)", Minutes(efficient, 2), 40d, 120d);
-            missed += Range(log, "ads save on terrain 3, casual (%)", Saving(casual, casualAds, 2), 10d, 35d);
-            missed += Range(log, "ads save on terrain 3, efficient (%)", Saving(efficient, efficientAds, 2), 5d, 35d);
-            // D13: hiding is felt (gold junk for hiding; repairs and a buried machine for not), but not hiding never walls the terrain.
-            missed += Range(log, "covering at every tantrum saves on terrain 1, casual (%)", Saving(casual, covering, 0), CoverSavesMin, CoverSavesMax);
-            missed += Range(log, "covering at every tantrum saves on terrain 1, reads the gains (%)", Saving(reader, readerCovering, 0), CoverSavesMin, CoverSavesMax);
+            // D18: each world from scratch, the casual player (buys the cheapest upgrades every 20 s) the reference: the Lixão
+            // ~15 min, the Praia ~45 min, the Ferro-velho ~2 h of play; the efficient one is the fastest a player can go.
+            missed += Range(log, "world 1, casual (min)", Visit(casual, 0), 10d, 18d);
+            missed += Range(log, "world 2, casual (min of the world)", Visit(casual, 1), 35d, 60d);
+            missed += Range(log, "world 3, casual (min of the world)", Visit(casual, 2), 90d, 150d);
+            missed += Range(log, "world 1, efficient (min)", Visit(efficient, 0), 6d, 18d);
+            missed += Range(log, "world 3, efficient (min of the world)", Visit(efficient, 2), 60d, 150d);
+            // The cycle (D18): the Lixão comes back harder (longer than its first visit), never a wall.
+            missed += Range(log, "Lixão's second visit over its first, casual (×)", Visit(casual, 3) / Visit(casual, 0), 1d, 4d);
+            missed += Range(log, "Lixão's second visit, store build of IR.5a, casual (min)", Visit(lixaoOnly, 1), 10d, 60d);
+            // D18: "o recomeço é sentido como ganho na hora": the new world starts faster than the one before started.
+            for (int visit = 1; visit <= TargetWorlds; visit++)
+            {
+                missed += Range(log, "levels in the first 3 min, visit " + (visit + 1) + " over visit " + visit + ", casual (×)",
+                    StartRatio(casual, visit), FasterStartMin, 1e6d);
+            }
+
+            missed += Range(log, "levels in the first 3 min, Lixão's second visit over its first, store build (×)",
+                StartRatio(lixaoOnly, 1), FasterStartMin, 1e6d);
+            missed += Range(log, "ads save on world 3, casual (%)", Saving(casual, casualAds, 2), 10d, 40d);
+            missed += Range(log, "ads save on world 3, efficient (%)", Saving(efficient, efficientAds, 2), 5d, 40d);
+            // D13: hiding is felt (gold junk for hiding; repairs and a buried machine for not), but not hiding never walls the world.
+            missed += Range(log, "covering at every tantrum saves on world 1, casual (%)", Saving(casual, covering, 0), CoverSavesMin, CoverSavesMax);
+            missed += Range(log, "covering at every tantrum saves on world 1, reads the gains (%)", Saving(reader, readerCovering, 0), CoverSavesMin, CoverSavesMax);
             // D12: with every button's "+X/s" in sight, the crusher (the only one raising the value) must not take the purchases.
             missed += Range(log, "crusher's share of the levels bought, reads the gains (%)", CrusherShare(reader), 0d, CrusherShareMax);
-            missed += Range(log, "terrain 1, reads the gains (min)", Minutes(reader, 0), 6d, 15d);
-            missed += Range(log, "terrain 3, reads the gains (min)", Minutes(reader, 2), 40d, 120d);
+            missed += Range(log, "world 1, reads the gains (min)", Visit(reader, 0), 6d, 18d);
+            missed += Range(log, "world 3, reads the gains (min of the world)", Visit(reader, 2), 60d, 150d);
             missed += Range(log, "first upgrade affordable (s)", casual.FirstAffordableSeconds, 0d, 10d);
             missed += Range(log, "first model change, casual (min)", casual.FirstModelChangeSeconds / 60d, 0d, 6d);
             missed += Range(log, "first Bibopzi bought, casual (min)", casual.FirstHelperSeconds / 60d, 0d, 12d);
-            missed += Range(log, "longest wait on terrain 1, casual (s)", casual.LongestWaitFirstTerrain, 0d, 60d);
-            missed += Range(log, "longest wait up to terrain 3, casual (s)", casual.LongestWait, 0d, 360d);
-            missed += Range(log, "terrain 1 in the first session (h of clock)", Hours(sessions, 0), 0d, 0.25d);
-            missed += Range(log, "terrain 3 in sessions (h of clock)", Hours(sessions, 2), 12d, 48d);
-            missed += Range(log, "terrain 3 in sessions with ads (h of clock)", Hours(sessionsAds, 2), 8d, 40d);
+            missed += Range(log, "longest wait on world 1, casual (s)", casual.LongestWaitFirstWorld, 0d, 60d);
+            missed += Range(log, "longest wait on world 2, casual (s)", casual.LongestWaitOfVisit[1], 0d, 360d);
+            // A 2-hour world from scratch meets one longer wall near its end (machines between models 50 and 100); the
+            // Ímã of IR.5c is its own upgrade there.
+            missed += Range(log, "longest wait on world 3, casual (s)", casual.LongestWaitOfVisit[2], 0d, 480d);
+            missed += Range(log, "world 1 in the first session (h of clock)", Hours(sessions, 0), 0d, 0.3d);
+            missed += Range(log, "world 3 in sessions (h of clock)", Hours(sessions, 2), 18d, 72d);
+            missed += Range(log, "world 3 in sessions with ads (h of clock)", Hours(sessionsAds, 2), 12d, 60d);
             missed += Range(log, "offline return worth (min of play), median", MedianOnlineMinutes(sessions), 20d, 45d);
             missed += Range(log, "offline return worth (cheapest upgrades), median", MedianCheapest(sessions), 2d, 1e6d);
             return missed;
+        }
+
+        /// <summary>D18: the levels a new world's first 3 minutes buy, at least this many times the previous world's.</summary>
+        public const double FasterStartMin = 1.15d;
+
+        private const int TargetWorlds = Simulation.TargetWorlds;
+
+        private static double Visit(SimulationResult result, int visit) => result.Worlds[visit].VisitSeconds / 60d;
+
+        private static double StartRatio(SimulationResult result, int visit)
+        {
+            return (double)result.Worlds[visit].LevelsAtStart / Math.Max(1, result.Worlds[visit - 1].LevelsAtStart);
         }
 
         /// <summary>"Proteger vale a pena" (D13): covering at every tantrum makes terrain 1 this much faster, in %.</summary>
@@ -85,19 +113,19 @@ namespace JungleDegree.IdleRecycling.EconomySim
             return all > 0 ? 100d * result.BoughtByUpgrade[(int)JungleDegree.IdleRecycling.Economy.LineUpgrade.Crusher] / all : 0d;
         }
 
-        private static double Minutes(SimulationResult result, int terrain) => result.Terrains[terrain].ActiveSeconds / 60d;
 
-        private static double Hours(SimulationResult result, int terrain) => result.Terrains[terrain].WallSeconds / 3600d;
 
-        private static double Saving(SimulationResult without, SimulationResult with, int terrain)
+        private static double Hours(SimulationResult result, int visit) => result.Worlds[visit].WallSeconds / 3600d;
+
+        private static double Saving(SimulationResult without, SimulationResult with, int visit)
         {
-            return 100d * (1d - with.Terrains[terrain].ActiveSeconds / without.Terrains[terrain].ActiveSeconds);
+            return 100d * (1d - with.Worlds[visit].VisitSeconds / without.Worlds[visit].VisitSeconds);
         }
 
         private static double MedianOnlineMinutes(SimulationResult result)
         {
             var values = new List<double>();
-            foreach (OfflineReturn back in result.Returns.FindAll(r => r.Terrain < Simulation.TargetTerrains))
+            foreach (OfflineReturn back in result.Returns.FindAll(r => r.Visit < Simulation.TargetWorlds))
             {
                 values.Add(back.OnlineMinutesWorth);
             }
@@ -108,7 +136,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
         private static double MedianCheapest(SimulationResult result)
         {
             var values = new List<double>();
-            foreach (OfflineReturn back in result.Returns.FindAll(r => r.Terrain < Simulation.TargetTerrains))
+            foreach (OfflineReturn back in result.Returns.FindAll(r => r.Visit < Simulation.TargetWorlds))
             {
                 values.Add(back.CheapestUpgradesWorth);
             }

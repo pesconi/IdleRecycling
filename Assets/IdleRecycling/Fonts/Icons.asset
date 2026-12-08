@@ -48,6 +48,11 @@ MonoBehaviour:
     m_GlyphIndex: 1
     m_Scale: 1
     m_Name: ad
+  - m_ElementType: 2
+    m_Unicode: 65534
+    m_GlyphIndex: 2
+    m_Scale: 1
+    m_Name: seed
   m_GlyphTable:
   - m_Index: 0
     m_Metrics:
@@ -74,6 +79,22 @@ MonoBehaviour:
       m_HorizontalAdvance: 138.24
     m_GlyphRect:
       m_X: 128
+      m_Y: 0
+      m_Width: 128
+      m_Height: 128
+    m_Scale: 0.86
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+    sprite: {fileID: 0}
+  - m_Index: 2
+    m_Metrics:
+      m_Width: 128
+      m_Height: 128
+      m_HorizontalBearingX: 0
+      m_HorizontalBearingY: 107.52
+      m_HorizontalAdvance: 138.24
+    m_GlyphRect:
+      m_X: 256
       m_Y: 0
       m_Width: 128
       m_Height: 128

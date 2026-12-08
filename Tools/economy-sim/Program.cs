@@ -71,7 +71,8 @@ namespace JungleDegree.IdleRecycling.EconomySim
             {
                 Directory.CreateDirectory(outFolder);
                 WriteUpgrades(tuning, Path.Combine(outFolder, "melhorias.csv"));
-                WriteTerrains(results, Path.Combine(outFolder, "terrenos.csv"));
+                WriteWorlds(results, Path.Combine(outFolder, "mundos.csv"));
+                WriteSeedShop(tuning, Path.Combine(outFolder, "loja-de-sementes.csv"));
                 WriteReturns(results, Path.Combine(outFolder, "offline.csv"));
                 WriteTimeline(results[2], Path.Combine(outFolder, "linha-do-tempo.csv"));
                 Console.WriteLine("Wrote " + outFolder);
@@ -104,6 +105,8 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 new Scenario { Name = "ativo-casual-protege", Policy = BuyPolicy.Casual, Covers = true },
                 new Scenario { Name = "ativo-le-ganho", Policy = BuyPolicy.BestGain },
                 new Scenario { Name = "ativo-le-ganho-protege", Policy = BuyPolicy.BestGain, Covers = true },
+                // The store build while the other worlds have no art (IR.5a): the Lixão again and again, on the cycle.
+                new Scenario { Name = "so-lixao-casual", Policy = BuyPolicy.Casual, OpenWorlds = 1, Worlds = 3 },
             };
         }
 
@@ -113,19 +116,19 @@ namespace JungleDegree.IdleRecycling.EconomySim
             {
                 var line = new StringBuilder();
                 line.Append(result.Scenario.Name.PadRight(24));
-                foreach (TerrainMark mark in result.Terrains)
+                foreach (WorldMark mark in result.Worlds)
                 {
-                    line.Append(string.Format(Invariant, " | T{0} {1,6:0.0} min ativo, {2,6:0.0} h relogio", mark.Terrain,
-                        mark.ActiveSeconds / Minute, mark.WallSeconds / Hour));
+                    line.Append(string.Format(Invariant, " | M{0}c{1} {2,6:0.0} min ({3,6:0.0} acum.), {4,6:0.0} h relogio, +{5:0} sementes, {6} niveis em 3 min", mark.World, mark.Cycle,
+                        mark.VisitSeconds / Minute, mark.ActiveSeconds / Minute, mark.WallSeconds / Hour, mark.Seeds, mark.LevelsAtStart));
                 }
 
                 line.Append(string.Format(Invariant,
-                    " | compras {0}, 1a {1:0}s, modelo novo {2:0.0} min, 1o robo {3:0.0} min, espera max T1 {4:0}s, geral {5:0}s, anuncios {6}{7}",
+                    " | compras {0}, 1a {1:0}s, modelo novo {2:0.0} min, 1o robo {3:0.0} min, espera max M1 {4:0}s, geral {5:0}s, anuncios {6}{7}",
                     result.Purchases, result.FirstPurchaseSeconds, result.FirstModelChangeSeconds / Minute,
-                    result.FirstHelperSeconds / Minute, result.LongestWaitFirstTerrain, result.LongestWait, result.AdsWatched,
+                    result.FirstHelperSeconds / Minute, result.LongestWaitFirstWorld, result.LongestWait, result.AdsWatched,
                     result.TimedOut ? " | ESGOTOU O TEMPO" : string.Empty));
                 line.Append(string.Format(Invariant,
-                    " | niveis T1-T3 F/E/T/B {0}/{1}/{2}/{3} (triturador {4:0}%) | dourado {5:0}s, conserto {6:0} robo-s, soterrada {7:0}s, desentupiu {8}",
+                    " | niveis M1-M3 F/E/T/B {0}/{1}/{2}/{3} (triturador {4:0}%) | dourado {5:0}s, conserto {6:0} robo-s, soterrada {7:0}s, desentupiu {8}",
                     result.BoughtByUpgrade[0], result.BoughtByUpgrade[1], result.BoughtByUpgrade[2], result.BoughtByUpgrade[3],
                     Targets.CrusherShare(result), result.GoldSeconds, result.RepairHelperSeconds, result.BuriedSeconds, result.DugOut));
                 Console.WriteLine(line.ToString());
@@ -157,7 +160,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                             rate = Number(LineModel.MachineRate(tuning, upgrade, level));
                             if ((LineUpgrade)u == LineUpgrade.Crusher)
                             {
-                                value = Number(LineModel.ItemValue(tuning, level, 0));
+                                value = Number(LineModel.ItemValue(tuning, level, 1d));
                             }
 
                             break;
@@ -172,18 +175,52 @@ namespace JungleDegree.IdleRecycling.EconomySim
             Write(path, csv);
         }
 
-        private static void WriteTerrains(List<SimulationResult> results, string path)
+        private static void WriteWorlds(List<SimulationResult> results, string path)
         {
             var csv = new StringBuilder(
-                "cenario,terreno,minutos_ativos,horas_de_relogio,funil,esteira,triturador,bibopzis,dinheiro_por_s,itens_por_s\n");
+                "cenario,mundo,ciclo,minutos_no_mundo,minutos_ativos_acumulados,horas_de_relogio,funil,esteira,triturador,bibopzis,"
+                + "dinheiro_por_s,itens_por_s,sementes_ganhas,sementes_acumuladas,niveis_nos_3_primeiros_min,loja_bibopzi_extra,loja_multiplicador\n");
             foreach (SimulationResult result in results)
             {
-                foreach (TerrainMark mark in result.Terrains)
+                foreach (WorldMark mark in result.Worlds)
                 {
-                    csv.Append(string.Join(",", result.Scenario.Name, mark.Terrain.ToString(Invariant),
-                        Number(mark.ActiveSeconds / Minute), Number(mark.WallSeconds / Hour), mark.Hopper.ToString(Invariant),
-                        mark.Belt.ToString(Invariant), mark.Crusher.ToString(Invariant), mark.Helpers.ToString(Invariant),
-                        Number(mark.MoneyPerSecond), Number(mark.ItemsPerSecond)));
+                    csv.Append(string.Join(",", result.Scenario.Name, mark.World.ToString(Invariant), mark.Cycle.ToString(Invariant),
+                        Number(mark.VisitSeconds / Minute), Number(mark.ActiveSeconds / Minute), Number(mark.WallSeconds / Hour),
+                        mark.Hopper.ToString(Invariant), mark.Belt.ToString(Invariant), mark.Crusher.ToString(Invariant),
+                        mark.Helpers.ToString(Invariant), Number(mark.MoneyPerSecond), Number(mark.ItemsPerSecond), Number(mark.Seeds),
+                        Number(mark.SeedsEarned), mark.LevelsAtStart.ToString(Invariant), mark.ExtraHelpers.ToString(Invariant),
+                        mark.Multiplier.ToString(Invariant)));
+                    csv.Append('\n');
+                }
+            }
+
+            Write(path, csv);
+        }
+
+        private static void WriteSeedShop(LineTuning tuning, string path)
+        {
+            UpgradeDefinition[] items = tuning.CreateSeedShop();
+            string[] names = { "Bibopzi extra", "Multiplicador", "Chapeu" };
+            var csv = new StringBuilder("item,nivel,custo_do_proximo_em_sementes,custo_acumulado,efeito\n");
+            for (int i = 0; i < items.Length; i++)
+            {
+                int last = items[i].HasLevelCap ? items[i].MaxLevel : 12;
+                for (int level = 0; level <= last; level++)
+                {
+                    double next = level < last || !items[i].HasLevelCap ? items[i].CostOfNext(level) : double.NaN;
+                    csv.Append(string.Join(",", names[i], level.ToString(Invariant), double.IsNaN(next) ? "max" : Number(next),
+                        Number(items[i].CostOfLevels(0, level)), Number(items[i].EffectAt(level))));
+                    csv.Append('\n');
+                }
+            }
+
+            csv.Append("\nmundo,ciclo,meta_itens,valor_do_item_x,sementes_do_parque\n");
+            for (int cycle = 0; cycle < 3; cycle++)
+            {
+                for (int world = 0; world < tuning.WorldCount; world++)
+                {
+                    csv.Append(string.Join(",", (world + 1).ToString(Invariant), cycle.ToString(Invariant), Number(tuning.WorldGoal(world, cycle)),
+                        Number(tuning.WorldValue(world, cycle)), Number(tuning.WorldSeeds(world, cycle))));
                     csv.Append('\n');
                 }
             }
@@ -194,13 +231,13 @@ namespace JungleDegree.IdleRecycling.EconomySim
         private static void WriteReturns(List<SimulationResult> results, string path)
         {
             var csv = new StringBuilder(
-                "cenario,retorno,terreno,segundos_creditados,dinheiro,melhorias_mais_baratas,minutos_de_jogo_equivalentes\n");
+                "cenario,retorno,visita,segundos_creditados,dinheiro,melhorias_mais_baratas,minutos_de_jogo_equivalentes\n");
             foreach (SimulationResult result in results)
             {
                 foreach (OfflineReturn back in result.Returns)
                 {
                     csv.Append(string.Join(",", result.Scenario.Name, back.Session.ToString(Invariant),
-                        (back.Terrain + 1).ToString(Invariant), Number(back.CreditedSeconds), Number(back.Money),
+                        (back.Visit + 1).ToString(Invariant), Number(back.CreditedSeconds), Number(back.Money),
                         Number(back.CheapestUpgradesWorth), Number(back.OnlineMinutesWorth)));
                     csv.Append('\n');
                 }
@@ -212,13 +249,13 @@ namespace JungleDegree.IdleRecycling.EconomySim
         private static void WriteTimeline(SimulationResult result, string path)
         {
             var csv = new StringBuilder(
-                "minuto,terreno,limpo_pct,dinheiro,dinheiro_por_s,itens_por_s,maquinas_aguentam,bibopzis_trazem,funil,esteira,triturador,bibopzis\n");
+                "minuto,mundo,ciclo,limpo_pct,dinheiro,dinheiro_por_s,itens_por_s,maquinas_aguentam,bibopzis_trazem,funil,esteira,triturador,bibopzis,sementes_ganhas\n");
             foreach (TimelineSample sample in result.Timeline)
             {
-                csv.Append(string.Join(",", Number(sample.ActiveSeconds / Minute), sample.Terrain.ToString(Invariant),
+                csv.Append(string.Join(",", Number(sample.ActiveSeconds / Minute), sample.World.ToString(Invariant), sample.Cycle.ToString(Invariant),
                     Number(sample.ProgressFraction * 100d), Number(sample.Money), Number(sample.MoneyPerSecond),
                     Number(sample.ItemsPerSecond), Number(sample.Capacity), Number(sample.Supply), sample.Hopper.ToString(Invariant), sample.Belt.ToString(Invariant),
-                    sample.Crusher.ToString(Invariant), sample.Helpers.ToString(Invariant)));
+                    sample.Crusher.ToString(Invariant), sample.Helpers.ToString(Invariant), Number(sample.Seeds)));
                 csv.Append('\n');
             }
 

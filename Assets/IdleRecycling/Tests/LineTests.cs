@@ -38,15 +38,15 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
-        public void TheParkOpensOnlyWhenTheTerrainIsClean()
+        public void TheWorldFinishesOnlyWhenItIsClean()
         {
             LineSession session = Fresh();
-            Assert.IsFalse(session.TryOpenNextTerrain());
+            Assert.AreEqual(0d, session.FinishWorld(3), "not clean yet");
             session.Deliver(session.Terrain.Goal);
 
             Assert.IsTrue(session.IsParkReady);
-            Assert.IsTrue(session.TryOpenNextTerrain());
-            Assert.AreEqual(1, session.Terrain.Stage);
+            Assert.AreEqual(session.Tuning.WorldSeeds(0, 0), session.FinishWorld(3), 1e-9, "the Lixão's seeds");
+            Assert.AreEqual(1, session.Loop.World, "on to the Praia");
             Assert.AreEqual(0f, session.Terrain.Fraction);
         }
 
@@ -126,8 +126,9 @@ namespace JungleDegree.IdleRecycling.Tests
             string good = session.Save(1L);
             string[] bad =
             {
-                null, "", "IR2:", "IR1:" + good.Substring(4), "IR3:" + good.Substring(4), "IR2" + good.Substring(4), "XX:" + good,
-                good + "garbage", "IR2:" + new string('9', 5000), good.Replace(':', ';'),
+                null, "", "IR3:", "IR2:", "IR1:" + good.Substring(4), "IR4:" + good.Substring(4), "IR3" + good.Substring(4), "XX:" + good,
+                good + "garbage", "IR3:" + new string('9', 5000), good.Replace(':', ';'), good.Replace('/', '|'), good.Replace("W1;", "W2;"),
+                "IR3:" + good.Substring(4, good.IndexOf('/') - 4) + "/", "IR3:/" + good.Substring(good.IndexOf('/') + 1),
             };
 
             foreach (string text in bad)

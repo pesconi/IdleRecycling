@@ -60,6 +60,13 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private TMP_Text cardTitle;
         [SerializeField] private TMP_Text cardLine;
         [SerializeField] private Button nextButton;
+        [Tooltip("The park's seeds (D18), the line on the factory starting anew, and the ad that doubles the seeds.")]
+        [SerializeField] private TMP_Text cardSeeds;
+        [SerializeField] private TMP_Text cardNote;
+        [SerializeField] private Button cardDouble;
+        [SerializeField] private string seedTag = "";
+        [Tooltip("Where the next world's button stands beside the ad's button, and alone when there is no ad.")]
+        [SerializeField] private Vector2 nextBeside = new Vector2(282f, 110f);
         [SerializeField] private TMP_Text[] gains = Array.Empty<TMP_Text>();
         [SerializeField] private Color gainColor = Color.white;
         [Tooltip("The numbers off the pile while the junk is gold (D13).")]
@@ -105,6 +112,8 @@ namespace JungleDegree.IdleRecycling
         private readonly HudText[] upgradeTexts = { new HudText(), new HudText(), new HudText(), new HudText() };
         private readonly HudText cardText = new HudText();
         private readonly HudText cardLineText = new HudText();
+        private readonly HudText cardSeedsText = new HudText(48);
+        private readonly HudText cardNoteText = new HudText(96);
         private readonly HudText gainText = new HudText(24);
         private readonly HudText toastText = new HudText(48);
         private readonly HudText bannerText = new HudText(48);
@@ -138,6 +147,7 @@ namespace JungleDegree.IdleRecycling
         public event Action BoostPressed;
         public event Action OfflineDoublePressed;
         public event Action OfflineClosePressed;
+        public event Action SeedsDoublePressed;
 
         /// <summary>True while the "enquanto você estava fora" card is up.</summary>
         public bool OfflineShown => offlineCard != null && offlineCard.activeSelf;
@@ -157,7 +167,7 @@ namespace JungleDegree.IdleRecycling
                 || tantrumBanner == null || tantrumLine == null || protectButton == null || unburyButton == null
                 || speech == null || speechLine == null
                 || boostButton == null || boostLabel == null || offlineCard == null || offlineAmount == null || offlineLine == null
-                || offlineDouble == null || offlineClose == null)
+                || offlineDouble == null || offlineClose == null || cardSeeds == null || cardNote == null || cardDouble == null)
             {
                 return "a HUD piece is missing";
             }
@@ -201,6 +211,7 @@ namespace JungleDegree.IdleRecycling
             boostButton.onClick.AddListener(() => BoostPressed?.Invoke());
             offlineDouble.onClick.AddListener(() => OfflineDoublePressed?.Invoke());
             offlineClose.onClick.AddListener(() => OfflineClosePressed?.Invoke());
+            cardDouble.onClick.AddListener(() => SeedsDoublePressed?.Invoke());
             boostButton.gameObject.SetActive(false);
             offlineCard.SetActive(false);
             gainPool = new FloatingLabelPool(gains, 1.1f, 1f);
@@ -561,13 +572,42 @@ namespace JungleDegree.IdleRecycling
             speechLeft = 0f;
         }
 
-        /// <summary>The park's card: the terrain that became a park and how many items it took.</summary>
-        public void ShowCard(int terrainNumber, double items)
+        /// <summary>
+        /// The park's card (D18): <paramref name="world"/> became a park after <paramref name="items"/> items, its
+        /// <paramref name="seeds"/> with what every seed adds (<paramref name="moneyPerSeed"/>), the factory starting anew, and
+        /// the ad that doubles the seeds when <paramref name="canDouble"/>.
+        /// </summary>
+        public void ShowCard(string world, double items, double seeds, double moneyPerSeed, bool canDouble)
         {
             card.SetActive(true);
             SetParkButton(false);
-            cardText.Clear().Append("TERRENO ").Append(terrainNumber).Append(" VIROU PARQUE!").WriteTo(cardTitle);
+            cardText.Clear().Append(world).Append(" VIROU PARQUE!").WriteTo(cardTitle);
             cardLineText.Clear().AppendShort(items).Append(" ITENS RECICLADOS").WriteTo(cardLine);
+            cardNoteText.Clear().Append("A FÁBRICA RECOMEÇA DO ZERO.\nCADA SEMENTE: +").AppendDecimal(moneyPerSeed * 100d)
+                .Append("% DE DINHEIRO PARA SEMPRE").WriteTo(cardNote);
+            ShowCardSeeds(seeds);
+            SetSeedsDouble(canDouble);
+        }
+
+        /// <summary>The card's seeds (after the ad doubled them, the ad's button goes).</summary>
+        public void ShowCardSeeds(double seeds)
+        {
+            cardSeedsText.Clear().Append('+').Append(seedTag).Append(' ').AppendShort(seeds).Append(" SEMENTES").WriteTo(cardSeeds);
+        }
+
+        /// <summary>The card's ad button, while its seeds were not doubled yet: shown once an ad is loaded.</summary>
+        public void OfferSeedsDouble(bool ready)
+        {
+            if (CardShown && cardDouble.gameObject.activeSelf != ready)
+            {
+                SetSeedsDouble(ready);
+            }
+        }
+
+        public void SetSeedsDouble(bool shown)
+        {
+            cardDouble.gameObject.SetActive(shown);
+            ((RectTransform)nextButton.transform).anchoredPosition = new Vector2(shown ? nextBeside.x : 0f, nextBeside.y);
         }
 
         public void HideCard()
@@ -575,9 +615,16 @@ namespace JungleDegree.IdleRecycling
             card.SetActive(false);
         }
 
-        public void ShowToast(string prefix, int number)
+        /// <summary>The toast at the top: the world the factory starts in ("PRAIA"; "LIXÃO · CICLO 2" when it comes back, D18).</summary>
+        public void ShowWorldToast(string world, int cycle)
         {
-            toastText.Clear().Append(prefix).Append(number).WriteTo(toastLine);
+            toastText.Clear().Append(world);
+            if (cycle > 0)
+            {
+                toastText.Append(" · CICLO ").Append(cycle + 1);
+            }
+
+            toastText.WriteTo(toastLine);
             toast.SetActive(true);
             toastLeft = toastSeconds;
         }

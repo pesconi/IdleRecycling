@@ -16,7 +16,9 @@ namespace JungleDegree.IdleRecycling
     /// state changed, the machines show their model, the crew its count, the lot and the villain the cleaning, and the HUD the
     /// money, the bar and the prices, and the lot comes back to life area by area (<see cref="TerrainRevival"/>, IR.4b). At 100%
     /// the player reveals the park (the villain sinks, the pond comes where it stood, the crew cheers, confetti, the
-    /// fanfare, the park's card) and opens the next terrain. Saved under
+    /// fanfare, the park's card with its seeds, D18) and "recomeçar" finishes the world: the factory starts anew in the next
+    /// open world (<see cref="OpenWorlds"/>; <see cref="AllWorldsArgument"/> opens them all in a development build), and the
+    /// seeds' HUD (<see cref="SeedsHud"/>) holds the shop and the gallery of parks. Saved under
     /// <see cref="SaveKey"/> on every purchase, every <see cref="saveSeconds"/> and when the app pauses.
     /// <para>A development build reads <see cref="FreshArgument"/> (start from nothing) and <see cref="AutoplayArgument"/>
     /// (the economy's casual player: every 20 s it buys the cheapest upgrades it can, never takes cover; it reveals each park
@@ -39,6 +41,8 @@ namespace JungleDegree.IdleRecycling
         public const string ButterfliesArgument = "-irButterflies";
         public const string RevealAtArgument = "-irRevealAt";
         public const string TroubleArgument = "-irTrouble";
+        /// <summary>A development build that opens every world of the tuning (D18), art or not, to play the loop through.</summary>
+        public const string AllWorldsArgument = "-irAllWorlds";
         public const float ShowcasePartySeconds = 2f;
         public const float CasualLookSeconds = 20f;
         public const float TroubleCalmSeconds = 6f;
@@ -56,6 +60,11 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private TerrainRevival revival;
         [SerializeField] private TruckView truck;
         [SerializeField] private LineHud hud;
+        [Tooltip("The seeds' button, their shop and the gallery of parks (D18).")]
+        [SerializeField] private SeedsHud seeds;
+        [Tooltip("Worlds whose art is ready, in the tuning's order (D18): the loop goes through these and comes back to the first. "
+                 + "The Praia and the Ferro-velho open with their art (IR.5b, IR.5c).")]
+        [SerializeField, Min(1)] private int worldsWithArt = 1;
         [SerializeField] private LineAudio sound;
         [Tooltip("The kit's rewarded ad (Google's test unit until the store's units are set, IR.7).")]
         [SerializeField] private RewardedAdService ads;
@@ -107,6 +116,7 @@ namespace JungleDegree.IdleRecycling
         private bool adShowing;
         private double offlinePaid;
         private long lastSavedAt;
+        private bool allWorlds;
 
         public LineSession Session => session;
         public bool PartyRunning => party;
@@ -115,7 +125,7 @@ namespace JungleDegree.IdleRecycling
         public string Validate()
         {
             if (flow == null || machines == null || villain == null || crew == null || tantrum == null || buried == null || view == null || areas == null || revival == null || truck == null
-                || hud == null || sound == null || ads == null || confetti == null || puff == null)
+                || hud == null || seeds == null || sound == null || ads == null || confetti == null || puff == null)
             {
                 return "a piece of the lot is missing";
             }
@@ -126,7 +136,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             return flow.Validate() ?? machines.Validate() ?? villain.Validate() ?? crew.Validate() ?? tantrum.Validate() ?? buried.Validate() ?? areas.Validate() ?? revival.Validate()
-                ?? truck.Validate() ?? hud.Validate();
+                ?? truck.Validate() ?? hud.Validate() ?? seeds.Validate();
         }
 
         private void Awake()
@@ -148,12 +158,17 @@ namespace JungleDegree.IdleRecycling
             ShowCleaned();
             hud.BuyPressed += Buy;
             hud.ParkPressed += RevealPark;
-            hud.NextPressed += OpenNextTerrain;
+            hud.NextPressed += FinishWorld;
             hud.ProtectPressed += Protect;
             hud.UnburyPressed += Unbury;
             hud.BoostPressed += WatchBoostAd;
             hud.OfflineDoublePressed += WatchOfflineAd;
             hud.OfflineClosePressed += CloseOffline;
+            hud.SeedsDoublePressed += WatchSeedsAd;
+            seeds.SeedsPressed += OpenShop;
+            seeds.BuyPressed += BuySeedItem;
+            seeds.GalleryPressed += OpenGallery;
+            seeds.ClosePressed += CloseSeeds;
             saveLeft = saveSeconds;
             lookLeft = CasualLookSeconds;
         }
@@ -182,6 +197,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             butterfliesShown = Array.IndexOf(arguments, ButterfliesArgument) >= 0;
+            allWorlds = Array.IndexOf(arguments, AllWorldsArgument) >= 0;
             trouble = Array.IndexOf(arguments, TroubleArgument) >= 0;
             int reveal = Array.IndexOf(arguments, RevealAtArgument);
             if (reveal >= 0 && reveal + 1 < arguments.Length
@@ -202,7 +218,7 @@ namespace JungleDegree.IdleRecycling
         [System.Diagnostics.Conditional("DEVELOPMENT_BUILD"), System.Diagnostics.Conditional("UNITY_EDITOR")]
         private void ShowCleaned()
         {
-            if (cleanedShown >= 0f && session.Terrain.TryRestore(session.Terrain.Stage, cleanedShown * session.Terrain.Goal))
+            if (cleanedShown >= 0f && session.Terrain.TryRestore(0, cleanedShown * session.Terrain.Goal))
             {
                 Debug.Log("[LineGame] terrain shown " + cleanedShown.ToString("0.00", CultureInfo.InvariantCulture) + " clean; the save is left as it was");
             }
@@ -352,7 +368,8 @@ namespace JungleDegree.IdleRecycling
                 cardLeft -= dt;
                 if (cardLeft <= 0f)
                 {
-                    hud.ShowCard(session.Terrain.Stage + 1, session.Terrain.Goal);
+                    hud.ShowCard(WorldName(session.Loop.World), session.Terrain.Goal, session.Loop.ParkSeeds, tuning.MoneyPerSeed,
+                        ads.Status == RewardedAdStatus.Ready && !session.Loop.SeedsDoubled);
                 }
             }
 
@@ -435,6 +452,11 @@ namespace JungleDegree.IdleRecycling
             bool ready = ads.Status == RewardedAdStatus.Ready && !adShowing;
             bool offered = ready && !party && !boosting && offers.CanOffer(DateTime.UtcNow.Ticks);
             hud.ShowBoost(offered, session.Boost.RemainingSeconds);
+            if (hud.CardShown && !session.Loop.SeedsDoubled)
+            {
+                hud.OfferSeedsDouble(ready);
+            }
+
             if (offlinePaid > 0d)
             {
                 hud.OfferOfflineDouble(ready);
@@ -557,6 +579,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             hud.Show(session, party);
+            seeds.Show(session.Loop);
             shownRevision = session.Revision;
         }
 
@@ -710,14 +733,31 @@ namespace JungleDegree.IdleRecycling
             hud.Show(session, party);
         }
 
-        /// <summary>From the park's card: the next terrain starts (empty bar, the villain back, the workshop groove).</summary>
-        public void OpenNextTerrain()
+        /// <summary>The worlds the loop goes through (D18): the ones with art, or every one in a development build asked to.</summary>
+        public int OpenWorlds => allWorlds ? tuning.WorldCount : Mathf.Clamp(worldsWithArt, 1, tuning.WorldCount);
+
+        /// <summary>The world's name as the player reads it.</summary>
+        public static string WorldName(int world) => SeedsHud.WorldNames[Mathf.Clamp(world, 0, SeedsHud.WorldNames.Length - 1)];
+
+        /// <summary>
+        /// From the park's card, "recomeçar" (D18): the park's seeds are earned, its postcard goes to the gallery and the factory
+        /// starts anew in the next world (empty bar, the villain back, the first models, the starting Bibopzis).
+        /// </summary>
+        public void FinishWorld()
         {
-            if (!party || !session.TryOpenNextTerrain())
+            if (!party)
             {
                 return;
             }
 
+            double earned = session.FinishWorld(OpenWorlds);
+            if (!(earned > 0d))
+            {
+                return;
+            }
+
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "[Loop] park done: +{0:0} seeds ({1:0} earned), now world {2} cycle {3}",
+                earned, session.Loop.SeedsEarned, session.Loop.World + 1, session.Loop.Cycle));
             party = false;
             crew.SetParty(false);
             cardLeft = -1f;
@@ -730,8 +770,67 @@ namespace JungleDegree.IdleRecycling
             buried.Clear();
             rate.Reset();
             Say(MontaoLines.Back);
-            hud.ShowToast("TERRENO ", session.Terrain.Stage + 1);
+            hud.ShowWorldToast(WorldName(session.Loop.World), session.Loop.Cycle);
             Refresh(false);
+            Save();
+        }
+
+        /// <summary>The park card's ad (D18): the park's seeds count twice when it was watched to the end.</summary>
+        public void WatchSeedsAd()
+        {
+            if (adShowing || !party || session.Loop.SeedsDoubled)
+            {
+                return;
+            }
+
+            sound.Tap();
+            adShowing = true;
+            ads.ShowRewardedAd(result =>
+            {
+                adShowing = false;
+                if (result != RewardedAdResult.Earned || !session.DoubleParkSeeds())
+                {
+                    Debug.Log("[Ads] seeds ad " + result);
+                    return;
+                }
+
+                Debug.Log(string.Format(CultureInfo.InvariantCulture, "[Ads] seeds doubled: {0:0}", session.Loop.ParkSeeds));
+                hud.ShowCardSeeds(session.Loop.ParkSeeds);
+                hud.SetSeedsDouble(false);
+                sound.Rewarded();
+                Save();
+            });
+        }
+
+        private void OpenShop()
+        {
+            sound.Tap();
+            seeds.OpenShop(session.Loop);
+        }
+
+        private void OpenGallery()
+        {
+            sound.Tap();
+            seeds.OpenGallery(session.Loop, OpenWorlds);
+        }
+
+        private void CloseSeeds()
+        {
+            sound.Tap();
+            seeds.Close();
+        }
+
+        /// <summary>The seed shop's buttons (D18): a level bought with seeds; a tap the seeds do not pay is refused.</summary>
+        public void BuySeedItem(SeedItem item)
+        {
+            if (!session.TryBuySeedItem(item))
+            {
+                sound.Refuse();
+                return;
+            }
+
+            sound.Bought();
+            Refresh(true);
             Save();
         }
 
@@ -761,16 +860,16 @@ namespace JungleDegree.IdleRecycling
             {
                 logLeft = 60f;
                 Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                    "[Autoplay] t={0:0}s terrain={1} cleaned={2:0.0}% money={3:0} items/s={4:0.0} levels={5}/{6}/{7}/{8}",
-                    activeSeconds, session.Terrain.Stage + 1, session.Terrain.Fraction * 100f, session.Money, session.ItemsPerSecond,
+                    "[Autoplay] t={0:0}s world={1} cleaned={2:0.0}% money={3:0} items/s={4:0.0} levels={5}/{6}/{7}/{8}",
+                    activeSeconds, session.Loop.World + 1, session.Terrain.Fraction * 100f, session.Money, session.ItemsPerSecond,
                     session.Level(LineUpgrade.Hopper), session.Level(LineUpgrade.Belt), session.Level(LineUpgrade.Crusher),
                     session.Level(LineUpgrade.Helpers)));
             }
 
             if (session.IsParkReady && !party)
             {
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "[Autoplay] park {0} at {1:0.0} s ({2:0.00} min) levels={3}/{4}/{5}/{6}",
-                    session.Terrain.Stage + 1, activeSeconds, activeSeconds / 60d, session.Level(LineUpgrade.Hopper),
+                Debug.Log(string.Format(CultureInfo.InvariantCulture, "[Autoplay] park of world {0} at {1:0.0} s ({2:0.00} min) levels={3}/{4}/{5}/{6}",
+                    session.Loop.World + 1, activeSeconds, activeSeconds / 60d, session.Level(LineUpgrade.Hopper),
                     session.Level(LineUpgrade.Belt), session.Level(LineUpgrade.Crusher), session.Level(LineUpgrade.Helpers)));
                 RevealPark();
                 nextLeft = 4f;
@@ -781,7 +880,7 @@ namespace JungleDegree.IdleRecycling
                 nextLeft -= dt;
                 if (nextLeft <= 0f && hud.CardShown)
                 {
-                    OpenNextTerrain();
+                    FinishWorld();
                 }
             }
         }

@@ -147,10 +147,12 @@ namespace JungleDegree.IdleRecycling.Editor
 
             TMP_Text[] gains = Gains(ui, safe, fonts);
             (GameObject toast, TMP_Text toastLine) = Toast(ui, safe);
-            (GameObject card, TMP_Text cardTitle, TMP_Text cardLine, Button next) = ParkCard(ui, safe, colors);
+            string seed = SdfFontFactory.IconTag(StageFonts.Seed);
+            string adIcon = SdfFontFactory.IconTag(StageFonts.Ad);
+            (GameObject card, TMP_Text cardTitle, TMP_Text cardLine, Button next, TMP_Text cardSeeds, TMP_Text cardNote, Button cardDouble) =
+                ParkCard(ui, safe, colors, fonts, seed, adIcon);
             (Image banner, TMP_Text bannerLine, Button protect, Button unbury) = Tantrum(ui, safe, colors, (moneyY + plateY) * 0.5f);
             (RectTransform speech, TMP_Text speechLine) = Speech(ui, safe, colors);
-            string adIcon = SdfFontFactory.IconTag(StageFonts.Ad);
             (Button boost, TMP_Text boostLabel) = ui.PillButton("Boost", safe, bottom, new Vector2(BoostX, moneyY),
                 new Vector2(BoostWidth, MoneyHeight), colors.Reward, adIcon + " 2×", (int)ButtonSize, true);
             boostLabel.spriteAsset = fonts.Icons;
@@ -189,6 +191,11 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("cardTitle").objectReferenceValue = cardTitle;
             data.FindProperty("cardLine").objectReferenceValue = cardLine;
             data.FindProperty("nextButton").objectReferenceValue = next;
+            data.FindProperty("cardSeeds").objectReferenceValue = cardSeeds;
+            data.FindProperty("cardNote").objectReferenceValue = cardNote;
+            data.FindProperty("cardDouble").objectReferenceValue = cardDouble;
+            data.FindProperty("seedTag").stringValue = seed;
+            data.FindProperty("nextBeside").vector2Value = new Vector2(OfflineCloseX, OfflineButtonY);
             SerializedProperty gainList = data.FindProperty("gains");
             gainList.arraySize = gains.Length;
             for (int i = 0; i < gains.Length; i++)
@@ -210,9 +217,11 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("speech").objectReferenceValue = speech;
             data.FindProperty("speechLine").objectReferenceValue = speechLine;
             SerializedProperty underProtect = data.FindProperty("hiddenByProtect");
-            underProtect.arraySize = 2;
+            Button seedsButton = SeedsHudBuilder.Build(ui, safe, colors, fonts, seed, root, new Vector2(-BoostX, moneyY), game);
+            underProtect.arraySize = 3;
             underProtect.GetArrayElementAtIndex(0).objectReferenceValue = capsule.gameObject;
             underProtect.GetArrayElementAtIndex(1).objectReferenceValue = plate.gameObject;
+            underProtect.GetArrayElementAtIndex(2).objectReferenceValue = seedsButton.gameObject;
             data.FindProperty("boostButton").objectReferenceValue = boost;
             data.FindProperty("boostLabel").objectReferenceValue = boostLabel;
             data.FindProperty("adTag").stringValue = adIcon;
@@ -348,22 +357,41 @@ namespace JungleDegree.IdleRecycling.Editor
             return null;
         }
 
-        /// <summary>The park's card: a veil, a light card with the title and the count, and the next terrain's button.</summary>
-        private static (GameObject, TMP_Text, TMP_Text, Button) ParkCard(UiBuilder ui, RectTransform safe, UiRoleColors colors)
+        /// <summary>The park card's height (canvas units): the title, the count, the seeds, the note and the two buttons.</summary>
+        public const float ParkCardHeight = 780f;
+
+        /// <summary>
+        /// The park's card (D18): a veil, a light card with the title and the count, the seeds the park gives (the seed icon), the
+        /// note on the factory starting anew, the ad that doubles the seeds (the reward's gold) and "recomeçar" (the main action).
+        /// </summary>
+        private static (GameObject, TMP_Text, TMP_Text, Button, TMP_Text, TMP_Text, Button) ParkCard(UiBuilder ui, RectTransform safe,
+            UiRoleColors colors, StageFonts.Set fonts, string seed, string adIcon)
         {
             RectTransform content = ui.MenuPage(ParkCardName, safe, 0.35f, out RectTransform page);
             var center = new Vector2(0.5f, 0.5f);
-            Image card = ui.Card("Card", content, center, new Vector2(0f, 40f), new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin, 520f));
+            float inner = ScreenFit.Width - 2f * ScreenFit.SideMargin - 80f;
+            Image card = ui.Card("Card", content, center, new Vector2(0f, 40f), new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin, ParkCardHeight));
             UiBuilder.Column(card.rectTransform);
-            TMP_Text title = ui.Caption("Title", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -110f),
-                new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin - 80f, 150f), MoneySize, colors.Ink, true);
+            var top = new Vector2(0.5f, 1f);
+            TMP_Text title = ui.Caption("Title", card.rectTransform, top, new Vector2(0f, -110f), new Vector2(inner, 150f), MoneySize, colors.Ink, true);
             title.textWrappingMode = TMPro.TextWrappingModes.Normal;
-            TMP_Text line = ui.Caption("Line", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -240f),
-                new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin - 80f, 60f), LineSize, colors.Ink, true);
-            (Button next, TMP_Text _) = ui.PillButton("Next", (RectTransform)card.transform, new Vector2(0.5f, 0f), new Vector2(0f, 110f),
-                new Vector2(560f, ButtonHeight), colors.Primary, "PRÓXIMO TERRENO", (int)ButtonSize);
+            title.text = "LIXÃO VIROU PARQUE!";
+            TMP_Text line = ui.Caption("Line", card.rectTransform, top, new Vector2(0f, -230f), new Vector2(inner, 60f), LineSize, colors.Ink, true);
+            line.text = "24K ITENS RECICLADOS";
+            TMP_Text seeds = ui.Caption("Seeds", card.rectTransform, top, new Vector2(0f, -320f), new Vector2(inner, 90f), MoneySize, colors.Ink, true);
+            seeds.spriteAsset = fonts.Icons;
+            seeds.text = "+" + seed + " 10 SEMENTES";
+            TMP_Text note = ui.Caption("Note", card.rectTransform, top, new Vector2(0f, -440f), new Vector2(inner, 110f), LineSize, colors.Ink, true);
+            note.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            note.text = "A FÁBRICA RECOMEÇA DO ZERO.\nCADA SEMENTE: +2% DE DINHEIRO PARA SEMPRE";
+            (Button twice, TMP_Text twiceLabel) = ui.PillButton("Double", (RectTransform)card.transform, new Vector2(0.5f, 0f),
+                new Vector2(OfflineDoubleX, OfflineButtonY), new Vector2(OfflineDoubleWidth, ButtonHeight), colors.Reward,
+                adIcon + " 2× COM ANÚNCIO", (int)ButtonSize, true);
+            twiceLabel.spriteAsset = fonts.Icons;
+            (Button next, TMP_Text _) = ui.PillButton("Next", (RectTransform)card.transform, new Vector2(0.5f, 0f),
+                new Vector2(OfflineCloseX, OfflineButtonY), new Vector2(OfflineCloseWidth, ButtonHeight), colors.Primary, "RECOMEÇAR", (int)ButtonSize);
             page.gameObject.SetActive(false);
-            return (page.gameObject, title, line, next);
+            return (page.gameObject, title, line, next, seeds, note, twice);
         }
 
         /// <summary>The rewarded ad's button (IR.6): beside the money capsule, inside the column, as tall as the capsule.</summary>

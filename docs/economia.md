@@ -1,22 +1,24 @@
-# Economia — curva do terreno 1 ao 3
+# Economia — três mundos, Sementes e o ciclo (D18)
 
-Entrega IR.1 (2026-12-06); refeita na IR.4c para o laço da decisão D4 (os Bibopzis trazem o lixo, o Montão faz birra) e
-re-simulada na IR.4d com as distâncias da linha em U (D5), na IR.4e com o campo maior (D10: 8 áreas, viagem por área) e na
-IR.4h com a birra nova e o ganho visível (D12, D13).
-Decisões técnicas T4 a T7 e T12 em [`decisoes.md`](decisoes.md). Os números moram num lugar só,
+Entrega IR.1 (2026-12-06); refeita na IR.4c para o laço da decisão D4 (os Bibopzis trazem o lixo, o Montão faz birra),
+re-simulada na IR.4d (linha em U, D5), na IR.4e (campo maior, D10) e na IR.4h (birra nova e ganho visível, D12, D13), e
+**refeita na IR.5a para a D18**: três mundos (Lixão, Praia, Ferro-velho) com a fábrica recomeçando do zero entre eles,
+Sementes que dão dinheiro para sempre, a loja de Sementes e o ciclo mais difícil depois do mundo 3.
+Decisões técnicas T4 a T7, T12 e T23 em [`decisoes.md`](decisoes.md). Os números moram num lugar só,
 [`LineTuning.cs`](../Assets/IdleRecycling/Economy/LineTuning.cs), e as contas em
-[`LineModel.cs`](../Assets/IdleRecycling/Economy/LineModel.cs) (a linha) e
-[`LineCrew.cs`](../Assets/IdleRecycling/Economy/LineCrew.cs) (a birra e os Bibopzis atingidos). O jogo e o simulador
-([`Tools/economy-sim`](../Tools/economy-sim)) usam esses arquivos e as peças do kit (`IncrementalEconomy`,
+[`LineModel.cs`](../Assets/IdleRecycling/Economy/LineModel.cs) (a linha), [`LineCrew.cs`](../Assets/IdleRecycling/Economy/LineCrew.cs)
+(a birra) e [`WorldLoop.cs`](../Assets/IdleRecycling/Economy/WorldLoop.cs) (os mundos, as Sementes e a loja). O jogo e o
+simulador ([`Tools/economy-sim`](../Tools/economy-sim)) usam esses arquivos e as peças do kit (`IncrementalEconomy`,
 `UpgradeDefinition`, `StageProgress`, `TimedMultiplier`, `OfflineEarnings`), compiladas da pasta do kit ao lado. A
 curva desta página é, portanto, a que o jogo joga. As tabelas completas estão em [`economia/`](economia):
 
 | Arquivo | O que tem |
 |---|---|
 | [`melhorias.csv`](economia/melhorias.csv) | custo do próximo nível, custo acumulado, modelo da máquina, itens por segundo e valor do item, nível a nível (máquinas até 120, Bibopzis até 40) |
-| [`terrenos.csv`](economia/terrenos.csv) | quando cada terreno chega a 100% em cada cenário, com os níveis e a renda naquele momento |
-| [`offline.csv`](economia/offline.csv) | cada volta do jogador nos cenários por sessões: quanto o offline pagou e quanto isso vale |
-| [`linha-do-tempo.csv`](economia/linha-do-tempo.csv) | o jogador de referência a cada 30 s: terreno, % limpo, dinheiro, renda, o que as máquinas aguentam, o que os Bibopzis trazem, níveis |
+| [`mundos.csv`](economia/mundos.csv) | cada visita a um mundo em cada cenário: minutos no mundo, níveis e renda no fim, Sementes ganhas, níveis comprados nos 3 primeiros minutos e o que a loja tinha |
+| [`loja-de-sementes.csv`](economia/loja-de-sementes.csv) | a loja nível a nível (preço em Sementes e efeito) e, depois, cada mundo em cada ciclo: meta, valor do item e Sementes do parque |
+| [`offline.csv`](economia/offline.csv) | cada volta do jogador nos cenários por sessões: em que visita, quanto o offline pagou e quanto isso vale |
+| [`linha-do-tempo.csv`](economia/linha-do-tempo.csv) | o jogador de referência a cada 30 s: mundo, ciclo, % limpo, dinheiro, renda, o que as máquinas aguentam, o que os Bibopzis trazem, níveis, Sementes |
 
 ## 1. Como a linha rende (D4)
 
@@ -61,13 +63,15 @@ curva desta página é, portanto, a que o jogo joga. As tabelas completas estão
   o nível de agora e o próximo (`LineModel.Gain`, com a linha calma); uma melhoria que não muda nada (uma máquina acima da
   mais lenta, Bibopzis além do que as máquinas aguentam) aparece apagada com "NÃO AJUDA AGORA". No topo, ao lado do
   dinheiro, o dinheiro que entrou de fato por segundo nos últimos 10 s (`RecentRate`: cai na birra, sobe no dourado).
-- **Triturador** também dá valor: `valor = 1 × (1 + 0,1 × nível) × 1,25^modelo × 1,5^terreno`. Cada terreno novo
-  (terreno 1 = índice 0) paga 50% mais por item.
+- **Triturador** também dá valor: `valor = 1 × (1 + 0,1 × nível) × 1,25^modelo × valor do mundo × bônus das Sementes`
+  (o valor do mundo e o bônus estão na seção 2).
 - **Bibopzis**: comprados um a um, até 40 (8 aparecem trabalhando, o resto é número no HUD). Custo 30, × 2,4 a cada um.
-- **Terreno limpo** conta itens: cada item que sai da linha soma 1. Meta do terreno *n*: `24.000 × 6^(n−1)` itens
-  (24.000; 144.000; 864.000; 5,2 milhões). A barra para em 100% e o jogador toca para ver o parque; só então o próximo
-  terreno começa (`StageProgress.TryAdvance`). Terreno novo ou save carregado: a birra recomeça calma.
-- **Melhorias e dinheiro continuam de um terreno para o outro** (sem prestígio na v1).
+  Os Bibopzis extras da loja de Sementes entram de graça no começo de cada mundo, por cima dos comprados.
+- **Terreno limpo** conta itens: cada item que sai da linha soma 1, até a meta do mundo (seção 2). A barra para em
+  100% e o jogador toca para ver o parque; o cartão do parque mostra as Sementes ganhas, oferece "2× com anúncio" e
+  "recomeçar". Mundo novo ou save carregado: a birra recomeça calma.
+- **Entre mundos a fábrica recomeça do zero (D18)**: dinheiro, níveis e Bibopzis comprados voltam a zero; ficam as
+  Sementes, a loja e a galeria de parques.
 
 Nomes no código (inglês, neutros): `Hopper` = Funil, `Belt` = Esteira, `Crusher` = Triturador, `Helpers` = Bibopzis.
 
@@ -82,128 +86,135 @@ Nomes no código (inglês, neutros): `Hopper` = Funil, `Belt` = Esteira, `Crushe
 
 | Birra do Montão | Valor |
 |---|---|
-| Calma entre birras | 80 s (70 até a IR.4c–IR.4b) |
+| Calma entre birras | 80 s |
 | Aviso, arremesso | 3,5 s, 2,5 s |
 | Protegeu a tempo: lixo dourado | × 2,5 por 15 s |
 | Não protegeu: atingidos, conserto | 1 a cada 2 na rua (`hitOneIn = 2`), 30–60 s, sempre ≥ 1 trabalhando |
 | Não protegeu: máquina soterrada | 20 s parada (`buriedRate = 0`), um toque desentope |
 | Lixo perto depois da birra: duração, viagem | 15 s, 75% |
-| Ganho médio no topo do HUD | últimos 10 s |
 
-| Terrenos, offline e anúncio | Valor |
+**Mundos (D18).** Cada mundo é dado (`worldGoals`, `worldValues`, `worldTripScales`, `worldSeeds`), com lugar para a
+máquina nova de cada um (Lavadora na IR.5b, Ímã na IR.5c). A viagem dos Bibopzis por mundo começa igual (× 1) até a
+arte de cada mundo dizer a distância.
+
+| Mundo | Meta (itens) | Valor do item | Sementes do parque |
+|---|---|---|---|
+| 1 Lixão | 24.000 | × 1 | 10 |
+| 2 Praia | 450.000 | × 3 | 30 |
+| 3 Ferro-velho | 2.500.000 | × 9 | 80 |
+| **Ciclo** (depois do mundo 3, volta ao 1) | × 20 por ciclo | × 15 por ciclo | × 2,5 por ciclo (arredondado) |
+
+Ciclo 1: Lixão 480 mil itens, valor × 15, 25 Sementes; Praia 9 milhões; Ferro-velho 50 milhões (`loja-de-sementes.csv`).
+
+**Sementes e loja.** Cada Semente **ganha** (não a gasta) dá **+2% de dinheiro para sempre**: gastar na loja não tira o
+bônus. O anúncio no cartão do parque **dobra as Sementes daquele parque** (fica salvo: fechar o app no cartão não perde).
+
+| Loja de Sementes | Preço (Sementes) | Efeito | Máximo |
+|---|---|---|---|
+| +1 Bibopzi no começo de cada mundo | 4, × 3 por nível | +1 Bibopzi grátis | 4 |
+| Dinheiro + 25% | 6, × 1,6 por nível | × (1 + 0,25 × nível) no dinheiro | sem teto |
+| Chapéus | 5, × 1,5 por nível | só aparência | 6 (aparecem com os chapéus do kit, K.27; até lá ficam fora da tela) |
+
+O dinheiro de um mundo é `renda da linha × (1 + 0,02 × Sementes ganhas) × multiplicador da loja`.
+
+| Offline e anúncio | Valor |
 |---|---|
-| Meta do terreno 1 | 24.000 itens |
-| Meta, crescimento por terreno | × 6 |
-| Valor do item, crescimento por terreno | × 1,5 |
 | Offline: teto, eficiência, mínimo | 2 h, 25%, 60 s |
 | Offline: anúncio na volta | × 2 |
 | Anúncio 2×: duração, acúmulo máximo | 2 min, 4 min |
 | Anúncio 2×: limite por dia (UTC), espaçamento | 20, 5 min de relógio desde o último |
-
-Bibopzis no `melhorias.csv`: o segundo custa 30, o terceiro 72, o quarto 173; o oitavo 5.733; o nono 13.759.
+| Anúncio no parque | × 2 nas Sementes do parque |
 
 ## 3. Alvos e resultado
 
-O **jogador de referência** é o casual: olha a tela a cada 20 s e compra as melhorias mais baratas que couberem; não
-protege os Bibopzis nas birras. O **eficiente** compra no momento certo o plano que se paga mais rápido: é o mais rápido
-possível e só tem piso. O **casual que protege** é o casual que toca "PROTEGER!" em toda birra. Desde a IR.4h (D12) há
-também quem **lê o "+X/s"**: a cada 20 s compra a melhoria de maior ganho por segundo que couber (`BestGain`), com e sem
-proteger. O casual e o que lê o ganho tocam "DESENTUPIR!" quando olham (a cada 20 s); o eficiente nunca. "Ativo" é tempo
-com o jogo aberto; "relógio" inclui o tempo fora.
+Os jogadores-robô são os mesmos: o **casual** (de referência) olha a cada 20 s e compra o mais barato; o **eficiente**
+compra o plano que se paga mais rápido; o **que protege** toca "PROTEGER!" em toda birra; o **que lê o ganho** compra o
+maior "+X/s". Entre mundos todos gastam as Sementes na loja, sempre no item mais barato entre o Bibopzi extra e o
+multiplicador. Os cenários "com anúncio" também dobram as Sementes de cada parque. "Ativo" é tempo com o jogo aberto;
+"relógio" inclui o tempo fora. Saída completa: `dotnet run --project Tools/economy-sim -- check` (2026-12-08, `PASS
+economy targets`).
 
 | Alvo (conferido por `Tools/economy-sim check`) | Faixa | Resultado |
 |---|---|---|
-| Terreno 1 a 100%, casual | 10–15 min | 12,2 min |
-| Terreno 1, eficiente | 6–15 min | 10,0 min |
-| Terreno 1, quem lê o ganho | 6–15 min | 10,1 min |
-| Terreno 1 dentro da primeira sessão (15 min) | ≤ 0,25 h de relógio | 0,2 h |
-| Terreno 2, casual (acumulado) | 20–40 min | 33,1 min |
-| Terreno 3, casual (acumulado) | 60–120 min | 114,6 min |
-| Terreno 3, eficiente | 40–120 min | 110,1 min |
-| Terreno 3, quem lê o ganho | 40–120 min | 99,8 min |
-| Anúncio a cada 5 min encurta o terreno 3 (casual / eficiente) | 10–35% / 5–35% | 10,6% / 10,0% |
-| **Proteger em toda birra encurta o terreno 1, casual** (D13: "proteger é sentido") | 15–45% | 26,8% |
-| **Idem, quem lê o ganho** | 15–45% | 28,0% |
-| **Triturador nas compras de quem lê o ganho** (o "+X/s" não deixa uma máquina dominar) | ≤ 55% | 28,7% |
+| Mundo 1, casual | 10–18 min | 12,2 min |
+| Mundo 2, casual (minutos no mundo) | 35–60 min | 46,2 min |
+| Mundo 3, casual (minutos no mundo) | 90–150 min | 115,5 min |
+| Mundo 1, eficiente | 6–18 min | 10,0 min |
+| Mundo 3, eficiente | 60–150 min | 132,2 min |
+| Mundo 1 / 3, quem lê o ganho | 6–18 / 60–150 min | 10,1 / 119,6 min |
+| **O recomeço é ganho na hora**: níveis comprados nos 3 primeiros min, visita nova ÷ anterior (casual) | ≥ 1,15× | 3,1× (M2÷M1), 1,4× (M3÷M2), 1,2× (Lixão ciclo 1 ÷ M3) |
+| Lixão ciclo 1 ÷ Lixão ciclo 0, casual | 1–4× | 1,9× (22,8 min) |
+| Versão da loja (só o Lixão aberto): 2ª visita ao Lixão | 10–60 min | 31,0 min |
+| Idem, níveis nos 3 primeiros min, 2ª ÷ 1ª | ≥ 1,15× | 4,5× |
+| Anúncio a cada 5 min encurta o mundo 3 (casual / eficiente) | 10–40% / 5–40% | 10,4% / 8,2% |
+| Proteger em toda birra encurta o mundo 1 (casual / lê o ganho) | 15–45% | 26,8% / 28,0% |
+| Triturador nas compras de quem lê o ganho | ≤ 55% | 29,7% |
 | Primeira melhoria ao alcance | ≤ 10 s | 3 s |
-| Primeira troca de modelo, casual | ≤ 6 min | 2,0 min |
-| Primeiro Bibopzi comprado, casual | ≤ 12 min | 2,0 min |
-| Maior espera entre compras no terreno 1, casual | ≤ 60 s | 40 s |
-| Maior espera entre compras até o terreno 3, casual | ≤ 6 min | 5,0 min |
-| Terreno 3 em sessões (15 min na 1ª, depois 10 min a cada 3 h) | 12–48 h | 22,3 h |
-| Idem, com anúncios durante o jogo e na volta | 8–40 h | 19,2 h |
-| Volta depois de 2 h ou mais vale (mediana, terrenos 1–3) | 20–45 min de jogo | 30 min |
-| Idem, em melhorias mais baratas | ≥ 2 | 9,1 |
+| Primeira troca de modelo / primeiro Bibopzi, casual | ≤ 6 / ≤ 12 min | 2,0 / 2,0 min |
+| Maior espera entre compras, casual: mundo 1 / 2 / 3 | ≤ 60 s / 6 min / 8 min | 40 s / 2 min / 7,3 min |
+| Mundo 1 dentro da primeira sessão | ≤ 0,3 h de relógio | 0,2 h |
+| Mundo 3 em sessões (15 min na 1ª, depois 10 min a cada 3 h) | 18–72 h | 41,4 h |
+| Idem, com anúncios | 12–60 h | 35,1 h |
+| Volta depois de 2 h ou mais vale (mediana) | 20–45 min de jogo | 30 min |
+| Idem, em melhorias mais baratas | ≥ 2 | 6,7 |
 
-Por cenário (minutos ativos até 100%; entre parênteses, horas de relógio quando há tempo fora):
+Por cenário (minutos ativos no mundo; entre parênteses, horas de relógio acumuladas quando há tempo fora; a 4ª visita é
+o Lixão no ciclo 1):
 
-| Cenário | Terreno 1 | Terreno 2 | Terreno 3 | Terreno 4 (fora dos alvos) |
+| Cenário | Mundo 1 | Mundo 2 | Mundo 3 | Lixão, ciclo 1 |
 |---|---|---|---|---|
-| eficiente | 10,0 | 32,6 | 110,1 | 408,2 |
-| eficiente com anúncio | 7,8 | 29,0 | 99,1 | 394,1 |
-| casual | 12,2 | 33,1 | 114,6 | 388,2 |
-| casual com anúncio | 9,8 | 29,5 | 102,4 | 372,7 |
-| casual que protege | 9,0 | 25,5 | 83,6 | 284,6 |
-| lê o ganho | 10,1 | 30,2 | 99,8 | 372,7 |
-| lê o ganho e protege | 7,3 | 22,6 | 71,2 | 267,0 |
-| sessões, casual | 12,2 (0,2 h) | 29,2 (6,5 h) | 79,1 (22,3 h) | 302,1 (92,0 h) |
-| sessões, casual com anúncio | 9,8 (0,2 h) | 25,9 (6,4 h) | 71,7 (19,2 h) | 281,3 (85,7 h) |
+| eficiente | 10,0 | 46,3 | 132,2 | 25,3 |
+| eficiente com anúncio | 7,8 | 37,6 | 121,4 | 23,3 |
+| casual | 12,2 | 46,2 | 115,5 | 22,8 |
+| casual com anúncio | 9,8 | 38,0 | 103,4 | 20,3 |
+| casual que protege | 9,0 | 34,7 | 90,4 | 18,1 |
+| lê o ganho | 10,1 | 42,7 | 119,6 | 23,6 |
+| lê o ganho e protege | 7,3 | 29,1 | 85,6 | 17,4 |
+| sessões, casual | 12,2 (0,2 h) | 31,9 (9,7 h) | 97,5 (41,4 h) | 20,0 (47,7 h) |
+| sessões, casual com anúncio | 9,8 (0,2 h) | 26,5 (9,6 h) | 88,3 (35,1 h) | 18,1 (41,4 h) |
+| só o Lixão aberto (versão da loja), casual | 12,2 | — | — | 31,0 (2ª visita); 3ª visita 294,9 |
 
-Ritmo que isso dá: o primeiro parque sai na primeira sessão (~12 min); o segundo, na segunda sessão do dia; o
-terceiro, no fim do primeiro dia. O segundo Bibopzi chega aos 2 min e a primeira máquina troca de modelo aos 2 min.
+Ritmo: o primeiro parque sai na primeira sessão (~12 min, 10 Sementes = +20% de dinheiro para sempre); o segundo mundo
+leva ~46 min ativos; o terceiro, ~2 h. O casual chega ao fim do mundo 3 com 120 Sementes ganhas (+240%), 2 Bibopzis
+extras e o multiplicador no nível 2.
 
-**Antes e depois da IR.4h (D13).** Com a birra antiga (atingido anda a 25% por 25 s), proteger encurtava o terreno 1 em
-13,3%: pouco para ser sentido. Agora quem não protege perde Bibopzis para o conserto e uma máquina por 20 s, e quem
-protege ganha 15 s de dourado: o casual que protege fecha o terreno 1 em 9,0 min em vez de 12,2 (−27%). Para o casual
-que não protege não ficar lento demais, a calma subiu de 70 para 80 s e só metade dos desprotegidos é atingida; com isso
-o casual ficou dentro dos alvos (12,2 / 33,1 / 114,6 min; eram 11,8 / 32,0 / 107,5). Até o terreno 4 (388 min ativos), o casual
-que não protege soma 87 170 Bibopzi-segundos no conserto (em média ~3,7 dos seus Bibopzis fora) e 46 min de máquina
-soterrada, tocando "DESENTUPIR!" 268 vezes (`conserto`, `soterrada`, `desentupiu` no resumo do simulador); o casual que
-protege passa 49 min com lixo dourado e nada no conserto. Quem lê o "+X/s" divide as
-compras entre as três máquinas (triturador 29%, funil e esteira o resto): o ganho visível não puxa tudo para o
-triturador.
-
-**Antes e depois da IR.4e** (mesmo simulador; o "antes" é a viagem única de 14 s com carga 14, refeita com
-`dotnet run --project Tools/economy-sim -- check --set "tripSecondsByArea=14;14;14;14;14;14;14;14" --set baseLoad=14`,
-que reproduz os números da IR.4d): terreno 1 casual 12,6 → 11,8 min; terreno 3 casual 104,7 → 107,5 min; primeira
-melhoria ao alcance 6 → 3 s; primeira compra do casual 20 → 20 s (a primeira olhada dele) e do eficiente 31 → 7 s; a
-maior espera até o terreno 3 sobe de 3 para 4,3 min (o fim de cada terreno, nas áreas longe), dentro do alvo de 6 min.
-A primeira compra não ficou mais lenta.
-No terreno 1 o casual chega a 8 Bibopzis (todos à vista) e alterna o gargalo entre as máquinas e os Bibopzis
-(`linha-do-tempo.csv`, colunas `maquinas_aguentam` e `bibopzis_trazem`). Uma birra a cada ~76 s: cerca de 10 no
-primeiro terreno.
+**Por que o mundo 3 tem a espera mais longa (8 min).** De zero, o Ferro-velho em ~2 h passa por uma parede entre os
+níveis 50 e 100 das máquinas (o modelo seguinte custa muito mais que o anterior). Meta 2,5 milhões e valor × 9 dão 115
+min ao casual com a maior espera em 7,3 min; o alvo do mundo 3 subiu para 8 min (o dos mundos 1 e 2 ficou em 60 s e 6
+min). A máquina nova do Ferro-velho (Ímã, IR.5c) é o lugar de aliviar essa parede.
 
 ## 4. Anúncios e offline
 
 - **2× ganho por 2 min**: dobra o dinheiro, não a limpeza (T7). Assistir de novo acumula até 4 min. No cenário "com
-  anúncio" o jogador assiste um a cada 5 min de jogo; isso encurta o terreno 3 em 10–12%. O efeito é pequeno de
-  propósito: o anúncio ajuda, mas não é obrigatório para ver o próximo parque. Desde a IR.6 (T22) a oferta respeita um
-  limite de 20 por dia (UTC) e 5 min de relógio entre um anúncio e a próxima oferta (`adDailyLimit`, `adSpacingSeconds`;
-  a mesma classe `AdOffers` no jogo e no simulador). No jogo contínuo do simulador o limite só chega no terreno 4 (20
-  anúncios em ~100 min): os terrenos 1–3 não mudaram e o terreno 4 com anúncio passou de 386,8 para 394,1 min (eficiente)
-  e de 362,8 para 372,7 (casual). O botão "2×" fica ao lado do dinheiro: aparece quando a oferta vale e o anúncio está
-  carregado; enquanto o 2× corre, mostra a contagem, e o "+X/s" do topo e dos botões já vêm dobrados. O 2× não é salvo:
-  fechar o app o perde (como no simulador, ele não corre fora).
-- **Offline**: paga **só dinheiro** (T6), 25% da renda por até 2 h (no máximo 30 min de jogo), a partir de 60 s
-  fora. O anúncio na volta dobra (60 min de jogo). O terreno não anda com o jogo fechado: o parque é sempre revelado
-  com o jogador olhando. Com relógio para trás nada é creditado (regra do kit). A renda offline é a da linha calma
-  (sem birra). Na volta (abrir o app ou voltar de uma pausa longa) o dinheiro é pago na hora e o cartão "Enquanto você
-  estava fora..." mostra o valor e quanto tempo os Bibopzis trabalharam, com "2× com anúncio" (fora do limite diário: é
-  um por volta) e OK; fechar o app com o cartão aberto não perde nada.
+  anúncio" o jogador assiste um a cada 5 min de jogo; isso encurta o mundo 3 em ~10%. Limite de 20 por dia (UTC) e 5
+  min de relógio entre um anúncio e a próxima oferta (`AdOffers`, igual no jogo e no simulador). O 2× não é salvo.
+- **2× Sementes no parque (D18)**: um anúncio por parque, no próprio cartão, fora do limite diário (é um por parque).
+- **Offline**: paga **só dinheiro** (T6), 25% da renda por até 2 h (no máximo 30 min de jogo), a partir de 60 s fora;
+  o anúncio na volta dobra. O terreno não anda com o jogo fechado: o parque é sempre revelado com o jogador olhando.
+  Com relógio para trás nada é creditado (regra do kit). Na volta o cartão "Enquanto você estava fora..." mostra o valor.
 
-## 5. O que fica em aberto (para a entrega de economia fina)
+## 5. Save e migração (T23)
 
-- **Terreno 4** já não é parede (~6,1 h ativas, ~3,7 dias em sessões), mas fica fora dos alvos. Caminhos, a medir na
-  entrega de economia fina: metas por terreno como tabela (o `StageGoalCurve` do kit só faz série geométrica: seria
-  uma entrega K), modelos novos de máquina a cada terreno, ou valor por terreno maior.
-- **A birra (D13)**: se jogadores reais acharem pesada, os botões são a calma (`tantrumCalmSeconds`), quantos são
-  atingidos (`hitOneIn`) e o conserto (`repairMinSeconds`/`repairMaxSeconds`); se acharem que proteger não compensa, o
-  dourado (`goldValue`, `goldSeconds`). O alvo "proteger encurta o terreno 1 em 15–45%" segura os dois lados.
-- **O "+X/s"** é o ganho com a linha calma: não conta a birra nem o dourado (é o que a compra muda na linha).
+- Save **IR3**: `IR3:` + o laço (`W1;mundo;ciclo;sementes;ganhas;dobrou;loja×3;parques×3`) + `/` + o save do kit
+  (`I1|...`, sempre na etapa 0: o terreno de um mundo é um só). Tudo validado ao carregar (versão, faixas, tamanho);
+  um save recusado não muda nada.
+- **Migração do IR2** (o save antigo, terrenos em série): o terreno antigo *s* vira o **Lixão no ciclo s**; dinheiro,
+  níveis e a fração limpa ficam como estavam; cada terreno antigo *k < s* já limpo vira um parque do Lixão na galeria e
+  rende as Sementes que o Lixão daria no ciclo *k* (10 no ciclo 0, 25 no 1, 62 no 2...). Nada se perde: quem já tinha
+  limpado terrenos ganha Sementes por eles e continua de onde estava. Exemplo, o save do OPPO (terreno 3 antigo a 98%,
+  níveis 50/51/52, 12 Bibopzis): Lixão ciclo 2 a 98%, os mesmos níveis e dinheiro, 35 Sementes (+70%), 2 parques.
+
+## 6. O que fica em aberto
+
+- **Versão da loja com só o Lixão**: enquanto a Praia e o Ferro-velho não têm arte (IR.5b, IR.5c), a versão da loja
+  cicla o Lixão: a 3ª visita leva ~5 h ativas (ciclo 2). Com os três mundos abertos o ciclo 1 volta a ~20 min por mundo.
+- **Viagem por mundo** (`worldTripScales`) fica × 1 até a arte de cada mundo; a máquina nova de cada mundo entra como
+  melhoria nova (o save do kit carrega um save com menos melhorias).
+- **A birra (D13)** e o **"+X/s"**: sem mudança (calma, atingidos, conserto e dourado nos mesmos campos).
 - **Jogadores reais** compram diferente dos robôs. Os alvos voltam a ser conferidos com o tempo do primeiro parque
   medido no aparelho.
 
-## 6. Como rodar
+## 7. Como rodar
 
 Da raiz do repositório, com o `studiokit` ao lado (`C:\projects\games\studiokit`) e o .NET SDK 10:
 
@@ -211,8 +222,8 @@ Da raiz do repositório, com o `studiokit` ao lado (`C:\projects\games\studiokit
 dotnet run --project Tools/economy-sim
 ```
 
-Simula os nove cenários, imprime o resumo, reescreve `docs/economia/*.csv` e confere os alvos (código de saída 0 =
+Simula os dez cenários, imprime o resumo, reescreve `docs/economia/*.csv` e confere os alvos (código de saída 0 =
 todos dentro). Só conferir, sem escrever: `dotnet run --project Tools/economy-sim -- check`. Testar um número sem
-mexer no jogo (não grava nada): `dotnet run --project Tools/economy-sim -- --set terrainGoalGrowth=8` (qualquer campo
-do `LineTuning`; listas com `;`, ex.: `--set tierLevels=10;25;50`). A saída é determinística: a mesma entrada dá os
-mesmos CSV.
+mexer no jogo (não grava nada): `dotnet run --project Tools/economy-sim -- --set cycleGoalGrowth=25` (qualquer campo
+do `LineTuning`; listas com `;`, ex.: `--set "worldGoals=24000;450000;2500000"`). A saída é determinística: a mesma
+entrada dá os mesmos CSV.

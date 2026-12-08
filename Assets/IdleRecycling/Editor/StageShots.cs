@@ -50,6 +50,17 @@ namespace JungleDegree.IdleRecycling.Editor
         public const float PartyShownAt = 1.1f;
 
         /// <summary>What a tantrum left (D13): nothing, the junk gold, a machine buried, the Bibopzis it hit at the workshop.</summary>
+        /// <summary>The seeds' page in a shot (D18): none, the shop, the gallery of parks.</summary>
+        public enum SeedsMenu
+        {
+            None,
+            Shop,
+            Gallery,
+        }
+
+        /// <summary>The seeds the shop's shot holds (the Lixão's 10 and a cycle's more), to show both faces of its buttons.</summary>
+        public const double ShownSeeds = 30d;
+
         public enum Trouble
         {
             None,
@@ -61,9 +72,10 @@ namespace JungleDegree.IdleRecycling.Editor
         public readonly struct Pose
         {
             public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
-                bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null)
+                bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null, SeedsMenu menu = SeedsMenu.None)
             {
                 What = trouble;
+                Menu = menu;
                 Speech = speech;
                 Name = name;
                 Levels = new[] { hopper, belt, crusher, helpers };
@@ -91,6 +103,9 @@ namespace JungleDegree.IdleRecycling.Editor
 
             /// <summary>The villain's line in its balloon (D14), or null.</summary>
             public string Speech { get; }
+
+            /// <summary>The seeds' page up in the shot (D18), with seeds from a world cleaned once.</summary>
+            public SeedsMenu Menu { get; }
         }
 
         /// <summary>
@@ -116,6 +131,8 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("dourado", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Gold, MontaoLines.Missed[0]),
             new Pose("soterrada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, MontaoLines.Hit[0]),
             new Pose("conserto", 31, 27, 24, 6, 0.5f, false, 0f, true, -1, Trouble.Workshop),
+            new Pose("loja", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop),
+            new Pose("galeria", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Gallery),
         };
 
         /// <summary>
@@ -143,6 +160,58 @@ namespace JungleDegree.IdleRecycling.Editor
             {
                 Debug.LogException(exception);
                 Debug.LogError("[IdleRecycling] FAIL shots");
+                EditorApplication.Exit(1);
+            }
+        }
+
+        /// <summary>
+        /// The postcard's shot (D18): the clean park without its card nor the HUD, a 2:1 band of the lot around the park.
+        /// </summary>
+        public static readonly Pose PostcardPose = new Pose("postal", 35, 32, 28, 7, 1f, true, 0f, false);
+
+        /// <summary>The band of the screen the postcard takes (fractions from the bottom-left corner, on the crops' shape).</summary>
+        public static readonly Rect PostcardArea = new Rect(0.04f, 0.585f, 0.92f, 0.212f);
+
+        /// <summary>
+        /// Renders the Lixão's postcard from the scene itself into <see cref="SeedsHudBuilder.PostcardPaths"/>[0] and imports
+        /// it as a sprite (the gallery's picture); run it once the scene is built, then configure again to wire it. Batchmode:
+        ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.StageShots.PostcardAndQuit
+        /// </summary>
+        public static void PostcardAndQuit()
+        {
+            try
+            {
+                string path = SeedsHudBuilder.PostcardPaths[0];
+                using (var stage = new Stage())
+                {
+                    stage.Show(PostcardPose);
+                    stage.Canvas.enabled = false;
+                    RenderTexture big = stage.Draw(ScreenFit.Width * CropScale, ScreenFit.Heights[CropShape] * CropScale);
+                    var band = RenderTexture.GetTemporary(SeedsHudBuilder.PictureWidth, SeedsHudBuilder.PictureHeight, 0,
+                        RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                    Graphics.Blit(big, band, PostcardArea.size, PostcardArea.position);
+                    Texture2D image = Read(band, new RectInt(0, 0, band.width, band.height));
+                    RenderTexture.ReleaseTemporary(band);
+                    stage.Release(big);
+                    ProjectSetup.EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
+                    File.WriteAllBytes(path, image.EncodeToPNG());
+                    UnityEngine.Object.DestroyImmediate(image);
+                }
+
+                AssetDatabase.ImportAsset(path);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.mipmapEnabled = true;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.SaveAndReimport();
+                Debug.Log("[IdleRecycling] PASS postcard " + path);
+                EditorApplication.Exit(0);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                Debug.LogError("[IdleRecycling] FAIL postcard");
                 EditorApplication.Exit(1);
             }
         }
@@ -224,6 +293,13 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
             }
 
+            if (pose.Menu != SeedsMenu.None)
+            {
+                // The Lixão cleaned once (its seeds, one bought), as the shop and the gallery first show them.
+                session.Loop.TryStartAt(0, 1, ShownSeeds, 1);
+                session.Loop.TryBuy(SeedItem.Multiplier);
+            }
+
             session.Terrain.Add(session.Terrain.Goal * pose.Cleaned);
             double cheapest = double.MaxValue;
             for (int upgrade = 0; upgrade < LineTuning.UpgradeCount; upgrade++)
@@ -287,6 +363,7 @@ namespace JungleDegree.IdleRecycling.Editor
             private readonly TruckView truck;
             private readonly LineGame game;
             private readonly LineHud hud;
+            private readonly SeedsHud seeds;
             private readonly ParticleSystem confetti;
             private readonly Vector3 confettiPoint;
 
@@ -334,6 +411,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 confetti = (ParticleSystem)wiring.FindProperty("confetti").objectReferenceValue;
                 confettiPoint = wiring.FindProperty("confettiPoint").vector3Value;
                 Message(hud, "Awake")();
+                seeds = (SeedsHud)wiring.FindProperty("seeds").objectReferenceValue;
+                Message(seeds, "Awake")();
             }
 
             public Camera Camera { get; }
@@ -442,6 +521,16 @@ namespace JungleDegree.IdleRecycling.Editor
 
                 hud.ShowTrouble(phase, bibopzis.Covering, buriedMachine, pose.Park ? 0d : bibopzis.GoldLeft, session.Tuning.GoldValue, repairing);
                 hud.HideCard();
+                seeds.Close();
+                seeds.Show(session.Loop);
+                if (pose.Menu == SeedsMenu.Shop)
+                {
+                    seeds.OpenShop(session.Loop);
+                }
+                else if (pose.Menu == SeedsMenu.Gallery)
+                {
+                    seeds.OpenGallery(session.Loop, game.OpenWorlds);
+                }
                 hud.Show(session, false);
                 hud.ShowRate(session, pose.Park ? 0d : session.ItemsPerSecond * session.Rates.ValuePerItem * bibopzis.ValueFactor);
                 hud.HideSpeech();
@@ -454,7 +543,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 confetti.Clear();
                 if (pose.Park && pose.Card)
                 {
-                    hud.ShowCard(session.Terrain.Stage + 1, session.Terrain.Goal);
+                    hud.ShowCard(SeedsHud.WorldNames[session.Loop.World], session.Terrain.Goal, session.Loop.ParkSeeds, session.Tuning.MoneyPerSeed, true);
                     confetti.transform.position = confettiPoint;
                     confetti.Emit(140);
                     confetti.Simulate(0.55f, true, false, false);
