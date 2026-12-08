@@ -84,18 +84,15 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             new Placement("ground_lot1", Vector3.zero, 0f),
             new Placement(BackdropModel, Vector3.zero, 0f),
-            new Placement(SceneryModel, Vector3.zero, 0f),
             new Placement("press_1", PlayScene.PressPlace, 0f, PlayScene.LineScale),
         };
 
         public static readonly string[] Unshadowed = { "ground_lot1", BackdropModel };
 
-        /// <summary>The fence and the props: their ink and projected shadows are the details the adaptive quality's lowest
-        /// steps leave out (decision T16), so their shadows are a sheet of their own.</summary>
-        public const string SceneryModel = "scenery_lot1";
-
         /// <summary>The far hills and mountains under the sky (IR.4e, D10 "B+"): scenery, so their ink is a detail the
-        /// adaptive quality's lowest steps leave out; they cast no projected shadow.</summary>
+        /// adaptive quality's lowest steps leave out; they cast no projected shadow. The lot's own props (the dump's stumps
+        /// and fence, the park that comes back) are pieces of the revival since IR.4b (<see cref="LotRevival"/>), drawn in
+        /// batches whose ink and shadows follow the same steps (<see cref="StageDetail"/>).</summary>
         public const string BackdropModel = "backdrop_lot1";
 
         [MenuItem("Tools/IdleRecycling/Build Stage Scene")]
@@ -165,7 +162,6 @@ namespace JungleDegree.IdleRecycling.Editor
 
             var lot = new GameObject("Lot").transform;
             var casters = new List<PlanarShadow.Caster>();
-            var sceneryCasters = new List<PlanarShadow.Caster>();
             var sceneryInk = new List<Renderer>();
             foreach (Placement placement in Lot)
             {
@@ -175,11 +171,10 @@ namespace JungleDegree.IdleRecycling.Editor
                 GameObject piece = Renderer(model.Name, lot, body, material);
                 piece.transform.SetPositionAndRotation(placement.Position, Quaternion.Euler(0f, placement.Yaw, 0f));
                 piece.transform.localScale = Vector3.one * placement.Scale;
-                bool scenery = model.Name == SceneryModel || model.Name == BackdropModel;
                 if (outline != null)
                 {
                     GameObject ink = Renderer("Outline", piece.transform, outline, look.Outlines[model.Outline]);
-                    if (scenery)
+                    if (model.Name == BackdropModel)
                     {
                         sceneryInk.Add(ink.GetComponent<Renderer>());
                     }
@@ -187,22 +182,20 @@ namespace JungleDegree.IdleRecycling.Editor
 
                 if (Array.IndexOf(Unshadowed, model.Name) < 0)
                 {
-                    (scenery ? sceneryCasters : casters).Add(new PlanarShadow.Caster(body, placement.Matrix));
+                    casters.Add(new PlanarShadow.Caster(body, placement.Matrix));
                 }
             }
 
             (Mesh ground, _) = meshes[Lot[0].Model];
-            Renderer("Apron", lot, StageAssets.SaveMesh(Apron(ground), StageLook.ApronMeshPath), look.Ground);
+            Renderer(ApronName, lot, StageAssets.SaveMesh(Apron(ground), StageLook.ApronMeshPath), look.Ground);
             Mesh shadows = StageAssets.SaveMesh(PlanarShadow.Build(casters, StageLook.SunTravel, StageLook.ShadowHeight, "Lot1 Shadows"),
                 StageLook.ShadowMeshPath);
             Renderer("Shadows", lot, shadows, look.Shadow);
-            Mesh sceneryShadows = StageAssets.SaveMesh(PlanarShadow.Build(sceneryCasters, StageLook.SunTravel, StageLook.ShadowHeight,
-                "Lot1 Scenery Shadows"), StageLook.SceneryShadowMeshPath);
-            GameObject sceneryShade = Renderer("Scenery Shadows", lot, sceneryShadows, look.Shadow);
-            StageQuality.Wire(boot.GetComponent<AdaptiveQuality>(), sceneryInk.ToArray(), new[] { sceneryShade.GetComponent<Renderer>() });
+            StageQuality.Wire(boot.GetComponent<AdaptiveQuality>(), sceneryInk.ToArray(), new Renderer[0]);
 
             PlayScene.Built play = PlayScene.Build(lot, meshes, look, cast);
-            StageHud.Build(fonts, play.Game);
+            Canvas hud = StageHud.Build(fonts, play.Game);
+            StageQuality.WireVeils(boot.GetComponent<AdaptiveQuality>(), new Behaviour[] { StageHud.ParkCardVeil(hud) });
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, ProjectSetup.ScenePath);
             return ProjectSetup.ScenePath;
@@ -243,33 +236,17 @@ namespace JungleDegree.IdleRecycling.Editor
         public static readonly Vector3 BibopziShadowSize = new Vector3(0.34f, 1f, 0.2f);
 
         /// <summary>
-        /// A flat sheet of the ground's own earth around the slab (colour and marks copied from a top vertex of the slab in the
-        /// dirt's colour, <see cref="StageLook.Dirt"/>): a frame from the slab's edges out to <see cref="ApronReach"/> in
+        /// A flat sheet of the dump's earth around the slab (<see cref="StageLook.Dirt"/>; the slab's own top is the revival's grid since IR.4b,
+        /// <see cref="LotRevival"/>): a frame from the slab's edges out to <see cref="ApronReach"/> in
         /// front of it (towards the camera), on both sides and behind it out to <see cref="FarGroundEnd"/>, under the far
         /// hills of <see cref="BackdropModel"/> (IR.4e: past them, the sky).
         /// </summary>
+        public const string ApronName = "Apron";
+
         public static Mesh Apron(Mesh ground)
         {
-            Vector3[] vertices = ground.vertices;
-            Vector3[] normals = ground.normals;
-            Color32[] colors = ground.colors32;
-            var marks = new List<Vector4>();
-            ground.GetUVs(1, marks);
             Color32 dirt = StageLook.Dirt;
-            int pick = -1;
-            for (int i = 0; i < vertices.Length && pick < 0; i++)
-            {
-                if (normals[i].y > 0.9f && colors[i].r == dirt.r && colors[i].g == dirt.g && colors[i].b == dirt.b)
-                {
-                    pick = i;
-                }
-            }
-
-            if (pick < 0)
-            {
-                throw new InvalidOperationException("the ground has no top in the dirt's colour to copy");
-            }
-
+            dirt.a = 0; // no tint
             Bounds slab = ground.bounds;
             slab.Expand(new Vector3(-2f * ApronInset, 0f, -2f * ApronInset));
             Rect[] pieces =
@@ -279,7 +256,6 @@ namespace JungleDegree.IdleRecycling.Editor
                 Rect.MinMaxRect(slab.max.x, slab.min.z, ApronReach, slab.max.z), // right
                 Rect.MinMaxRect(-ApronReach, FarGroundEnd, ApronReach, slab.min.z), // behind, under the far hills (IR.4e)
             };
-            Vector4 mark = marks.Count > pick ? marks[pick] : Vector4.zero;
             var corners = new List<Vector3>();
             var triangles = new List<int>();
             foreach (Rect piece in pieces)
@@ -295,11 +271,14 @@ namespace JungleDegree.IdleRecycling.Editor
             var ups = new List<Vector3>();
             var tints = new List<Color32>();
             var marksOut = new List<Vector4>();
+            var park = new List<Vector4>();
+            Color grass = LotRevival.Grass;
             foreach (Vector3 _ in corners)
             {
                 ups.Add(Vector3.up);
-                tints.Add(colors[pick]);
-                marksOut.Add(mark);
+                tints.Add(dirt);
+                marksOut.Add(Vector4.zero);
+                park.Add(new Vector4(grass.r, grass.g, grass.b, 0f)); // the park's grass (IR.4b: it greens with the world, D11)
             }
 
             var mesh = new Mesh { name = "Lot1 Apron" };
@@ -307,6 +286,7 @@ namespace JungleDegree.IdleRecycling.Editor
             mesh.SetNormals(ups);
             mesh.SetColors(tints);
             mesh.SetUVs(1, marksOut);
+            mesh.SetUVs(TerrainRevival.CleanChannel, park);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
             return mesh;

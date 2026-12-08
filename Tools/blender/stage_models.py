@@ -21,7 +21,7 @@ sys.path.insert(0, HERE)
 import simple_mesh  # noqa: E402
 import ficha_models as f  # noqa: E402
 import ir_geometry as g  # noqa: E402
-from ir_geometry import Shape, xform, rbox, blob, sphere, tube, cylinder  # noqa: E402
+from ir_geometry import Shape, xform, rbox, blob, sphere, tube, cylinder, lathe  # noqa: E402
 
 BLENDER = "5.3"
 OUT = os.path.join(HERE, "out")
@@ -36,6 +36,8 @@ def item(kind):
     """One item of the line on its own (the sheet shows them in a row): it lies on the belt or falls into the funnel."""
     pal = f.Palette()
     j = f.junk_pal(pal)
+    # IR.4b (D11, legibility): the bottle's glass a darker teal than the sheet's mint, so it still reads on the park's grass.
+    j["bottle"] = pal.add("plastic.bottleteal", "#3E9C93")
     s = Shape()
     if kind == "bottle":
         f.bottle(s, j["bottle"], j["cap"], xform(), 1.2)
@@ -387,6 +389,229 @@ def backdrop():
     return s, pal, {"height": 2.4}
 
 
+# The lot revived (IR.4b, D6 item 3): as each area is cleaned its earth turns to grass (the game paints the ground's
+# vertices, TerrainRevival) and what the junk hid comes back, piece by piece, drawn in batches: the park of the art sheet's
+# "after" (ficha_models.scenery("after"), approved in D1) cut into pieces the game lays out per area, and the dump's own
+# props (the stumps and the broken fence of "before") as pieces that go away. Each piece stands round its own foot, in the
+# sheet's metres (the lot's scale is 1): x is the screen's right, y away from the camera, z up.
+
+def lot_slab():
+    """The lot's slab without its top: the game lays the top as a grid of vertices it paints from earth to grass
+    (StageScene.GroundTop), so the change costs no pixel more (IR.4b, option A1 of the analysis)."""
+    pal = f.Palette()
+    side = pal.add("paper.dirtside", "#6E5A45")
+    s = Shape()
+    s.add(rbox(6.2, 7.4 + FIELD_BACK / 2, 0.3, r=0.12, inner=1), side, xform(pos=(0, FIELD_BACK / 2, -0.3)))
+    return s, pal, {"height": 0.0}
+
+
+def lot_stump():
+    """A dead stump of the dump with a broken branch (sheet, "before")."""
+    pal = f.Palette()
+    stump = pal.add("wood.stump", "#6F5A47")
+    ring = pal.add("wood.stumpring", "#A88B68")
+    s = Shape()
+    s.add(lathe([(0.24, 0.0), (0.2, 0.08), (0.18, 0.32), (0.15, 0.36), (0.0, 0.37)], 14), stump)
+    s.add(lathe([(0.13, 0.0), (0.0, 0.004)], 14, cap_bottom=False), ring, xform(pos=(0, 0, 0.368)))
+    s.add(tube([(0.0, 0.0, 0.3), (0.2, -0.05, 0.62), (0.32, -0.08, 0.7)], 0.05, 8, radius_end=0.02), stump)
+    return s, pal, {"height": 0.7}
+
+
+def lot_fence_post(wire):
+    """A post of the dump's broken fence (sheet, "before"), with the sagging wire to the next post or without it (a gap);
+    the game tilts each post its own way."""
+    pal = f.Palette()
+    wood = pal.add("wood.post", "#8F6B48")
+    s = Shape()
+    s.add(rbox(0.06, 0.06, 0.45, r=0.02), wood, xform(pos=(0, 0, 0.42)))
+    if wire:
+        metal = pal.add("metal.wire", "#7E8790")
+        s.add(rbox(0.5, 0.012, 0.012, r=0.004), metal, xform(pos=(0.52, 0, 0.6), rot=(0, 4, 0)))
+        s.add(rbox(0.46, 0.012, 0.012, r=0.004), metal, xform(pos=(0.5, 0, 0.36), rot=(0, -7, 0)))
+    return s, pal, {"height": 0.9}
+
+
+def park_pal(pal):
+    return {
+        "leaf": pal.add("paper.leaf", "#4FA35A"),
+        "leaf_d": pal.add("paper.leafdark", "#3C8A4F"),
+        "leaf_l": pal.add("paper.leaflight", "#7CC067"),
+        "trunk": pal.add("wood.trunk", "#8A6444"),
+        "petal": [pal.add("paper.petal1", "#FF7A8A"), pal.add("paper.petal2", "#FFD45A"), pal.add("paper.petal3", "#F7F3EA"),
+                  pal.add("paper.petal4", "#B58AE6")],
+        "heart": pal.add("paper.petalheart", "#F2A33D"),
+    }
+
+
+def park_butterfly(variant):
+    """A butterfly's wing for an area's party (D11): a forewing and a smaller hindwing with a dark rim and a spot, hinged at
+    the body (the origin) and reaching out along +x; the game draws it twice, mirrored, flapping (no ink or shadow). The
+    left one carries the thin body along y."""
+    pal = f.Palette()
+    wing = pal.add("paper.wing%d" % variant, ("#F29A38", "#7EC8F0")[variant])
+    rim = pal.add("paper.wingrim", "#3A2E3F")
+    spot = pal.add("paper.wingspot", "#FFF3D6")
+    s = Shape()
+    for (cx, cy, rx, ry) in ((0.085, 0.035, 0.085, 0.06), (0.065, -0.045, 0.06, 0.045)):
+        s.add(sphere(1.0, 10, 4), rim, xform(pos=(cx, cy, 0.0), scale=(rx + 0.01, ry + 0.01, 0.004)))
+        s.add(sphere(1.0, 10, 4), wing, xform(pos=(cx, cy, 0.002), scale=(rx, ry, 0.005)))
+    s.add(sphere(1.0, 6, 3), spot, xform(pos=(0.11, 0.045, 0.006), scale=(0.02, 0.016, 0.003)))
+    s.add(tube([(0.0, -0.06, 0.0), (0.0, 0.065, 0.0)], 0.012, 6, radius_end=0.008), rim)
+    return s, pal, {"height": 0.02}
+
+
+def park_tree(seed):
+    """A tree of the park (sheet: a trunk and five leafy blobs), two shapes: a round one and a taller one."""
+    pal = f.Palette()
+    c = park_pal(pal)
+    s = Shape()
+    tall = seed == 2
+    k = 1.0
+    top = 0.95 if tall else 0.8
+    s.add(lathe([(0.13, 0.0), (0.1, 0.12), (0.08, top * 0.94), (0.0, top)], 12), c["trunk"])
+    # Two roots at the foot, the sheet's trunk otherwise.
+    for a in (40, 200):
+        r = math.radians(a)
+        s.add(tube([(0.0, 0.0, 0.08), (0.2 * math.cos(r), 0.2 * math.sin(r), 0.01)], 0.045, 8, radius_end=0.02), c["trunk"])
+    crowns = ((0.0, 0.0, 1.25, 0.5, c["leaf"]), (-0.32, 0.1, 1.0, 0.4, c["leaf"]), (0.33, -0.12, 0.98, 0.42, c["leaf_d"]),
+              (0.05, 0.3, 0.92, 0.38, c["leaf_d"]), (0.08, -0.05, 1.6, 0.3, c["leaf_l"]))
+    if tall:
+        crowns = ((0.0, 0.0, 1.35, 0.44, c["leaf"]), (-0.26, 0.08, 1.08, 0.36, c["leaf_d"]), (0.27, -0.1, 1.1, 0.37, c["leaf"]),
+                  (0.03, 0.22, 1.0, 0.34, c["leaf_d"]), (0.05, -0.04, 1.78, 0.3, c["leaf_l"]), (0.0, 0.05, 2.05, 0.2, c["leaf_l"]))
+    for i, (dx, dy, dz, r, part) in enumerate(crowns):
+        # the three big crowns smooth, the small ones a step coarser (IR.4b, D11: the park within the triangle budget)
+        s.add(blob(r * k, seed * 10 + i, 0.18, 2 if i < 3 else 1, waves=8), part, xform(pos=(dx * k, dy * k, dz * k)))
+    return s, pal, {"height": 2.3 if tall else 1.9}
+
+
+def park_bush(variant):
+    """A round bush with flowers (sheet), in two colourings of the flowers."""
+    pal = f.Palette()
+    c = park_pal(pal)
+    s = Shape()
+    s.add(blob(0.3, 400 + variant, 0.14, 2, scale=(1.2, 1.0, 0.75)), c["leaf_d"], xform(pos=(0, 0, 0.16)))
+    s.add(blob(0.18, 420 + variant, 0.14, 1, scale=(1.1, 1.0, 0.8)), c["leaf"], xform(pos=(0.12, -0.08, 0.3)))
+    colours = (c["petal"][0], c["petal"][2]) if variant == 0 else (c["petal"][1], c["petal"][3])
+    for i, a in enumerate((20, 100, 165, 230, 300)):
+        r = math.radians(a)
+        x, y = 0.3 * math.cos(r), 0.24 * math.sin(r)
+        z = 0.26 + 0.06 * (i % 2)
+        s.add(sphere(0.07, 6, 4), colours[i % 2], xform(pos=(x, y, z)))
+        s.add(sphere(0.03, 4, 2), c["heart"], xform(pos=(x, y - 0.045, z + 0.02)))
+    return s, pal, {"height": 0.45}
+
+
+def park_tuft(variant):
+    """A tuft of new grass: a few soft blades in two greens (drawn without ink or shadow)."""
+    pal = f.Palette()
+    c = park_pal(pal)
+    s = Shape()
+    for i in range(5):
+        a = math.radians(i * 72 + 15 * variant)
+        lean = 0.05 + 0.02 * (i % 2)
+        h = 0.16 + 0.05 * ((i + variant) % 3)
+        base = (0.04 * math.cos(a), 0.04 * math.sin(a), 0.0)
+        s.add(tube([base, (base[0] + lean * math.cos(a), base[1] + lean * math.sin(a), h)], 0.028, 6, radius_end=0.006),
+              c["leaf_l"] if i % 2 else c["leaf"])
+    return s, pal, {"height": 0.22}
+
+
+def park_flowers(variant):
+    """A patch of small flowers on stems (drawn without ink or shadow)."""
+    pal = f.Palette()
+    c = park_pal(pal)
+    s = Shape()
+    spots = ((0.0, 0.0, 0.2), (0.1, 0.06, 0.15), (-0.09, 0.05, 0.17), (0.04, -0.09, 0.13))
+    for i, (x, y, h) in enumerate(spots):
+        s.add(tube([(x, y, 0.0), (x, y, h)], 0.012, 5), c["leaf_d"])
+        colour = c["petal"][(i + variant * 2) % 4]
+        for p in range(4):
+            a = 2 * math.pi * p / 4 + 0.4 * i
+            s.add(sphere(0.028, 6, 3), colour, xform(pos=(x + 0.03 * math.cos(a), y + 0.03 * math.sin(a), h)))
+        s.add(sphere(0.02, 6, 3), c["heart"], xform(pos=(x, y, h + 0.012)))
+    s.add(blob(0.08, 70 + variant, 0.15, 1, scale=(1.4, 1.0, 0.5)), c["leaf"], xform(pos=(0.0, 0.0, 0.02)))
+    return s, pal, {"height": 0.22}
+
+
+def park_pond():
+    """The pond where the villain stood (sheet): a stone rim, the water, stones round it, lily pads and reeds."""
+    pal = f.Palette()
+    c = park_pal(pal)
+    rim = pal.add("paper.stone", "#C9C2B5")
+    water = pal.add("glow.water", "#5FB8E0")
+    water_l = pal.add("glow.waterlight", "#9AD6EE")
+    stone = pal.add("paper.rock", "#A9A49A")
+    s = Shape()
+    sx, sy = 1.3, 0.85
+    s.add(lathe([(1.3, 0.0), (1.35, 0.06), (1.3, 0.12), (1.15, 0.12), (1.12, 0.04)], 28, scale_xy=(sx, sy)), rim)
+    s.add(lathe([(1.15, 0.0), (1.15, 0.07), (0.0, 0.07)], 28, scale_xy=(sx, sy)), water)
+    for (px, py, r) in ((-0.35, 0.2, 0.22), (0.45, -0.25, 0.16)):  # light on the water
+        s.add(lathe([(r, 0.0), (0.0, 0.004)], 16, cap_bottom=False, scale_xy=(1.8, 0.5)), water_l, xform(pos=(px, py, 0.07)))
+    for i in range(16):  # stones round the rim
+        a = 2 * math.pi * i / 16 + 0.1
+        s.add(blob(0.16 + 0.05 * (i % 3), 500 + i, 0.2, 0, scale=(1.2, 1.0, 0.6)), stone,
+              xform(pos=(1.42 * sx * math.cos(a), 1.42 * sy * math.sin(a), 0.06)))
+    for (px, py) in ((-0.5, -0.3), (0.6, 0.3), (0.1, -0.5)):  # lily pads, two with a flower
+        s.add(cylinder(0.2, 0.02, 0.005, 14), c["leaf_d"], xform(pos=(px, py, 0.07)))
+        if py > -0.4:
+            s.add(sphere(0.05, 10, 6), c["petal"][0], xform(pos=(px + 0.05, py, 0.11)))
+    for (px, py) in ((1.45, 0.55), (1.6, 0.35), (-1.5, 0.5)):  # reeds at the back
+        for j in range(3):
+            h = 0.45 + 0.1 * j
+            x, y = px + 0.06 * j, py + 0.03 * (j % 2)
+            s.add(tube([(x, y, 0.05), (x + 0.03, y, h)], 0.015, 5), c["leaf"])
+            s.add(tube([(x + 0.03, y, h - 0.04), (x + 0.03, y, h + 0.1)], 0.03, 6), c["trunk"])
+    return s, pal, {"height": 0.7}
+
+
+def park_bench():
+    """A bench of the park (sheet: wooden seat and back on dark metal legs), facing the camera."""
+    pal = f.Palette()
+    wood = pal.add("wood.post", "#8F6B48")
+    metal = pal.add("metal.lamp", "#3E4A5A")
+    s = Shape()
+    for dz, dy in ((0.38, 0.0), (0.62, 0.17)):
+        s.add(rbox(0.55, 0.09 if dz < 0.5 else 0.03, 0.03 if dz < 0.5 else 0.09, r=0.015), wood, xform(pos=(0, dy, dz)))
+    for x in (-0.45, 0.45):
+        s.add(rbox(0.04, 0.12, 0.19, r=0.012), metal, xform(pos=(x, 0.03, 0.19)))
+        s.add(rbox(0.03, 0.03, 0.17, r=0.01), metal, xform(pos=(x, 0.16, 0.52)))
+    return s, pal, {"height": 0.75}
+
+
+def park_lamp():
+    """A lamp post of the park (sheet)."""
+    pal = f.Palette()
+    metal = pal.add("metal.lamp", "#3E4A5A")
+    lampc = pal.add("glow.lamp", "#FFE07A")
+    s = Shape()
+    s.add(cylinder(0.09, 0.08, 0.02, 12), metal)
+    s.add(cylinder(0.05, 1.6, 0.01, 12), metal)
+    s.add(lathe([(0.12, 0.0), (0.14, 0.05), (0.1, 0.2), (0.0, 0.24)], 14), lampc, xform(pos=(0, 0, 1.6)))
+    s.add(lathe([(0.15, 0.0), (0.06, 0.06), (0.0, 0.07)], 14), metal, xform(pos=(0, 0, 1.82)))
+    return s, pal, {"height": 1.9}
+
+
+def park_fence():
+    """A bay of the painted fence at the back (sheet): a post and a rail to the next post."""
+    pal = f.Palette()
+    paint = pal.add("wood.fence", "#F2EEE4")
+    s = Shape()
+    s.add(rbox(0.05, 0.05, 0.36, r=0.02), paint, xform(pos=(0, 0, 0.36)))
+    s.add(sphere(0.06, 10, 6), paint, xform(pos=(0, 0, 0.74)))
+    for z in (0.3, 0.52):
+        s.add(rbox(0.5, 0.02, 0.035, r=0.01), paint, xform(pos=(0.52, 0, z)))
+    return s, pal, {"height": 0.8}
+
+
+def park_stone():
+    """A flat stone of the path (sheet), lying on the grass."""
+    pal = f.Palette()
+    spot = pal.add("paper.path", "#E2CFA4")
+    s = Shape()
+    s.add(rbox(0.26, 0.19, 0.02, r=0.04, inner=1), spot, xform(pos=(0, 0, 0.0)))
+    return s, pal, {"height": 0.02}
+
+
 # The first lot: the line's three upgraded machines in their four models (wood with metal straps, steel blue with
 # rivets, safety bands and beacon, bigger and doubled: the sheet's tiers 0-3, the game's levels 0, 10, 25 and 50), the
 # press, the villain in its three moods (angry, worried, defeated), the lot's ground and fixed props (the loose junk is
@@ -403,8 +628,24 @@ MODELS = {
     "belt_cleat_steel": lambda: belt_cleat(False),
     "bale_table": bale_table,
     "bale": bale,
-    "ground_lot1": lambda: f.ground("before", back=FIELD_BACK),
-    "scenery_lot1": lambda: f.scenery("before", junk=False, back=FIELD_BACK),
+    "ground_lot1": lot_slab,
+    "lot1_stump": lot_stump,
+    "lot1_fence_post": lambda: lot_fence_post(False),
+    "lot1_fence_wire": lambda: lot_fence_post(True),
+    "park_tree_round": lambda: park_tree(1),
+    "park_tree_tall": lambda: park_tree(2),
+    "park_bush_pink": lambda: park_bush(0),
+    "park_bush_yellow": lambda: park_bush(1),
+    "park_tuft": lambda: park_tuft(0),
+    "park_flowers_warm": lambda: park_flowers(0),
+    "park_flowers_cool": lambda: park_flowers(1),
+    "park_pond": park_pond,
+    "park_bench": park_bench,
+    "park_lamp": park_lamp,
+    "park_fence": park_fence,
+    "park_stone": park_stone,
+    "park_butterfly_orange": lambda: park_butterfly(0),
+    "park_butterfly_blue": lambda: park_butterfly(1),
 }
 for _tier in range(4):
     MODELS[f"funnel_{_tier + 1}"] = (lambda t=_tier: f.funnel(t))

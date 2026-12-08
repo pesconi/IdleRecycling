@@ -35,6 +35,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Renderer[] detailOutlines;
         [Tooltip("The scenery's projected shadows: off on the steps with simple shadows.")]
         [SerializeField] private Renderer[] detailShadows;
+        [Tooltip("The HUD's veils (the park card's): off on the steps with a plain card.")]
+        [SerializeField] private Behaviour[] detailVeils;
         [Tooltip("Measurement builds: seconds between status lines in the log (0: only the changes).")]
         [SerializeField] private float statusSeconds = 30f;
 
@@ -51,6 +53,7 @@ namespace JungleDegree.IdleRecycling
         public QualitySteering Steering => steering;
         public Renderer[] DetailOutlines => detailOutlines;
         public Renderer[] DetailShadows => detailShadows;
+        public Behaviour[] DetailVeils => detailVeils;
 
         private void Awake()
         {
@@ -127,6 +130,8 @@ namespace JungleDegree.IdleRecycling
         private void OnDestroy()
         {
             StageDetail.SimpleOutlines = false;
+            StageDetail.SimpleShadows = false;
+            StageDetail.SparseGround = false;
         }
 
         private void Apply()
@@ -135,8 +140,27 @@ namespace JungleDegree.IdleRecycling
             pipeline.renderScale = tier.renderScale;
             SetEnabled(detailOutlines, !tier.simpleOutlines);
             SetEnabled(detailShadows, !tier.simpleShadows);
+            SetEnabled(detailVeils, !tier.plainCard);
             StageDetail.SimpleOutlines = tier.simpleOutlines;
+            StageDetail.SimpleShadows = tier.simpleShadows;
+            StageDetail.SparseGround = tier.sparseGround;
             Debug.Log(LogPrefix + Describe());
+        }
+
+        private static void SetEnabled(Behaviour[] behaviours, bool on)
+        {
+            if (behaviours == null)
+            {
+                return;
+            }
+
+            foreach (Behaviour behaviour in behaviours)
+            {
+                if (behaviour != null)
+                {
+                    behaviour.enabled = on;
+                }
+            }
         }
 
         private static void SetEnabled(Renderer[] renderers, bool on)
@@ -177,11 +201,11 @@ namespace JungleDegree.IdleRecycling
         {
             QualityTier tier = ladder.Current;
             return string.Format(CultureInfo.InvariantCulture,
-                "t={0:0} tier={1}/{2}{3} scale={4:0.00} shadows={5} outlines={6} signal={7} gpu p95={8:0.0} frame p95={9:0.0} upHold={10:0}",
+                "t={0:0} tier={1}/{2}{3} scale={4:0.00} shadows={5} outlines={6} ground={11} card={12} signal={7} gpu p95={8:0.0} frame p95={9:0.0} upHold={10:0}",
                 Time.realtimeSinceStartup, ladder.Tier, ladder.LowestTier, ladder.Pinned ? " pinned" : string.Empty, tier.renderScale,
                 tier.simpleShadows ? "simple" : "full", tier.simpleOutlines ? "simple" : "full",
                 !timings ? "frame (no timing stats)" : ladder.GpuSignal ? "gpu" : "frame", ladder.LastGpuP95, ladder.LastFrameP95,
-                ladder.UpHoldSeconds);
+                ladder.UpHoldSeconds, tier.sparseGround ? "sparse" : "full", tier.plainCard ? "plain" : "veiled");
         }
 
         /// <summary>
@@ -234,11 +258,17 @@ namespace JungleDegree.IdleRecycling
 
     /// <summary>
     /// The details the adaptive quality's lower steps leave out of the pieces drawn in batches (decision T16): read by
-    /// <see cref="InstancedBatches.Draw"/>, set only by <see cref="AdaptiveQuality"/>.
+    /// <see cref="InstancedBatches.Draw"/> and <see cref="TerrainRevival.Frame"/>, set only by <see cref="AdaptiveQuality"/>.
     /// </summary>
     public static class StageDetail
     {
         /// <summary>The small pieces' ink is not drawn (the pieces themselves and their contact shadows are).</summary>
         public static bool SimpleOutlines { get; set; }
+
+        /// <summary>The revived lot's pieces cast no projected shadow (IR.4b; the scenery's shadow sheet goes on the same step).</summary>
+        public static bool SimpleShadows { get; set; }
+
+        /// <summary>The revived lot's grass tufts and flower beds are not drawn (IR.4b, the last step: the density step).</summary>
+        public static bool SparseGround { get; set; }
     }
 }

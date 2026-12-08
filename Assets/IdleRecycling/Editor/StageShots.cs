@@ -46,15 +46,21 @@ namespace JungleDegree.IdleRecycling.Editor
         /// A moment of play to capture: the upgrade levels (the Bibopzis bought past the first), how clean the lot is,
         /// whether the park is on, and how many seconds into a tantrum (from its warning; 0: none).
         /// </summary>
+        /// <summary>How far into an area's party the "festa" capture shows it (seconds).</summary>
+        public const float PartyShownAt = 0.7f;
+
         public readonly struct Pose
         {
-            public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f)
+            public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
+                bool card = true, int party = -1)
             {
                 Name = name;
                 Levels = new[] { hopper, belt, crusher, helpers };
                 Cleaned = cleaned;
                 Park = park;
                 Tantrum = tantrum;
+                Card = card;
+                Party = party;
             }
 
             public string Name { get; }
@@ -62,19 +68,30 @@ namespace JungleDegree.IdleRecycling.Editor
             public float Cleaned { get; }
             public bool Park { get; }
             public float Tantrum { get; }
+
+            /// <summary>With the park on: whether its card is up (off: the park itself, after the card).</summary>
+            public bool Card { get; }
+
+            /// <summary>The area whose party is in the air (D11: butterflies 0.7 s in), or -1.</summary>
+            public int Party { get; }
         }
 
         /// <summary>
         /// The poses: the lot as it starts, halfway and clean at the levels the economy's casual player reaches
         /// (docs/economia/linha-do-tempo.csv), the park's card, a late line with every last model and every Bibopzi (the
-        /// heaviest screen), and a tantrum (D4) as it warns (the banner and "proteger") and as the junk flies.
+        /// heaviest screen), and a tantrum (D4) as it warns (the banner and "proteger") and as the junk flies. IR.4b: the lot
+        /// coming back to life a quarter and three quarters of the way, and the park revealed without its card.
         /// </summary>
         public static readonly Pose[] Poses =
         {
             new Pose("antes", 0, 0, 0, 0, 0f),
+            new Pose("quarto", 24, 21, 18, 4, 0.25f),
             new Pose("meio", 31, 27, 24, 6, 0.5f),
+            new Pose("tres-quartos", 33, 30, 26, 7, 0.75f),
             new Pose("fim", 35, 32, 28, 7, 1f),
             new Pose("parque", 35, 32, 28, 7, 1f, true),
+            new Pose("revelado", 35, 32, 28, 7, 1f, true, 0f, false),
+            new Pose("festa", 31, 27, 24, 6, 0.5f, false, 0f, true, 3),
             new Pose("tarde", 100, 100, 100, 39, 0.3f),
             new Pose("aviso", 9, 6, 4, 1, 0.05f, false, 1.6f),
             new Pose("birra", 25, 22, 19, 4, 0.2f, false, 4.4f),
@@ -244,6 +261,7 @@ namespace JungleDegree.IdleRecycling.Editor
             private readonly HelperCrew crew;
             private readonly TantrumView tantrum;
             private readonly TerrainAreas areas;
+            private readonly TerrainRevival revival;
             private readonly TruckView truck;
             private readonly LineGame game;
             private readonly LineHud hud;
@@ -287,6 +305,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 // In edit mode nothing enables the cast's stage; the capture does (as the cast's own sample test does).
                 Message(crew.Figures, "OnEnable")();
                 areas = (TerrainAreas)wiring.FindProperty("areas").objectReferenceValue;
+                revival = (TerrainRevival)wiring.FindProperty("revival").objectReferenceValue;
                 truck = (TruckView)wiring.FindProperty("truck").objectReferenceValue;
                 hud = (LineHud)wiring.FindProperty("hud").objectReferenceValue;
                 confetti = (ParticleSystem)wiring.FindProperty("confetti").objectReferenceValue;
@@ -313,6 +332,12 @@ namespace JungleDegree.IdleRecycling.Editor
                 LineGame.ShowLifts(machines, flow, crew);
 
                 areas.SetCleaned(session.Terrain.Fraction);
+                revival.SetCleaned(session.Terrain.Fraction, pose.Park, false);
+                if (pose.Party >= 0)
+                {
+                    revival.Celebrate(pose.Party);
+                    revival.Advance(PartyShownAt);
+                }
                 villain.Return();
                 villain.SetCleaned(session.Terrain.Fraction);
                 villain.gameObject.SetActive(!pose.Park);
@@ -362,7 +387,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 hud.HideCard();
                 hud.Show(session, false);
                 confetti.Clear();
-                if (pose.Park)
+                if (pose.Park && pose.Card)
                 {
                     hud.ShowCard(session.Terrain.Stage + 1, session.Terrain.Goal);
                     confetti.transform.position = confettiPoint;
@@ -418,6 +443,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 crew.Figures.Frame(clock, Camera);
                 crew.Frame(Camera);
                 tantrum.Frame(Camera);
+                revival.Frame(Camera);
                 areas.Frame(Camera);
                 flow.Frame(0.4f, Camera);
                 machines.Frame(Camera);
@@ -441,6 +467,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 Message(tantrum, "OnDestroy")();
                 Message(flow, "OnDestroy")();
                 Message(areas, "OnDestroy")();
+                revival.Release();
                 Message(truck, "OnDestroy")();
                 Message(machines, "OnDestroy")();
 

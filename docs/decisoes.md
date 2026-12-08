@@ -15,6 +15,24 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D2 | Nome na loja (sugestões do usuário: "Scrap Bots", "Trash to Park"; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação |
 | D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
 | D7 | Folga da placa de vídeo: nitidez cheia agora e 92% como reserva para a IR.4e/4f/4b (a IR.4d passou sem folga) | **superada em 2026-12-07 pela D8 (A, qualidade adaptável)** | — |
+| D11 | O que o terreno limpo vira no mapa 1: o que cada área traz, a festa da área, a troca se a placa de vídeo pedir (IR.4b) | **decidida em 2026-12-07: A+** | — (a IR.4b foi fechada sobre ela) |
+
+### Ficha D11 (2026-12-07, entrega IR.4b) — decidida em 2026-12-07 (A+), fica como histórico
+
+Prévia privada: https://claude.ai/artifact/EbiDZ1f6gCbwfMCenpc6ea (capturas do jogo 0/25/50/75/100%, parque revelado,
+birra e os 4 formatos). A ficha inteira está na página e no relato da sessão; resumo:
+
+- **Aprovando (A, recomendada):** cada uma das 8 áreas, na ordem em que é limpa, traz a grama do meio para fora e as
+  suas peças (1: arbusto + flores; 2: 2 arbustos + poste; 3: a árvore grande + banco; 4: 2 árvores + arbusto; 5: 2
+  arbustos + flores; 6: poste + arbusto; 7: árvore alta + banco + arbusto; 8: 2 árvores + arbusto + a cerca pintada),
+  mais 7 tufos e 2 canteiros por área e as pedras do caminho da linha ao laguinho; o laguinho nasce onde o Montão
+  estava, só ao "Ver o parque". Festa: grama espalhando + pulinho das peças (feito), borboletas 1–2 s e um som curto ao
+  fechar a área (a fazer).
+- **B:** só a grama durante a limpeza; todas as peças e o laguinho de uma vez no "Ver o parque".
+- **C:** A com ajustes do usuário.
+- **Se a placa de vídeo pedir** (alarme do OPPO: > ~22 ms na máxima ou > ~7 ms na mínima): tirar primeiro as sombras
+  das peças pequenas na máxima, antes da resolução; MSAA sempre ligado (D8). **Medido: o alarme não disparou**
+  (máxima 15,9–16,2 ms, mínima 5,7–6,7 ms; números na T19), então a troca não é necessária agora.
 
 ### Ficha D7 (2026-12-07, entrega IR.4d; reescrita com números medidos) — superada pela D8, fica como histórico
 
@@ -167,6 +185,25 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-07 — D11 — O que o terreno limpo vira no mapa 1 — A+ — usuário
+
+Origem: ficha D11 da entrega IR.4b, com a prévia privada do jogo (0/25/50/75/100%, parque revelado, os 4 formatos) e o
+alarme do OPPO medido; revisada por um agente fable, que propôs a A+.
+
+**Texto aprovado (A+):** é a A — cada área limpa traz a grama do meio para fora e as suas peças, com a festa (pulinho,
+borboletas por 1–2 s, som curto); os tocos e a cerca do lixão somem com a área — mais três ajustes:
+1. uma **pequena lagoa** já aparece numa área do meio do mapa durante a limpeza; o **lago grande** continua como prêmio
+   final no "Ver o parque";
+2. **o fundo esverdeia e o céu fica azul** conforme o terreno é limpo: morros e céu acompanham a fração limpa (a D1 pede
+   "céu azul");
+3. **capim e canteiros na densidade que couber no desempenho**, medida com tudo junto.
+
+**Cuidados técnicos do revisor (decisão do maestro; detalhados na T19):** medir o pior caso de verdade (100% limpo +
+birra + lago + revelação + festa ativa, 3× em cada ponta) com folga clara abaixo de ~7 ms na mínima, reduzindo a
+densidade ou criando um degrau de densidade em vez de passar perto do alarme; CPU principal abaixo de 11 ms e sem a
+alocação com GC vista numa rodada; o orçamento de triângulos somando as peças do parque; peças altas fora da rota dos
+Bibopzis e o lixo verde legível sobre a grama, com captura de prova.
 
 ### 2026-12-07 — D10 — Campo maior: a linha desce até o dinheiro e o Montão vai 2,5 m para trás — B+ — usuário
 
@@ -834,3 +871,100 @@ alocação só em 2–3 quadros por trecho de 5 s (5–22 KB, as mesmas linhas d
 disparar; nada entrou no `StageQuality.Wire`** (as peças novas não pesam na GPU). Pelo ícone sem argumentos, com o save
 do usuário: cena inteira, funil soprando, um toque em "Esteira" comprou (nível 2 → 3) e os fardos da mesa pularam para a
 caçamba antes do caminhão vender.
+
+### 2026-12-07 — T19 — Técnica do terreno que revive (IR.4b, D6 item 3) — técnica — decidida pelo maestro
+
+**O chão muda de cor por vértice, sem textura nova.** O topo do terreno saiu do `ground_lot1` (que ficou só com as
+laterais da laje) e virou uma grade de 0,25 m feita no Editor (`LotRevival.BuildGround`, ~50 × 70 quadrados), com a cor
+de terra (e as poças, de borda suave) nas cores do vértice e a cor de grama (#7DB462 com manchas claras e escuras por
+ruído) no UV4. Em jogo, `TerrainRevival` copia a malha uma vez ao carregar e, só quando a limpeza muda, mistura as duas
+por vértice num array guardado (`Mesh.SetColors`, sem alocar). A grama nasce do meio de cada área para fora: cada vértice
+tem a sua ordem por área (distância ao centro da área / 2,4 m, mais ruído de 0,35 para a borda não sair redonda), e o
+verde de cada área é uma rampa suave dessa ordem contra o quanto a área está limpa; o vértice fica com o maior verde
+entre as áreas. O lugar do Montão (raio 2,3 m) só fica verde com o parque revelado.
+
+**O que volta, em lote e como dado.** Árvores, arbustos, banco, poste, tufos, flores, pedras do caminho, a cerca pintada e
+o laguinho são modelos por script (`stage_models.py`, `park_*`) desenhados em lote (`InstancedBatches`, um desenho por
+modelo), com escala 0 → 1 e um pulinho (passa a 1,15 e assenta, 0,45 s) quando a grama chega neles; os tocos e a cerca
+quebrada do lixão (`lot1_stump`, `lot1_fence_*`) encolhem até sumir (troca, não soma). O mapa 1 é dado em
+`LotRevival` (o que nasce em cada área, o caminho de pedras da linha ao laguinho, a cerca, as poças, as cores, a semente
+do espalhado); nenhum componente por área ou por peça. Sombras: árvores, arbustos, banco, poste e cerca têm sombra
+projetada própria (malha achatada por modelo, desenhada em lote com o `BlobShadowInstanced`); tufos, flores, pedras e
+laguinho não têm sombra nem contorno. Na qualidade baixa (`StageDetail.SimpleShadows`) as sombras das peças saem, junto
+com os contornos simples.
+
+**Saiu o `scenery_lot1`** (o cenário fixo de pedras/tocos da IR.3) e a sua malha de sombra: o terreno agora é todo do
+`TerrainRevival`. O `StageShots` ganhou as poses "quarto" (25%), "tres-quartos" (75%) e "revelado" (o parque sem o
+cartão). Para medir no aparelho sem mexer no save do jogador, uma build de desenvolvimento aceita `-irCleaned <0–1>`
+(mostra o terreno nesse ponto e não grava nada).
+
+**Medido (IR.4b, antes da resposta da D11).** EditMode 66/66 (4 testes novos do terreno; os testes renderizam câmera, então
+rodam sem `-nographics`), isolamento PASS, `check` PASS (nenhum número no `LineTuning`). Alarme do OPPO (D9), APK dev,
+`C:\temp\idlerecycling\ir4b\oppo.sh` (3 × 80 s com birra em cada ponta, `-irQuality max|min -irCleaned 1`: o terreno
+100% limpo, todas as peças do parque menos o laguinho, sobre o save do usuário sem gravá-lo): GPU p95 do pior trecho
+**15,9–16,2 ms na máxima** (IR.4f 15,4–15,8: ×1,03) e **5,7–6,7 ms na mínima** (IR.4f 5,0–5,2: até ×1,3, abaixo dos ~7 ms
+do alarme); CPU principal p95 7,5–12,6 ms (um trecho de 5 s em 12,6; IR.4f ≤ 10,3 — a olhar no marco do Xiaomi [I]);
+30,3 fps médios, nenhum quadro > 50 ms, PSS 265–268 MB. **Alarme sem disparar.** Pelo ícone sem argumentos: o save do
+usuário intacto (terreno 0%, níveis 26/26/22), cena inteira, um toque em "Esteira" comprou (26 → 27).
+
+**Depois da D11 (A+, IR.4b).** O que a resposta do usuário acrescentou e os cuidados do revisor:
+
+- **A festa de cada área.** Quando `TerrainCleanup.AreaState` de uma área passa a 1 jogando, `TerrainRevival.SetCleaned`
+  chama `Celebrate(área)` e devolve quantas áreas fecharam; a `LineGame` toca o `Bloom.wav` (farfalhar e duas notas
+  subindo, `line_sounds.py`, sem sino). As borboletas são uma fila fixa de 32 voos (`MaxFlights`), 4 por área, 1,8 s
+  cada: uma asa (`park_butterfly_orange|blue`, 380 triângulos, sem contorno nem sombra) desenhada duas vezes, espelhada e
+  batendo, num `InstancedBatches` próprio; nada é criado em jogo.
+- **Laguinho no meio.** Um `park_pond` a 0,42 nasce com a área 5 (índice 4, frente à direita, ao lado da esteira); o
+  lago grande continua só no "Ver o parque". O laguinho cobre quase todo o chão que é só da área 5 (o resto é das
+  áreas 1–4, que verdejam antes), então ali ele faz as vezes dos tufos: o teste pede 2 peças pequenas nessa área (o
+  laguinho e um canteiro) e 4 nas outras. Um arbusto que encostava na borda dele saiu.
+- **Fundo e céu.** O `backdrop_lot1` e o avental do terreno guardam uma cópia com as cores do parque (colinas verdes,
+  montanhas mais frias, `LotRevival.BackdropPark`); `TerrainRevival` mistura as duas por vértice e o céu/neblina
+  (cinza → #5aa6e0/#cfe6ee) por `Background(f) = smoothstep((f − 0,3)/0,7)`; a borda da laje longe de toda área
+  acompanha o fundo, sem emenda.
+- **Rotas.** Árvores e postes foram para as bordas: o teste `TreesAndLampsKeepOutOfTheBibopzisWalks...` confere 0,6 m
+  de folga de toda rota (centro da área → ponto de entrega → monte) e que nenhuma rota de área posterior cruza o
+  laguinho. A garrafa ficou #3E9C93 (verde-azulado mais escuro) para não sumir na grama.
+- **CPU.** `InstancedBatches` só reenvia à GPU o visual que mudou (antes reenviava todos a cada quadro);
+  `TerrainRevival` só repinta o chão quando a limpeza anda ≥ 0,1% (ou no 0, no 1 e na revelação) e só remonta os lotes
+  quando uma peça está pulando ou a qualidade troca as sombras.
+- **Triângulos.** `StageBudget` 90 000 → 140 000: o teste da tela mais pesada passou a somar o parque inteiro com contornos
+  (árvores, arbustos, bancos, postes, tufos, flores, pedras, cerca, os dois lagos) e uma festa de borboletas: 132 424
+  no total, 62 680 do parque. Antes, as copas das árvores, os arbustos e as pedras do lago foram aliviados sem mudar o
+  desenho (árvore 1 268–1 348, arbusto 720, lago 1 776). Quem decide é a GPU medida abaixo.
+- **Para medir o pior momento**, a build de desenvolvimento aceita `-irButterflies` (a festa de todas as áreas a cada 2 s)
+  e `-irRevealAt <s>` (revela o parque nesse segundo, se o terreno estiver limpo); como no `-irCleaned`, nada é gravado.
+- **A folga da mínima (pedido do maestro: alvo ≤ ~6 ms).** O último degrau do `QualityLadder` (7 degraus agora) ganhou
+  dois detalhes: `sparseGround` (os tufos e canteiros, `LotRevival.GroundCover`, não são desenhados) e `plainCard` (o
+  cartão do parque aparece sem o véu que escurece a tela, `AdaptiveQuality.detailVeils`). Medido no OPPO, onde está o
+  custo: antes de "Ver o parque", com todas as peças e as festas no ar, a mínima fica em 5,2–5,6 ms; o salto para
+  6,5–6,6 vem só com a revelação (lago grande, cartão e véu, desenhados na resolução cheia do HUD). Os tufos e canteiros
+  não pesam (com o degrau ralo: 5,4–5,5 antes, 6,5–6,6 depois, igual); o véu pesa ~0,3–0,4 ms (APK de diagnóstico sem véu,
+  2×: 6,2). Ficaram os dois, que só mudam o último degrau (celular fraco ou quente): é a alavanca de menor impacto visual;
+  o lago e o cartão ficam. O resto do salto é [I] o relógio da GPU, que na mínima trabalha mais devagar (na máxima a
+  revelação quase não muda o número).
+
+**Medido (IR.4b, final).** EditMode 67/67, isolamento PASS, `check` PASS (nenhum número no `LineTuning`), compilado sobre
+o kit de hoje (0.35.0, studiocast 0.4.0: as entregas K.r1–K.r4 e C.1 entraram pelo `file:` durante a sessão; nada delas é
+usado aqui). OPPO (D9), APK dev, `C:\temp\idlerecycling\ir4b\oppo.sh` e `oppo-final.sh`: 80 s por rodada com
+`-irQuality max|min -irCleaned 1 -irButterflies -irRevealAt 50` (100% limpo + birra + as 8 festas no ar a cada 2 s + a
+revelação aos 50 s e o lago grande depois), janelas de 5 s sem a primeira (carga):
+**GPU p95 15,0–15,9 ms na máxima** (3×, 2026-12-07; pior janela = a da revelação; IR.4f 15,4–15,8) e **6,2–6,3 ms na
+mínima** (3×, 2026-12-08, com o degrau novo; 5,6 jogando, 6,2–6,3 só com o cartão na tela; alarme ~7); **CPU principal
+p95 ≤ 8,0 ms em todas as janelas** (antes 10,8–12,6 em 3 de 6 rodadas; [I] o reenvio de todos os lotes a cada quadro), p50
+3,4–6,0; 30,3 fps médios, nenhum quadro > 50 ms. **Alarme sem disparar.** **Alocação:** 4–6 KB em 1–2 quadros por janela
+e 18 KB em 2–3 quadros em algumas janelas, que já existiam na IR.4e e no gate da IR.4g (não são deste terreno; [I] o
+registro de medição da build dev); **195 KB uma vez, no quadro da revelação** (o toque em "Ver o parque", uma vez por
+terreno; gc+1, sem quadro > 50 ms; [I] o cartão e a saída do Montão, caminho anterior a esta entrega). O pico de 195 KB
+visto antes da D11 era a troca de orientação da primeira abertura depois de instalar. Nenhuma alocação por quadro.
+**Memória (atenção):** em 2026-12-07 o PSS foi 260–268 MB em todas as rodadas; em 2026-12-08 deu 403–406 MB na mínima e 451 MB
+na máxima (dumpsys logo após abrir pelo ícone; GL mtrack 139 MB, Unknown 113 MB), acima do limite de 450 MB. O APK de
+diagnóstico compilado em 2026-12-07 às 21:00, antes de qualquer commit novo do kit e com o mesmo código, também deu 404 MB
+em 2026-12-08: [I] é o estado do OPPO (ligado há 8,5 h, carga média 21, compartilhado com a bancada da K.r0), não o
+jogo. Fica para o marco do Xiaomi medir o PSS de novo; se lá passar de 450, a IR.4b volta.
+**Pelo ícone sem argumentos (2026-12-08):** cena inteira com a primeira mancha de grama no save do usuário (terreno 5%,
+níveis 26/27/22, 9 Bibopzis, 76 mil moedas), um toque em "Esteira" comprou (27 → 28); o app ficou instalado. O save
+andou desde a véspera (0% → 5%): ~80 s de uma rodada que abriu sem os argumentos (o app já estava aberto quando o
+`am start` chegou: "brought to the front") mais os ganhos offline da noite; nada foi zerado. Desde então cada rodada
+fecha o app antes de abrir. **O OPPO caiu do adb duas vezes** (2026-12-07 ~21:02, com a K.r0 usando; 2026-12-08 10:19,
+logo depois de um `adb install -r` do APK de diagnóstico, antes do primeiro `force-stop`).

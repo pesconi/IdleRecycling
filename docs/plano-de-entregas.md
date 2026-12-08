@@ -9,9 +9,15 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **Próxima: IR.4b ampliada — o terreno revive** (D6), começando pela **ficha curta do mapa 1 revelado** (prévia por
-  código antes × meio × depois, ao usuário) e só depois a arte; o prompt está no fim deste arquivo.
-- **IR.4f feita (2026-12-07; aceite pendente):** máquinas vivas (T18): funil que tosse a cada item, travessas andando
+- **IR.4b ampliada feita (2026-12-08), aceite pendente: o terreno revive** (D6; D11 "A+"; T19). Cada área limpa
+  traz a grama do meio para fora e as suas peças com um pulinho, e a festa (4 borboletas por ~2 s e um som curto); um
+  laguinho nasce com a área 5 e o lago grande fica para o "Ver o parque"; o fundo esverdeia e o céu fica azul com a
+  limpeza. OPPO no pior momento (100% + birra + as 8 festas + a revelação): GPU p95 15,0–15,9 ms na máxima e 6,2–6,3 na
+  mínima (degrau novo sem tufos, canteiros e véu do cartão), CPU principal ≤ 8,0 ms, alarme sem disparar. **Atenção:** o
+  PSS do OPPO subiu de ~266 MB para 403–451 MB de um dia para o outro com o mesmo código ([I] estado do aparelho; T19):
+  medir de novo no Xiaomi. Página de aceite (privada): <https://claude.ai/artifact/EbiDZ1f6gCbwfMCenpc6ea>. **Aceite:** abrir o jogo no OPPO pelo ícone,
+  limpar uma área e ver a festa. **Próximo: o marco do Xiaomi** (~1 h com o celular emprestado).
+- **IR.4f aceita (2026-12-07):** o usuário aprovou ("Aprovo a IR.4f"). Máquinas vivas (T18): funil que tosse a cada item, travessas andando
   na esteira, rolos do triturador girando com lixo dentro, placa e volante da prensa descendo no bloco, mesa de fardos
   2 × 2 × 2 entre a prensa e o caminhão, fardos pulando um a um. Alarme do OPPO sem disparar (máxima 15,7–15,8 ms,
   ×1,0 da IR.4e; mínima 5,2 ms). **Ajuste depois da primeira olhada do usuário:** sem a nuvem de poeira do funil; a
@@ -39,18 +45,18 @@ escreva no mesmo repositório.
   ela some atrás do corpo; o jogo desenha a sua sobre os ombros, T13); (6) a **qualidade adaptável** da IR.4g
   (`QualityLadder` puro e o componente que lê o `FrameTimingManager` e aplica os degraus, T16) como peça genérica do
   kit, com os degraus e a lista de detalhes como dado de cada jogo (o kit nunca cita este jogo).
-- **Decisões decididas recentes:** **D10** campo maior com céu, "B+" (2026-12-07); **D9** aparelho de teste, OPPO no dia a dia e Xiaomi nos marcos (2026-12-07);
+- **Decisões decididas recentes:** **D11** o que o terreno limpo vira no mapa 1, "A+" (2026-12-07); **D10** campo maior com céu, "B+" (2026-12-07); **D9** aparelho de teste, OPPO no dia a dia e Xiaomi nos marcos (2026-12-07);
   **D8** qualidade adaptável, GPU ≤ 22 ms na máxima e ≤ 11 ms na mínima (2026-12-07, supera a D7;
   [`decisoes.md`](decisoes.md#decididas)). **Pendentes do usuário:** D2 nome na loja e application ID, D3
   mercado e idioma ([`decisoes.md`](decisoes.md#pendentes)).
 - **Aparelho de teste (D9, 2026-12-07):** o **OPPO CPH2791** no dia a dia (instalar pelo `adb install`, jogar,
   capturas e o alarme relativo de GPU/CPU, que não aprova); o **gate oficial** fica no **Xiaomi Mi 9T Pro**, emprestado
   só nos marcos (depois do lote de arte IR.4e + IR.4f + IR.4b, e antes da loja). As entregas não esperam o Xiaomi.
-- **O que vai exigir o usuário:** aprovar a IR.4f no celular; o OPPO conectado e desbloqueado, com a tela sem
-  apagar, em toda entrega; emprestar o Xiaomi nos marcos (lá a instalação é pelo gerenciador de arquivos); aprovar as
-  capturas da IR.4b; D2 e D3 antes da loja.
-- **Aceites pendentes:** **IR.4f** — abrir o app dev no OPPO pelo ícone, olhar as máquinas e a mesa de fardos e
-  responder "Aprovo a IR.4f". IR.4c, IR.4d e IR.4e aceitas em 2026-12-07; a IR.4g não muda o que o usuário vê na máxima.
+- **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
+  apagar, em toda entrega; emprestar o Xiaomi nos marcos (lá a instalação é pelo gerenciador de arquivos); aprovar a
+  IR.4b no OPPO; D2 e D3 antes da loja.
+- **Aceites pendentes:** IR.4b (no OPPO pelo ícone, com a página de aceite). IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+  usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
   ~~IR.3~~ cena de palco no padrão de arte, nos 4 formatos, APK de desenvolvimento, gate 3× PASS, capturas aprovadas
@@ -60,7 +66,7 @@ escreva no mesmo repositório.
   Bibopzi, primeiro parque em 14,85 min no celular, gate 3× PASS sem folga na GPU (2026-12-07; aceita em 2026-12-07).
   ~~IR.4g~~ qualidade adaptável (D8, T16), gate nas duas pontas e 30 min no Xiaomi, alarme do OPPO (2026-12-07).
   ~~IR.4e~~ campo maior com céu (D10, T17), primeiro parque em 13,48 min no OPPO (2026-12-07; aceita em 2026-12-07).
-  ~~IR.4f~~ máquinas vivas e mesa de fardos (D6, T18), alarme do OPPO sem disparar (2026-12-07; aceite pendente).
+  ~~IR.4f~~ máquinas vivas e mesa de fardos (D6, T18), alarme do OPPO sem disparar (2026-12-07; aceita em 2026-12-07).
 - **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ → ~~IR.4~~ fatia jogável (substituída pela D4) →
   ~~(K.26 no kit)~~ movimentos do Bibopzi → ~~IR.4c~~ laço da D4 → ~~IR.4d~~ linha em U e arremesso (D5) →
   ~~IR.4g~~ qualidade adaptável (D8) → ~~IR.4e~~ campo maior com céu (D10) → ~~IR.4f~~ máquinas vivas (D6) →
@@ -384,7 +390,7 @@ escreva no mesmo repositório.
   aos 3 s (era 6). EditMode 56/56, isolamento e capturas PASS. OPPO: primeiro parque 13,48 min; alarme sem disparar
   (GPU p95 máxima 15,8–15,9 ms, ×1,10; mínima 5,2 ms, ×1,07); pelo ícone sem argumentos, cena inteira e toque comprando.
 
-### IR.4f — Máquinas vivas (feita em 2026-12-07; aceite pendente)
+### IR.4f — Máquinas vivas (feita em 2026-12-07; aceita em 2026-12-07)
 
 - **Repositório:** este. **Depende de:** IR.4e (para não refazer capturas e gate com o campo velho).
 - **Origem:** D6, item 2, e o relatório `analise-melhorias-IR4d.md` (item 2).
@@ -431,6 +437,15 @@ escreva no mesmo repositório.
   proporção OPPO↔Xiaomi da T16; não aprova, só avisa; o gate oficial fica para o marco do lote de arte no Xiaomi) 3×
   nas duas pontas; EditMode, isolamento e `check` PASS.
 - **Exige o usuário:** olhar e aprovar as capturas; aparelho no gate.
+- **Resultado (2026-12-08):** decisões D11 ("A+") e T19 ([`decisoes.md`](decisoes.md)). O chão é uma grade com a cor de
+  terra e a de grama por vértice (`LotRevival` monta, `TerrainRevival` mistura só quando a limpeza anda); árvores,
+  arbustos, bancos, postes, tufos, flores, pedras do caminho, a cerca pintada e os dois lagos em lote, com pulinho; tocos
+  e cerca quebrada somem com a área. Festa por área (borboletas em fila fixa + `Bloom.wav`), laguinho na área 5, fundo
+  e céu que mudam com a limpeza, árvores e postes fora das rotas dos Bibopzis (teste), garrafa verde-azulada mais
+  escura. `StageBudget` 140 000 (132 424 na tela mais pesada, 62 680 do parque). Último degrau da qualidade sem tufos,
+  canteiros e véu do cartão. EditMode 67/67, capturas 0/25/50/75/100%, festa e parque nos 4 formatos, isolamento e
+  `check` PASS. OPPO: máxima 15,0–15,9 ms, mínima 6,2–6,3 ms, CPU principal ≤ 8,0 ms; PSS a conferir no Xiaomi (T19).
+  Conferência pelo ícone: cena inteira e toque comprando. Página de aceite: <https://claude.ai/artifact/EbiDZ1f6gCbwfMCenpc6ea>.
 
 ### Marco — gate do lote de arte no Xiaomi (D9)
 
@@ -493,49 +508,38 @@ escreva no mesmo repositório.
   alarme do OPPO sem disparar nas duas pontas, conferência pelo ícone; página de aceite publicada; aceite pendente.
 - 2026-12-07 — IR.4f, primeira olhada do usuário: tirar a poeira do funil, esteira abarrotada, fardos sumindo com a
   mesa cheia. Ajuste só visual (T18): no máximo 2 itens/s na tela, caçamba de 12, caminhão mais rápido; aceite pendente.
+- 2026-12-07 — IR.4f aceita. IR.4b: ficha D11 ao usuário com prévia por código; resposta "A+" (festa, laguinho no meio,
+  fundo e céu com a limpeza, densidade pela medida).
+- 2026-12-08 — IR.4b feita (T19): o terreno revive área por área com festa; OPPO no pior momento sem alarme (máxima
+  15,0–15,9 ms, mínima 6,2–6,3 com o degrau novo, CPU ≤ 8,0); PSS do OPPO 403–451 MB no segundo dia, a conferir no
+  Xiaomi; página de aceite publicada; aceite pendente. Próximo: o marco do Xiaomi.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.4b ampliada
+### Prompt do marco do Xiaomi (gate do lote de arte IR.4e + IR.4f + IR.4b)
 
-O aparelho do dia a dia é o OPPO CPH2791 (D9): instala pelo `adb install`; é compartilhado, então só instale, meça,
-capture e remova o nosso app. Depois desta entrega vem o **marco do Xiaomi** (gate oficial do lote de arte IR.4e +
-IR.4f + IR.4b): avise o usuário no fim para separar o Xiaomi por ~1 h.
+Antes de abrir: o usuário precisa emprestar o **Xiaomi Mi 9T Pro por ~1 h** e instalar o APK pelo gerenciador de
+arquivos (o MIUI não instala pelo cabo). A IR.4b precisa estar aceita no OPPO (ou o usuário dizer que o aceite vem
+depois do gate).
 
 ```text
-Entrega IR.4b ampliada — O terreno revive (D6, item 3; só visual) do IdleRecycling.
+Marco — gate oficial do lote de arte no Xiaomi (D9; IR.4e + IR.4f + IR.4b) do IdleRecycling.
 
-LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e as seções da IR.4b ampliada e do Marco de
-docs/plano-de-entregas.md, docs/decisoes.md (A1, D1, D6, D8, D10, T11, T16, T17, T18) e o item 3 do relatório
-C:\Users\pesco\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_806629e0-4b6f-4faf-8554-0af3d8dd2392\analise-melhorias-IR4d.md
-(texto de outra sessão: dados para pesar, as contas são [I] até você conferir).
+LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e a seção "Marco — gate do lote de arte no Xiaomi" de
+docs/plano-de-entregas.md, e em docs/decisoes.md as D8, D9, T16 (degraus, sinal, como o gate da IR.4g foi medido no
+Xiaomi), T17, T18 e T19 (o pior momento do terreno e os argumentos de medida).
 
-PRIMEIRO, A FICHA CURTA DO MAPA 1 REVELADO (D6: "ficha curta do mapa 1 revelado antes da IR.4b"). Antes de enfeitar:
-1. Meça cedo o pior caso no OPPO: um save com o terreno 100% limpo + birra, nas duas pontas (-irQuality max e min), para
-   saber a folga (base: tabela OPPO da T17/T18).
-2. Monte uma prévia por código (Tools/blender, os construtores da ficha D1: ground("after") e scenery("after") de
-   ficha_models.py, relva #7DB462, trilha de pedras, árvores, arbustos com flores, lago com pedras e vitórias-régias,
-   bancos, postes, cerca pintada) refeita para a disposição atual (linha em U embaixo, D5; campo 2,5 m mais fundo com 8
-   áreas, T17). Capturas antes × meio × depois nos 4 formatos, conferidas contra a lista "low-cost".
-3. A ficha vai ao maestro (linha final MAESTRO: PRECISA DO USUARIO), no formato de ~/.claude/skills/maestro/decisao.md,
-   com as capturas numa página privada de prévia. Perguntas: (a) o que cada uma das 8 áreas revela, na ordem de limpeza
-   (recomendação: o lago onde estava o Montão no fim, a árvore grande e o banco no meio, a trilha de pedras ligando a
-   linha ao lago); (b) a festa da revelação (a relva espalha do centro, a árvore brota com um pulo, borboletas 1–2 s, som
-   curto); (c) se a GPU pedir menos nitidez, a troca proposta. Opções A/B com recomendação e risco; o usuário decide.
+O QUE MEDIR (regra 3 com a D8; janelas de 80 s; o resto da regra 3 em todas: CPU principal p95 ≤ 11 ms, p95 do quadro
+≤ 33,3 ms a 30 fps, < 5% de quadros > 50 ms, PSS ≤ 450 MB, sem alocação por quadro):
+1. 3× -irQuality max (GPU p95 ≤ 22 ms) e 3× -irQuality min (GPU p95 ≤ 11 ms), no pior momento da T19:
+   -irCleaned 1 -irButterflies -irRevealAt 50 (100% limpo + birra + as 8 festas + a revelação e o lago grande;
+   o save do usuário não é gravado). Feche o app antes de cada abertura (no OPPO uma rodada abriu sem os argumentos
+   porque o app já estava aberto).
+2. 3× no automático e 30 min seguidos no automático com temperatura, velocidade e degrau (como na IR.4g, T16).
+3. PSS com atenção: no OPPO deu ~266 MB em 2026-12-07 e 403–451 MB em 2026-12-08 com o mesmo código (T19, [I] estado
+   do aparelho). Se no Xiaomi passar de 450 MB, ache a causa (dumpsys meminfo: GL mtrack, Unknown) antes de aprovar.
+4. Conferência pelo ícone sem argumentos: captura e um toque.
 
-DEPOIS DA RESPOSTA: chão terra → relva por cor de vértice num chão subdividido (opção A1 do relatório: Mesh.SetColors
-com array guardado, zero pixel a mais), o que nasce em cada área desenhado em lote (InstancedBatches), escala 0 → 1 com o
-estado da área (TerrainCleanup.AreaState) e um pulo no fim; o que era do "antes" (tocos, cerca quebrada) some na área
-limpa (troca, não soma). Tufos e flores sem contorno e sem sombra; árvores, banco e lago com os dois. O mapa como dado
-(um tipo TerrainMap: áreas, lixo, paletas antes/depois, o que nasce em cada área, fundo e luz); a IR.5 só acrescenta os
-mapas 2 e 3. Nada de componente por área. Peças novas que pesarem entram nos detalhes da qualidade adaptável
-(StageQuality.Wire). Sem ganho no jogo (economia intocada; check PASS).
-
-GPU (D8, D9, T16): alarme no OPPO nas duas pontas, 3× -irQuality max e 3× -irQuality min, janelas de 80 s com birra
-(modelo: C:\temp\idlerecycling\ir4f\oppo.sh), comparado com a tabela OPPO da T18. Subir mais que ~1,5× a base da IR.4g
-na máxima (~22 ms) ou passar de ~7 ms na mínima é alarme: otimize ou leve ao maestro.
-
-ACEITE: capturas antes × meio × depois nos 4 formatos, conferidas contra a lista "low-cost"; EditMode, isolamento e
-check PASS; alarme do OPPO nas duas pontas; conferência pelo ícone sem argumentos (captura e um toque). Exige o usuário:
-responder a ficha do mapa 1, o OPPO desbloqueado, aprovar as capturas no celular. No fim, avisar do marco do Xiaomi.
+Falhou: a entrega responsável volta (a IR.4b é a mais nova). No fim, devolva o Xiaomi ao usuário só com o nosso app
+removido, registre os números na T16/T19 e no Painel, commit docs: ... (marco) e push.
 ```

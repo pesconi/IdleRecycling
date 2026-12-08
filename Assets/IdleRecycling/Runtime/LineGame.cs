@@ -13,18 +13,27 @@ namespace JungleDegree.IdleRecycling
     /// and cleaning, with a number, a puff and a sound); the tantrum shows its warning, its
     /// throw and the junk it threw (<see cref="TantrumView"/>, the villain, the HUD's banner and "proteger" button). When the
     /// state changed, the machines show their model, the crew its count, the lot and the villain the cleaning, and the HUD the
-    /// money, the bar and the prices. At 100% the player reveals the park (the villain sinks, the crew cheers, confetti, the
+    /// money, the bar and the prices, and the lot comes back to life area by area (<see cref="TerrainRevival"/>, IR.4b). At 100%
+    /// the player reveals the park (the villain sinks, the pond comes where it stood, the crew cheers, confetti, the
     /// fanfare, the park's card) and opens the next terrain. Saved under
     /// <see cref="SaveKey"/> on every purchase, every <see cref="saveSeconds"/> and when the app pauses.
     /// <para>A development build reads <see cref="FreshArgument"/> (start from nothing) and <see cref="AutoplayArgument"/>
     /// (the economy's casual player: every 20 s it buys the cheapest upgrades it can, never takes cover; it reveals each park
-    /// and logs when it came), so the first park is timed on the phone.</para>
+    /// and logs when it came), so the first park is timed on the phone, and <see cref="CleanedArgument"/> followed by a
+    /// fraction (0–1: the terrain shown that clean over the save loaded, which is then never written, so a phone keeps its
+    /// player's save while the revived lot is measured). To measure the worst moment, <see cref="ButterfliesArgument"/> keeps
+    /// every area's party in the air (all at once, every 2 s) and <see cref="RevealAtArgument"/> followed by seconds reveals
+    /// the park then, once the terrain is clean.</para>
     /// </summary>
     public sealed class LineGame : MonoBehaviour
     {
         public const string SaveKey = "IdleRecycling.Line";
         public const string FreshArgument = "-irFresh";
         public const string AutoplayArgument = "-irAutoplay";
+        public const string CleanedArgument = "-irCleaned";
+        public const string ButterfliesArgument = "-irButterflies";
+        public const string RevealAtArgument = "-irRevealAt";
+        public const float ShowcasePartySeconds = 2f;
         public const float CasualLookSeconds = 20f;
 
         [SerializeField] private LineTuning tuning = new LineTuning();
@@ -34,6 +43,7 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private HelperCrew crew;
         [SerializeField] private TantrumView tantrum;
         [SerializeField] private TerrainAreas areas;
+        [SerializeField] private TerrainRevival revival;
         [SerializeField] private TruckView truck;
         [SerializeField] private LineHud hud;
         [SerializeField] private LineAudio sound;
@@ -54,6 +64,10 @@ namespace JungleDegree.IdleRecycling
         private bool party;
         private float cardLeft = -1f;
         private bool autoplay;
+        private float cleanedShown = -1f;
+        private bool butterfliesShown;
+        private float partiesLeft;
+        private float revealAt = -1f;
         private float lookLeft;
         private float nextLeft = -1f;
         private float logLeft;
@@ -69,7 +83,7 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (flow == null || machines == null || villain == null || crew == null || tantrum == null || areas == null || truck == null
+            if (flow == null || machines == null || villain == null || crew == null || tantrum == null || areas == null || revival == null || truck == null
                 || hud == null || sound == null || confetti == null || puff == null)
             {
                 return "a piece of the lot is missing";
@@ -80,7 +94,7 @@ namespace JungleDegree.IdleRecycling
                 return "line tuning: " + problem;
             }
 
-            return flow.Validate() ?? machines.Validate() ?? villain.Validate() ?? crew.Validate() ?? tantrum.Validate() ?? areas.Validate()
+            return flow.Validate() ?? machines.Validate() ?? villain.Validate() ?? crew.Validate() ?? tantrum.Validate() ?? areas.Validate() ?? revival.Validate()
                 ?? truck.Validate() ?? hud.Validate();
         }
 
@@ -97,6 +111,7 @@ namespace JungleDegree.IdleRecycling
             session = new LineSession(tuning);
             ReadArguments(Environment.GetCommandLineArgs());
             Load();
+            ShowCleaned();
             hud.BuyPressed += Buy;
             hud.ParkPressed += RevealPark;
             hud.NextPressed += OpenNextTerrain;
@@ -118,10 +133,62 @@ namespace JungleDegree.IdleRecycling
                 PlayerPrefs.DeleteKey(SaveKey);
             }
 
+            int cleaned = Array.IndexOf(arguments, CleanedArgument);
+            if (cleaned >= 0 && cleaned + 1 < arguments.Length
+                && float.TryParse(arguments[cleaned + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float fraction)
+                && fraction >= 0f && fraction <= 1f)
+            {
+                cleanedShown = fraction;
+            }
+
+            butterfliesShown = Array.IndexOf(arguments, ButterfliesArgument) >= 0;
+            int reveal = Array.IndexOf(arguments, RevealAtArgument);
+            if (reveal >= 0 && reveal + 1 < arguments.Length
+                && float.TryParse(arguments[reveal + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float seconds)
+                && seconds >= 0f && seconds <= 3600f)
+            {
+                revealAt = seconds;
+            }
+
             autoplay = Array.IndexOf(arguments, AutoplayArgument) >= 0;
             if (autoplay)
             {
                 Debug.Log("[Autoplay] casual player on");
+            }
+        }
+
+        /// <summary>A development build showing the terrain <see cref="CleanedArgument"/> clean (never saved).</summary>
+        [System.Diagnostics.Conditional("DEVELOPMENT_BUILD"), System.Diagnostics.Conditional("UNITY_EDITOR")]
+        private void ShowCleaned()
+        {
+            if (cleanedShown >= 0f && session.Terrain.TryRestore(session.Terrain.Stage, cleanedShown * session.Terrain.Goal))
+            {
+                Debug.Log("[LineGame] terrain shown " + cleanedShown.ToString("0.00", CultureInfo.InvariantCulture) + " clean; the save is left as it was");
+            }
+        }
+
+        /// <summary>A development build's worst moment to measure: every area's party in the air, and the park revealed at a set time.</summary>
+        [System.Diagnostics.Conditional("DEVELOPMENT_BUILD"), System.Diagnostics.Conditional("UNITY_EDITOR")]
+        private void Showcase(float dt)
+        {
+            if (butterfliesShown)
+            {
+                partiesLeft -= dt;
+                if (partiesLeft <= 0f)
+                {
+                    partiesLeft = ShowcasePartySeconds;
+                    for (int area = 0; area < revival.AreaCount; area++)
+                    {
+                        revival.Celebrate(area);
+                    }
+                }
+            }
+
+            if (revealAt >= 0f && activeSeconds >= revealAt && session.IsParkReady && !party)
+            {
+                revealAt = -1f;
+                Debug.Log("[LineGame] park revealed for the measure");
+                RevealPark();
             }
         }
 
@@ -145,6 +212,11 @@ namespace JungleDegree.IdleRecycling
         /// </summary>
         private void Save()
         {
+            if (cleanedShown >= 0f)
+            {
+                return; // a development build showing another terrain keeps the player's save (CleanedArgument)
+            }
+
             PlayerPrefs.SetString(SaveKey, session.Save(DateTime.UtcNow.Ticks));
             PlayerPrefs.Save();
             saveLeft = saveSeconds;
@@ -202,6 +274,8 @@ namespace JungleDegree.IdleRecycling
                 Autoplay(dt);
             }
 
+            Showcase(dt);
+
             saveLeft -= dt;
             if (saveLeft <= 0f)
             {
@@ -239,6 +313,10 @@ namespace JungleDegree.IdleRecycling
 
             float cleaned = session.Terrain.Fraction;
             areas.SetCleaned(cleaned);
+            if (revival.SetCleaned(cleaned, party, effects) > 0 && effects)
+            {
+                sound.AreaBloomed(); // an area all clean: its party (D11)
+            }
             if (!party && villain.SetCleaned(cleaned) && effects)
             {
                 sound.VillainGrumbles();
@@ -343,6 +421,7 @@ namespace JungleDegree.IdleRecycling
             shownCrewRevision = int.MinValue;
             ShowTantrum();
             villain.Leave();
+            revival.SetCleaned(session.Terrain.Fraction, true, true);
             confetti.transform.position = confettiPoint;
             confetti.Emit(confettiCount);
             sound.Park();

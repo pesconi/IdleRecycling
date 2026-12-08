@@ -27,7 +27,7 @@ namespace JungleDegree.IdleRecycling.Editor
         public static readonly string[] Clips =
         {
             Sold, Click, Fanfare, LineAudio.Buy, LineAudio.NewModel, LineAudio.NewHelper, LineAudio.Grumble, LineAudio.Refused,
-            LineAudio.Tantrum, LineAudio.Throw, LineAudio.Bonk, DumpMusic, ParkMusic,
+            LineAudio.Tantrum, LineAudio.Throw, LineAudio.Bonk, LineAudio.Bloom, DumpMusic, ParkMusic,
         };
 
         public static bool IsMusic(string clip) => clip == DumpMusic || clip == ParkMusic;
@@ -85,6 +85,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 (LineAudio.Tantrum, 0.85f, 2f, false),
                 (LineAudio.Throw, 0.8f, 1f, true),
                 (LineAudio.Bonk, 0.75f, 0.08f, true),
+                (LineAudio.Bloom, 0.8f, 0.5f, false),
             };
             SerializedProperty extraSounds = theme.FindPropertyRelative("extraSounds");
             extraSounds.arraySize = extras.Length;

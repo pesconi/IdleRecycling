@@ -263,10 +263,27 @@ namespace JungleDegree.IdleRecycling.Editor
             return (plate.gameObject, line, protect);
         }
 
+        /// <summary>The park card's page, whose image is the veil behind the card (left out on the last quality step, T19).</summary>
+        public const string ParkCardName = "ParkCard";
+
+        /// <summary>The veil behind the park's card in a built HUD.</summary>
+        public static Image ParkCardVeil(Canvas hud)
+        {
+            foreach (RectTransform child in hud.GetComponentsInChildren<RectTransform>(true))
+            {
+                if (child.name == ParkCardName)
+                {
+                    return child.GetComponent<Image>();
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>The park's card: a veil, a light card with the title and the count, and the next terrain's button.</summary>
         private static (GameObject, TMP_Text, TMP_Text, Button) ParkCard(UiBuilder ui, RectTransform safe, UiRoleColors colors)
         {
-            RectTransform content = ui.MenuPage("ParkCard", safe, 0.35f, out RectTransform page);
+            RectTransform content = ui.MenuPage(ParkCardName, safe, 0.35f, out RectTransform page);
             var center = new Vector2(0.5f, 0.5f);
             Image card = ui.Card("Card", content, center, new Vector2(0f, 40f), new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin, 520f));
             UiBuilder.Column(card.rectTransform);

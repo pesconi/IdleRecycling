@@ -25,9 +25,11 @@ namespace JungleDegree.IdleRecycling.Editor
         /// Triangles of the bodies on the lot at once in the heaviest case (the outlines draw them once more, the shadows
         /// about half): the fixed lot, the heaviest model of each machine and the heaviest mood of the villain, the junk and
         /// the items. IR.3 had 60 000 for the still stage; the playable lot adds the machines' bigger models (the crusher's
-        /// last one doubles its rollers) and the moving junk. The device gate decides.
+        /// last one doubles its rollers) and the moving junk. IR.4b (D11) adds the whole park at once with its ink (trees,
+        /// bushes, benches, lamps, tufts, flower beds, the path, the fence, both ponds) and one party of butterflies: about
+        /// 63 000 more, measured on the OPPO in its worst moment (T19). The device gate decides.
         /// </summary>
-        public const int StageBudget = 90000;
+        public const int StageBudget = 140000;
 
         /// <summary>Which of the art standard's three materials draws a model (plus the flat ground).</summary>
         public enum Finish
@@ -106,8 +108,26 @@ namespace JungleDegree.IdleRecycling.Editor
             new Model("bale", 1200, Finish.Matte, 0.014f),
             new Model("truck", 7000, Finish.Metal, 0.018f),
             new Model("ground_lot1", 2000, Finish.Matte, 0f),
-            new Model("scenery_lot1", 12000, Finish.Matte, 0.025f),
             new Model("backdrop_lot1", 8000, Finish.Matte, 0.05f),
+            // The lot revived (IR.4b): the dump's props that go away and the park's pieces that come back, drawn in batches
+            // per area (TerrainRevival). The small ones on the grass go without ink.
+            new Model("lot1_stump", 400, Finish.Matte, 0.025f),
+            new Model("lot1_fence_post", 200, Finish.Matte, 0.025f),
+            new Model("lot1_fence_wire", 500, Finish.Matte, 0.025f),
+            new Model("park_tree_round", 2200, Finish.Matte, 0.025f),
+            new Model("park_tree_tall", 2400, Finish.Matte, 0.025f),
+            new Model("park_bush_pink", 1400, Finish.Matte, 0.02f),
+            new Model("park_bush_yellow", 1400, Finish.Matte, 0.02f),
+            new Model("park_tuft", 200, Finish.Matte, 0f),
+            new Model("park_flowers_warm", 1000, Finish.Matte, 0f),
+            new Model("park_flowers_cool", 1000, Finish.Matte, 0f),
+            new Model("park_pond", 3000, Finish.Matte, 0.025f),
+            new Model("park_bench", 800, Finish.Matte, 0.02f),
+            new Model("park_lamp", 500, Finish.Metal, 0.02f),
+            new Model("park_fence", 600, Finish.Matte, 0.02f),
+            new Model("park_stone", 200, Finish.Matte, 0f),
+            new Model("park_butterfly_orange", 400, Finish.Matte, 0f),
+            new Model("park_butterfly_blue", 400, Finish.Matte, 0f),
             new Model("item_bottle", 600, Finish.Plastic, 0.012f),
             new Model("item_can", 600, Finish.Plastic, 0.012f),
             new Model("item_box", 600, Finish.Matte, 0.012f),

@@ -310,6 +310,7 @@ namespace JungleDegree.IdleRecycling.Editor
             public HelperCrew Crew;
             public TantrumView Tantrum;
             public TerrainAreas Areas;
+            public TerrainRevival Revival;
             public LineAudio Audio;
             public TruckView Truck;
         }
@@ -323,6 +324,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 Machines = BuildMachines(lot, meshes, look),
                 Villain = BuildVillain(lot, meshes, look),
                 Areas = BuildAreas(lot, meshes, look, disc),
+                Revival = LotRevival.Build(lot, meshes, look, model => Look(model, 1f, meshes, look)),
                 Flow = BuildFlow(lot, meshes, look),
                 Tantrum = BuildTantrum(lot, meshes, look, disc),
                 Truck = BuildTruck(lot, meshes, look),
@@ -343,6 +345,7 @@ namespace JungleDegree.IdleRecycling.Editor
             game.FindProperty("crew").objectReferenceValue = built.Crew;
             game.FindProperty("tantrum").objectReferenceValue = built.Tantrum;
             game.FindProperty("areas").objectReferenceValue = built.Areas;
+            game.FindProperty("revival").objectReferenceValue = built.Revival;
             game.FindProperty("truck").objectReferenceValue = built.Truck;
             game.FindProperty("sound").objectReferenceValue = built.Audio;
             game.FindProperty("confetti").objectReferenceValue = confetti;
@@ -712,7 +715,7 @@ namespace JungleDegree.IdleRecycling.Editor
             return new InstancedLook { body = disc, bodyMaterial = look.InstancedShadow, scale = 1f };
         }
 
-        private static InstancedLook Look(string model, float scale, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
+        internal static InstancedLook Look(string model, float scale, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
         {
             StageModels.Model data = StageModels.Find(model);
             (Mesh body, Mesh outline) = meshes[model];
@@ -726,7 +729,7 @@ namespace JungleDegree.IdleRecycling.Editor
             };
         }
 
-        private static void SetLook(SerializedProperty property, InstancedLook value)
+        internal static void SetLook(SerializedProperty property, InstancedLook value)
         {
             property.FindPropertyRelative("body").objectReferenceValue = value.body;
             property.FindPropertyRelative("bodyMaterial").objectReferenceValue = value.bodyMaterial;

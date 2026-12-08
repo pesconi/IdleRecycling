@@ -126,6 +126,18 @@ def bonk():
     return out
 
 
+def bloom():
+    """An area turns to park (IR.4b, D11): a leafy rustle swelling and two soft notes rising a fifth, a sprout (no bell)."""
+    out = np.zeros(int(0.55 * SR))
+    rustle = lowpass(noise(0.4, 931), 2600.0) * env_ad(0.4, 0.14, 9.0)
+    place(out, rustle, 0.0, 0.3)
+    for i, note in enumerate((72, 79)):
+        soft = lowpass(square(sweep_phase(midi(note) * 0.94, midi(note), 0.16, 1.0), 5), 3000.0) * env_ad(0.16, 0.006, 15.0)
+        place(out, soft, 0.1 + i * 0.11, 0.42)
+    place(out, tick(933, 2200.0, 6000.0), 0.1, 0.18)
+    return out
+
+
 def refused():
     """A tap the money does not pay: two short low square notes going down, muffled."""
     out = np.zeros(int(0.22 * SR))
@@ -169,7 +181,8 @@ PARK = dict(
     pad_gain=0.34, pad_cutoff=1400.0, duck=0.3, duck_tau=0.16, room=0.24, drive=1.15)
 
 EFFECTS = {"Sold": sold, "Click": click, "Buy": buy, "NewModel": new_model, "NewHelper": new_helper,
-           "Grumble": grumble, "Refused": refused, "Fanfare": fanfare, "Tantrum": tantrum, "Throw": throw, "Bonk": bonk}
+           "Grumble": grumble, "Refused": refused, "Fanfare": fanfare, "Tantrum": tantrum, "Throw": throw, "Bonk": bonk,
+           "Bloom": bloom}
 MUSIC = {"DumpGroove": lambda: synth.pattern_loop(DUMP), "ParkLoop": lambda: synth.pattern_loop(PARK)}
 
 if __name__ == "__main__":

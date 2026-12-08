@@ -19,6 +19,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new QualityTier(QualityLadder.RenderScaleFloor),
             new QualityTier(QualityLadder.RenderScaleFloor, simpleOutlines: true),
             new QualityTier(QualityLadder.RenderScaleFloor, simpleShadows: true, simpleOutlines: true),
+            new QualityTier(QualityLadder.RenderScaleFloor, simpleShadows: true, simpleOutlines: true, sparseGround: true, plainCard: true),
         };
 
         /// <summary>
@@ -52,6 +53,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 tier.FindPropertyRelative("renderScale").floatValue = Tiers[i].renderScale;
                 tier.FindPropertyRelative("simpleShadows").boolValue = Tiers[i].simpleShadows;
                 tier.FindPropertyRelative("simpleOutlines").boolValue = Tiers[i].simpleOutlines;
+                tier.FindPropertyRelative("sparseGround").boolValue = Tiers[i].sparseGround;
+                tier.FindPropertyRelative("plainCard").boolValue = Tiers[i].plainCard;
             }
 
             SerializedProperty steering = serialized.FindProperty("steering");
@@ -68,6 +71,20 @@ namespace JungleDegree.IdleRecycling.Editor
             steering.FindPropertyRelative("upHoldMaxSeconds").floatValue = Steering.upHoldMaxSeconds;
             SetRenderers(serialized.FindProperty("detailOutlines"), detailOutlines);
             SetRenderers(serialized.FindProperty("detailShadows"), detailShadows);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>The HUD's veils that the steps with a plain card leave out (the HUD is built after the quality is wired).</summary>
+        public static void WireVeils(AdaptiveQuality quality, Behaviour[] veils)
+        {
+            var serialized = new SerializedObject(quality);
+            SerializedProperty list = serialized.FindProperty("detailVeils");
+            list.arraySize = veils.Length;
+            for (int i = 0; i < veils.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = veils[i];
+            }
+
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

@@ -16,12 +16,19 @@ namespace JungleDegree.IdleRecycling
         public bool simpleShadows;
         [UnityEngine.Tooltip("The ink of the scenery and of the small pieces drawn in batches is left out (characters and machines keep theirs).")]
         public bool simpleOutlines;
+        [UnityEngine.Tooltip("The revived lot's ground cover (grass tufts and flower beds) is left out (IR.4b).")]
+        public bool sparseGround;
+        [UnityEngine.Tooltip("The park's card is shown without the veil that darkens the screen behind it (a full-screen layer at the HUD's full resolution).")]
+        public bool plainCard;
 
-        public QualityTier(float renderScale, bool simpleShadows = false, bool simpleOutlines = false)
+        public QualityTier(float renderScale, bool simpleShadows = false, bool simpleOutlines = false, bool sparseGround = false,
+            bool plainCard = false)
         {
             this.renderScale = renderScale;
             this.simpleShadows = simpleShadows;
             this.simpleOutlines = simpleOutlines;
+            this.sparseGround = sparseGround;
+            this.plainCard = plainCard;
         }
     }
 
@@ -279,7 +286,8 @@ namespace JungleDegree.IdleRecycling
 
                 QualityTier above = tiers[i - 1];
                 if (tier.renderScale > above.renderScale || (above.simpleShadows && !tier.simpleShadows)
-                    || (above.simpleOutlines && !tier.simpleOutlines))
+                    || (above.simpleOutlines && !tier.simpleOutlines) || (above.sparseGround && !tier.sparseGround)
+                    || (above.plainCard && !tier.plainCard))
                 {
                     return $"step {i} is better than step {i - 1}";
                 }

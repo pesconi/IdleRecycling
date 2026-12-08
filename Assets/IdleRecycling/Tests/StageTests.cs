@@ -160,7 +160,30 @@ namespace JungleDegree.IdleRecycling.Tests
             }
 
             triangles += heaviestMood;
-            Assert.LessOrEqual(triangles, StageModels.StageBudget, "bodies on the heaviest screen");
+
+            // IR.4b (D11): the lot revived, every piece of the park at once with its ink (trees, bushes, benches, lamps,
+            // flowers, tufts, the path's stones, the painted fence, both ponds) and one area's party in the air.
+            TerrainRevival revival = Object.FindAnyObjectByType<TerrainRevival>();
+            Assert.IsNotNull(revival, "the revival");
+            Assert.IsNull(revival.Validate(), "the revival");
+            int park = 0;
+            for (int i = 0; i < revival.BloomCount; i++)
+            {
+                TerrainRevival.Bloom bloom = revival.BloomAt(i);
+                if (!bloom.leaves)
+                {
+                    InstancedLook look = revival.LookAt(bloom.look);
+                    park += Indices(look.body) + (look.outline != null ? Indices(look.outline) : 0);
+                }
+            }
+
+            for (int k = 0; k < TerrainRevival.ButterfliesPerParty; k++)
+            {
+                park += 2 * Indices(revival.ButterflyAt(k % revival.ButterflyCount).body);
+            }
+
+            triangles += park;
+            Assert.LessOrEqual(triangles, StageModels.StageBudget, "bodies on the heaviest screen: " + triangles + " (the park: " + park + ")");
 
             HelperCrew crew = Object.FindAnyObjectByType<HelperCrew>();
             Assert.IsNull(crew.Validate(), "the crew");
@@ -176,6 +199,8 @@ namespace JungleDegree.IdleRecycling.Tests
                 "four upgrades, the park's button, the next terrain's and \"proteger\"");
             Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include).Length, "one listener");
         }
+
+        private static int Indices(Mesh mesh) => (int)mesh.GetIndexCount(0) / 3;
 
         private static int Triangles(Transform piece, string model)
         {
@@ -259,28 +284,29 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.Less(body, Queue("Lot/press_1/Outline"));
             Assert.Less(Queue("Lot/press_1/Outline"), Queue("Lot/Shadows"));
             Assert.Less(Queue("Lot/Shadows"), Queue("Lot/ground_lot1"));
-            Assert.AreEqual(Queue("Lot/Shadows"), Queue("Lot/Scenery Shadows"));
             Assert.AreEqual(Queue("Lot/ground_lot1"), Queue("Lot/Apron"));
+            Assert.AreEqual(Queue("Lot/ground_lot1"), Queue("Lot/" + LotRevival.GroundTopName));
         }
 
         [Test]
         public void TheSceneSteersItsQualityWithTheLaddersData()
         {
             // D8 / T16: the adaptive quality rides on the boot object with the ladder as data and, as its details, only the
-            // scenery's ink and shadows (characters, machines and the truck keep theirs on every step); since IR.4e the far
-            // backdrop's ink is scenery too.
+            // scenery's ink and shadows (characters, machines and the truck keep theirs on every step): the far backdrop's ink
+            // (IR.4e) as a renderer; since IR.4b the lot's props are the revival's batches, which read StageDetail.
             EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
             AdaptiveQuality quality = GameObject.Find("Boot").GetComponent<AdaptiveQuality>();
             Assert.IsNotNull(quality, "adaptive quality");
             Assert.IsNull(QualityLadder.Problem(quality.Tiers, quality.Steering));
             Assert.AreEqual(StageQuality.Tiers, quality.Tiers);
             Assert.AreEqual(StageQuality.Steering, quality.Steering);
-            Renderer sceneryInk = GameObject.Find("Lot/" + StageScene.SceneryModel + "/Outline").GetComponent<Renderer>();
             Renderer backdropInk = GameObject.Find("Lot/" + StageScene.BackdropModel + "/Outline").GetComponent<Renderer>();
-            Renderer sceneryShadows = GameObject.Find("Lot/Scenery Shadows").GetComponent<Renderer>();
-            CollectionAssert.AreEquivalent(new[] { sceneryInk, backdropInk }, quality.DetailOutlines);
-            CollectionAssert.AreEqual(new[] { sceneryShadows }, quality.DetailShadows);
-            Assert.IsTrue(sceneryInk.enabled && sceneryShadows.enabled, "the scene is saved at the best step");
+            CollectionAssert.AreEquivalent(new[] { backdropInk }, quality.DetailOutlines);
+            CollectionAssert.IsEmpty(quality.DetailShadows);
+            Assert.AreEqual(1, quality.DetailVeils.Length, "the park card's veil");
+            Assert.IsNotNull(quality.DetailVeils[0], "the park card's veil");
+            Assert.IsTrue(quality.DetailVeils[0].enabled, "the veil is saved at the best step");
+            Assert.IsTrue(backdropInk.enabled, "the scene is saved at the best step");
             Assert.AreEqual(ProjectSetup.Msaa, ((UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)
                 UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline).msaaSampleCount, "multisampling is not a step");
             Assert.IsTrue(PlayerSettings.enableFrameTimingStats, "every build reads the GPU's time");

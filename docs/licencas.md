@@ -59,5 +59,7 @@ amostras, sem áudio de terceiros, sem serviço de fora, sementes fixas. Duas ex
   que o dinheiro não paga), `Fanfare.wav` (o parque é revelado); da IR.4c (birra do Montão, D4): `Tantrum.wav` (o
   aviso da birra), `Throw.wav` (o arremesso), `Bonk.wav` (lixo cai num Bibopzi). Os da IR.4c conferidos do mesmo jeito
   em 2026-12-06 (os oito anteriores e as músicas saíram com os mesmos bytes).
+  Da IR.4b (festa da área, D11): `Bloom.wav` (farfalhar de folhas e duas notas suaves subindo uma quinta, sem sino);
+  gerado em 2026-12-07, os outros saíram com os mesmos bytes.
 - Músicas: `DumpGroove.wav` (groove de oficina no lixão, ré menor, 96 bpm) e `ParkLoop.wav` (parque, sol maior,
   108 bpm), em laço sem emenda.
