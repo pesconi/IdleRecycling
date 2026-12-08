@@ -187,6 +187,17 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-08 — D17 — Caminho rápido para a loja — A — usuário
+
+Origem: o usuário pediu para lançar o mais rápido possível ("somos uma empresa de uma pessoa só, nossa ideia é soltar
+o mais rápido possível pra conseguir dinheiro pra manter a operação"). Texto aprovado (opção A): ordem IR.6 anúncios
+premiados (2× por 2 min) e ganho offline → IR.5 enxuta (terrenos 2 e 3 reaproveitam o mapa do terreno 1 com outra
+paleta de céu, chão e Montão, e metas maiores; temas e chefes próprios da D14 entram em atualizações depois do
+lançamento) → IR.7 loja (ícone, textos, build de release). Processo leve: gate oficial só antes da loja; página de
+aceite só quando muda o que o usuário vê; sem rodadas repetidas nem testes longos. Em paralelo, do usuário: conferir
+no Play Console se a conta pede o teste fechado (12 testadores por 14 dias) e começá-lo cedo; criar o app no AdMob;
+D2 e D3. Resposta do usuário: "D17 - A".
+
 ### 2026-12-08 — D16 — O gate oficial passa a ser no OPPO, com folga para celulares fracos — usuário
 
 Substitui a D9. Palavras do usuário: "esqueça o Xiaomi, temos o OPPO, vamos validar nele, garantir que tenhamos uma

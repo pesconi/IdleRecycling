@@ -83,9 +83,9 @@ escreva no mesmo repositório.
   ~~IR.4g~~ qualidade adaptável (D8) → ~~IR.4e~~ campo maior com céu (D10) → ~~IR.4f~~ máquinas vivas (D6) →
   ~~IR.4b~~ ampliada: o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
   birra (D12, D13, D14: ganho de cada melhoria; lixo dourado, conserto e máquina soterrada; falas do Montão) →
-  **marco: gate do lote de arte no OPPO**
-  (D16, T21: folga para celular fraco) → IR.5 terrenos 2–3 (cada mapa diferente) e
-  economia fina → IR.6 anúncios premiados e offline → IR.7 som completo, ícone e loja.
+  ~~marco~~ gate do lote de arte no OPPO (D16, T21: folga para celular fraco) → **pela D17 (lançar rápido):**
+  **IR.6 anúncios premiados e offline** → IR.5 enxuta, terrenos 2–3 com o mapa do 1 e outra paleta → IR.7 loja
+  (gate oficial só antes dela). Temas e chefes próprios (D14) em atualizações depois do lançamento.
 
 ---
 
@@ -490,13 +490,15 @@ escreva no mesmo repositório.
   (medida de carga) e `MemoryReport` (contadores de memória do Unity); EditMode 80/80, isolamento PASS. Pendência:
   achar no Profiler as rajadas de ~1 KB/quadro (sem coleta) vistas desde a IR.4h.
 
-### IR.5 — Terrenos 2 e 3 e economia fina
+### IR.5 — Terrenos 2 e 3 e economia fina (enxuta pela D17, depois da IR.6)
+
+- **D17 (2026-12-08):** os terrenos 2 e 3 reaproveitam o mapa do terreno 1 com outra paleta (céu, chão, Montão) e metas maiores; temas e chefes próprios (D14) ficam para atualizações depois do lançamento.
 
 - **Repositório:** este (e uma entrega K se a meta por terreno precisar virar tabela no kit).
 - **O quê:** praia e rio (ou o que a ficha decidir) com fundo e luz próprios; resolver a parede do terreno 4
   ([`economia.md`](economia.md), seção 5); conferir a curva com o tempo medido na IR.4.
 
-### IR.6 — Anúncios premiados e ganhos offline
+### IR.6 — Anúncios premiados e ganhos offline (próxima, pela D17)
 
 - **O quê:** 2× ganho por 2 min e 2× offline pelos serviços do kit (`RewardedAdService`, `TimedMultiplier`,
   `OfflineEarnings`), com unidades de teste; limite diário e espaçamento das ofertas.
