@@ -17,14 +17,14 @@ escreva no mesmo repositório.
   principal ≤ 10,0 ms, alarme sem disparar. Save do usuário preservado (terreno 2, mesmo formato). Página de aceite
   (privada): <https://claude.ai/artifact/RSs8sxhQCRioM8FagufWw9>. **Aceite:** jogar no OPPO pelo ícone, ver os "+X/s",
   proteger uma birra e deixar outra passar. **Próximo: o marco do Xiaomi.**
-- **IR.4b ampliada feita (2026-12-08), aceite pendente: o terreno revive** (D6; D11 "A+"; T19). Cada área limpa
+- **IR.4b ampliada aceita (2026-12-08): o terreno revive** (D6; D11 "A+"; T19). Cada área limpa
   traz a grama do meio para fora e as suas peças com um pulinho, e a festa discreta (D15: 2 borboletas pequenas que pousam na área e um som curto); um
   laguinho nasce com a área 5 e o lago grande fica para o "Ver o parque"; o fundo esverdeia e o céu fica azul com a
   limpeza. OPPO no pior momento (100% + birra + as 8 festas + a revelação), já com a D15: GPU p95 16,5–16,7 ms na máxima e
   6,0–6,2 na mínima (degrau novo sem tufos, canteiros e véu do cartão), CPU principal ≤ 8,3 ms, alarme sem disparar. **Atenção:** o
   PSS do OPPO subiu de ~266 MB para 403–451 MB de um dia para o outro com o mesmo código ([I] estado do aparelho; T19):
-  medir de novo no Xiaomi. Página de aceite (privada): <https://claude.ai/artifact/EbiDZ1f6gCbwfMCenpc6ea>. **Aceite:** abrir o jogo no OPPO pelo ícone,
-  limpar uma área e ver a festa. **Próximo: o marco do Xiaomi** (~1 h com o celular emprestado).
+  medir de novo no Xiaomi. Página de aceite (privada): <https://claude.ai/artifact/EbiDZ1f6gCbwfMCenpc6ea>. **Aceite:** o usuário aprovou no OPPO
+  ("Aprovo a IR.4b", 2026-12-08). **Próximo: o marco do Xiaomi** (~1 h com o celular emprestado).
 - **IR.4f aceita (2026-12-07):** o usuário aprovou ("Aprovo a IR.4f"). Máquinas vivas (T18): funil que tosse a cada item, travessas andando
   na esteira, rolos do triturador girando com lixo dentro, placa e volante da prensa descendo no bloco, mesa de fardos
   2 × 2 × 2 entre a prensa e o caminhão, fardos pulando um a um. Alarme do OPPO sem disparar (máxima 15,7–15,8 ms,
@@ -62,8 +62,8 @@ escreva no mesmo repositório.
   só nos marcos (depois do lote de arte IR.4e + IR.4f + IR.4b, e antes da loja). As entregas não esperam o Xiaomi.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; emprestar o Xiaomi nos marcos (lá a instalação é pelo gerenciador de arquivos); aprovar a
-  IR.4b no OPPO; D2 e D3 antes da loja.
-- **Aceites pendentes:** IR.4b e IR.4h (no OPPO pelo ícone, com as páginas de aceite). IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+  IR.4h no OPPO; D2 e D3 antes da loja.
+- **Aceites pendentes:** IR.4h (no OPPO pelo ícone, com a página de aceite). IR.4b aceita em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -78,7 +78,7 @@ escreva no mesmo repositório.
 - **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ → ~~IR.4~~ fatia jogável (substituída pela D4) →
   ~~(K.26 no kit)~~ movimentos do Bibopzi → ~~IR.4c~~ laço da D4 → ~~IR.4d~~ linha em U e arremesso (D5) →
   ~~IR.4g~~ qualidade adaptável (D8) → ~~IR.4e~~ campo maior com céu (D10) → ~~IR.4f~~ máquinas vivas (D6) →
-  **IR.4b ampliada** o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
+  ~~IR.4b~~ ampliada: o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
   birra (D12, D13, D14: ganho de cada melhoria; lixo dourado, conserto e máquina soterrada; falas do Montão) →
   **marco: gate do lote de arte no Xiaomi**
   (D9) → IR.5 terrenos 2–3 (cada mapa diferente) e
@@ -545,6 +545,7 @@ escreva no mesmo repositório.
 - 2026-12-08 — IR.4h feita (T20): "+X/s" e "NÃO AJUDA AGORA" nos botões, dinheiro real por segundo, birra com
   lixo dourado, oficina e máquina soterrada, falas do Montão e o canteiro dele no parque; `check` PASS, EditMode 79/79;
   OPPO máxima 16,0–16,1 ms, mínima 5,4–5,7, sem alarme; save do usuário preservado; página de aceite publicada; aceite pendente.
+- 2026-12-08 — IR.4b aceita: o usuário aprovou no OPPO ("Aprovo a IR.4b").
 
 ## Prompt da próxima sessão
 
