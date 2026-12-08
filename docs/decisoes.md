@@ -16,7 +16,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
 | D7 | Folga da placa de vídeo: nitidez cheia agora e 92% como reserva para a IR.4e/4f/4b (a IR.4d passou sem folga) | **superada em 2026-12-07 pela D8 (A, qualidade adaptável)** | — |
 | D11 | O que o terreno limpo vira no mapa 1: o que cada área traz, a festa da área, a troca se a placa de vídeo pedir (IR.4b) | **decidida em 2026-12-07: A+** | — (a IR.4b foi fechada sobre ela) |
-| D14 | Por que limpar, o Montão e os mapas: A (Montão rabugento que vira parte do parque, Bibopzis robôs de reciclagem, um chefe e tema por terreno, frases curtas em balão), B (a mesma premissa, o Montão em todo terreno com roupa do tema), C (sem história). Recomendação do maestro: A. Apresentada em 2026-12-08 | antes da ficha de tema da IR.5 | IR.5 (e as falas na IR.4h, se A) |
+| D14 | Por que limpar, o Montão e os mapas | **decidida em 2026-12-08: A** | — (falas na IR.4h; temas e chefes na IR.5) |
 
 ### Ficha D11 (2026-12-07, entrega IR.4b) — decidida em 2026-12-07 (A+), fica como histórico
 
@@ -186,6 +186,20 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-08 — D14 — Por que limpar, o Montão e os mapas — A — usuário
+
+Origem: a pergunta do usuário depois de jogar a IR.4b ("por que estamos limpando? qual a intenção do chefe? qual a
+diferença entre os mapas?"); ficha no chat do maestro com segunda opinião (fable). Texto aprovado (opção A): o Montão é
+um lixão que ganhou vida com o que as pessoas jogaram fora; rabugento, não malvado: encolhe a cada fardo e, no fim, vira
+parte do parque (canteiro ou mascote). Os Bibopzis são robôs de reciclagem que devolvem a terra à natureza. Cada terreno
+tem tema próprio e um chefe próprio, com birra de jeito diferente (ex.: onda de lixo, entulho rolando), além de metas
+maiores e viagens mais longas. A história é contada pela imagem e por frases curtas do chefe em balão. Custo aceito:
+cada chefe novo é arte nova e passa pelo gate de desempenho. Resposta do usuário: "D14 - A".
+
+**Técnica — decidida pelo maestro:** as primeiras falas do Montão em balão (aviso da birra, derrota, virar parque) e o
+Montão virando parte do parque entram na IR.4h; temas e chefes dos terrenos 2–3 na IR.5, que começa por uma ficha de
+tema com imagens.
 
 ### 2026-12-08 — D12, D13 e D15 — Clareza das melhorias, o custo da birra e a festa das áreas — A, A, A — usuário
 
