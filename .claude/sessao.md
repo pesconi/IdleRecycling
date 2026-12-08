@@ -103,3 +103,16 @@ repositório: `CLAUDE.md`.
   apaga a tela em 10 min e a tela de bloqueio com senha trava o trabalho: peça ao usuário "manter acordado" ou mande
   `input keyevent KEYCODE_WAKEUP` antes de cada rodada. GPU no OPPO só serve de alarme: compare com a tabela da T16
   (máxima ~14,5 ms, mínima ~4,9 ms); a relação com o Xiaomi não é linear.
+- 2026-12-08 (marco, D16, T21): **o gate oficial é no OPPO**; o Xiaomi saiu. Scripts do marco em
+  `C:	emp\idlerecycling\marco\` (`run.sh` uma rodada com relógios e temperatura, `gate.sh`, `long.sh` 30 min).
+  O sistema prende o app em 60 qps de desenho, então tirar o teto de 30 qps não sobe o relógio da GPU; a folga do
+  celular fraco é medida com `-irGpuLoad N` (só no APK de desenvolvimento: a cena desenhada N vezes por quadro; a
+  passada em saturação, N=32, é o teto). **O Unity em batchmode com alvo Android reinicia o servidor do adb**: nunca
+  compile durante uma medida no aparelho (era a causa das quedas do adb). Com `MSYS_NO_PATHCONV=1`, o `adb install`
+  quer o caminho do Windows (`C:	emp\...`). Script longo precisa rodar separado do shell que o abre. A frequência da
+  GPU não é legível; da CPU só `scaling_cur_freq`. A ~30 s de cada abertura o sistema move a thread principal para
+  núcleos econômicos [I] (CPU principal da máxima 8–11 ms a 30 qps). Nunca `-irFresh` nem `pm clear`: o OPPO tem o
+  save do usuário (`-irCleaned` não grava).
+- 2026-12-08 (usuário): **lançar rápido** — empresa de uma pessoa, sem tempo para testes de grande estúdio. Sem rodadas
+  repetidas nem testes longos além do necessário; gate oficial só antes da loja; página de aceite só quando muda o
+  que o usuário vê. Os 30 min de calor foram dispensados (21–22 min já sem calor).
