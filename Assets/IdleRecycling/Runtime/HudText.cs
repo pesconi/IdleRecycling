@@ -77,6 +77,19 @@ namespace JungleDegree.IdleRecycling
             return this;
         }
 
+        /// <summary>A number with at most one decimal and the Portuguese comma ("2,5"; "3" when whole).</summary>
+        public HudText AppendDecimal(double value)
+        {
+            int tenths = (int)System.Math.Round(System.Math.Max(0d, System.Math.Min(value, 1e8)) * 10d);
+            Append(tenths / 10);
+            if (tenths % 10 != 0)
+            {
+                Append(',').Append(tenths % 10);
+            }
+
+            return this;
+        }
+
         /// <summary>The kit's short number (1.2K, 3.4M...).</summary>
         public HudText AppendShort(double value)
         {

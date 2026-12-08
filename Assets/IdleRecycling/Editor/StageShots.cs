@@ -49,11 +49,22 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>How far into an area's party the "festa" capture shows it (seconds).</summary>
         public const float PartyShownAt = 1.1f;
 
+        /// <summary>What a tantrum left (D13): nothing, the junk gold, a machine buried, the Bibopzis it hit at the workshop.</summary>
+        public enum Trouble
+        {
+            None,
+            Gold,
+            Buried,
+            Workshop,
+        }
+
         public readonly struct Pose
         {
             public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
-                bool card = true, int party = -1)
+                bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null)
             {
+                What = trouble;
+                Speech = speech;
                 Name = name;
                 Levels = new[] { hopper, belt, crusher, helpers };
                 Cleaned = cleaned;
@@ -74,13 +85,20 @@ namespace JungleDegree.IdleRecycling.Editor
 
             /// <summary>The area whose party is in the air (D11: butterflies 0.7 s in), or -1.</summary>
             public int Party { get; }
+
+            /// <summary>What a tantrum left in the shot (D13).</summary>
+            public Trouble What { get; }
+
+            /// <summary>The villain's line in its balloon (D14), or null.</summary>
+            public string Speech { get; }
         }
 
         /// <summary>
         /// The poses: the lot as it starts, halfway and clean at the levels the economy's casual player reaches
         /// (docs/economia/linha-do-tempo.csv), the park's card, a late line with every last model and every Bibopzi (the
         /// heaviest screen), and a tantrum (D4) as it warns (the banner and "proteger") and as the junk flies. IR.4b: the lot
-        /// coming back to life a quarter and three quarters of the way, and the park revealed without its card.
+        /// coming back to life a quarter and three quarters of the way, and the park revealed without its card. IR.4h:
+        /// what a tantrum leaves (the gold junk, a buried machine, the Bibopzis at the workshop) and the villain's balloon.
         /// </summary>
         public static readonly Pose[] Poses =
         {
@@ -90,11 +108,14 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("tres-quartos", 33, 30, 26, 7, 0.75f),
             new Pose("fim", 35, 32, 28, 7, 1f),
             new Pose("parque", 35, 32, 28, 7, 1f, true),
-            new Pose("revelado", 35, 32, 28, 7, 1f, true, 0f, false),
+            new Pose("revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, MontaoLines.Park),
             new Pose("festa", 31, 27, 24, 6, 0.5f, false, 0f, true, 3),
             new Pose("tarde", 100, 100, 100, 39, 0.3f),
-            new Pose("aviso", 9, 6, 4, 1, 0.05f, false, 1.6f),
+            new Pose("aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, MontaoLines.Warning[0]),
             new Pose("birra", 25, 22, 19, 4, 0.2f, false, 4.4f),
+            new Pose("dourado", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Gold, MontaoLines.Missed[0]),
+            new Pose("soterrada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, MontaoLines.Hit[0]),
+            new Pose("conserto", 31, 27, 24, 6, 0.5f, false, 0f, true, -1, Trouble.Workshop),
         };
 
         /// <summary>
@@ -260,6 +281,7 @@ namespace JungleDegree.IdleRecycling.Editor
             private readonly MontaoView villain;
             private readonly HelperCrew crew;
             private readonly TantrumView tantrum;
+            private readonly BuriedView buried;
             private readonly TerrainAreas areas;
             private readonly TerrainRevival revival;
             private readonly TruckView truck;
@@ -302,6 +324,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 villain = (MontaoView)wiring.FindProperty("villain").objectReferenceValue;
                 crew = (HelperCrew)wiring.FindProperty("crew").objectReferenceValue;
                 tantrum = (TantrumView)wiring.FindProperty("tantrum").objectReferenceValue;
+                buried = (BuriedView)wiring.FindProperty("buried").objectReferenceValue;
                 // In edit mode nothing enables the cast's stage; the capture does (as the cast's own sample test does).
                 Message(crew.Figures, "OnEnable")();
                 areas = (TerrainAreas)wiring.FindProperty("areas").objectReferenceValue;
@@ -340,12 +363,13 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
                 villain.Return();
                 villain.SetCleaned(session.Terrain.Fraction);
-                villain.gameObject.SetActive(!pose.Park);
+                villain.gameObject.SetActive(true);
 
                 crew.SetParty(false);
                 crew.SetCount(session.Helpers);
                 crew.Scatter();
                 tantrum.Clear();
+                buried.Clear();
                 flow.Clear();
                 truck.Clear();
                 machines.Clear();
@@ -370,6 +394,32 @@ namespace JungleDegree.IdleRecycling.Editor
                     }
                 }
 
+                if (pose.What != Trouble.None)
+                {
+                    // A tantrum from its warning to its end, dodged for the gold and taken for the rest, then on a little: the
+                    // gold junk 2 s in, the heap 2.5 s in, the struck Bibopzis 22 s in (at the workshop, the heap gone by then).
+                    for (int guard = 0; session.Crew.Phase == TantrumPhase.Calm && guard < 100000; guard++)
+                    {
+                        Play(session, speed, false);
+                    }
+
+                    if (pose.What == Trouble.Gold)
+                    {
+                        session.Protect();
+                    }
+
+                    for (int guard = 0; session.Crew.Phase != TantrumPhase.Calm && guard < 100000; guard++)
+                    {
+                        Play(session, speed, false);
+                    }
+
+                    float after = pose.What == Trouble.Gold ? 2f : pose.What == Trouble.Buried ? 2.5f : 22f;
+                    for (float t = 0f; t < after; t += Step)
+                    {
+                        Play(session, speed, false);
+                    }
+                }
+
                 if (pose.Park)
                 {
                     crew.SetParty(true);
@@ -383,9 +433,24 @@ namespace JungleDegree.IdleRecycling.Editor
                 TantrumPhase phase = pose.Park ? TantrumPhase.Calm : bibopzis.Phase;
                 float length = (float)(phase == TantrumPhase.Warning ? session.Tuning.TantrumWarningSeconds : session.Tuning.TantrumThrowSeconds);
                 villain.SetTantrum(phase, (float)bibopzis.PhaseLeft, length);
-                hud.ShowTantrum(phase, bibopzis.Covering);
+                int buriedMachine = pose.Park ? LineCrew.NoMachine : bibopzis.Buried;
+                int repairing = 0;
+                for (int i = 0; i < Math.Min(session.Helpers, bibopzis.Tracked); i++)
+                {
+                    repairing += bibopzis.InRepair(i) ? 1 : 0;
+                }
+
+                hud.ShowTrouble(phase, bibopzis.Covering, buriedMachine, pose.Park ? 0d : bibopzis.GoldLeft, session.Tuning.GoldValue, repairing);
                 hud.HideCard();
                 hud.Show(session, false);
+                hud.ShowRate(session, pose.Park ? 0d : session.ItemsPerSecond * session.Rates.ValuePerItem * bibopzis.ValueFactor);
+                hud.HideSpeech();
+                speech = pose.Speech;
+                unburyAt = buriedMachine == LineCrew.NoMachine ? (Vector3?)null : machines.Top(buriedMachine);
+                if (pose.Park)
+                {
+                    villain.SetGone();
+                }
                 confetti.Clear();
                 if (pose.Park && pose.Card)
                 {
@@ -403,6 +468,8 @@ namespace JungleDegree.IdleRecycling.Editor
             private float clock = Clock;
             private LineSession posed;
             private float posedSpeed = 1f;
+            private string speech;
+            private Vector3? unburyAt;
 
             /// <summary>Plays the shown pose on for <paramref name="seconds"/> (the figures' clips too): the next frame of a motion.</summary>
             public void Advance(float seconds)
@@ -418,7 +485,7 @@ namespace JungleDegree.IdleRecycling.Editor
             // One step of play, as the game's Update runs it (the sales are not counted: a capture shows a session as posed).
             private void Play(LineSession session, float speed, bool party)
             {
-                LinePlay.Step(Step, session, party, speed, crew, tantrum, flow, machines, truck);
+                LinePlay.Step(Step, session, party, speed, crew, tantrum, buried, flow, machines, truck);
             }
 
             /// <summary>One frame at <paramref name="width"/> × <paramref name="height"/>: framed, laid out, drawn.</summary>
@@ -433,6 +500,18 @@ namespace JungleDegree.IdleRecycling.Editor
                 // A first render sizes the camera canvas to the target; the scaler and the captions follow it.
                 Camera.Render();
                 Message(Canvas.GetComponent<CanvasScaler>(), "Handle")();
+                // What stands over the lot (the balloon, the dig-out button) is placed for this shape's framing.
+                if (speech != null)
+                {
+                    Vector3 from = villain.Gone ? villain.BedHead : villain.Head;
+                    hud.ShowSpeech(speech, Camera.WorldToScreenPoint(from), Camera, 10f);
+                }
+
+                if (unburyAt.HasValue)
+                {
+                    hud.PlaceUnbury(Camera.WorldToScreenPoint(unburyAt.Value), Camera);
+                }
+
                 Canvas.ForceUpdateCanvases();
                 foreach (TMP_Text text in Canvas.GetComponentsInChildren<TMP_Text>(false))
                 {
@@ -443,6 +522,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 crew.Figures.Frame(clock, Camera);
                 crew.Frame(Camera);
                 tantrum.Frame(Camera);
+                buried.Frame(Camera);
                 revival.Frame(Camera);
                 areas.Frame(Camera);
                 flow.Frame(0.4f, Camera);
@@ -465,6 +545,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 Message(crew.Figures, "OnDisable")();
                 Message(crew, "OnDestroy")();
                 Message(tantrum, "OnDestroy")();
+                Message(buried, "OnDestroy")();
                 Message(flow, "OnDestroy")();
                 Message(areas, "OnDestroy")();
                 revival.Release();

@@ -32,8 +32,8 @@ namespace JungleDegree.IdleRecycling.Editor
         public const string FontSha256 = "dc26f2d042fb950d826bb786242fbcb72d59ba8686a0ce88e5c11d866f6e3402";
         public const string LicenceSha256 = "ad09b05dc8bc678c9daf7c4c5f7ef1f55e5726127f4330b2e98e40b9dffcb860";
 
-        /// <summary>Every character the game writes: ASCII and the Portuguese accents.</summary>
-        public static readonly string Characters = SdfFontFactory.Ascii + SdfFontFactory.PortugueseAccents;
+        /// <summary>Every character the game writes: ASCII, the Portuguese accents and the gold junk's "×" and "·" (D13).</summary>
+        public static readonly string Characters = SdfFontFactory.Ascii + SdfFontFactory.PortugueseAccents + "×·";
 
         /// <summary>The inline icons, by name (<see cref="SdfFontFactory.IconTag"/>).</summary>
         public const string Coin = "coin";

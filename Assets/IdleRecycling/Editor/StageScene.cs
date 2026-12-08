@@ -194,6 +194,9 @@ namespace JungleDegree.IdleRecycling.Editor
             StageQuality.Wire(boot.GetComponent<AdaptiveQuality>(), sceneryInk.ToArray(), new Renderer[0]);
 
             PlayScene.Built play = PlayScene.Build(lot, meshes, look, cast);
+            var game = new SerializedObject(play.Game);
+            game.FindProperty("view").objectReferenceValue = camera; // the balloon and the dig-out button stand over what it shows
+            game.ApplyModifiedPropertiesWithoutUndo();
             Canvas hud = StageHud.Build(fonts, play.Game);
             StageQuality.WireVeils(boot.GetComponent<AdaptiveQuality>(), new Behaviour[] { StageHud.ParkCardVeil(hud) });
             AssetDatabase.SaveAssets();

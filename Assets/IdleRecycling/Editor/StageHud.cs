@@ -148,7 +148,8 @@ namespace JungleDegree.IdleRecycling.Editor
             TMP_Text[] gains = Gains(ui, safe, fonts);
             (GameObject toast, TMP_Text toastLine) = Toast(ui, safe);
             (GameObject card, TMP_Text cardTitle, TMP_Text cardLine, Button next) = ParkCard(ui, safe, colors);
-            (GameObject banner, TMP_Text bannerLine, Button protect) = Tantrum(ui, safe, colors, (moneyY + plateY) * 0.5f);
+            (Image banner, TMP_Text bannerLine, Button protect, Button unbury) = Tantrum(ui, safe, colors, (moneyY + plateY) * 0.5f);
+            (RectTransform speech, TMP_Text speechLine) = Speech(ui, safe, colors);
 
             var hud = root.AddComponent<LineHud>();
             var data = new SerializedObject(hud);
@@ -194,6 +195,13 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("tantrumBanner").objectReferenceValue = banner;
             data.FindProperty("tantrumLine").objectReferenceValue = bannerLine;
             data.FindProperty("protectButton").objectReferenceValue = protect;
+            data.FindProperty("unburyButton").objectReferenceValue = unbury;
+            data.FindProperty("dangerBanner").colorValue = UiRoleColors.WithAlpha(colors.Danger, 0.92f);
+            data.FindProperty("goldBanner").colorValue = UiRoleColors.WithAlpha(colors.Reward, 0.95f);
+            data.FindProperty("repairBanner").colorValue = UiRoleColors.WithAlpha(colors.Ink, 0.85f);
+            data.FindProperty("goldGainColor").colorValue = colors.Reward;
+            data.FindProperty("speech").objectReferenceValue = speech;
+            data.FindProperty("speechLine").objectReferenceValue = speechLine;
             SerializedProperty underProtect = data.FindProperty("hiddenByProtect");
             underProtect.arraySize = 2;
             underProtect.GetArrayElementAtIndex(0).objectReferenceValue = capsule.gameObject;
@@ -246,8 +254,17 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The banner's bottom under the top of the safe area, canvas units (the framing keeps the villain under it).</summary>
         public const float BannerBottom = -BannerY + MoneyHeight * 0.5f;
 
-        /// <summary>The tantrum (D4): a banner in the danger colour and the button that sends the Bibopzis to cover.</summary>
-        private static (GameObject, TMP_Text, Button) Tantrum(UiBuilder ui, RectTransform safe, UiRoleColors colors, float protectY)
+        /// <summary>The dig-out button's colour (D13): the studio's orange, the villain's cone, apart from the danger red.</summary>
+        public static readonly Color UnburyColor = UiRoleColors.Hex(0xff9f43);
+
+        /// <summary>The dig-out button's width (canvas units): its one word, short enough to stand over a machine.</summary>
+        public const float UnburyWidth = 460f;
+
+        /// <summary>
+        /// The tantrum (D4) and what it leaves (D13): a banner at the top (the game colours it: danger, gold, ink), the button
+        /// that sends the Bibopzis to cover, and the one that digs a buried machine out (the game stands it over the machine).
+        /// </summary>
+        private static (Image, TMP_Text, Button, Button) Tantrum(UiBuilder ui, RectTransform safe, UiRoleColors colors, float protectY)
         {
             var top = new Vector2(0.5f, 1f);
             Image plate = ui.Plate("TantrumBanner", safe, top, new Vector2(0f, BannerY), new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin, MoneyHeight), 0.9f);
@@ -258,9 +275,44 @@ namespace JungleDegree.IdleRecycling.Editor
             line.text = "O MONTÃO VAI TER UMA BIRRA!";
             (Button protect, TMP_Text _) = ui.PillButton("Protect", safe, new Vector2(0.5f, 0f), new Vector2(0f, protectY), new Vector2(560f, ButtonHeight),
                 colors.Danger, "PROTEGER!", (int)ButtonSize);
+            // The game stands it over the buried machine (anchored at the middle, as the balloon).
+            (Button unbury, TMP_Text _) = ui.PillButton("Unbury", safe, new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(UnburyWidth, ButtonHeight), UnburyColor, "DESENTUPIR!", (int)ButtonSize);
             plate.gameObject.SetActive(false);
             protect.gameObject.SetActive(false);
-            return (plate.gameObject, line, protect);
+            unbury.gameObject.SetActive(false);
+            return (plate, line, protect, unbury);
+        }
+
+        /// <summary>The balloon's size (canvas units): two short lines of the bar's size.</summary>
+        public static readonly Vector2 SpeechSize = new Vector2(620f, 150f);
+
+        /// <summary>
+        /// The villain's speech balloon (D14): the kit's light card with the ink line, and a tail under it pointing down at the
+        /// villain (a square turned 45°, in the card's colour and ink, half hidden by the card). The game places it over the
+        /// villain and writes the line; two lines at most, in sentence case, the bar's size.
+        /// </summary>
+        private static (RectTransform, TMP_Text) Speech(UiBuilder ui, RectTransform safe, UiRoleColors colors)
+        {
+            var root = new GameObject("Speech", typeof(RectTransform));
+            var rect = root.GetComponent<RectTransform>();
+            rect.SetParent(safe, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = SpeechSize;
+            Image tail = UiBuilder.Image("Tail", rect, null, new Vector2(0.5f, 0.5f), new Vector2(0f, -SpeechSize.y * 0.5f + 4f),
+                new Vector2(46f, 46f), colors.Card);
+            tail.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            ClayUi.AddInkLine(tail, colors.Ink, 5f);
+            Image card = ui.Card("Balloon", rect, new Vector2(0.5f, 0.5f), Vector2.zero, SpeechSize);
+            card.raycastTarget = false;
+            tail.raycastTarget = false;
+            TMP_Text line = ui.Caption("Line", card.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(SpeechSize.x - 70f, SpeechSize.y - 30f), LineSize, colors.Ink, true);
+            line.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            line.text = "Isso aqui é MEU lixo!";
+            root.SetActive(false);
+            return (rect, line);
         }
 
         /// <summary>The park card's page, whose image is the veil behind the card (left out on the last quality step, T19).</summary>

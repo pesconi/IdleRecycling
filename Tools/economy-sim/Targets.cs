@@ -24,6 +24,8 @@ namespace JungleDegree.IdleRecycling.EconomySim
             SimulationResult sessions = results[4];
             SimulationResult sessionsAds = results[5];
             SimulationResult covering = results[6];
+            SimulationResult reader = results[7];
+            SimulationResult readerCovering = results[8];
 
             foreach (SimulationResult result in results)
             {
@@ -44,7 +46,13 @@ namespace JungleDegree.IdleRecycling.EconomySim
             missed += Range(log, "terrain 3, efficient (min)", Minutes(efficient, 2), 40d, 120d);
             missed += Range(log, "ads save on terrain 3, casual (%)", Saving(casual, casualAds, 2), 10d, 35d);
             missed += Range(log, "ads save on terrain 3, efficient (%)", Saving(efficient, efficientAds, 2), 5d, 35d);
-            missed += Range(log, "covering at every tantrum saves on terrain 1, casual (%)", Saving(casual, covering, 0), 0.5d, 30d);
+            // D13: hiding is felt (gold junk for hiding; repairs and a buried machine for not), but not hiding never walls the terrain.
+            missed += Range(log, "covering at every tantrum saves on terrain 1, casual (%)", Saving(casual, covering, 0), CoverSavesMin, CoverSavesMax);
+            missed += Range(log, "covering at every tantrum saves on terrain 1, reads the gains (%)", Saving(reader, readerCovering, 0), CoverSavesMin, CoverSavesMax);
+            // D12: with every button's "+X/s" in sight, the crusher (the only one raising the value) must not take the purchases.
+            missed += Range(log, "crusher's share of the levels bought, reads the gains (%)", CrusherShare(reader), 0d, CrusherShareMax);
+            missed += Range(log, "terrain 1, reads the gains (min)", Minutes(reader, 0), 6d, 15d);
+            missed += Range(log, "terrain 3, reads the gains (min)", Minutes(reader, 2), 40d, 120d);
             missed += Range(log, "first upgrade affordable (s)", casual.FirstAffordableSeconds, 0d, 10d);
             missed += Range(log, "first model change, casual (min)", casual.FirstModelChangeSeconds / 60d, 0d, 6d);
             missed += Range(log, "first Bibopzi bought, casual (min)", casual.FirstHelperSeconds / 60d, 0d, 12d);
@@ -56,6 +64,25 @@ namespace JungleDegree.IdleRecycling.EconomySim
             missed += Range(log, "offline return worth (min of play), median", MedianOnlineMinutes(sessions), 20d, 45d);
             missed += Range(log, "offline return worth (cheapest upgrades), median", MedianCheapest(sessions), 2d, 1e6d);
             return missed;
+        }
+
+        /// <summary>"Proteger vale a pena" (D13): covering at every tantrum makes terrain 1 this much faster, in %.</summary>
+        public const double CoverSavesMin = 15d;
+        public const double CoverSavesMax = 45d;
+
+        /// <summary>Most of the levels bought the crusher may take for the player who reads the gains (D12), in %.</summary>
+        public const double CrusherShareMax = 55d;
+
+        /// <summary>The crusher's levels as a share of all the levels bought on the terrains the targets cover, in %.</summary>
+        public static double CrusherShare(SimulationResult result)
+        {
+            int all = 0;
+            foreach (int levels in result.BoughtByUpgrade)
+            {
+                all += levels;
+            }
+
+            return all > 0 ? 100d * result.BoughtByUpgrade[(int)JungleDegree.IdleRecycling.Economy.LineUpgrade.Crusher] / all : 0d;
         }
 
         private static double Minutes(SimulationResult result, int terrain) => result.Terrains[terrain].ActiveSeconds / 60d;

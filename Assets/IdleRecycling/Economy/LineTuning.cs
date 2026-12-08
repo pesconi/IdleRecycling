@@ -38,7 +38,7 @@ namespace JungleDegree.IdleRecycling.Economy
         [Header("Belt: items per second carried")]
         [SerializeField] private double beltBaseCost = 10d;
         [SerializeField] private double beltCostGrowth = 1.23d;
-        [SerializeField] private double beltBaseRate = 3.6d;
+        [SerializeField] private double beltBaseRate = 3.65d;
         [SerializeField] private double beltRatePerLevel = 0.96d;
 
         [Header("Crusher: items per second processed and value per item")]
@@ -66,18 +66,28 @@ namespace JungleDegree.IdleRecycling.Economy
         [Tooltip("The load grows by this × the sum of the three machines' levels (a bigger line takes bigger loads).")]
         [SerializeField] private double loadPerMachineLevel = 0.15d;
 
-        [Header("The villain's tantrum (D4): a warning, a throw over the lot, hits that slow")]
+        [Header("The villain's tantrum (D4, D13): a warning, a throw over the lot; gold for hiding, repairs and a buried machine for not")]
         [Tooltip("Seconds of calm between two tantrums (the first comes after one calm).")]
-        [SerializeField] private double tantrumCalmSeconds = 70d;
+        [SerializeField] private double tantrumCalmSeconds = 80d;
         [Tooltip("Seconds of warning before the throw (the player can send the Bibopzis to cover).")]
         [SerializeField] private double tantrumWarningSeconds = 3.5d;
         [SerializeField] private double tantrumThrowSeconds = 2.5d;
         [Tooltip("One in this many Bibopzis out in the open is hit by a throw.")]
-        [SerializeField, Min(1)] private int hitOneIn = 1;
-        [Tooltip("A hit Bibopzi works at this fraction of its speed...")]
-        [SerializeField, Range(0f, 1f)] private double hitSpeed = 0.25d;
-        [Tooltip("...for this many seconds.")]
-        [SerializeField] private double hitSeconds = 25d;
+        [SerializeField, Min(1)] private int hitOneIn = 2;
+        [Tooltip("A hit Bibopzi is dented and away being repaired for at least this many seconds...")]
+        [SerializeField] private double repairMinSeconds = 30d;
+        [Tooltip("...and at most this many (spread by its place and the tantrum's number); it comes back by itself.")]
+        [SerializeField] private double repairMaxSeconds = 60d;
+        [Tooltip("Bibopzis that always keep working, whatever the throw hits.")]
+        [SerializeField, Min(1)] private int minWorkingHelpers = 1;
+        [Tooltip("When nobody hid, one machine is buried for this many seconds (a tap digs it out)...")]
+        [SerializeField] private double buriedSeconds = 20d;
+        [Tooltip("...and takes this fraction of its items meanwhile.")]
+        [SerializeField, Range(0f, 1f)] private double buriedRate = 0f;
+        [Tooltip("When the Bibopzis hid, the thrown junk is gold: for this many seconds after the throw...")]
+        [SerializeField] private double goldSeconds = 15d;
+        [Tooltip("...every item sold is worth this many times as much.")]
+        [SerializeField] private double goldValue = 2.5d;
         [Tooltip("After a throw, junk lies near the line for this many seconds...")]
         [SerializeField] private double nearSeconds = 15d;
         [Tooltip("...and a trip then takes this fraction of its time.")]
@@ -134,8 +144,13 @@ namespace JungleDegree.IdleRecycling.Economy
         public double TantrumWarningSeconds => tantrumWarningSeconds;
         public double TantrumThrowSeconds => tantrumThrowSeconds;
         public int HitOneIn => hitOneIn;
-        public double HitSpeed => hitSpeed;
-        public double HitSeconds => hitSeconds;
+        public double RepairMinSeconds => repairMinSeconds;
+        public double RepairMaxSeconds => repairMaxSeconds;
+        public int MinWorkingHelpers => minWorkingHelpers;
+        public double BuriedSeconds => buriedSeconds;
+        public double BuriedRate => buriedRate;
+        public double GoldSeconds => goldSeconds;
+        public double GoldValue => goldValue;
         public double NearSeconds => nearSeconds;
         public double NearTripFraction => nearTripFraction;
         public double TierRateMultiplier => tierRateMultiplier;
@@ -195,8 +210,11 @@ namespace JungleDegree.IdleRecycling.Economy
                 problem = "the Bibopzis need a start below their most, a trip time and a load";
             }
             else if (!(tantrumCalmSeconds > 0d && tantrumWarningSeconds > 0d && tantrumThrowSeconds > 0d && hitOneIn >= 1
-                         && hitSpeed >= 0d && hitSpeed <= 1d && hitSeconds >= 0d && nearSeconds >= 0d
-                         && nearTripFraction > 0d && nearTripFraction <= 1d))
+                         && repairMinSeconds >= 0d && repairMaxSeconds >= repairMinSeconds && !double.IsInfinity(repairMaxSeconds)
+                         && minWorkingHelpers >= 1 && minWorkingHelpers <= startingHelpers
+                         && buriedSeconds >= 0d && !double.IsInfinity(buriedSeconds) && buriedRate >= 0d && buriedRate <= 1d
+                         && goldSeconds >= 0d && !double.IsInfinity(goldSeconds) && goldValue >= 1d && !double.IsInfinity(goldValue)
+                         && nearSeconds >= 0d && nearTripFraction > 0d && nearTripFraction <= 1d))
             {
                 problem = "the tantrum's times and factors are invalid";
             }

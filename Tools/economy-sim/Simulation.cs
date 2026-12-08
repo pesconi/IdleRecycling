@@ -12,6 +12,11 @@ namespace JungleDegree.IdleRecycling.EconomySim
         Efficient,
         /// <summary>Looks every <see cref="Scenario.CasualLookSeconds"/> and buys the cheapest affordable upgrades.</summary>
         Casual,
+        /// <summary>
+        /// Looks like the casual, but reads the "+X/s" of each button (D12): buys the affordable upgrade with the largest gain
+        /// for its price, skipping the ones that "não ajuda agora", until none fits.
+        /// </summary>
+        BestGain,
     }
 
     /// <summary>One way of playing: buy policy, ads and the session pattern.</summary>
@@ -89,6 +94,14 @@ namespace JungleDegree.IdleRecycling.EconomySim
         public readonly List<OfflineReturn> Returns = new List<OfflineReturn>();
         public readonly List<TimelineSample> Timeline = new List<TimelineSample>();
         public int Purchases;
+        /// <summary>Levels bought of each upgrade on the terrains the targets cover (D12: the crusher must not take them all).</summary>
+        public readonly int[] BoughtByUpgrade = new int[LineTuning.UpgradeCount];
+        /// <summary>Seconds the junk was gold, Bibopzi-seconds away being repaired, seconds a machine was buried (D13).</summary>
+        public double GoldSeconds;
+        public double RepairHelperSeconds;
+        public double BuriedSeconds;
+        /// <summary>Buried machines the player dug out with a tap.</summary>
+        public int DugOut;
         /// <summary>First moment any upgrade was affordable (what the player can buy, whatever the policy).</summary>
         public double FirstAffordableSeconds = -1d;
         public double FirstPurchaseSeconds = -1d;
@@ -133,6 +146,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
             double nextLook = 0d;
             double nextSample = 0d;
             int session = 0;
+            var levelsBefore = new int[LineTuning.UpgradeCount];
 
             while (result.Terrains.Count < scenario.Terrains)
             {
@@ -163,9 +177,13 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     crew.Protect();
                 }
 
-                double items = LineModel.Flow(rates, crew.WorkFactor(rates.Helpers)) * StepSeconds;
+                double items = LineModel.Flow(rates, crew.WorkFactor(rates.Helpers), crew.MachineCapacity(rates)) * StepSeconds;
+                double gold = crew.ValueFactor;
                 crew.Tick(StepSeconds, rates.Helpers);
-                economy.Earn(LineTuning.MoneyCurrency, items * rates.ValuePerItem * ad.Current);
+                economy.Earn(LineTuning.MoneyCurrency, items * rates.ValuePerItem * gold * ad.Current);
+                result.GoldSeconds += gold > 1d ? StepSeconds : 0d;
+                result.RepairHelperSeconds += (1d - Working(crew, rates.Helpers)) * rates.Helpers * StepSeconds;
+                result.BuriedSeconds += crew.Buried != LineCrew.NoMachine ? StepSeconds : 0d;
                 terrain.Add(items);
                 if (result.FirstAffordableSeconds < 0d && AnyAffordable(economy))
                 {
@@ -187,12 +205,33 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     sessionClock += CelebrationSeconds;
                 }
 
+                for (int i = 0; i < levelsBefore.Length; i++)
+                {
+                    levelsBefore[i] = economy.Level(i);
+                }
+
+                bool looks = scenario.Policy != BuyPolicy.Efficient && active >= nextLook;
+                if (looks && crew.Unbury())
+                {
+                    result.DugOut++; // the casual looks every 20 s: a buried machine is dug out then (D13)
+                }
+
                 int bought = scenario.Policy == BuyPolicy.Efficient
                     ? BuyEfficient(tuning, economy, terrain.Stage, terrain.Fraction)
-                    : (active >= nextLook ? BuyCheapest(economy) : 0);
-                if (scenario.Policy == BuyPolicy.Casual && active >= nextLook)
+                    : !looks ? 0
+                    : scenario.Policy == BuyPolicy.BestGain ? BuyBestGain(tuning, economy, terrain.Stage, terrain.Fraction)
+                    : BuyCheapest(economy);
+                if (looks)
                 {
                     nextLook += Scenario.CasualLookSeconds;
+                }
+
+                if (bought > 0 && terrain.Stage < TargetTerrains)
+                {
+                    for (int i = 0; i < levelsBefore.Length; i++)
+                    {
+                        result.BoughtByUpgrade[i] += economy.Level(i) - levelsBefore[i];
+                    }
                 }
 
                 if (bought > 0)
@@ -383,6 +422,62 @@ namespace JungleDegree.IdleRecycling.EconomySim
             }
 
             return cost;
+        }
+
+        // The share of the Bibopzis working (not away being repaired), whatever the cover and the near junk.
+        private static double Working(LineCrew crew, int helpers)
+        {
+            if (helpers <= 0)
+            {
+                return 1d;
+            }
+
+            int away = 0;
+            for (int i = 0; i < Math.Min(helpers, crew.Tracked); i++)
+            {
+                away += crew.InRepair(i) ? 1 : 0;
+            }
+
+            return 1d - (double)away / helpers;
+        }
+
+        // Reads every button's "+X/s" (LineModel.Gain, D12) and buys the best gain for its price, again and again.
+        private static int BuyBestGain(LineTuning tuning, IncrementalEconomy economy, int terrainIndex, double cleaned)
+        {
+            int bought = 0;
+            while (true)
+            {
+                double money = LineModel.Compute(tuning, economy, terrainIndex, cleaned).MoneyPerSecond;
+                int best = -1;
+                double bestWorth = 0d;
+                for (int i = 0; i < economy.UpgradeCount; i++)
+                {
+                    if (!economy.CanBuy(i))
+                    {
+                        continue;
+                    }
+
+                    double gain = LineModel.Gain(tuning, economy, (LineUpgrade)i, terrainIndex, cleaned);
+                    if (LineModel.HelpsNothing(gain, money))
+                    {
+                        continue;
+                    }
+
+                    double worth = gain / economy.CostToBuy(i);
+                    if (worth > bestWorth)
+                    {
+                        bestWorth = worth;
+                        best = i;
+                    }
+                }
+
+                if (best < 0 || !economy.TryBuy(best))
+                {
+                    return bought;
+                }
+
+                bought++;
+            }
         }
 
         private static int BuyCheapest(IncrementalEconomy economy)

@@ -134,6 +134,14 @@ namespace JungleDegree.IdleRecycling.Editor
             new Model("item_bag", 800, Finish.Plastic, 0.012f),
             new Model("item_tire", 800, Finish.Plastic, 0.012f),
             new Model("item_plank", 300, Finish.Matte, 0.012f),
+            // What a tantrum leaves (IR.4h, D13, D14): the junk in gold (a metal shine), the Bibopzis' workshop and the villain
+            // turned into a flower bed of the park.
+            new Model("item_bottle_gold", 600, Finish.Metal, 0.012f),
+            new Model("item_can_gold", 600, Finish.Metal, 0.012f),
+            new Model("item_box_gold", 600, Finish.Metal, 0.012f),
+            new Model("item_bag_gold", 800, Finish.Metal, 0.012f),
+            new Model("workshop", 5000, Finish.Matte, 0.02f),
+            new Model("montao_bed", 7000, Finish.Plastic, 0.025f),
         };
 
         /// <summary>The machines' models in order (funnel, belt, crusher; tiers 0 to 3 of the sheet).</summary>
@@ -166,6 +174,10 @@ namespace JungleDegree.IdleRecycling.Editor
 
         /// <summary>The truck that takes the bales away (D5, only a look).</summary>
         public const string TruckModel = "truck";
+
+        /// <summary>The Bibopzis' workshop (D13) and the villain's flower bed in the park (D14).</summary>
+        public const string WorkshopModel = "workshop";
+        public const string BedModel = "montao_bed";
 
         /// <summary>The villain's moods in order (angry, worried, defeated).</summary>
         public static readonly string[] VillainModels = { "montao_angry", "montao_worried", "montao_defeated" };

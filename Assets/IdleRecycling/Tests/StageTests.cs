@@ -195,8 +195,8 @@ namespace JungleDegree.IdleRecycling.Tests
 
             Canvas hud = Object.FindAnyObjectByType<Canvas>();
             Assert.IsNotNull(hud, "hud");
-            Assert.AreEqual(StageHud.UpgradeNames.Length + 3, hud.GetComponentsInChildren<Button>(true).Length,
-                "four upgrades, the park's button, the next terrain's and \"proteger\"");
+            Assert.AreEqual(StageHud.UpgradeNames.Length + 4, hud.GetComponentsInChildren<Button>(true).Length,
+                "four upgrades, the park's button, the next terrain's, \"proteger\" and \"desentupir\"");
             Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include).Length, "one listener");
         }
 

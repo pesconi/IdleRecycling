@@ -263,6 +263,27 @@ namespace JungleDegree.IdleRecycling.Editor
             ("item_bottle", 0.8f), ("item_can", 0.85f), ("item_box", 0.85f), ("item_bag", 0.8f),
         };
 
+        /// <summary>The same junk in gold (D13: what the Bibopzis dodged), in the order of <see cref="ThrownLooks"/>.</summary>
+        public static string GoldModel(string model) => model + "_gold";
+
+        /// <summary>
+        /// The Bibopzis' workshop (D13): at the screen's right above the U, on the strip between the field and the line where no
+        /// junk lies (<see cref="FieldEdge"/>); where a struck Bibopzi waits beside its bench (four places, shared in turn) and
+        /// the bench they face.
+        /// </summary>
+        public static readonly Vector3 WorkshopPlace = new Vector3(-2.68f, 0f, 0.6f);
+        public const float WorkshopScale = 0.72f;
+        public static readonly Vector3[] WorkshopSpots =
+        {
+            new Vector3(-2.0f, 0f, 0.62f), new Vector3(-1.68f, 0f, 0.5f), new Vector3(-1.98f, 0f, 0.36f), new Vector3(-1.62f, 0f, 0.72f),
+        };
+
+        public static readonly Vector3 WorkshopBench = WorkshopPlace + new Vector3(0f, 0.45f, 0f);
+
+        /// <summary>The villain's flower bed in the park (D14): an island in the pond that comes where it stood.</summary>
+        public static readonly Vector3 BedPlace = LotRevival.PondPlace + new Vector3(0f, 0.04f, -0.1f);
+        public const float BedScale = 1.2f;
+
         /// <summary>The load a Bibopzi throws into the funnel: the carry clip's cardboard box (and over the shoulders when
         /// the sheet's own hides behind the body).</summary>
         public const string LoadModel = "item_box";
@@ -309,6 +330,7 @@ namespace JungleDegree.IdleRecycling.Editor
             public MontaoView Villain;
             public HelperCrew Crew;
             public TantrumView Tantrum;
+            public BuriedView Buried;
             public TerrainAreas Areas;
             public TerrainRevival Revival;
             public LineAudio Audio;
@@ -330,6 +352,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 Truck = BuildTruck(lot, meshes, look),
             };
             built.Crew = BuildCrew(lot, cast, meshes, look, disc, built.Areas, built.Tantrum);
+            built.Buried = BuildBuried(lot, meshes, look, built.Machines);
 
             var gameObject = new GameObject("Game", typeof(GameAudio), typeof(LineAudio), typeof(LineGame));
             built.Audio = gameObject.GetComponent<LineAudio>();
@@ -337,6 +360,9 @@ namespace JungleDegree.IdleRecycling.Editor
             built.Game = gameObject.GetComponent<LineGame>();
             ParticleSystem confetti = Burst("Confetti", gameObject.transform, look.Particles, true);
             ParticleSystem puff = Burst("Puff", gameObject.transform, look.Particles, false);
+            var crewWiring = new SerializedObject(built.Crew);
+            crewWiring.FindProperty("sparks").objectReferenceValue = puff; // the workshop's sparks: the puff, tinted (D13)
+            crewWiring.ApplyModifiedPropertiesWithoutUndo();
 
             var game = new SerializedObject(built.Game);
             game.FindProperty("flow").objectReferenceValue = built.Flow;
@@ -344,6 +370,7 @@ namespace JungleDegree.IdleRecycling.Editor
             game.FindProperty("villain").objectReferenceValue = built.Villain;
             game.FindProperty("crew").objectReferenceValue = built.Crew;
             game.FindProperty("tantrum").objectReferenceValue = built.Tantrum;
+            game.FindProperty("buried").objectReferenceValue = built.Buried;
             game.FindProperty("areas").objectReferenceValue = built.Areas;
             game.FindProperty("revival").objectReferenceValue = built.Revival;
             game.FindProperty("truck").objectReferenceValue = built.Truck;
@@ -612,6 +639,11 @@ namespace JungleDegree.IdleRecycling.Editor
                 moods.GetArrayElementAtIndex(i).objectReferenceValue = mood;
             }
 
+            GameObject bed = Model(StageModels.BedModel, lot, meshes, look, Matrix4x4.TRS(BedPlace, Quaternion.identity, Vector3.one * BedScale),
+                $"{StageModels.MeshFolder}/{StageModels.BedModel} Shadow.asset");
+            bed.SetActive(false);
+            villain.FindProperty("bed").objectReferenceValue = bed.transform;
+
             villain.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<MontaoView>();
         }
@@ -640,6 +672,11 @@ namespace JungleDegree.IdleRecycling.Editor
             crew.FindProperty("shadowHeight").floatValue = StageLook.ShadowHeight + 0.002f;
             crew.FindProperty("shadowSize").floatValue = StageScene.BibopziShadowSize.x;
             SetLook(crew.FindProperty("load"), Look(LoadModel, LoadScale, meshes, look));
+            SetLook(crew.FindProperty("goldLoad"), Look(GoldModel(LoadModel), LoadScale, meshes, look));
+            SetPoints(crew.FindProperty("workshopSpots"), WorkshopSpots);
+            crew.FindProperty("workshopBench").vector3Value = WorkshopBench;
+            Model(StageModels.WorkshopModel, root.transform, meshes, look, Matrix4x4.TRS(WorkshopPlace, Quaternion.identity, Vector3.one * WorkshopScale),
+                $"{StageModels.MeshFolder}/{StageModels.WorkshopModel} Shadow.asset");
             SetPoints(crew.FindProperty("dropSpots"), DropSpots);
             SetPoints(crew.FindProperty("heapSpots"), HeapSpots);
             crew.FindProperty("feetHeight").floatValue = StageLook.ShadowHeight + 0.005f;
@@ -666,12 +703,43 @@ namespace JungleDegree.IdleRecycling.Editor
                 SetLook(looks.GetArrayElementAtIndex(i), Look(ThrownLooks[i].model, ThrownLooks[i].scale, meshes, look));
             }
 
+            SerializedProperty goldLooks = tantrum.FindProperty("goldLooks");
+            goldLooks.arraySize = ThrownLooks.Length;
+            for (int i = 0; i < ThrownLooks.Length; i++)
+            {
+                SetLook(goldLooks.GetArrayElementAtIndex(i), Look(GoldModel(ThrownLooks[i].model), ThrownLooks[i].scale, meshes, look));
+            }
+
             SetLook(tantrum.FindProperty("shadow"), disc);
             tantrum.FindProperty("shadowHeight").floatValue = StageLook.ShadowHeight + 0.001f;
             tantrum.FindProperty("throwFrom").vector3Value = ThrowFrom;
             SetPoints(tantrum.FindProperty("landingSpots"), LandingSpots);
             tantrum.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<TantrumView>();
+        }
+
+        /// <summary>The junk heaped over a buried machine (D13): the thrown kinds with a tire and a plank, at the thrown size.</summary>
+        public static readonly (string model, float scale)[] BuriedLooks =
+        {
+            ("item_bottle", 1.05f), ("item_can", 1.1f), ("item_box", 1.1f), ("item_bag", 1.05f), ("item_tire", 0.95f), ("item_plank", 0.9f),
+        };
+
+        /// <summary>The heap a tantrum leaves on a machine (D13), drawn in one batch over the machine buried.</summary>
+        private static BuriedView BuildBuried(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look, LineMachines machines)
+        {
+            var root = new GameObject("Buried", typeof(BuriedView));
+            root.transform.SetParent(lot, false);
+            var buried = new SerializedObject(root.GetComponent<BuriedView>());
+            SerializedProperty looks = buried.FindProperty("looks");
+            looks.arraySize = BuriedLooks.Length;
+            for (int i = 0; i < BuriedLooks.Length; i++)
+            {
+                SetLook(looks.GetArrayElementAtIndex(i), Look(BuriedLooks[i].model, BuriedLooks[i].scale, meshes, look));
+            }
+
+            buried.FindProperty("machines").objectReferenceValue = machines;
+            buried.ApplyModifiedPropertiesWithoutUndo();
+            return root.GetComponent<BuriedView>();
         }
 
         /// <summary>The truck (D5): its model parked at the lower row's left end, the bales it carries and the pile.</summary>

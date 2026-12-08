@@ -9,8 +9,8 @@ namespace JungleDegree.IdleRecycling
     /// The Bibopzis at work on the lot (decisions D4, D5): each one walks to junk lying on the field (a piece of the lot still
     /// there, junk the villain threw, or the foot of the heap), picks a load up, carries it down to the funnel and throws it
     /// in, again and again. A trip lasts the economy's <see cref="LineTuning.TripSeconds"/> to the area being cleaned (IR.4e: it grows as the
-    /// nearer areas are cleaned, and the walk keeps the cast's pace), slower for a Bibopzi the throw
-    /// hit and shorter while thrown junk lies near (<see cref="LineCrew"/>). The load flies from the hands into the funnel's
+    /// nearer areas are cleaned, and the walk keeps the cast's pace), and shorter while thrown junk lies near; a Bibopzi the
+    /// throw hit is dented and goes to the workshop to be mended, on the economy's clock (D13, <see cref="Repair"/>) (<see cref="LineCrew"/>). The load flies from the hands into the funnel's
     /// mouth in an arc, and only then does it reach the line (<see cref="Run"/> counts the loads that landed), so what the
     /// player sees is what the line gets. In cover they crouch where they are; at the park's party they cheer. Up to
     /// <see cref="Most"/> are shown, the rest are a number on the HUD. The figures are the studio cast's
@@ -23,6 +23,7 @@ namespace JungleDegree.IdleRecycling
     {
         private const int ShadowLook = 0;
         private const int LoadLook = 0;
+        private const int GoldLoadLook = 1;
 
         [Header("Figures (the studio cast)")]
         [Tooltip("The cast's stage on the moves sheet, with at least Most figures.")]
@@ -34,6 +35,19 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("Seconds a Bibopzi the throw hit stays dizzy on the spot before it goes on, slowly.")]
         [SerializeField, Min(0f)] private float dizzySeconds = 2.5f;
 
+        [Header("The workshop (D13: a hit Bibopzi is dented and goes to be repaired)")]
+        [Tooltip("Where the dented Bibopzis wait to be mended (each at its own place around it).")]
+        [SerializeField] private Vector3[] workshopSpots = Array.Empty<Vector3>();
+        [Tooltip("What the workshop looks at (the dented ones face it).")]
+        [SerializeField] private Vector3 workshopBench;
+        [Tooltip("The paint of a dented Bibopzi (duller), and how much smaller it looks.")]
+        [SerializeField] private Color dentedPaint = new Color(0.62f, 0.6f, 0.6f, 1f);
+        [SerializeField, Range(0.6f, 1f)] private float dentedSize = 0.92f;
+        [Tooltip("Sparks at the workshop (the lot's puff, emitted small and warm).")]
+        [SerializeField] private ParticleSystem sparks;
+        [SerializeField] private Color sparkColor = new Color(1f, 0.78f, 0.3f, 1f);
+        [SerializeField, Min(0.1f)] private float sparkSeconds = 0.55f;
+
         [Header("Shadows and loads")]
         [Tooltip("A flat disc of 1 m in the lot's shadow colour.")]
         [SerializeField] private InstancedLook shadow;
@@ -41,6 +55,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private float shadowSize = 0.36f;
         [Tooltip("The load (the carry clip's own box): thrown into the funnel, and drawn over a figure carrying away from the camera.")]
         [SerializeField] private InstancedLook load;
+        [Tooltip("The same load in gold, thrown while the junk is gold (D13).")]
+        [SerializeField] private InstancedLook goldLoad;
         [Tooltip("Height of the hands holding the load up to throw it (metres over the feet).")]
         [SerializeField] private float loadHeight = 1.02f;
         [Tooltip("How high the throw's arc rises over the straight line from the hands to the mouth.")]
@@ -77,6 +93,11 @@ namespace JungleDegree.IdleRecycling
         private CrewMove[] moves;
         private float[] amounts;
         private bool[] loaded;
+        private bool[] away;
+        private bool[] dented;
+        private Vector3[] hitAt;
+        private float sparkLeft;
+        private bool golden;
         private int shown = -1;
         private bool partying;
         private Vector3 mouth;
@@ -96,9 +117,10 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (dropSpots == null || dropSpots.Length == 0 || heapSpots == null || heapSpots.Length == 0 || areas == null || tantrum == null)
+            if (dropSpots == null || dropSpots.Length == 0 || heapSpots == null || heapSpots.Length == 0 || areas == null || tantrum == null
+                || workshopSpots == null || workshopSpots.Length == 0)
             {
-                return "the crew needs drop spots, heap spots, the lot and the tantrum";
+                return "the crew needs drop spots, heap spots, the workshop, the lot and the tantrum";
             }
 
             if (stage == null || stage.FigureCount < most)
@@ -106,7 +128,7 @@ namespace JungleDegree.IdleRecycling
                 return "the crew needs the cast's stage with " + most + " figures";
             }
 
-            return stage.Validate() ?? shadow.Validate() ?? load.Validate();
+            return stage.Validate() ?? shadow.Validate() ?? load.Validate() ?? goldLoad.Validate();
         }
 
         private void Prepare()
@@ -117,7 +139,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             shadows = new InstancedBatches(new[] { shadow }, most, gameObject.layer);
-            loads = new InstancedBatches(new[] { load }, most, gameObject.layer);
+            loads = new InstancedBatches(new[] { load, goldLoad }, most, gameObject.layer);
             progress = new float[most];
             targets = new Vector3[most];
             thrownPiece = new int[most];
@@ -127,6 +149,9 @@ namespace JungleDegree.IdleRecycling
             moves = new CrewMove[most];
             amounts = new float[most];
             loaded = new bool[most];
+            away = new bool[most];
+            dented = new bool[most];
+            hitAt = new Vector3[most];
         }
 
         private void Awake()
@@ -174,6 +199,8 @@ namespace JungleDegree.IdleRecycling
                 thrownPiece[i] = -1;
                 moves[i] = CrewMove.Stand;
                 loaded[i] = false;
+                away[i] = false;
+                dented[i] = false;
                 NewTarget(i);
             }
 
@@ -221,9 +248,16 @@ namespace JungleDegree.IdleRecycling
             float tripSeconds = Mathf.Max(0.5f, (float)tuning.TripSeconds(cleaned));
             float pickShare = pickSeconds / tripSeconds;
             float dropShare = dropSeconds / tripSeconds;
-            float hitSpeed = (float)tuning.HitSpeed;
-            float dizzyFrom = (float)tuning.HitSeconds - dizzySeconds;
+            golden = crew != null && crew.ValueFactor > 1d;
             float near = crew != null && crew.NearLeft > 0d ? 1f / Mathf.Max(0.1f, (float)tuning.NearTripFraction) : 1f;
+            bool spark = false;
+            sparkLeft -= deltaTime;
+            if (sparkLeft <= 0f)
+            {
+                sparkLeft += sparkSeconds;
+                spark = true;
+            }
+
             for (int i = 0; i < Shown; i++)
             {
                 if (partying)
@@ -231,6 +265,14 @@ namespace JungleDegree.IdleRecycling
                     moves[i] = CrewMove.Stand;
                     amounts[i] = 0f;
                     loaded[i] = false;
+                    dented[i] = false;
+                    continue;
+                }
+
+                bool repairing = crew != null && crew.InRepair(i);
+                if (repairing || away[i])
+                {
+                    Repair(i, crew, repairing, spark);
                     continue;
                 }
 
@@ -241,8 +283,7 @@ namespace JungleDegree.IdleRecycling
                     continue;
                 }
 
-                bool hit = crew != null && crew.IsHit(i);
-                float speed = (hit ? hitSpeed : 1f) * near;
+                float speed = near;
                 CrewMove before = CrewTrip.Stage(progress[i], pickShare, dropShare, out float was, carryRatio);
                 progress[i] += deltaTime * speed / tripSeconds;
                 if (progress[i] >= 1f)
@@ -283,8 +324,7 @@ namespace JungleDegree.IdleRecycling
                 }
 
                 yaws[i] = move == CrewMove.Drop ? CrewTrip.Facing(positions[i], mouth, yaws[i]) : CrewTrip.Facing(from, positions[i], yaws[i]);
-                bool dizzy = hit && crew.SlowLeft(i) > dizzyFrom && (move == CrewMove.Walk || move == CrewMove.Carry);
-                moves[i] = dizzy ? CrewMove.Dizzy : move;
+                moves[i] = move;
                 amounts[i] = along;
                 loaded[i] = move == CrewMove.Carry;
             }
@@ -293,7 +333,102 @@ namespace JungleDegree.IdleRecycling
             return landed;
         }
 
-        // The cast's stage shows what the crew decided: as many figures as are shown, each at its place, its way and its move.
+        /// <summary>
+        /// Bibopzi <paramref name="index"/> is dented and away being repaired (D13), on the economy's clock: dizzy where it was
+        /// hit, a limp to its place at the workshop, dizzy there under the sparks while it is mended, and a walk back, mended,
+        /// to its spot by the funnel, which it reaches as the repair ends; then it sets off for a load again.
+        /// </summary>
+        private void Repair(int index, LineCrew crew, bool repairing, bool spark)
+        {
+            if (!repairing)
+            {
+                // Mended: back at work from its spot by the funnel.
+                away[index] = false;
+                dented[index] = false;
+                positions[index] = Drop(index);
+                progress[index] = 0f;
+                NewTarget(index);
+                moves[index] = CrewMove.Stand;
+                return;
+            }
+
+            if (!away[index])
+            {
+                away[index] = true;
+                hitAt[index] = positions[index];
+                loaded[index] = false;
+                if (thrownPiece[index] >= 0)
+                {
+                    tantrum.Take(thrownPiece[index]); // the piece it went for is lost in the fall
+                    thrownPiece[index] = -1;
+                }
+            }
+
+            float total = Mathf.Max(0.1f, (float)crew.RepairLength(index));
+            float left = (float)crew.RepairLeft(index);
+            float elapsed = total - left;
+            float pace = BibopziMoves.WalkSpeed * figureSize;
+            Vector3 place = WorkshopPlace(index);
+            Vector3 drop = Drop(index);
+            float limp = Mathf.Min(Vector3.Distance(hitAt[index], place) / (0.6f * pace), 0.35f * total);
+            float back = Mathf.Min(Vector3.Distance(place, drop) / pace, 0.3f * total);
+            Vector3 from = positions[index];
+            amounts[index] = 0f;
+            if (elapsed < dizzySeconds)
+            {
+                positions[index] = hitAt[index];
+                moves[index] = CrewMove.Dizzy;
+                dented[index] = true;
+            }
+            else if (elapsed < dizzySeconds + limp)
+            {
+                positions[index] = Vector3.Lerp(hitAt[index], place, Ease((elapsed - dizzySeconds) / Mathf.Max(0.01f, limp)));
+                moves[index] = CrewMove.Limp;
+                dented[index] = true;
+            }
+            else if (left > back)
+            {
+                positions[index] = place;
+                moves[index] = CrewMove.Dizzy;
+                dented[index] = left > back + 1f; // mended a moment before it leaves
+                yaws[index] = CrewTrip.Facing(place, workshopBench, yaws[index]);
+                if (spark && dented[index] && sparks != null)
+                {
+                    var burst = new ParticleSystem.EmitParams
+                    {
+                        position = place + Vector3.up * 0.55f * figureSize,
+                        startColor = sparkColor,
+                        startSize = 0.06f,
+                        startLifetime = 0.45f,
+                        velocity = new Vector3(((index * 7 + (int)(elapsed * 10f)) % 5 - 2) * 0.35f, 1.4f, 0.2f),
+                    };
+                    sparks.Emit(burst, 1);
+                }
+
+                return;
+            }
+            else
+            {
+                positions[index] = Vector3.Lerp(place, drop, Ease(1f - left / Mathf.Max(0.01f, back)));
+                moves[index] = CrewMove.Walk;
+                dented[index] = false;
+            }
+
+            yaws[index] = CrewTrip.Facing(from, positions[index], yaws[index]);
+        }
+
+        /// <summary>True while Bibopzi <paramref name="index"/> shows dented (D13: hit, on its way to the workshop or there).</summary>
+        public bool IsDented(int index) => index >= 0 && index < Shown && dented[index];
+
+        /// <summary>Where Bibopzi <paramref name="index"/> waits at the workshop.</summary>
+        public Vector3 WorkshopPlace(int index)
+        {
+            Vector3 spot = workshopSpots[index % workshopSpots.Length];
+            return new Vector3(spot.x, feetHeight, spot.z);
+        }
+
+        // The cast's stage shows what the crew decided: as many figures as are shown, each at its place, its way and its move;
+        // a dented one duller and a little smaller (D13).
         private void Pose()
         {
             stage.Visible = Shown;
@@ -301,7 +436,7 @@ namespace JungleDegree.IdleRecycling
             {
                 stage.SetPlace(i, positions[i], YawFor(moves[i], yaws[i]));
                 stage.SetPose(i, partying ? BibopziStage.Pose.Cheer : PoseOf(moves[i]));
-                stage.SetLook(i, figureSize, paint);
+                stage.SetLook(i, dented[i] ? figureSize * dentedSize : figureSize, dented[i] ? dentedPaint : paint);
             }
         }
 
@@ -311,6 +446,7 @@ namespace JungleDegree.IdleRecycling
             switch (move)
             {
                 case CrewMove.Walk:
+                case CrewMove.Limp:
                     return BibopziStage.Pose.Walk;
                 case CrewMove.Carry:
                     return BibopziStage.Pose.Carry;
@@ -396,12 +532,12 @@ namespace JungleDegree.IdleRecycling
                     && CrewTrip.Thrown(feet + Vector3.up * loadHeight, mouth, amounts[i], throwHeight, out Vector3 flying))
                 {
                     // The carry clip holds its own box; throwing, the box goes up over the head and flies into the funnel.
-                    loads.Add(LoadLook, flying, Quaternion.Euler(amounts[i] * 220f, yaws[i], 0f), 1f);
+                    loads.Add(golden ? GoldLoadLook : LoadLook, flying, Quaternion.Euler(amounts[i] * 220f, yaws[i], 0f), 1f);
                 }
                 else if (moves[i] == CrewMove.Carry && ShowsBack(yaws[i]))
                 {
                     // Seen from behind, the sheet's box is hidden by the body: draw it over the shoulders, on the camera's side.
-                    loads.Add(LoadLook, feet + new Vector3(0f, backCarryHeight, backCarryForward), Quaternion.Euler(0f, yaws[i], 0f), 1f);
+                    loads.Add(golden ? GoldLoadLook : LoadLook, feet + new Vector3(0f, backCarryHeight, backCarryForward), Quaternion.Euler(0f, yaws[i], 0f), 1f);
                 }
             }
 

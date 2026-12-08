@@ -6,7 +6,8 @@ namespace JungleDegree.IdleRecycling
 {
     /// <summary>
     /// The junk the villain throws in a tantrum (decision D4): when the throw starts, a fixed set of pieces flies from its fists
-    /// in arcs, one onto each Bibopzi the throw hit (it bounces off beside it) and the rest onto spots near the line. Landed
+    /// in arcs, one onto each Bibopzi the throw hit and sent to be repaired (D13; it bounces off beside it) and the rest onto
+    /// spots near the line; when the Bibopzis hid in time the pieces are gold (D13: the gold junk, <see cref="Gold"/>). Landed
     /// pieces lie there while <see cref="LineCrew.NearLeft"/> lasts, and the Bibopzis take them first (shorter trips: the
     /// economy's near junk); the ones nobody took shrink away. A pool of pieces in fixed arrays, drawn with the line's junk
     /// looks and their shadows by <see cref="InstancedBatches"/>; nothing allocated per frame.
@@ -20,6 +21,8 @@ namespace JungleDegree.IdleRecycling
 
         [Tooltip("Bottle, can, box, bag: the junk that flies.")]
         [SerializeField] private InstancedLook[] looks = Array.Empty<InstancedLook>();
+        [Tooltip("The same junk in gold (D13: what the villain throws at Bibopzis that hid in time), in the same order.")]
+        [SerializeField] private InstancedLook[] goldLooks = Array.Empty<InstancedLook>();
         [Tooltip("A flat disc of 1 m in the lot's shadow colour.")]
         [SerializeField] private InstancedLook shadow;
         [SerializeField] private float shadowHeight = 0.056f;
@@ -42,6 +45,7 @@ namespace JungleDegree.IdleRecycling
         private Vector3[] to;
         private float[] clock;
         private int[] kinds;
+        private bool gold;
         private float[] spins;
         private TantrumPhase seenPhase;
         private float nearLeft;
@@ -49,6 +53,9 @@ namespace JungleDegree.IdleRecycling
 
         /// <summary>Grows each time a piece lands on a Bibopzi (the game plays the bonk).</summary>
         public int Thuds => thuds;
+
+        /// <summary>True when the last throw was gold (the Bibopzis hid in time, D13).</summary>
+        public bool Gold => gold;
 
         /// <summary>Pieces flying or lying now.</summary>
         public int Active
@@ -70,13 +77,15 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (looks == null || looks.Length == 0 || landingSpots == null || landingSpots.Length == 0)
+            if (looks == null || looks.Length == 0 || landingSpots == null || landingSpots.Length == 0
+                || goldLooks == null || goldLooks.Length != looks.Length)
             {
-                return "the tantrum needs junk looks and landing spots";
+                return "the tantrum needs junk looks, the same in gold, and landing spots";
             }
 
-            foreach (InstancedLook look in looks)
+            for (int i = 0; i < looks.Length * 2; i++)
             {
+                InstancedLook look = i < looks.Length ? looks[i] : goldLooks[i - looks.Length];
                 string problem = look.Validate();
                 if (problem != null)
                 {
@@ -94,7 +103,10 @@ namespace JungleDegree.IdleRecycling
                 return;
             }
 
-            batches = new InstancedBatches(looks, piecesPerThrow, gameObject.layer);
+            var all = new InstancedLook[looks.Length + goldLooks.Length];
+            looks.CopyTo(all, 0);
+            goldLooks.CopyTo(all, looks.Length);
+            batches = new InstancedBatches(all, piecesPerThrow, gameObject.layer);
             shadows = new InstancedBatches(new[] { shadow }, piecesPerThrow, gameObject.layer);
             states = new int[piecesPerThrow];
             from = new Vector3[piecesPerThrow];
@@ -179,9 +191,10 @@ namespace JungleDegree.IdleRecycling
         {
             int piece = 0;
             int shown = crewView.Shown;
+            gold = crew.LastCovered; // the junk they hid from in time is gold (D13)
             for (int i = 0; i < shown && piece < states.Length; i++)
             {
-                if (crew.IsHit(i))
+                if (crew.InRepair(i))
                 {
                     Vector3 at = crewView.Spot(i);
                     float side = (i & 1) == 0 ? 1f : -1f;
@@ -299,7 +312,7 @@ namespace JungleDegree.IdleRecycling
                     scale = state == Lying ? fade : 1f;
                 }
 
-                batches.Add(kinds[i], position, rotation, scale);
+                batches.Add(gold ? kinds[i] + looks.Length : kinds[i], position, rotation, scale);
                 shadows.Add(0, new Vector3(position.x, shadowHeight, position.z), Quaternion.identity, 0.42f * scale);
             }
 

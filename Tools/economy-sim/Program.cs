@@ -102,6 +102,8 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     FirstSessionSeconds = 15d * Minute, SessionSeconds = 10d * Minute, AwaySeconds = 3d * Hour, OfflineAd = true,
                 },
                 new Scenario { Name = "ativo-casual-protege", Policy = BuyPolicy.Casual, Covers = true },
+                new Scenario { Name = "ativo-le-ganho", Policy = BuyPolicy.BestGain },
+                new Scenario { Name = "ativo-le-ganho-protege", Policy = BuyPolicy.BestGain, Covers = true },
             };
         }
 
@@ -122,6 +124,10 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     result.Purchases, result.FirstPurchaseSeconds, result.FirstModelChangeSeconds / Minute,
                     result.FirstHelperSeconds / Minute, result.LongestWaitFirstTerrain, result.LongestWait, result.AdsWatched,
                     result.TimedOut ? " | ESGOTOU O TEMPO" : string.Empty));
+                line.Append(string.Format(Invariant,
+                    " | niveis T1-T3 F/E/T/B {0}/{1}/{2}/{3} (triturador {4:0}%) | dourado {5:0}s, conserto {6:0} robo-s, soterrada {7:0}s, desentupiu {8}",
+                    result.BoughtByUpgrade[0], result.BoughtByUpgrade[1], result.BoughtByUpgrade[2], result.BoughtByUpgrade[3],
+                    Targets.CrusherShare(result), result.GoldSeconds, result.RepairHelperSeconds, result.BuriedSeconds, result.DugOut));
                 Console.WriteLine(line.ToString());
             }
         }

@@ -1024,3 +1024,75 @@ alto) e **6,0–6,2 ms na mínima** (antes 6,2–6,3); CPU principal p95 ≤ 8,3
 revelação; nada por quadro. PSS 406–416 MB (igual à manhã; segue para o marco do Xiaomi). Instalado com `adb install
 -r`: o save do usuário ficou (terreno 2 a 52%, níveis 26/28/22, 9 Bibopzis); pelo ícone, cena inteira, e um toque em
 "Esteira" comprou (28 → 29); o app ficou instalado.
+
+### 2026-12-08 — T20 — Técnica da clareza e da birra nova (IR.4h, D12, D13, D14) — técnica — decidida pelo maestro
+
+**O ganho de cada compra é conta pura (D12).** `LineModel.Gain` dá o dinheiro por segundo da linha no nível seguinte
+menos o de agora (linha calma, sem birra nem dourado: é o que a compra muda); `LineModel.HelpsNothing` apaga o botão
+quando o ganho é zero (abaixo de 0,01/s ou de um milionésimo da renda). Com a esteira em 3,6 itens/s no nível 0, o funil
+6 e a esteira 5 empatavam exatamente (8,4 itens/s) e as duas compras davam "+0/s": quem lia o ganho só comprava o
+triturador (82%). A base da esteira foi para 3,65 (o teste `NoTwoMachinesEverTie...` confere os níveis 0–160) e o corte
+ficou só no zero. O topo do HUD mostra o dinheiro que entrou de fato nos últimos 10 s (`RecentRate`, um anel de 10
+segundos inteiros sem alocação; o HUD só reescreve quando o segundo muda). O botão do gargalo (`LineRates.Bottleneck`)
+pisca de leve na cor da face; o texto de cada botão é escrito pelo `HudText` só quando muda.
+
+**A birra nova é estado puro em `LineCrew` (D13).** Por Bibopzi, `repairLeft`/`repairLength` (fora 30–60 s, 7 degraus
+por `(índice × 5 + birra × 3) mod 7`); `IsStruck(i, birra, hitOneIn)` escolhe os atingidos da última posição para trás
+enquanto mais de `minWorkingHelpers` (1) trabalham. A máquina soterrada é `BuriedBy(birra) = birra mod 3` por
+`buriedSeconds` (20), a `buriedRate` (0) da sua capacidade; `Unbury()` desentope. O dourado (`goldLeft`, `goldValue`
+2,5 × por 15 s) só começa no fim do arremesso e só se a proteção veio antes dele (`lastCovered`, gravado na passagem
+aviso → arremesso): proteger no meio do arremesso poupa os Bibopzis mas não paga. `LineSession.Deliver` multiplica pelo
+`ValueFactor`; `MachineCapacity` usa a máquina soterrada. Nenhum desses estados entra no save: o formato `IR2:` e as
+chaves ficaram iguais, e o teste `ASaveWrittenBeforeD13StillLoads` carrega um save como o do usuário (terreno 2 a 52%,
+níveis 26/29/22, 9 Bibopzis) e o grava de volta idêntico. Com o app fechado não há birra (o offline segue a linha
+calma). Os números estão no `LineTuning` (calma 80 s, `hitOneIn` 2, conserto 30–60 s, soterrada 20 s, dourado 2,5 ×
+15 s); simulador `check` PASS com os alvos novos "proteger encurta o terreno 1 em 15–45%" (casual 26,8%, quem lê o
+ganho 28,0%) e "triturador ≤ 55% das compras de quem lê o ganho" (28,7%) ([`economia.md`](economia.md)).
+
+**A arte do que a birra deixa, em lote e sem `Instantiate`.**
+
+- **Lixo dourado:** `item_<tipo>_gold` em `stage_models.py` (`gold_item`): o mesmo item com cada cor levada a uma rampa
+  de ouro pela luminosidade (os escuros continuam escuros, o item ainda se lê) e um brilho de quatro pontas; acabamento
+  Metal. O `TantrumView` tem as `goldLooks` (mesma ordem das `looks`) nos mesmos lotes e desenha o arremesso dourado
+  quando a proteção veio a tempo; a caixa que o Bibopzi arremessa no funil vira dourada (`HelperCrew.goldLoad`) enquanto
+  o dourado dura. A caixa no colo da figura é da folha do kit e não muda de cor [I: só a arremessada e a de costas mudam].
+- **Bibopzi amassado e conserto, sem pedido ao kit:** a figura atingida fica tonta no lugar (o `Dizzy` do kit), manca
+  até a oficina (`CrewMove.Limp`, o andar a 0,6 do passo), espera tonta na bancada com faíscas (o `Puff` com cor e
+  tamanho próprios, `EmitParams`) e volta consertada; enquanto está amassada, a pintura fica mais fosca e 8% menor
+  (`BibopziStage.SetLook`, que o kit já tinha). A oficina (`workshop`: toldo listrado laranja e creme, bancada com morsa,
+  caixa de ferramentas, quadro de ferramentas e almotolia, 4 612 triângulos) fica à direita, acima do U, na faixa entre
+  o campo e a linha onde nunca há lixo (`FieldEdge`); 4 lugares de espera ao lado dela.
+- **Máquina soterrada:** `BuriedView`, 22 peças de lixo (os tipos da linha com pneu e tábua) numa cúpula sobre a máquina,
+  posições fixas por semente; caem uma depois da outra e, no "DESENTUPIR!", voam para fora encolhendo; um lote, um
+  desenho por tipo. O botão "DESENTUPIR!" (laranja do cone, a cor de ação diferente do vermelho do perigo) fica em cima
+  da máquina soterrada, onde o jogador está olhando, preso dentro das margens; o "PROTEGER!" continua sob o polegar.
+- **Faixa do topo:** perigo (birra e máquina soterrada, vermelho), dourado ("LIXO DOURADO! ×2,5 · 13 s", amarelo com
+  tinta escura) e conserto ("N BIBOPZIS NO CONSERTO", tinta). A fonte ganhou "×" e "·".
+
+**O Montão fala e vira parte do parque (D14).** Balão do kit (`UiBuilder.Card` com tinta e um rabicho girado 45°),
+colocado sobre a cabeça do Montão pela câmera (`MontaoView.Head`) e preso na coluna da tela; 3,2 s por fala, só quando
+algo muda (aviso, fim do arremesso com acerto ou dourado, humor que cai, terreno pronto, parque, terreno novo). As
+falas (`MontaoLines`, português, rabugentas e secas, sem cara de infantil) se alternam pelo número da birra. No parque,
+o Montão afunda e no lugar nasce o **canteiro do Montão** (`montao_bed`, 6 568 triângulos): uma ilha no meio do lago,
+o monte coberto de grama e flores, o cone torto e uma cara contente a contragosto (pálpebras pesadas, sorriso torto);
+cresce com um pulinho depois do afundar e diz "Até que ficou bonito. Não conta pra ninguém." Terreno novo: o canteiro
+some e o Montão volta ("Achou que eu ia sumir?"). Temas e chefes dos terrenos 2–3 ficaram para a IR.5.
+
+**Para medir e capturar.** A build de desenvolvimento aceita `-irTrouble`: com a calma, a máquina da vez fica soterrada,
+o lixo fica dourado (`LineCrew.Stage`, só para medida e captura) e a próxima birra vem em 6 s; uma birra sim, outra não,
+os Bibopzis se protegem (arremesso dourado) e nas outras são atingidos (oficina). O `StageShots` ganhou as poses
+"dourado", "soterrada" e "conserto" e o balão nas poses "aviso", "dourado", "soterrada" e "revelado" (o balão e o botão
+são recolocados para cada formato).
+
+**Medido (IR.4h, 2026-12-08).** EditMode 79/79, isolamento PASS, `check` PASS. OPPO (D9), `oppo-ir4h.sh`
+(`-irQuality max|min -irCleaned 0.99 -irButterflies -irTrouble`, 80 s, janelas de 5 s, app fechado antes de cada
+abertura), o pior momento da T19 mais a birra a cada poucos segundos com lixo dourado, máquina soterrada e Bibopzis na
+oficina, 3× em cada ponta: **GPU p95 16,0–16,1 ms na máxima** (antes 16,5–16,7; [I] o estado do aparelho, já que a cena
+só ganhou peças) e **5,4–5,7 ms na mínima** (antes 6,0–6,2); CPU principal p95 ≤ 10,0 ms, 30,3 fps médios, nenhum
+quadro acima de 50 ms, PSS 404–411 MB. **Alarme sem disparar.** Alocação: na maioria das janelas 4–6 KB em 1–2 quadros, como antes;
+em 4 das 114 janelas de jogo houve uma rajada curta de ~1 KB por quadro por cerca de 1 s (23–43 KB em 25–43 quadros,
+gc+=0), sem padrão fixo ([I] um evento da birra ou do kit; fica para o Profiler no marco do Xiaomi). Nenhum erro novo
+no log (só o `AssetPackManager` de antes). Instalado com `adb install -r`: o save do usuário ficou (terreno 2 a 52%,
+mesmo formato `IR2`); pelo ícone, sem argumentos, cena inteira com "+19/s" no Triturador e "NÃO AJUDA AGORA" nos
+outros. Logo depois os níveis subiram bem mais que um toque (Funil 26 → 33, Esteira 29 → 33, Triturador 22 → 34; [I] o
+usuário jogando no aparelho ao mesmo tempo), e a sessão parou de tocar no OPPO. O app ficou instalado.

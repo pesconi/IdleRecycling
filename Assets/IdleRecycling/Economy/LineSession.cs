@@ -84,7 +84,16 @@ namespace JungleDegree.IdleRecycling.Economy
         public int Helpers => Rates.Helpers;
 
         /// <summary>Items per second through the line now: what the Bibopzis bring as the tantrum leaves them, up to the machines.</summary>
-        public double ItemsPerSecond => LineModel.Flow(Rates, crew.WorkFactor(Rates.Helpers));
+        public double ItemsPerSecond => LineModel.Flow(Rates, crew.WorkFactor(Rates.Helpers), MachineCapacity);
+
+        /// <summary>Items per second the machines take now (a buried machine takes less, D13).</summary>
+        public double MachineCapacity => crew.MachineCapacity(Rates);
+
+        /// <summary>Money a second one more level of <paramref name="upgrade"/> adds now (D12, <see cref="LineModel.Gain"/>).</summary>
+        public double Gain(LineUpgrade upgrade) => LineModel.Gain(tuning, economy, upgrade, terrain.Stage, terrain.Fraction);
+
+        /// <summary>The player's tap on the buried machine: dug out at once (false when none is buried).</summary>
+        public bool Unbury() => crew.Unbury();
 
         /// <summary>Runs the Bibopzis and the tantrum <paramref name="seconds"/> (the line itself is run by the caller).</summary>
         public void Tick(double seconds) => crew.Tick(seconds, Rates.Helpers);
@@ -115,7 +124,7 @@ namespace JungleDegree.IdleRecycling.Economy
                 return 0d;
             }
 
-            double money = Math.Min(double.MaxValue, items * Rates.ValuePerItem * boost);
+            double money = Math.Min(double.MaxValue, items * Rates.ValuePerItem * boost * crew.ValueFactor); // gold junk (D13)
             economy.Earn(LineTuning.MoneyCurrency, money);
             terrain.Add(items);
             return money;

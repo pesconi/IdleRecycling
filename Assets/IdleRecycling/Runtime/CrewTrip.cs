@@ -18,8 +18,10 @@ namespace JungleDegree.IdleRecycling
         Drop = 4,
         /// <summary>In cover from the villain's throw.</summary>
         Cover = 5,
-        /// <summary>Hit by the throw: dizzy for a moment, then slow.</summary>
+        /// <summary>Hit by the throw and dented (D13): dizzy where it was hit, and again at the workshop while it is mended.</summary>
         Dizzy = 6,
+        /// <summary>Dented, walking to the workshop or back from it (D13).</summary>
+        Limp = 7,
     }
 
     /// <summary>

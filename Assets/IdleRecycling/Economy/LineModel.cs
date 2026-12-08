@@ -91,10 +91,54 @@ namespace JungleDegree.IdleRecycling.Economy
         }
 
         /// <summary>Items per second through the line when the Bibopzis work at <paramref name="workFactor"/> of their speed.</summary>
-        public static double Flow(in LineRates rates, double workFactor)
+        public static double Flow(in LineRates rates, double workFactor) => Flow(rates, workFactor, rates.Capacity);
+
+        /// <summary>The same with the machines taking <paramref name="capacity"/> items a second (a buried machine, D13).</summary>
+        public static double Flow(in LineRates rates, double workFactor, double capacity)
         {
-            return Math.Min(rates.Capacity, Clamp(rates.Supply * Math.Max(0d, workFactor)));
+            return Math.Min(Clamp(capacity), Clamp(rates.Supply * Math.Max(0d, workFactor)));
         }
+
+        /// <summary>
+        /// Money a second one more level of <paramref name="upgrade"/> adds now (decision D12: the "+12/s" on its button), at
+        /// full speed and calm, at the current levels, terrain and area; 0 when it is maxed or helps nothing now (a machine
+        /// above the slowest one while the machines hold the line).
+        /// </summary>
+        public static double Gain(LineTuning tuning, IncrementalEconomy economy, LineUpgrade upgrade, int terrain, double cleaned = 0d)
+        {
+            if (tuning == null || economy == null)
+            {
+                throw new ArgumentNullException(tuning == null ? nameof(tuning) : nameof(economy));
+            }
+
+            int index = (int)upgrade;
+            if (economy.IsMaxed(index))
+            {
+                return 0d;
+            }
+
+            int hopper = economy.Level((int)LineUpgrade.Hopper);
+            int belt = economy.Level((int)LineUpgrade.Belt);
+            int crusher = economy.Level((int)LineUpgrade.Crusher);
+            int helpers = economy.Level((int)LineUpgrade.Helpers);
+            LineRates now = Compute(tuning, economy, hopper, belt, crusher, helpers, terrain, cleaned);
+            LineRates next = Compute(tuning, economy,
+                hopper + (upgrade == LineUpgrade.Hopper ? 1 : 0), belt + (upgrade == LineUpgrade.Belt ? 1 : 0),
+                crusher + (upgrade == LineUpgrade.Crusher ? 1 : 0), helpers + (upgrade == LineUpgrade.Helpers ? 1 : 0), terrain, cleaned);
+            return Clamp(next.MoneyPerSecond - now.MoneyPerSecond);
+        }
+
+        /// <summary>
+        /// True when a gain of <paramref name="gain"/> on <paramref name="moneyPerSecond"/> is too small to tell (D12: the
+        /// button says "não ajuda agora"): under <see cref="HelpsNothingShare"/> of the money a second (a tie of two machines, which the numbers keep from happening), or under <see cref="SmallestGain"/>.
+        /// </summary>
+        public static bool HelpsNothing(double gain, double moneyPerSecond) => !(gain > HelpsNothingShare * moneyPerSecond) || !(gain >= SmallestGain);
+
+        /// <summary>The smallest gain a button shows ("+0,01/s"); below it the button says "não ajuda agora" (D12).</summary>
+        public const double SmallestGain = 0.01d;
+
+        /// <summary>A gain below this share of the money a second "não ajuda agora" (D12).</summary>
+        public const double HelpsNothingShare = 1e-6d;
 
         /// <summary>Bibopzis working at a level of the upgrade.</summary>
         public static int Helpers(LineTuning tuning, int helperLevel)

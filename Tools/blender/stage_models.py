@@ -612,6 +612,135 @@ def park_stone():
     return s, pal, {"height": 0.02}
 
 
+
+# The tantrum's leftovers (IR.4h, D13 and D14): the junk turned gold when the Bibopzis dodged it, the workshop where a struck
+# Bibopzi is mended, and the villain turned into a flower bed of the park.
+GOLD_RAMP = ("#7A4E10", "#C98A1E", "#F2B83A", "#FFE68A")
+
+
+def _luma(hex_rgb):
+    r, gr, b = (int(hex_rgb[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+    return 0.299 * r + 0.587 * gr + 0.114 * b
+
+
+def _ramp(t):
+    """A gold of the ramp at t (0 dark to 1 light), blended between its four stops."""
+    stops = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in GOLD_RAMP]
+    t = max(0.0, min(1.0, t)) * (len(stops) - 1)
+    i = min(int(t), len(stops) - 2)
+    k = t - i
+    rgb = [round(a + (b - a) * k) for a, b in zip(stops[i], stops[i + 1])]
+    return "#%02X%02X%02X" % tuple(rgb)
+
+
+def gold_item(kind):
+    """An item of the line in gold (D13: the junk the Bibopzis dodged): the same shape, every colour moved onto a warm gold
+    ramp by its lightness (the darks stay dark, so the item still reads), and a little four-point glint on top."""
+    s, pal, meta = item(kind)
+    lumas = [_luma(e["srgb"]) for e in pal.entries]
+    low, high = min(lumas), max(lumas)
+    for index, entry in enumerate(pal.entries):
+        t = 0.25 + 0.75 * ((lumas[index] - low) / (high - low) if high > low else 0.5)
+        pal.entries[index] = simple_mesh.palette_entry(entry["name"], _ramp(t), entry["tint"], accent=entry["accent"])
+    glint = pal.add("glow.glint", "#FFF6CF")
+    top = {"bottle": 0.47, "can": 0.36, "box": 0.3, "bag": 0.4, "tire": 0.3, "plank": 0.08}[kind]
+    for rot in ((0, 0, 0), (0, 0, 90)):
+        s.add(sphere(1.0, 6, 3), glint, xform(pos=(0.08, -0.06, top), rot=rot, scale=(0.075, 0.012, 0.012)))
+    return s, pal, meta
+
+
+def workshop():
+    """The Bibopzis' workshop (D13): a small striped awning on two posts over a workbench with a vise, a red toolbox, a
+    pegboard of tools and an oil can; it faces the camera (-y)."""
+    pal = f.Palette()
+    wood = pal.add("wood.bench", "#A07A52")
+    wood_d = pal.add("wood.benchdark", "#7C5B3C")
+    metal = pal.add("metal.tool", "#7F8C99")
+    metal_d = pal.add("metal.tooldark", "#3E4A5A")
+    red = pal.add("plastic.toolbox", "#D9473B")
+    orange = pal.add("plastic.awning", "#FF7A2F")
+    cream = pal.add("plastic.awningstripe", "#F7F3EA")
+    board = pal.add("paper.pegboard", "#D8C49A")
+    s = Shape()
+    # the bench: top, four legs, a shelf
+    s.add(rbox(0.5, 0.2, 0.03, r=0.012), wood, xform(pos=(0, 0, 0.5)))
+    for x in (-0.44, 0.44):
+        for y in (-0.15, 0.15):
+            s.add(rbox(0.03, 0.03, 0.24, r=0.01), wood_d, xform(pos=(x, y, 0.24)))
+    s.add(rbox(0.46, 0.16, 0.015, r=0.008), wood_d, xform(pos=(0, 0, 0.16)))
+    # the pegboard behind and its tools: a wrench, a hammer, a screwdriver and a gear
+    s.add(rbox(0.5, 0.015, 0.24, r=0.01), board, xform(pos=(0, 0.21, 0.82)))
+    s.add(tube([(-0.32, 0.19, 0.68), (-0.32, 0.19, 0.92)], 0.018, 6), metal)
+    s.add(cylinder(0.045, 0.02, 0.004, 10), metal, xform(pos=(-0.32, 0.19, 0.95), rot=(90, 0, 0)))
+    s.add(rbox(0.012, 0.01, 0.12, r=0.005), wood_d, xform(pos=(-0.12, 0.19, 0.78)))
+    s.add(rbox(0.06, 0.02, 0.025, r=0.008), metal_d, xform(pos=(-0.12, 0.19, 0.91)))
+    s.add(tube([(0.06, 0.19, 0.7), (0.06, 0.19, 0.8)], 0.02, 6), red)
+    s.add(tube([(0.06, 0.19, 0.8), (0.06, 0.19, 0.93)], 0.008, 5), metal)
+    s.add(cylinder(0.08, 0.025, 0.005, 12), metal, xform(pos=(0.3, 0.19, 0.84), rot=(90, 0, 0)))
+    s.add(g.wedge_teeth(8, 0.03, 0.03, 0.025, 0.06), metal, xform(pos=(0.3, 0.19, 0.92)))
+    # the vise on the bench's left, the toolbox on its right
+    s.add(rbox(0.07, 0.06, 0.05, r=0.012), metal_d, xform(pos=(-0.36, -0.12, 0.58)))
+    s.add(rbox(0.07, 0.015, 0.04, r=0.008), metal, xform(pos=(-0.36, -0.19, 0.6)))
+    s.add(tube([(-0.44, -0.2, 0.6), (-0.28, -0.2, 0.6)], 0.01, 5), metal)
+    s.add(rbox(0.13, 0.08, 0.06, r=0.015, inner=1), red, xform(pos=(0.28, -0.04, 0.59)))
+    s.add(rbox(0.135, 0.085, 0.012, r=0.006), metal_d, xform(pos=(0.28, -0.04, 0.66)))
+    s.add(tube([(0.2, -0.04, 0.67), (0.22, -0.04, 0.72), (0.34, -0.04, 0.72), (0.36, -0.04, 0.67)], 0.012, 6), metal_d)
+    # the oil can on the floor
+    s.add(lathe([(0.07, 0.0), (0.075, 0.1), (0.05, 0.14), (0.0, 0.15)], 12), red, xform(pos=(0.52, -0.22, 0.0)))
+    s.add(tube([(0.52, -0.22, 0.13), (0.55, -0.3, 0.22)], 0.012, 5, radius_end=0.006), metal, )
+    # the awning: two posts and a striped roof sloping to the front
+    for x in (-0.58, 0.58):
+        s.add(cylinder(0.025, 1.22, 0.008, 8), metal_d, xform(pos=(x, 0.24, 0.0)))
+    for i in range(6):
+        x = -0.55 + 0.22 * i
+        s.add(rbox(0.11, 0.3, 0.012, r=0.006), orange if i % 2 == 0 else cream,
+              xform(pos=(x + 0.11, 0.0, 1.18), rot=(-14, 0, 0)))
+    for i in range(6):  # the scalloped hem at the front
+        x = -0.55 + 0.22 * i + 0.11
+        s.add(sphere(0.11, 10, 4), orange if i % 2 == 0 else cream, xform(pos=(x, -0.29, 1.1), scale=(1.0, 0.1, 0.55)))
+    return s, pal, {"height": 1.3}
+
+
+def montao_bed():
+    """The villain in the park (D14): its heap grown over with grass and flowers, its cone worn crooked, and a face that is
+    content against its will (heavy lids, a small lopsided smile); a third of its size, it faces the camera (-y)."""
+    pal = f.Palette()
+    c = park_pal(pal)
+    cone = pal.add("plastic.cone", "#FF7A2F")
+    stripe = pal.add("plastic.conestripe", "#F7F3EA")
+    earth = pal.add("paper.earth", "#8A6A4A")
+    s = Shape()
+    k = 0.45
+    s.add(blob(1.0 * k, 11, 0.1, 2, scale=(1.4, 1.05, 0.8), flat_bottom=-0.55), c["leaf"], xform(pos=(0, 0, 0.46 * k)))
+    s.add(blob(0.62 * k, 12, 0.12, 2, scale=(1.0, 0.95, 0.85)), c["leaf_d"], xform(pos=(0.05 * k, 0.1 * k, 1.05 * k)))
+    s.add(lathe([(1.5 * k, 0.0), (1.45 * k, 0.05), (1.2 * k, 0.07), (0.0, 0.07)], 20, scale_xy=(1.0, 0.8)), earth)
+    import random
+    rng = random.Random(77)
+    for i in range(18):  # flowers dotted over the mound, none on the face
+        a = rng.uniform(0, 2 * math.pi)
+        up = rng.uniform(0.25, 0.95)
+        x, y = 1.3 * k * math.cos(a) * (1.0 - 0.45 * up), 0.95 * k * math.sin(a) * (1.0 - 0.45 * up)
+        if y < -0.2 * k and abs(x) < 0.6 * k:
+            continue
+        z = 0.46 * k + 0.75 * k * up
+        colour = c["petal"][i % 4]
+        for p in range(5):
+            t = 2 * math.pi * p / 5 + i
+            s.add(sphere(0.05, 6, 3), colour, xform(pos=(x + 0.055 * math.cos(t), y + 0.055 * math.sin(t), z)))
+        s.add(sphere(0.034, 6, 3), c["heart"], xform(pos=(x, y, z + 0.02)))
+    for side in (-1.0, 1.0):  # two leaves as the arms, folded in front
+        s.add(blob(0.16, 90 + int(side), 0.12, 1, scale=(1.6, 0.6, 0.7)), c["leaf_l"],
+              xform(pos=(side * 0.5, -0.36, 0.28), rot=(0, side * 20, side * 25)))
+    f.add_face(s, pal, center=(0.02, -0.44, 0.58), spacing=0.14, eye=0.11, mood="defeated", brow_part=c["leaf_d"],
+               look=(0.15, -0.2), lid_part=c["leaf"])
+    inner = pal.add("ink.mouth", f.INK_INNER)
+    s.add(tube([(-0.09, -0.47, 0.43), (-0.02, -0.485, 0.405), (0.06, -0.48, 0.42), (0.1, -0.465, 0.45)], 0.014, 6), inner)
+    hat = xform(pos=(0.12, 0.05, 0.98), rot=(-8, 18, 0))
+    s.add(rbox(0.13, 0.13, 0.02, r=0.01), cone, hat)
+    s.add(lathe([(0.095, 0.02), (0.022, 0.28), (0.0, 0.29)], 16, cap_top=False), cone, hat)
+    s.add(lathe([(0.075, 0.08), (0.076, 0.09), (0.055, 0.15), (0.053, 0.14)], 16, cap_bottom=False, cap_top=False), stripe, hat)
+    return s, pal, {"height": 1.3}
+
 # The first lot: the line's three upgraded machines in their four models (wood with metal straps, steel blue with
 # rivets, safety bands and beacon, bigger and doubled: the sheet's tiers 0-3, the game's levels 0, 10, 25 and 50), the
 # press, the villain in its three moods (angry, worried, defeated), the lot's ground and fixed props (the loose junk is
@@ -657,6 +786,10 @@ MODELS["truck"] = truck
 MODELS["backdrop_lot1"] = backdrop
 for _kind in ("bottle", "can", "box", "bag", "tire", "plank"):
     MODELS[f"item_{_kind}"] = (lambda k=_kind: item(k))
+for _kind in ("bottle", "can", "box", "bag"):
+    MODELS[f"item_{_kind}_gold"] = (lambda k=_kind: gold_item(k))
+MODELS["workshop"] = workshop
+MODELS["montao_bed"] = montao_bed
 
 
 def main():

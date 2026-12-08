@@ -9,6 +9,14 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.4h feita (2026-12-08), aceite pendente: clareza e birra** (D12, D13, D14; T20). Cada botão mostra quanto
+  a compra rende agora ("+X/s") ou "NÃO AJUDA AGORA"; o topo mostra o dinheiro real por segundo. A birra custa e paga:
+  protegeu a tempo, lixo dourado por 15 s; não protegeu, Bibopzis amassados na oficina (30–60 s) e uma máquina soterrada
+  até um toque em "DESENTUPIR!"; nunca perde nível nem Bibopzi. O Montão fala em balão e vira uma ilha florida no parque.
+  OPPO no pior momento (+ lixo dourado, máquina soterrada e oficina): GPU p95 16,0–16,1 ms na máxima e 5,4–5,7 na mínima, CPU
+  principal ≤ 10,0 ms, alarme sem disparar. Save do usuário preservado (terreno 2, mesmo formato). Página de aceite
+  (privada): <https://claude.ai/artifact/RSs8sxhQCRioM8FagufWw9>. **Aceite:** jogar no OPPO pelo ícone, ver os "+X/s",
+  proteger uma birra e deixar outra passar. **Próximo: o marco do Xiaomi.**
 - **IR.4b ampliada feita (2026-12-08), aceite pendente: o terreno revive** (D6; D11 "A+"; T19). Cada área limpa
   traz a grama do meio para fora e as suas peças com um pulinho, e a festa discreta (D15: 2 borboletas pequenas que pousam na área e um som curto); um
   laguinho nasce com a área 5 e o lago grande fica para o "Ver o parque"; o fundo esverdeia e o céu fica azul com a
@@ -55,7 +63,7 @@ escreva no mesmo repositório.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; emprestar o Xiaomi nos marcos (lá a instalação é pelo gerenciador de arquivos); aprovar a
   IR.4b no OPPO; D2 e D3 antes da loja.
-- **Aceites pendentes:** IR.4b (no OPPO pelo ícone, com a página de aceite). IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** IR.4b e IR.4h (no OPPO pelo ícone, com as páginas de aceite). IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -70,8 +78,8 @@ escreva no mesmo repositório.
 - **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ → ~~IR.4~~ fatia jogável (substituída pela D4) →
   ~~(K.26 no kit)~~ movimentos do Bibopzi → ~~IR.4c~~ laço da D4 → ~~IR.4d~~ linha em U e arremesso (D5) →
   ~~IR.4g~~ qualidade adaptável (D8) → ~~IR.4e~~ campo maior com céu (D10) → ~~IR.4f~~ máquinas vivas (D6) →
-  **IR.4b ampliada** o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → **IR.4h clareza e
-  birra** (D12, D13: ganho por segundo e efeito de cada melhoria; lixo dourado, conserto e máquina soterrada) →
+  **IR.4b ampliada** o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
+  birra (D12, D13, D14: ganho de cada melhoria; lixo dourado, conserto e máquina soterrada; falas do Montão) →
   **marco: gate do lote de arte no Xiaomi**
   (D9) → IR.5 terrenos 2–3 (cada mapa diferente) e
   economia fina → IR.6 anúncios premiados e offline → IR.7 som completo, ícone e loja.
@@ -449,6 +457,23 @@ escreva no mesmo repositório.
   `check` PASS. OPPO: máxima 15,0–15,9 ms, mínima 6,2–6,3 ms, CPU principal ≤ 8,0 ms; PSS a conferir no Xiaomi (T19).
   Conferência pelo ícone: cena inteira e toque comprando. Página de aceite: <https://claude.ai/artifact/EbiDZ1f6gCbwfMCenpc6ea>.
 
+### IR.4h — Clareza e birra (D12, D13, D14)
+
+- **Repositório:** este. **Depende de:** IR.4b (o parque onde o Montão vira canteiro).
+- **O quê:** D12 = A, o ganho de cada compra no botão ("+X/s", "NÃO AJUDA AGORA"), o dinheiro real por segundo no topo
+  e o gargalo piscando; D13 = A, a birra com custo e prêmio (lixo dourado ao proteger a tempo; conserto e máquina
+  soterrada ao não proteger; nunca perde nível nem Bibopzi; sem birra offline), estado puro e simulado; D14 = A, as falas
+  do Montão em balão e o Montão virando parte do parque. Temas e chefes dos terrenos 2–3 ficam para a IR.5.
+- **Aceite:** `check` PASS com o alvo "proteger é sentido" e o triturador sem dominar quem lê o ganho; save do usuário
+  preservado (formato igual, teste com um save como o dele); capturas conferidas contra a lista "low-cost"; alarme do
+  OPPO no pior momento nas duas pontas; EditMode e isolamento PASS; o usuário jogar no OPPO pelo ícone.
+- **Resultado (2026-12-08):** técnica na T20 ([`decisoes.md`](decisoes.md)), economia em
+  [`economia.md`](economia.md). Feita: D12, D13 e D14 como pedido. Medida no OPPO (D9, `oppo-ir4h.sh`, `-irQuality max|min -irCleaned 0.99
+  -irButterflies -irTrouble`, 3× em cada ponta): GPU p95 16,0–16,1 ms na máxima e 5,4–5,7 na mínima, CPU principal p95 ≤ 10,0 ms,
+  30,3 fps, nenhum quadro > 50 ms, PSS 404–411 MB; alarme sem disparar. EditMode 79/79, isolamento PASS, `check` PASS.
+  Save do usuário preservado (terreno 2, mesmo formato) e conferido pelo ícone. Página de aceite:
+  <https://claude.ai/artifact/RSs8sxhQCRioM8FagufWw9>. Aceite pendente.
+
 ### Marco — gate do lote de arte no Xiaomi (D9)
 
 - **Quando:** depois da IR.4b ampliada, antes da IR.5. **Depende de:** IR.4e, IR.4f e IR.4b feitas; o Xiaomi Mi 9T Pro
@@ -517,6 +542,9 @@ escreva no mesmo repositório.
   Xiaomi; página de aceite publicada; aceite pendente. Próximo: o marco do Xiaomi.
 - 2026-12-08 — D15 na IR.4b: a festa da área tem 2 borboletas menores que pousam na grama limpa (T19); OPPO máxima
   16,5–16,7 ms, mínima 6,0–6,2, sem alarme; save do usuário preservado; aceite pendente.
+- 2026-12-08 — IR.4h feita (T20): "+X/s" e "NÃO AJUDA AGORA" nos botões, dinheiro real por segundo, birra com
+  lixo dourado, oficina e máquina soterrada, falas do Montão e o canteiro dele no parque; `check` PASS, EditMode 79/79;
+  OPPO máxima 16,0–16,1 ms, mínima 5,4–5,7, sem alarme; save do usuário preservado; página de aceite publicada; aceite pendente.
 
 ## Prompt da próxima sessão
 

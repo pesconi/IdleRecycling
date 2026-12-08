@@ -33,8 +33,10 @@ namespace JungleDegree.IdleRecycling
         public const string CleanedArgument = "-irCleaned";
         public const string ButterfliesArgument = "-irButterflies";
         public const string RevealAtArgument = "-irRevealAt";
+        public const string TroubleArgument = "-irTrouble";
         public const float ShowcasePartySeconds = 2f;
         public const float CasualLookSeconds = 20f;
+        public const float TroubleCalmSeconds = 6f;
 
         [SerializeField] private LineTuning tuning = new LineTuning();
         [SerializeField] private LineFlow flow;
@@ -42,6 +44,9 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private MontaoView villain;
         [SerializeField] private HelperCrew crew;
         [SerializeField] private TantrumView tantrum;
+        [SerializeField] private BuriedView buried;
+        [Tooltip("The camera the lot is seen through (the balloon and the dig-out button stand over what it shows).")]
+        [SerializeField] private Camera view;
         [SerializeField] private TerrainAreas areas;
         [SerializeField] private TerrainRevival revival;
         [SerializeField] private TruckView truck;
@@ -56,7 +61,13 @@ namespace JungleDegree.IdleRecycling
         [SerializeField, Min(0f)] private float speedPerBeltModel = 0.2f;
         [SerializeField, Min(1f)] private float saveSeconds = 10f;
         [Tooltip("Seconds from the reveal to the park's card.")]
-        [SerializeField, Min(0f)] private float cardDelay = 1.1f;
+        [SerializeField, Min(0f)] private float cardDelay = 2.4f;
+        [Tooltip("Seconds a line of the villain stays in its balloon (D14).")]
+        [SerializeField, Min(0.5f)] private float speechSeconds = 3.2f;
+        [Tooltip("Seconds from the reveal to the flower bed's line (after it grew where the villain sank).")]
+        [SerializeField, Min(0f)] private float parkLineDelay = 1.9f;
+        [Tooltip("Seconds the money earned is averaged over, for the \"+X/s\" by the money (D12).")]
+        [SerializeField, Min(1)] private int rateSeconds = 10;
 
         private LineSession session;
         private int shownRevision = int.MinValue;
@@ -76,6 +87,12 @@ namespace JungleDegree.IdleRecycling
         private int shownHelpers;
         private TantrumPhase hudPhase;
         private int thudsHeard;
+        private RecentRate rate;
+        private int shownRate = int.MinValue;
+        private int shownTrouble = int.MinValue;
+        private bool trouble;
+        private bool parkSpoken;
+        private float parkLineLeft = -1f;
 
         public LineSession Session => session;
         public bool PartyRunning => party;
@@ -83,7 +100,7 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (flow == null || machines == null || villain == null || crew == null || tantrum == null || areas == null || revival == null || truck == null
+            if (flow == null || machines == null || villain == null || crew == null || tantrum == null || buried == null || view == null || areas == null || revival == null || truck == null
                 || hud == null || sound == null || confetti == null || puff == null)
             {
                 return "a piece of the lot is missing";
@@ -94,7 +111,7 @@ namespace JungleDegree.IdleRecycling
                 return "line tuning: " + problem;
             }
 
-            return flow.Validate() ?? machines.Validate() ?? villain.Validate() ?? crew.Validate() ?? tantrum.Validate() ?? areas.Validate() ?? revival.Validate()
+            return flow.Validate() ?? machines.Validate() ?? villain.Validate() ?? crew.Validate() ?? tantrum.Validate() ?? buried.Validate() ?? areas.Validate() ?? revival.Validate()
                 ?? truck.Validate() ?? hud.Validate();
         }
 
@@ -109,6 +126,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             session = new LineSession(tuning);
+            rate = new RecentRate(rateSeconds);
             ReadArguments(Environment.GetCommandLineArgs());
             Load();
             ShowCleaned();
@@ -116,6 +134,7 @@ namespace JungleDegree.IdleRecycling
             hud.ParkPressed += RevealPark;
             hud.NextPressed += OpenNextTerrain;
             hud.ProtectPressed += Protect;
+            hud.UnburyPressed += Unbury;
             saveLeft = saveSeconds;
             lookLeft = CasualLookSeconds;
         }
@@ -142,6 +161,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             butterfliesShown = Array.IndexOf(arguments, ButterfliesArgument) >= 0;
+            trouble = Array.IndexOf(arguments, TroubleArgument) >= 0;
             int reveal = Array.IndexOf(arguments, RevealAtArgument);
             if (reveal >= 0 && reveal + 1 < arguments.Length
                 && float.TryParse(arguments[reveal + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float seconds)
@@ -167,7 +187,10 @@ namespace JungleDegree.IdleRecycling
             }
         }
 
-        /// <summary>A development build's worst moment to measure: every area's party in the air, and the park revealed at a set time.</summary>
+        /// <summary>
+        /// A development build's worst moment to measure: every area's party in the air, the park revealed at a set time, and
+        /// (<see cref="TroubleArgument"/>) a tantrum every few seconds over a buried machine and gold junk.
+        /// </summary>
         [System.Diagnostics.Conditional("DEVELOPMENT_BUILD"), System.Diagnostics.Conditional("UNITY_EDITOR")]
         private void Showcase(float dt)
         {
@@ -182,6 +205,19 @@ namespace JungleDegree.IdleRecycling
                         revival.Celebrate(area);
                     }
                 }
+            }
+
+            LineCrew bibopzis = session.Crew;
+            if (trouble && !party && bibopzis.Phase == TantrumPhase.Calm && bibopzis.Buried == LineCrew.NoMachine)
+            {
+                // Everything a tantrum leaves at once, and the next one soon: every other one dodged (its junk gold), the
+                // others striking (Bibopzis to the workshop).
+                bibopzis.Stage(bibopzis.Tantrums % LineCrew.Machines, session.Tuning.GoldSeconds, TroubleCalmSeconds);
+            }
+
+            if (trouble && !party && bibopzis.Phase == TantrumPhase.Warning && bibopzis.Tantrums % 2 == 0)
+            {
+                Protect();
             }
 
             if (revealAt >= 0f && activeSeconds >= revealAt && session.IsParkReady && !party)
@@ -242,11 +278,13 @@ namespace JungleDegree.IdleRecycling
         {
             float dt = Time.deltaTime;
             activeSeconds += dt;
-            double sold = LinePlay.Step(dt, session, party, BeltSpeed(machines.Shown(1)), crew, tantrum, flow, machines, truck);
+            double sold = LinePlay.Step(dt, session, party, BeltSpeed(machines.Shown(1)), crew, tantrum, buried, flow, machines, truck);
             ShowTantrum();
             if (sold > 0d)
             {
-                hud.ShowGain(session.Deliver(sold));
+                double earned = session.Deliver(sold);
+                rate.Add(earned);
+                hud.ShowGain(earned);
                 sound.Sold();
                 Puff(truck.SalePoint, 8);
                 if (!party)
@@ -258,6 +296,22 @@ namespace JungleDegree.IdleRecycling
             if (session.Revision != shownRevision)
             {
                 Refresh(true);
+            }
+
+            rate.Tick(dt);
+            if (rate.Revision != shownRate)
+            {
+                shownRate = rate.Revision;
+                hud.ShowRate(session, party ? 0d : rate.PerSecond);
+            }
+
+            if (parkLineLeft > 0f)
+            {
+                parkLineLeft -= dt;
+                if (parkLineLeft <= 0f)
+                {
+                    Say(MontaoLines.Park);
+                }
             }
 
             if (cardLeft > 0f)
@@ -313,6 +367,7 @@ namespace JungleDegree.IdleRecycling
 
             float cleaned = session.Terrain.Fraction;
             areas.SetCleaned(cleaned);
+            bool phaseQuiet = session.Crew.Phase == TantrumPhase.Calm; // the tantrum's own lines come first
             if (revival.SetCleaned(cleaned, party, effects) > 0 && effects)
             {
                 sound.AreaBloomed(); // an area all clean: its party (D11)
@@ -320,6 +375,17 @@ namespace JungleDegree.IdleRecycling
             if (!party && villain.SetCleaned(cleaned) && effects)
             {
                 sound.VillainGrumbles();
+                string grumble = MontaoLines.Mood[Mathf.Clamp(villain.Mood, 0, MontaoLines.Mood.Length - 1)];
+                if (grumble != null && phaseQuiet)
+                {
+                    Say(grumble);
+                }
+            }
+
+            if (effects && !party && !parkSpoken && session.IsParkReady)
+            {
+                parkSpoken = true;
+                Say(MontaoLines.ParkReady);
             }
 
             hud.Show(session, party);
@@ -340,7 +406,10 @@ namespace JungleDegree.IdleRecycling
             crew.SetMouth(flow.Mouth + Vector3.up * machines.Lift(0));
         }
 
-        /// <summary>The tantrum on the villain, the HUD and in sound: what changed since the last frame.</summary>
+        /// <summary>
+        /// The tantrum and what it left on the villain, the HUD and in sound (D4, D13, D14): what changed since the last frame;
+        /// the banner's seconds once a second; the dig-out button over the buried machine; the villain's lines in its balloon.
+        /// </summary>
         private void ShowTantrum()
         {
             LineCrew bibopzis = session.Crew;
@@ -353,7 +422,15 @@ namespace JungleDegree.IdleRecycling
                 sound.BibopziHit();
             }
 
-            if (bibopzis.Revision == shownCrewRevision)
+            int buriedShown = party ? LineCrew.NoMachine : bibopzis.Buried;
+            if (buriedShown != LineCrew.NoMachine)
+            {
+                hud.PlaceUnbury(view.WorldToScreenPoint(machines.Top(buriedShown)), null);
+            }
+
+            double goldLeft = party ? 0d : bibopzis.GoldLeft;
+            int second = Mathf.CeilToInt((float)goldLeft);
+            if (bibopzis.Revision == shownCrewRevision && second == shownTrouble)
             {
                 return;
             }
@@ -363,16 +440,49 @@ namespace JungleDegree.IdleRecycling
                 if (phase == TantrumPhase.Warning)
                 {
                     sound.TantrumComing();
+                    Say(MontaoLines.Pick(MontaoLines.Warning, bibopzis.Tantrums));
                 }
                 else if (phase == TantrumPhase.Throwing)
                 {
                     sound.VillainThrows();
                 }
+                else if (hudPhase == TantrumPhase.Throwing)
+                {
+                    Say(MontaoLines.Pick(bibopzis.LastCovered ? MontaoLines.Missed : MontaoLines.Hit, bibopzis.Tantrums));
+                }
             }
 
             hudPhase = phase;
             shownCrewRevision = bibopzis.Revision;
-            hud.ShowTantrum(phase, bibopzis.Covering);
+            shownTrouble = second;
+            int repairing = 0;
+            int helpers = Mathf.Min(session.Helpers, bibopzis.Tracked);
+            for (int i = 0; i < helpers && !party; i++)
+            {
+                repairing += bibopzis.InRepair(i) ? 1 : 0;
+            }
+
+            hud.ShowTrouble(phase, bibopzis.Covering, buriedShown, goldLeft, session.Tuning.GoldValue, repairing);
+        }
+
+        /// <summary>The villain says <paramref name="line"/> in its balloon (over its head, or its flower bed's in the park).</summary>
+        private void Say(string line)
+        {
+            Vector3 from = villain.Gone ? villain.BedHead : villain.Head;
+            hud.ShowSpeech(line, view.WorldToScreenPoint(from), null, speechSeconds);
+        }
+
+        /// <summary>The HUD's "desentupir!": the buried machine is dug out at once (D13).</summary>
+        public void Unbury()
+        {
+            if (party || !session.Unbury())
+            {
+                return;
+            }
+
+            sound.Tap();
+            Puff(machines.Top(buried.Machine >= 0 ? buried.Machine : 0), 14);
+            ShowTantrum();
         }
 
         /// <summary>The HUD's "proteger": the Bibopzis take cover from the tantrum (only while it warns or throws).</summary>
@@ -418,6 +528,7 @@ namespace JungleDegree.IdleRecycling
             sound.Tap();
             crew.SetParty(true);
             tantrum.Clear();
+            buried.Clear();
             shownCrewRevision = int.MinValue;
             ShowTantrum();
             villain.Leave();
@@ -426,6 +537,8 @@ namespace JungleDegree.IdleRecycling
             confetti.Emit(confettiCount);
             sound.Park();
             cardLeft = cardDelay;
+            parkLineLeft = parkLineDelay;
+            hud.HideSpeech();
             hud.Show(session, party);
         }
 
@@ -444,6 +557,11 @@ namespace JungleDegree.IdleRecycling
             sound.Work();
             hud.HideCard();
             villain.Return();
+            parkSpoken = false;
+            parkLineLeft = -1f;
+            buried.Clear();
+            rate.Reset();
+            Say(MontaoLines.Back);
             hud.ShowToast("TERRENO ", session.Terrain.Stage + 1);
             Refresh(false);
             Save();
