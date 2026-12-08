@@ -90,7 +90,7 @@ escreva no mesmo repositório.
   ~~IR.4b~~ ampliada: o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
   birra (D12, D13, D14: ganho de cada melhoria; lixo dourado, conserto e máquina soterrada; falas do Montão) →
   ~~marco~~ gate do lote de arte no OPPO (D16, T21: folga para celular fraco) → **pela D17 (lançar rápido):**
-  ~~IR.6~~ anúncios premiados e offline → **IR.5 em revisão pela D18** (3 mundos com reset da fábrica e novidade em cada um; ficha ao usuário) → IR.7 loja
+  ~~IR.6~~ anúncios premiados e offline → **pela D18: IR.5a** o laço (recomeço, Sementes, loja, galeria, ciclo) → **IR.5b** mundo 2 Praia (Lavadora) → **IR.5c** mundo 3 Ferro-velho (Ímã) → gate no OPPO → IR.7 loja
   (gate oficial só antes dela). Temas e chefes próprios (D14) em atualizações depois do lançamento.
 
 ---
@@ -496,7 +496,9 @@ escreva no mesmo repositório.
   (medida de carga) e `MemoryReport` (contadores de memória do Unity); EditMode 80/80, isolamento PASS. Pendência:
   achar no Profiler as rajadas de ~1 KB/quadro (sem coleta) vistas desde a IR.4h.
 
-### IR.5 — Terrenos 2 e 3 e economia fina (enxuta pela D17, depois da IR.6)
+### IR.5 — Os 3 mundos (D18: IR.5a laço, IR.5b Praia, IR.5c Ferro-velho)
+
+- **D18 (2026-12-08) substitui a versão enxuta abaixo:** detalhes e texto aprovado em [`decisoes.md`](decisoes.md) (D18). IR.5a: recomeço da fábrica, Sementes e a loja delas, galeria de parques, ciclo depois do mundo 3, save com versão nova e migração, economia dos 3 mundos no simulador. IR.5b: mundo 2 Praia com a Lavadora e o chefe da onda. IR.5c: mundo 3 Ferro-velho com o Ímã e o chefe do entulho. Chapéus pela K.27 do kit.
 
 - **D17 (2026-12-08):** os terrenos 2 e 3 reaproveitam o mapa do terreno 1 com outra paleta (céu, chão, Montão) e metas maiores; temas e chefes próprios (D14) ficam para atualizações depois do lançamento.
 

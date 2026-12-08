@@ -223,6 +223,39 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
   anúncio]. Na IR.7: medir com e sem o anúncio carregado e decidir com o usuário se o limite de PSS vale para a memória
   do SDK de anúncios ou se o jogo corta memória.
 
+### 2026-12-08 — D18 — Primeira versão com 3 mundos, recomeço da fábrica e novidade por mundo — A — usuário
+
+Origem: ao aprovar a IR.6, o usuário recusou lançar só com o mapa 1: "o legal do idle é ser algo que posso jogar pra
+sempre, sempre liberando novas skins, mapas, monstros, e entre cada mapa tem que rolar o reset da fábrica [...] Os
+mapas tem que ter novidade entre eles, novas máquinas, novos tipos de upgrade [...] pelo menos 3 mundos seria o mínimo
+aceitável como primeira versão publicada." Substitui a IR.5 enxuta da D17 (a ordem IR.6 → mundos → loja continua) e
+o "sem prestígio na v1" da economia. Ficha no chat do maestro, com segunda opinião (fable), que pediu escopo enxuto.
+
+Texto aprovado (opção A):
+- **Laço:** ao limpar um mundo, a fábrica recomeça do zero no seguinte (dinheiro, níveis, Bibopzis). O jogador leva
+  **Sementes** (moeda permanente, pela limpeza): cada uma dá +X% de dinheiro para sempre (o mundo novo começa mais
+  rápido) e elas compram na loja de Sementes: Bibopzi inicial extra, multiplicador maior e chapéus dos Bibopzis. No
+  fim de cada mundo, um anúncio dobra as Sementes. Os parques limpos ficam numa galeria (cartões-postais).
+- **Para sempre:** depois do mundo 3, os mundos voltam num ciclo mais difícil (metas maiores, mais Sementes) até
+  atualizações trazerem mundos novos.
+- **Duração-alvo, jogando ativo (a ajustar no simulador):** mundo 1 ~15 min, mundo 2 ~45 min, mundo 3 ~2 h, mais o
+  offline.
+- **Mundo 1, Lixão** (pronto): funil, esteira, triturador, prensa; o Montão.
+- **Mundo 2, Praia:** máquina nova **Lavadora** (o item lavado vale mais; melhoria própria); chefe feito a partir do
+  Montão (mesmo esqueleto, silhueta e cores novas) com birra própria: uma onda de lixo que encharca e trava uma
+  máquina; chapéus novos.
+- **Mundo 3, Ferro-velho:** máquina nova **Ímã separador** (tira o metal; bônus na venda); chefe variante do Montão
+  com entulho rolando pelo campo; chapéus novos.
+- **Depois do lançamento:** Sementes por dinheiro real, mundos visitáveis, começar com máquina em nível alto, segundo
+  produto de venda.
+Resposta do usuário: "D18 - A".
+
+**Técnica — decidida pelo maestro:** a IR.5 vira três entregas em sequência neste repositório: **IR.5a** o laço
+(recomeço, Sementes e a loja delas, galeria, ciclo, save com versão nova e migração do save atual, economia dos 3
+mundos no simulador antes de qualquer arte); **IR.5b** o mundo 2 (Praia); **IR.5c** o mundo 3 (Ferro-velho). Os
+chapéus vêm do kit (K.27, ampliada para os chapéus da loja de Sementes), em paralelo no `studiokit`. O gate oficial
+no OPPO roda uma vez, com os 3 mundos, antes da IR.7.
+
 ### 2026-12-08 — D17 — Caminho rápido para a loja — A — usuário
 
 Origem: o usuário pediu para lançar o mais rápido possível ("somos uma empresa de uma pessoa só, nossa ideia é soltar
