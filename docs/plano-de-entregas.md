@@ -9,14 +9,13 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **IR.4h feita (2026-12-08), aceite pendente: clareza e birra** (D12, D13, D14; T20). Cada botão mostra quanto
+- **IR.4h aceita (2026-12-08): clareza e birra** (D12, D13, D14; T20). Cada botão mostra quanto
   a compra rende agora ("+X/s") ou "NÃO AJUDA AGORA"; o topo mostra o dinheiro real por segundo. A birra custa e paga:
   protegeu a tempo, lixo dourado por 15 s; não protegeu, Bibopzis amassados na oficina (30–60 s) e uma máquina soterrada
   até um toque em "DESENTUPIR!"; nunca perde nível nem Bibopzi. O Montão fala em balão e vira uma ilha florida no parque.
   OPPO no pior momento (+ lixo dourado, máquina soterrada e oficina): GPU p95 16,0–16,1 ms na máxima e 5,4–5,7 na mínima, CPU
   principal ≤ 10,0 ms, alarme sem disparar. Save do usuário preservado (terreno 2, mesmo formato). Página de aceite
-  (privada): <https://claude.ai/artifact/RSs8sxhQCRioM8FagufWw9>. **Aceite:** jogar no OPPO pelo ícone, ver os "+X/s",
-  proteger uma birra e deixar outra passar. **Próximo: o marco do Xiaomi.**
+  (privada): <https://claude.ai/artifact/RSs8sxhQCRioM8FagufWw9>. **Aceite:** o usuário aprovou no OPPO ("Aprovo a IR.4h", 2026-12-08). **Próximo: o marco do Xiaomi.**
 - **IR.4b ampliada aceita (2026-12-08): o terreno revive** (D6; D11 "A+"; T19). Cada área limpa
   traz a grama do meio para fora e as suas peças com um pulinho, e a festa discreta (D15: 2 borboletas pequenas que pousam na área e um som curto); um
   laguinho nasce com a área 5 e o lago grande fica para o "Ver o parque"; o fundo esverdeia e o céu fica azul com a
@@ -61,9 +60,9 @@ escreva no mesmo repositório.
   capturas e o alarme relativo de GPU/CPU, que não aprova); o **gate oficial** fica no **Xiaomi Mi 9T Pro**, emprestado
   só nos marcos (depois do lote de arte IR.4e + IR.4f + IR.4b, e antes da loja). As entregas não esperam o Xiaomi.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
-  apagar, em toda entrega; emprestar o Xiaomi nos marcos (lá a instalação é pelo gerenciador de arquivos); aprovar a
-  IR.4h no OPPO; D2 e D3 antes da loja.
-- **Aceites pendentes:** IR.4h (no OPPO pelo ícone, com a página de aceite). IR.4b aceita em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+  apagar, em toda entrega; emprestar o Xiaomi nos marcos (lá a instalação é pelo gerenciador de arquivos); D2 e D3
+  antes da loja.
+- **Aceites pendentes:** nenhum. IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -546,6 +545,7 @@ escreva no mesmo repositório.
   lixo dourado, oficina e máquina soterrada, falas do Montão e o canteiro dele no parque; `check` PASS, EditMode 79/79;
   OPPO máxima 16,0–16,1 ms, mínima 5,4–5,7, sem alarme; save do usuário preservado; página de aceite publicada; aceite pendente.
 - 2026-12-08 — IR.4b aceita: o usuário aprovou no OPPO ("Aprovo a IR.4b").
+- 2026-12-08 — IR.4h aceita: o usuário aprovou no OPPO ("Aprovo a IR.4h").
 
 ## Prompt da próxima sessão
 
