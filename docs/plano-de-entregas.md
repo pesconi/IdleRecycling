@@ -9,7 +9,7 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **IR.6 feita (2026-12-08), aceite pendente: anúncio 2× e ganho offline** (T22). Botão "2×" dourado ao lado do
+- **IR.6 aceita (2026-12-08): anúncio 2× e ganho offline** (T22). Botão "2×" dourado ao lado do
   dinheiro (anúncio de teste do Google, 2× do dinheiro por 2 min, 20 por dia, 5 min entre ofertas) e o cartão "Enquanto
   você estava fora..." com "2× com anúncio". Conferido no OPPO pelo ícone com o save do usuário; alarme da GPU sem
   disparar. **Atenção para o gate antes da loja:** o SDK de anúncios leva o PSS a 524–539 MB (limite 450); a Unity
@@ -72,7 +72,7 @@ escreva no mesmo repositório.
   os limites da T21 (a folga do celular fraco é medida no relógio cheio com `-irGpuLoad`). O Xiaomi saiu.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; D2 e D3 antes da loja.
-- **Aceites pendentes:** IR.6 (página acima; responder "Aprovo a IR.6"). IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** nenhum. IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -90,7 +90,7 @@ escreva no mesmo repositório.
   ~~IR.4b~~ ampliada: o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
   birra (D12, D13, D14: ganho de cada melhoria; lixo dourado, conserto e máquina soterrada; falas do Montão) →
   ~~marco~~ gate do lote de arte no OPPO (D16, T21: folga para celular fraco) → **pela D17 (lançar rápido):**
-  ~~IR.6~~ anúncios premiados e offline → **IR.5 enxuta**, terrenos 2–3 com o mapa do 1 e outra paleta → IR.7 loja
+  ~~IR.6~~ anúncios premiados e offline → **IR.5 em revisão pela D18** (3 mundos com reset da fábrica e novidade em cada um; ficha ao usuário) → IR.7 loja
   (gate oficial só antes dela). Temas e chefes próprios (D14) em atualizações depois do lançamento.
 
 ---
@@ -504,7 +504,7 @@ escreva no mesmo repositório.
 - **O quê:** praia e rio (ou o que a ficha decidir) com fundo e luz próprios; resolver a parede do terreno 4
   ([`economia.md`](economia.md), seção 5); conferir a curva com o tempo medido na IR.4.
 
-### IR.6 — Anúncios premiados e ganhos offline (feita em 2026-12-08, aceite pendente)
+### IR.6 — Anúncios premiados e ganhos offline (feita e aceita em 2026-12-08)
 
 - **O quê:** 2× ganho por 2 min e 2× offline pelos serviços do kit (`RewardedAdService`, `TimedMultiplier`,
   `OfflineEarnings`), com unidades de teste; limite diário e espaçamento das ofertas.
@@ -573,6 +573,7 @@ escreva no mesmo repositório.
 - 2026-12-08 — D16 (gate oficial no OPPO). Marco feito: gate do terreno 1 no OPPO com a T21 revista (folga ~25×
   pela medida de carga, a linearidade falhou e o teto é a passada em saturação); todos os limites PASS; PSS explicado
   pela memória da GPU; 30 min no automático dispensados pelo usuário (a rodada de 22 min ficou no degrau 0, sem limite por calor); save do usuário preservado.
+- 2026-12-08 — IR.6 aceita ("Aprovo a IR.6"). O usuário pediu 3 mundos na v1, com reset da fábrica entre mundos e novidade em cada um (máquinas, tipos de melhoria, chefes, skins): a IR.5 enxuta da D17 fica em revisão pela D18.
 - 2026-12-08 — D17 (lançar rápido: IR.6 → IR.5 enxuta → IR.7). IR.6 feita: anúncio 2× e ganho offline (T22), conferidos
   no OPPO pelo ícone com o save do usuário; alarme da GPU sem disparar; PSS 524–539 MB com o SDK de anúncios fica para o
   gate antes da loja; aceite pendente.
