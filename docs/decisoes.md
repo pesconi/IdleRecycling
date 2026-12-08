@@ -16,6 +16,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
 | D7 | Folga da placa de vídeo: nitidez cheia agora e 92% como reserva para a IR.4e/4f/4b (a IR.4d passou sem folga) | **superada em 2026-12-07 pela D8 (A, qualidade adaptável)** | — |
 | D11 | O que o terreno limpo vira no mapa 1: o que cada área traz, a festa da área, a troca se a placa de vídeo pedir (IR.4b) | **decidida em 2026-12-07: A+** | — (a IR.4b foi fechada sobre ela) |
+| D14 | Por que limpar, o Montão e os mapas: A (Montão rabugento que vira parte do parque, Bibopzis robôs de reciclagem, um chefe e tema por terreno, frases curtas em balão), B (a mesma premissa, o Montão em todo terreno com roupa do tema), C (sem história). Recomendação do maestro: A. Apresentada em 2026-12-08 | antes da ficha de tema da IR.5 | IR.5 (e as falas na IR.4h, se A) |
 
 ### Ficha D11 (2026-12-07, entrega IR.4b) — decidida em 2026-12-07 (A+), fica como histórico
 
@@ -185,6 +186,30 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-08 — D12, D13 e D15 — Clareza das melhorias, o custo da birra e a festa das áreas — A, A, A — usuário
+
+Origem: o usuário jogou a IR.4b no OPPO e perguntou o impacto real de cada melhoria e quanto ganha por segundo, o que a
+birra faz e por que proteger (sugeriu que, sem proteção, a birra tirasse melhorias ou matasse o Bibopzi atingido,
+sobrando ao menos 1), por que limpamos e como os mapas diferem, e relatou borboletas com o mapa quase todo sujo. Fichas
+apresentadas no chat do maestro, com segunda opinião (fable), que recomendou prêmio em vez de perda definitiva.
+
+- **D12 = A — mostrar o efeito de cada melhoria.** No topo, o dinheiro por segundo real (média dos últimos ~10 s, que
+  cai na birra); em cada botão, o ganho daquela compra agora ("+12/s"); melhoria que não ajuda agora fica apagada com
+  "não ajuda agora"; o que segura a linha (uma máquina ou os Bibopzis) pisca de leve. A conferir no simulador: o
+  Triturador (único que sobe o valor) não pode dominar as compras.
+- **D13 = A — a birra premia quem protege e atrapalha sem tirar conquista.** Protegeu a tempo: o lixo arremessado vira
+  "lixo dourado", itens valendo 2–3× por 15 s. Não protegeu: o Bibopzi atingido fica amassado e vai ao conserto (fora
+  30–60 s, volta sozinho; sempre fica pelo menos 1 trabalhando) e uma máquina fica soterrada ~20 s (um toque
+  desentope). Nunca se perde nível nem Bibopzi. Com o app fechado, não há birra. A opção B (a sugestão do usuário,
+  perder nível ou Bibopzi) não foi escolhida: pune quem deixa o jogo rodando, com birra a cada 70 s.
+- **D15 = A — a festa da área limpa fica discreta.** 2 borboletas menores em vez de 4, que pousam na área limpa (as do
+  relato eram a festa da área 1 do terreno 2, a 12,5% limpo; nem defeito nem sobra de medida).
+
+**Técnica — decidida pelo maestro:** a D15 entra como ajuste da IR.4b (ainda sem aceite). D12 e D13 viram a entrega
+**IR.4h — clareza e birra**, antes do marco do Xiaomi, para o gate oficial medir o terreno 1 final (lixo dourado,
+máquina soterrada e o HUD novo passam pelo gate). Os números novos (multiplicador do dourado, tempos de conserto e de
+soterramento) ficam em `LineTuning`, com o simulador e o alvo "proteger vale a pena" refeitos.
 
 ### 2026-12-07 — D11 — O que o terreno limpo vira no mapa 1 — A+ — usuário
 

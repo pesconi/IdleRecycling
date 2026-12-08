@@ -70,7 +70,9 @@ escreva no mesmo repositório.
 - **Ordem:** ~~IR.1~~ → ~~IR.2~~ → ~~(K.v4f no kit)~~ → ~~IR.3~~ → ~~IR.4~~ fatia jogável (substituída pela D4) →
   ~~(K.26 no kit)~~ movimentos do Bibopzi → ~~IR.4c~~ laço da D4 → ~~IR.4d~~ linha em U e arremesso (D5) →
   ~~IR.4g~~ qualidade adaptável (D8) → ~~IR.4e~~ campo maior com céu (D10) → ~~IR.4f~~ máquinas vivas (D6) →
-  **IR.4b ampliada** o terreno revive e céu com montanhas, só visual (D6) → **marco: gate do lote de arte no Xiaomi**
+  **IR.4b ampliada** o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → **IR.4h clareza e
+  birra** (D12, D13: ganho por segundo e efeito de cada melhoria; lixo dourado, conserto e máquina soterrada) →
+  **marco: gate do lote de arte no Xiaomi**
   (D9) → IR.5 terrenos 2–3 (cada mapa diferente) e
   economia fina → IR.6 anúncios premiados e offline → IR.7 som completo, ícone e loja.
 
