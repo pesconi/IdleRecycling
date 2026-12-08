@@ -135,6 +135,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
             var economy = new IncrementalEconomy(LineTuning.CurrencyCount, tuning.CreateUpgrades());
             var terrain = new StageProgress(tuning.CreateTerrainGoals());
             TimedMultiplier ad = tuning.CreateAdBoost();
+            AdOffers offers = tuning.CreateAdOffers(); // the game's daily limit and spacing, on the wall clock (IR.6)
             OfflineEarnings offline = tuning.CreateOffline();
             var crew = new LineCrew(tuning);
 
@@ -163,10 +164,11 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     nextSample += TimelineEverySeconds;
                 }
 
-                if (scenario.AdEverySeconds > 0d && !ad.IsActive && active - lastAd >= scenario.AdEverySeconds)
+                if (scenario.AdEverySeconds > 0d && !ad.IsActive && active - lastAd >= scenario.AdEverySeconds && offers.CanOffer(WallTicks(wall)))
                 {
                     if (ad.Activate())
                     {
+                        offers.RecordWatched(WallTicks(wall));
                         lastAd = active;
                         result.AdsWatched++;
                     }
@@ -254,6 +256,9 @@ namespace JungleDegree.IdleRecycling.EconomySim
             result.Timeline.Add(Sample(active, terrain, economy, LineModel.Compute(tuning, economy, terrain.Stage, terrain.Fraction)));
             return result;
         }
+
+        // The wall clock as UTC ticks for the ad pacing: the simulation starts at midnight of day 1.
+        private static long WallTicks(double wallSeconds) => TimeSpan.TicksPerDay + (long)(wallSeconds * TimeSpan.TicksPerSecond);
 
         private static void ComeBack(LineTuning tuning, Scenario scenario, IncrementalEconomy economy, StageProgress terrain,
             TimedMultiplier ad, OfflineEarnings offline, SimulationResult result, int session, ref double wall)

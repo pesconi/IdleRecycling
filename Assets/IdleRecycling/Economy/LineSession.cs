@@ -27,6 +27,8 @@ namespace JungleDegree.IdleRecycling.Economy
         private readonly StageProgress terrain;
         private readonly IncrementalSnapshot snapshot;
         private readonly LineCrew crew;
+        private readonly TimedMultiplier boost;
+        private readonly OfflineEarnings offline;
         private LineRates rates;
         private int ratesEconomyRevision = -1;
         private int ratesTerrainStage = -1;
@@ -49,12 +51,23 @@ namespace JungleDegree.IdleRecycling.Economy
             terrain = new StageProgress(tuning.CreateTerrainGoals());
             snapshot = new IncrementalSnapshot(LineTuning.CurrencyCount, LineTuning.UpgradeCount);
             crew = new LineCrew(tuning);
+            boost = tuning.CreateAdBoost();
+            offline = tuning.CreateOffline();
         }
 
         public LineTuning Tuning => tuning;
         public IncrementalEconomy Economy => economy;
         public StageProgress Terrain => terrain;
         public LineCrew Crew => crew;
+
+        /// <summary>
+        /// The rewarded ad's "2× ganho" (T7: money, not cleaning), run on play time by the game (<see cref="TickBoost"/>). Not
+        /// saved: a boost does not run while away, as in the economy simulation.
+        /// </summary>
+        public TimedMultiplier Boost => boost;
+
+        /// <summary>Money multiplier now: the ad's while it runs, 1 otherwise.</summary>
+        public double BoostFactor => boost.Current;
         public double Money => economy.Balance(LineTuning.MoneyCurrency);
 
         /// <summary>Grows on every change of money, levels or terrain (the HUD and the views redraw on it).</summary>
@@ -91,6 +104,53 @@ namespace JungleDegree.IdleRecycling.Economy
 
         /// <summary>Money a second one more level of <paramref name="upgrade"/> adds now (D12, <see cref="LineModel.Gain"/>).</summary>
         public double Gain(LineUpgrade upgrade) => LineModel.Gain(tuning, economy, upgrade, terrain.Stage, terrain.Fraction);
+
+        /// <summary>The rewarded ad was watched: "2× ganho" for its seconds more (false when at its cap).</summary>
+        public bool ActivateBoost() => boost.Activate();
+
+        /// <summary>Runs the boost's clock <paramref name="seconds"/> of play.</summary>
+        public void TickBoost(double seconds) => boost.Tick(seconds);
+
+        /// <summary>
+        /// The player is back after the line was saved at <paramref name="savedAtUtcTicks"/> (T6, IR.6): the kit's
+        /// <see cref="OfflineEarnings"/> credit the time away (capped; nothing under its minimum or with the clock set back) at
+        /// its share of the calm line's money a second (no tantrum while away, D13), paid now, money only (the terrain is cleaned
+        /// only in view). Returns the money paid and the seconds credited (0 and 0 when nothing).
+        /// </summary>
+        public double ComeBack(long savedAtUtcTicks, long nowUtcTicks, out double creditedSeconds)
+        {
+            creditedSeconds = offline.CreditedSeconds(savedAtUtcTicks, nowUtcTicks);
+            double money = offline.Amount(Rates.MoneyPerSecond, creditedSeconds);
+            if (!(money > 0d))
+            {
+                creditedSeconds = 0d;
+                return 0d;
+            }
+
+            economy.Earn(LineTuning.MoneyCurrency, money);
+            return money;
+        }
+
+        /// <summary>
+        /// The ad on the "enquanto você estava fora" card was watched: the return's <paramref name="paid"/> money is multiplied
+        /// by <see cref="LineTuning.OfflineAdMultiplier"/> (the part beyond what was paid). Returns the extra money.
+        /// </summary>
+        public double MultiplyComeBack(double paid)
+        {
+            if (!(paid > 0d) || double.IsInfinity(paid))
+            {
+                return 0d;
+            }
+
+            double extra = Math.Min(double.MaxValue, paid * (tuning.OfflineAdMultiplier - 1d));
+            if (!(extra > 0d))
+            {
+                return 0d;
+            }
+
+            economy.Earn(LineTuning.MoneyCurrency, extra);
+            return extra;
+        }
 
         /// <summary>The player's tap on the buried machine: dug out at once (false when none is buried).</summary>
         public bool Unbury() => crew.Unbury();

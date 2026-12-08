@@ -14,6 +14,7 @@
         "Unity.Mathematics",
         "JungleDegree.StudioKit.UI",
         "Unity.TextMeshPro",
+        "JungleDegree.StudioKit.Ads",
         "UnityEngine.UI",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime"

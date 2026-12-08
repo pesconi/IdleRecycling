@@ -98,6 +98,7 @@ Nomes no código (inglês, neutros): `Hopper` = Funil, `Belt` = Esteira, `Crushe
 | Offline: teto, eficiência, mínimo | 2 h, 25%, 60 s |
 | Offline: anúncio na volta | × 2 |
 | Anúncio 2×: duração, acúmulo máximo | 2 min, 4 min |
+| Anúncio 2×: limite por dia (UTC), espaçamento | 20, 5 min de relógio desde o último |
 
 Bibopzis no `melhorias.csv`: o segundo custa 30, o terceiro 72, o quarto 173; o oitavo 5.733; o nono 13.759.
 
@@ -139,9 +140,9 @@ Por cenário (minutos ativos até 100%; entre parênteses, horas de relógio qua
 | Cenário | Terreno 1 | Terreno 2 | Terreno 3 | Terreno 4 (fora dos alvos) |
 |---|---|---|---|---|
 | eficiente | 10,0 | 32,6 | 110,1 | 408,2 |
-| eficiente com anúncio | 7,8 | 29,0 | 99,1 | 386,8 |
+| eficiente com anúncio | 7,8 | 29,0 | 99,1 | 394,1 |
 | casual | 12,2 | 33,1 | 114,6 | 388,2 |
-| casual com anúncio | 9,8 | 29,5 | 102,4 | 362,8 |
+| casual com anúncio | 9,8 | 29,5 | 102,4 | 372,7 |
 | casual que protege | 9,0 | 25,5 | 83,6 | 284,6 |
 | lê o ganho | 10,1 | 30,2 | 99,8 | 372,7 |
 | lê o ganho e protege | 7,3 | 22,6 | 71,2 | 267,0 |
@@ -176,12 +177,19 @@ primeiro terreno.
 
 - **2× ganho por 2 min**: dobra o dinheiro, não a limpeza (T7). Assistir de novo acumula até 4 min. No cenário "com
   anúncio" o jogador assiste um a cada 5 min de jogo; isso encurta o terreno 3 em 10–12%. O efeito é pequeno de
-  propósito: o anúncio ajuda, mas não é obrigatório para ver o próximo parque. O limite diário e o espaçamento entre
-  ofertas são da entrega de anúncios.
+  propósito: o anúncio ajuda, mas não é obrigatório para ver o próximo parque. Desde a IR.6 (T22) a oferta respeita um
+  limite de 20 por dia (UTC) e 5 min de relógio entre um anúncio e a próxima oferta (`adDailyLimit`, `adSpacingSeconds`;
+  a mesma classe `AdOffers` no jogo e no simulador). No jogo contínuo do simulador o limite só chega no terreno 4 (20
+  anúncios em ~100 min): os terrenos 1–3 não mudaram e o terreno 4 com anúncio passou de 386,8 para 394,1 min (eficiente)
+  e de 362,8 para 372,7 (casual). O botão "2×" fica ao lado do dinheiro: aparece quando a oferta vale e o anúncio está
+  carregado; enquanto o 2× corre, mostra a contagem, e o "+X/s" do topo e dos botões já vêm dobrados. O 2× não é salvo:
+  fechar o app o perde (como no simulador, ele não corre fora).
 - **Offline**: paga **só dinheiro** (T6), 25% da renda por até 2 h (no máximo 30 min de jogo), a partir de 60 s
   fora. O anúncio na volta dobra (60 min de jogo). O terreno não anda com o jogo fechado: o parque é sempre revelado
   com o jogador olhando. Com relógio para trás nada é creditado (regra do kit). A renda offline é a da linha calma
-  (sem birra).
+  (sem birra). Na volta (abrir o app ou voltar de uma pausa longa) o dinheiro é pago na hora e o cartão "Enquanto você
+  estava fora..." mostra o valor e quanto tempo os Bibopzis trabalharam, com "2× com anúncio" (fora do limite diário: é
+  um por volta) e OK; fechar o app com o cartão aberto não perde nada.
 
 ## 5. O que fica em aberto (para a entrega de economia fina)
 

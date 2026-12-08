@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using JungleDegree.IdleRecycling.Economy;
 using JungleDegree.StudioCast;
 using JungleDegree.StudioCast.Editor;
+using JungleDegree.StudioKit.Ads;
 using JungleDegree.StudioKit.Core;
 using JungleDegree.StudioKit.ItemFlow;
 using JungleDegree.StudioKit.Toon;
@@ -354,7 +355,7 @@ namespace JungleDegree.IdleRecycling.Editor
             built.Crew = BuildCrew(lot, cast, meshes, look, disc, built.Areas, built.Tantrum);
             built.Buried = BuildBuried(lot, meshes, look, built.Machines);
 
-            var gameObject = new GameObject("Game", typeof(GameAudio), typeof(LineAudio), typeof(LineGame));
+            var gameObject = new GameObject("Game", typeof(GameAudio), typeof(LineAudio), typeof(RewardedAdService), typeof(LineGame));
             built.Audio = gameObject.GetComponent<LineAudio>();
             StageAudio.Configure(built.Audio);
             built.Game = gameObject.GetComponent<LineGame>();
@@ -375,11 +376,39 @@ namespace JungleDegree.IdleRecycling.Editor
             game.FindProperty("revival").objectReferenceValue = built.Revival;
             game.FindProperty("truck").objectReferenceValue = built.Truck;
             game.FindProperty("sound").objectReferenceValue = built.Audio;
+            var rewarded = gameObject.GetComponent<RewardedAdService>();
+            var adWiring = new SerializedObject(rewarded);
+            adWiring.FindProperty("units").objectReferenceValue = EnsureAdUnits(); // never the kit's legacy unit (IR.6)
+            adWiring.ApplyModifiedPropertiesWithoutUndo();
+            game.FindProperty("ads").objectReferenceValue = rewarded;
             game.FindProperty("confetti").objectReferenceValue = confetti;
             game.FindProperty("puff").objectReferenceValue = puff;
             game.FindProperty("confettiPoint").vector3Value = VillainPosition + new Vector3(0f, 2.2f, 0.6f);
             game.ApplyModifiedPropertiesWithoutUndo();
             return built;
+        }
+
+        /// <summary>The game's ad units (IR.6): an asset with the units empty, so every build loads Google's test units.</summary>
+        public const string AdUnitsPath = "Assets/IdleRecycling/Settings/AdUnits.asset";
+
+        /// <summary>
+        /// The game's <see cref="AdUnitSettings"/>, made empty when missing. Its units stay empty until the store delivery
+        /// (IR.7), when the user's own units go in: until then the rewarded ad is Google's public test unit in every build
+        /// (rule 1: no real ID in the repository), and never the kit's legacy unit of another game.
+        /// </summary>
+        public static AdUnitSettings EnsureAdUnits()
+        {
+            var units = AssetDatabase.LoadAssetAtPath<AdUnitSettings>(AdUnitsPath);
+            if (units != null)
+            {
+                return units;
+            }
+
+            ProjectSetup.EnsureFolder("Assets/IdleRecycling/Settings");
+            units = ScriptableObject.CreateInstance<AdUnitSettings>();
+            AssetDatabase.CreateAsset(units, AdUnitsPath);
+            AssetDatabase.SaveAssets();
+            return units;
         }
 
         /// <summary>

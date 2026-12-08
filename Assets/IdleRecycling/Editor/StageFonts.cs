@@ -38,7 +38,10 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The inline icons, by name (<see cref="SdfFontFactory.IconTag"/>).</summary>
         public const string Coin = "coin";
 
-        private static readonly string[] IconNames = { Coin };
+        /// <summary>The rewarded ad's mark (IR.6): a play triangle on a white tile.</summary>
+        public const string Ad = "ad";
+
+        private static readonly string[] IconNames = { Coin, Ad };
         private const int IconCell = 128;
 
         // Outline widths (SDF units): the thin line of captions, a thicker one on the HUD's numbers.
@@ -106,6 +109,11 @@ namespace JungleDegree.IdleRecycling.Editor
         // The coin of the sheet: gold rim, a deeper orange face, a small shine top left and the ink line around it.
         private static Color DrawIcon(int icon, Vector2 point)
         {
+            if (icon == 1)
+            {
+                return DrawAd(point);
+            }
+
             Vector2 center = new Vector2(IconCell * 0.5f, IconCell * 0.5f);
             float radius = (point - center).magnitude / (IconCell * 0.5f);
             if (radius > 0.98f)
@@ -125,6 +133,29 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             return radius > 0.6f ? UiRoleColors.Hex(0xffc93c) : UiRoleColors.Hex(0xf29a2e);
+        }
+
+        // The ad's mark (IR.6): a white rounded tile with the ink line and an ink play triangle pointing right.
+        private static Color DrawAd(Vector2 point)
+        {
+            Vector2 p = (point - new Vector2(IconCell * 0.5f, IconCell * 0.5f)) / (IconCell * 0.5f); // -1..1
+            const float half = 0.86f;
+            const float round = 0.28f;
+            Vector2 q = new Vector2(Mathf.Abs(p.x), Mathf.Abs(p.y)) - new Vector2(half - round, half - round);
+            float edge = new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f)).magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - round;
+            if (edge > 0.06f)
+            {
+                return Color.clear;
+            }
+
+            if (edge > -0.08f)
+            {
+                return StageLook.Ink;
+            }
+
+            // Triangle with vertices (-0.32, ±0.42) and (0.46, 0): inside when right of the left side and under both slopes.
+            bool inside = p.x > -0.32f && Mathf.Abs(p.y) < 0.42f * (0.46f - p.x) / 0.78f;
+            return inside ? StageLook.Ink : UiRoleColors.Hex(0xfff4ea);
         }
     }
 }

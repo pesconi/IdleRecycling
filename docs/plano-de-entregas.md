@@ -9,12 +9,18 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.6 feita (2026-12-08), aceite pendente: anúncio 2× e ganho offline** (T22). Botão "2×" dourado ao lado do
+  dinheiro (anúncio de teste do Google, 2× do dinheiro por 2 min, 20 por dia, 5 min entre ofertas) e o cartão "Enquanto
+  você estava fora..." com "2× com anúncio". Conferido no OPPO pelo ícone com o save do usuário; alarme da GPU sem
+  disparar. **Atenção para o gate antes da loja:** o SDK de anúncios leva o PSS a 524–539 MB (limite 450); a Unity
+  continua em 391 MB (T22). Página de aceite (privada): <https://claude.ai/artifact/5RspEtJEtsPgRjSCQstLzg>.
+  **Próximo: IR.5 enxuta** (D17).
 - **Marco feito (2026-12-08): gate oficial do terreno 1 no OPPO com folga para celular fraco** (D16, T21). Pior
   momento, 3× em cada ponta: máxima GPU p95 ≤ 17,1 ms (limite 22), mínima ≤ 6,1 (limite 11), mínima no relógio cheio
   ≤ 0,59 ms por passada (limite 1,3, ~25× de folga para um celular de entrada), automático sempre no degrau máximo;
   CPU principal ≤ 11,0 ms (no limite numa rodada, por núcleos econômicos [I]); quadros a 30,3 qps sem picos;
   PSS 391–419 MB (o salto de 266 MB era a memória da GPU entrando na conta, T21). 30 min no automático dispensados pelo usuário (prioridade é lançar rápido); a rodada longa de 22 min ficou no degrau máximo, a 29–31 °C, sem limite por calor. Save do usuário
-  preservado e conferido pelo ícone. **Próximo: IR.5.**
+  preservado e conferido pelo ícone.
 - **IR.4h aceita (2026-12-08): clareza e birra** (D12, D13, D14; T20). Cada botão mostra quanto
   a compra rende agora ("+X/s") ou "NÃO AJUDA AGORA"; o topo mostra o dinheiro real por segundo. A birra custa e paga:
   protegeu a tempo, lixo dourado por 15 s; não protegeu, Bibopzis amassados na oficina (30–60 s) e uma máquina soterrada
@@ -66,7 +72,7 @@ escreva no mesmo repositório.
   os limites da T21 (a folga do celular fraco é medida no relógio cheio com `-irGpuLoad`). O Xiaomi saiu.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; D2 e D3 antes da loja.
-- **Aceites pendentes:** nenhum. IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** IR.6 (página acima; responder "Aprovo a IR.6"). IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -84,7 +90,7 @@ escreva no mesmo repositório.
   ~~IR.4b~~ ampliada: o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
   birra (D12, D13, D14: ganho de cada melhoria; lixo dourado, conserto e máquina soterrada; falas do Montão) →
   ~~marco~~ gate do lote de arte no OPPO (D16, T21: folga para celular fraco) → **pela D17 (lançar rápido):**
-  **IR.6 anúncios premiados e offline** → IR.5 enxuta, terrenos 2–3 com o mapa do 1 e outra paleta → IR.7 loja
+  ~~IR.6~~ anúncios premiados e offline → **IR.5 enxuta**, terrenos 2–3 com o mapa do 1 e outra paleta → IR.7 loja
   (gate oficial só antes dela). Temas e chefes próprios (D14) em atualizações depois do lançamento.
 
 ---
@@ -498,11 +504,19 @@ escreva no mesmo repositório.
 - **O quê:** praia e rio (ou o que a ficha decidir) com fundo e luz próprios; resolver a parede do terreno 4
   ([`economia.md`](economia.md), seção 5); conferir a curva com o tempo medido na IR.4.
 
-### IR.6 — Anúncios premiados e ganhos offline (próxima, pela D17)
+### IR.6 — Anúncios premiados e ganhos offline (feita em 2026-12-08, aceite pendente)
 
 - **O quê:** 2× ganho por 2 min e 2× offline pelos serviços do kit (`RewardedAdService`, `TimedMultiplier`,
   `OfflineEarnings`), com unidades de teste; limite diário e espaçamento das ofertas.
 - **Exige o usuário:** nada de conta: as unidades reais são do usuário, na entrega de loja.
+- **Resultado (2026-12-08, T22):** botão "2×" ao lado do dinheiro (anúncio premiado, 2× do dinheiro por 2 min, contagem
+  no botão, "+X/s" dobrados), 20 por dia e 5 min entre ofertas (`AdOffers`, chave de save própria; o save da linha não
+  mudou); cartão "Enquanto você estava fora..." pago na volta (teto 2 h, 25%, sem birra) com "2× com anúncio". Só a
+  unidade de teste do Google (`AdUnits.asset` vazio). EditMode 86/86, isolamento e `check` PASS (só o terreno 4 com
+  anúncio mudou, pelo limite diário). OPPO pelo ícone, save do usuário preservado: cartão, anúncio de teste, 2× e o
+  offline dobrado conferidos; alarme sem disparar na GPU (17,2 / 6,6 ms) e CPU (≤ 9,4 ms). **Aberto:** PSS 524–539 MB
+  com o SDK de anúncios carregado (limite 450), para o gate antes da loja (T22). Página de aceite (privada):
+  <https://claude.ai/artifact/5RspEtJEtsPgRjSCQstLzg>.
 
 ### IR.7 — Som completo, ícone e loja
 
@@ -559,22 +573,25 @@ escreva no mesmo repositório.
 - 2026-12-08 — D16 (gate oficial no OPPO). Marco feito: gate do terreno 1 no OPPO com a T21 revista (folga ~25×
   pela medida de carga, a linearidade falhou e o teto é a passada em saturação); todos os limites PASS; PSS explicado
   pela memória da GPU; 30 min no automático dispensados pelo usuário (a rodada de 22 min ficou no degrau 0, sem limite por calor); save do usuário preservado.
+- 2026-12-08 — D17 (lançar rápido: IR.6 → IR.5 enxuta → IR.7). IR.6 feita: anúncio 2× e ganho offline (T22), conferidos
+  no OPPO pelo ícone com o save do usuário; alarme da GPU sem disparar; PSS 524–539 MB com o SDK de anúncios fica para o
+  gate antes da loja; aceite pendente.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.5 (terrenos 2 e 3 e economia fina)
+### Prompt da IR.5 (enxuta pela D17: terrenos 2 e 3 com o mapa do 1)
 
 ```text
-IR.5 — Terrenos 2 e 3 e economia fina do IdleRecycling.
+IR.5 enxuta — Terrenos 2 e 3 do IdleRecycling (D17: lançar rápido).
 
-LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e a seção "IR.5" de docs/plano-de-entregas.md,
-docs/economia.md (seção 5, a parede do terreno 4) e em docs/decisoes.md as D6, D11, D14, D16, T16, T19, T20 e T21
-(como o OPPO aprova, os argumentos do pior momento e a medida de carga -irGpuLoad).
+LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md (nota "lançar rápido"), o Painel e a seção "IR.5" de
+docs/plano-de-entregas.md, docs/economia.md (seção 5) e em docs/decisoes.md a D17, D14, T19, T21 e T22.
 
-O QUÊ: os terrenos 2 e 3 com fundo e luz próprios (o que a D14 e a ficha de arte pedem); resolver a parede do
-terreno 4; conferir a curva com o tempo medido no aparelho. Economia só em LineTuning, com o simulador e o check PASS.
+O QUÊ (D17): os terrenos 2 e 3 reaproveitam o mapa do terreno 1 com outra paleta (céu, chão, Montão) e metas maiores;
+temas e chefes próprios ficam para depois do lançamento. Economia só em LineTuning, simulador e check PASS.
 
-GATE (T21, no OPPO, pior momento de cada terreno novo): 3× máxima, 3× mínima, 3× mínima com -irGpuLoad 32, o resto
-da regra 3; nunca compilar no Unity durante uma medida (reinicia o adb). Save do usuário: nunca -irFresh nem pm clear.
-Conferência pelo ícone com captura e um toque; página de aceite ao usuário; commit game: ... (IR.5) e push.
+VERIFICAÇÃO ENXUTA: EditMode verde; build de desenvolvimento no OPPO instalado por cima (nunca -irFresh nem pm clear:
+o save do usuário está lá); uma rodada de alarme por ponta (máxima e mínima) no pior momento de um terreno novo; nunca
+compilar no Unity durante uma medida. O gate oficial 3× fica para antes da loja (IR.7), junto do PSS com o SDK de
+anúncios (T22). Conferência pelo ícone com captura; página de aceite curta; commit game: ... (IR.5) e push.
 ```

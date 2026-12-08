@@ -87,6 +87,18 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("How far the balloon's centre stands from the point it speaks from (canvas units), and how near the sides it may go.")]
         [SerializeField] private Vector2 speechOffset = new Vector2(0f, 120f);
         [SerializeField] private float speechSide = 170f;
+        [Tooltip("The rewarded ad's button beside the money (IR.6): \"2×\" while offered, the boost's countdown while it runs.")]
+        [SerializeField] private Button boostButton;
+        [SerializeField] private TMP_Text boostLabel;
+        [SerializeField] private string adTag = "";
+        [Tooltip("The card on coming back (IR.6): what the line earned while away, the ad that doubles it and OK.")]
+        [SerializeField] private GameObject offlineCard;
+        [SerializeField] private TMP_Text offlineAmount;
+        [SerializeField] private TMP_Text offlineLine;
+        [SerializeField] private Button offlineDouble;
+        [SerializeField] private Button offlineClose;
+        [Tooltip("Where OK stands beside the ad's button, and alone when there is no ad.")]
+        [SerializeField] private Vector2 closeBeside = new Vector2(282f, 110f);
 
         private readonly HudText moneyText = new HudText(64);
         private readonly HudText barText = new HudText();
@@ -97,6 +109,9 @@ namespace JungleDegree.IdleRecycling
         private readonly HudText toastText = new HudText(48);
         private readonly HudText bannerText = new HudText(48);
         private readonly HudText speechText = new HudText(96);
+        private readonly HudText boostText = new HudText(32);
+        private readonly HudText offlineText = new HudText(48);
+        private readonly HudText offlineLineText = new HudText(48);
         private readonly int[] faceState = { -1, -1, -1, -1 };
         private readonly Color[] faceColor = new Color[LineTuning.UpgradeCount];
         private FloatingLabelPool gainPool;
@@ -110,12 +125,22 @@ namespace JungleDegree.IdleRecycling
         private bool protectShown;
         private bool unburyShown;
         private bool gold;
+        private int boostState = -1;
+        private int boostSecond = -1;
+        private bool boostWanted;
+        private double boostFactor = 1d;
 
         public event Action<LineUpgrade> BuyPressed;
         public event Action ParkPressed;
         public event Action NextPressed;
         public event Action ProtectPressed;
         public event Action UnburyPressed;
+        public event Action BoostPressed;
+        public event Action OfflineDoublePressed;
+        public event Action OfflineClosePressed;
+
+        /// <summary>True while the "enquanto você estava fora" card is up.</summary>
+        public bool OfflineShown => offlineCard != null && offlineCard.activeSelf;
 
         public bool CardShown => card != null && card.activeSelf;
 
@@ -130,7 +155,9 @@ namespace JungleDegree.IdleRecycling
             if (money == null || barFill == null || barLine == null || parkButton == null || card == null || cardTitle == null
                 || cardLine == null || nextButton == null || toast == null || toastLine == null || textOnColor == null || textOnCard == null
                 || tantrumBanner == null || tantrumLine == null || protectButton == null || unburyButton == null
-                || speech == null || speechLine == null)
+                || speech == null || speechLine == null
+                || boostButton == null || boostLabel == null || offlineCard == null || offlineAmount == null || offlineLine == null
+                || offlineDouble == null || offlineClose == null)
             {
                 return "a HUD piece is missing";
             }
@@ -171,6 +198,11 @@ namespace JungleDegree.IdleRecycling
             nextButton.onClick.AddListener(() => NextPressed?.Invoke());
             protectButton.onClick.AddListener(() => ProtectPressed?.Invoke());
             unburyButton.onClick.AddListener(() => UnburyPressed?.Invoke());
+            boostButton.onClick.AddListener(() => BoostPressed?.Invoke());
+            offlineDouble.onClick.AddListener(() => OfflineDoublePressed?.Invoke());
+            offlineClose.onClick.AddListener(() => OfflineClosePressed?.Invoke());
+            boostButton.gameObject.SetActive(false);
+            offlineCard.SetActive(false);
             gainPool = new FloatingLabelPool(gains, 1.1f, 1f);
             parkButton.gameObject.SetActive(false);
             card.SetActive(false);
@@ -241,6 +273,7 @@ namespace JungleDegree.IdleRecycling
 
             protectShown = protect;
             unburyShown = unbury;
+            boostButton.gameObject.SetActive(boostWanted && !protect); // "proteger" takes the money's row (D5)
             protectButton.gameObject.SetActive(protect);
             unburyButton.gameObject.SetActive(unbury);
             bool thumb = protect; // the dig-out button stands over the machine itself, not under the thumb
@@ -276,9 +309,101 @@ namespace JungleDegree.IdleRecycling
                 .Append("  <size=62%>+").AppendShort(rateShown).Append("/s</size>").WriteTo(money);
         }
 
+        /// <summary>
+        /// The rewarded ad's button beside the money (IR.6): <paramref name="offered"/> shows "2×" to tap; while the boost runs
+        /// (<paramref name="remainingSeconds"/> above 0) it shows "2×" and its countdown in the reward's gold, not tappable;
+        /// otherwise hidden. Written only when the state or the countdown's second changed; hidden under "proteger".
+        /// </summary>
+        public void ShowBoost(bool offered, double remainingSeconds)
+        {
+            int state = remainingSeconds > 0d ? 2 : offered ? 1 : 0;
+            int second = state == 2 ? Mathf.CeilToInt((float)remainingSeconds) : -1;
+            if (state == boostState && second == boostSecond)
+            {
+                return;
+            }
+
+            boostState = state;
+            boostSecond = second;
+            boostWanted = state != 0;
+            boostButton.gameObject.SetActive(boostWanted && !protectShown);
+            boostButton.interactable = state == 1;
+            boostText.Clear();
+            if (state == 1)
+            {
+                boostText.Append(adTag).Append(" 2×");
+            }
+            else if (state == 2)
+            {
+                boostText.Append("2× ").Append(second / 60).Append(':').Append(second % 60 / 10).Append(second % 10);
+            }
+
+            boostText.WriteTo(boostLabel);
+        }
+
+        /// <summary>
+        /// The card on coming back (IR.6): <paramref name="amount"/> earned in <paramref name="seconds"/> away, with the ad
+        /// that doubles it when <paramref name="canDouble"/>.
+        /// </summary>
+        public void ShowOffline(double amount, double seconds, bool canDouble)
+        {
+            WriteOfflineAmount(amount);
+            int minutes = Mathf.Max(1, Mathf.FloorToInt((float)(seconds / 60d)));
+            offlineLineText.Clear().Append("OS BIBOPZIS TRABALHARAM ");
+            if (minutes >= 60)
+            {
+                offlineLineText.Append(minutes / 60).Append(" H");
+                if (minutes % 60 > 0)
+                {
+                    offlineLineText.Append(' ').Append(minutes % 60).Append(" MIN");
+                }
+            }
+            else
+            {
+                offlineLineText.Append(minutes).Append(" MIN");
+            }
+
+            offlineLineText.WriteTo(offlineLine);
+            SetOfflineDouble(canDouble);
+            offlineCard.SetActive(true);
+        }
+
+        /// <summary>The card's money after the ad doubled it; the ad's button goes.</summary>
+        public void ShowOfflineDoubled(double total)
+        {
+            WriteOfflineAmount(total);
+            SetOfflineDouble(false);
+        }
+
+        public void HideOffline()
+        {
+            offlineCard.SetActive(false);
+        }
+
+        private void WriteOfflineAmount(double amount)
+        {
+            offlineText.Clear().Append('+').Append(coinTag).Append(' ').AppendShort(amount).WriteTo(offlineAmount);
+        }
+
+        /// <summary>The card's ad button, while the money away was not doubled yet: shown once an ad is loaded.</summary>
+        public void OfferOfflineDouble(bool ready)
+        {
+            if (OfflineShown && offlineDouble.gameObject.activeSelf != ready)
+            {
+                SetOfflineDouble(ready);
+            }
+        }
+
+        private void SetOfflineDouble(bool shown)
+        {
+            offlineDouble.gameObject.SetActive(shown);
+            ((RectTransform)offlineClose.transform).anchoredPosition = new Vector2(shown ? closeBeside.x : 0f, closeBeside.y);
+        }
+
         /// <summary>Writes everything that depends on the line's state (the game calls it when the state changed).</summary>
         public void Show(LineSession session, bool partyRunning)
         {
+            boostFactor = session.BoostFactor;
             WriteMoney(session);
 
             float cleaned = session.Terrain.Fraction;
@@ -319,7 +444,7 @@ namespace JungleDegree.IdleRecycling
                     text.Append(coinTag).Append(' ').AppendShort(session.Price(upgrade)).Append("  <size=70%>");
                     if (helps)
                     {
-                        text.Append('+').AppendShort(gain).Append("/s");
+                        text.Append('+').AppendShort(gain * boostFactor).Append("/s"); // with the ad's 2× while it runs (IR.6)
                     }
                     else
                     {

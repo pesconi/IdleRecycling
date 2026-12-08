@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using JungleDegree.IdleRecycling.Economy;
+using JungleDegree.StudioKit.Ads;
 using UnityEngine;
 
 namespace JungleDegree.IdleRecycling
@@ -28,6 +29,10 @@ namespace JungleDegree.IdleRecycling
     public sealed class LineGame : MonoBehaviour
     {
         public const string SaveKey = "IdleRecycling.Line";
+        /// <summary>The rewarded ad's pacing (<see cref="AdOffers"/>, IR.6), saved apart so the line's save keeps its format.</summary>
+        public const string AdsKey = "IdleRecycling.Ads";
+        /// <summary>How often the ad's button and the offline card's ad are checked (the clock and the ad's state).</summary>
+        public const float AdCheckSeconds = 0.5f;
         public const string FreshArgument = "-irFresh";
         public const string AutoplayArgument = "-irAutoplay";
         public const string CleanedArgument = "-irCleaned";
@@ -52,6 +57,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private TruckView truck;
         [SerializeField] private LineHud hud;
         [SerializeField] private LineAudio sound;
+        [Tooltip("The kit's rewarded ad (Google's test unit until the store's units are set, IR.7).")]
+        [SerializeField] private RewardedAdService ads;
         [SerializeField] private ParticleSystem confetti;
         [SerializeField] private ParticleSystem puff;
         [Tooltip("Where the confetti bursts (over the villain's place).")]
@@ -93,6 +100,13 @@ namespace JungleDegree.IdleRecycling
         private bool trouble;
         private bool parkSpoken;
         private float parkLineLeft = -1f;
+        private AdOffers offers;
+        private long loadedSavedAt;
+        private float adCheckLeft;
+        private bool boostShownActive;
+        private bool adShowing;
+        private double offlinePaid;
+        private long lastSavedAt;
 
         public LineSession Session => session;
         public bool PartyRunning => party;
@@ -101,7 +115,7 @@ namespace JungleDegree.IdleRecycling
         public string Validate()
         {
             if (flow == null || machines == null || villain == null || crew == null || tantrum == null || buried == null || view == null || areas == null || revival == null || truck == null
-                || hud == null || sound == null || confetti == null || puff == null)
+                || hud == null || sound == null || ads == null || confetti == null || puff == null)
             {
                 return "a piece of the lot is missing";
             }
@@ -127,14 +141,19 @@ namespace JungleDegree.IdleRecycling
 
             session = new LineSession(tuning);
             rate = new RecentRate(rateSeconds);
+            offers = tuning.CreateAdOffers();
             ReadArguments(Environment.GetCommandLineArgs());
             Load();
+            LoadAds();
             ShowCleaned();
             hud.BuyPressed += Buy;
             hud.ParkPressed += RevealPark;
             hud.NextPressed += OpenNextTerrain;
             hud.ProtectPressed += Protect;
             hud.UnburyPressed += Unbury;
+            hud.BoostPressed += WatchBoostAd;
+            hud.OfflineDoublePressed += WatchOfflineAd;
+            hud.OfflineClosePressed += CloseOffline;
             saveLeft = saveSeconds;
             lookLeft = CasualLookSeconds;
         }
@@ -142,6 +161,7 @@ namespace JungleDegree.IdleRecycling
         private void Start()
         {
             Refresh(false);
+            ComeBack(loadedSavedAt);
         }
 
         [System.Diagnostics.Conditional("DEVELOPMENT_BUILD"), System.Diagnostics.Conditional("UNITY_EDITOR")]
@@ -150,6 +170,7 @@ namespace JungleDegree.IdleRecycling
             if (Array.IndexOf(arguments, FreshArgument) >= 0)
             {
                 PlayerPrefs.DeleteKey(SaveKey);
+                PlayerPrefs.DeleteKey(AdsKey);
             }
 
             int cleaned = Array.IndexOf(arguments, CleanedArgument);
@@ -236,7 +257,7 @@ namespace JungleDegree.IdleRecycling
                 return;
             }
 
-            if (!session.TryLoad(text, out _))
+            if (!session.TryLoad(text, out loadedSavedAt))
             {
                 Debug.LogWarning("[LineGame] the save could not be read; starting a new line");
             }
@@ -253,16 +274,26 @@ namespace JungleDegree.IdleRecycling
                 return; // a development build showing another terrain keeps the player's save (CleanedArgument)
             }
 
-            PlayerPrefs.SetString(SaveKey, session.Save(DateTime.UtcNow.Ticks));
+            lastSavedAt = DateTime.UtcNow.Ticks;
+            PlayerPrefs.SetString(SaveKey, session.Save(lastSavedAt));
             PlayerPrefs.Save();
             saveLeft = saveSeconds;
         }
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused && session != null)
+            if (session == null || adShowing)
+            {
+                return; // a rewarded ad on screen pauses the app too: that is not time away
+            }
+
+            if (paused)
             {
                 Save();
+            }
+            else
+            {
+                ComeBack(lastSavedAt); // an app left in the background for long: the time away pays as a closed one
             }
         }
 
@@ -282,7 +313,7 @@ namespace JungleDegree.IdleRecycling
             ShowTantrum();
             if (sold > 0d)
             {
-                double earned = session.Deliver(sold);
+                double earned = session.Deliver(sold, session.BoostFactor); // the ad's 2× while it runs (IR.6, T7)
                 rate.Add(earned);
                 hud.ShowGain(earned);
                 sound.Sold();
@@ -298,6 +329,8 @@ namespace JungleDegree.IdleRecycling
                 Refresh(true);
             }
 
+            session.TickBoost(dt);
+            ShowAds(dt);
             rate.Tick(dt);
             if (rate.Revision != shownRate)
             {
@@ -335,6 +368,141 @@ namespace JungleDegree.IdleRecycling
             {
                 Save();
             }
+        }
+
+        private void LoadAds()
+        {
+            string text = PlayerPrefs.GetString(AdsKey, null);
+            if (!string.IsNullOrEmpty(text) && !offers.TryRead(text))
+            {
+                Debug.LogWarning("[LineGame] the ads' pacing could not be read; starting it anew");
+            }
+        }
+
+        private void SaveAds()
+        {
+            PlayerPrefs.SetString(AdsKey, offers.Write());
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>
+        /// Back after the line was saved at <paramref name="savedAtUtcTicks"/> (a cold start or a long pause, IR.6, T6): the
+        /// time away is paid now, and the card shows it with the ad that doubles it.
+        /// </summary>
+        private void ComeBack(long savedAtUtcTicks)
+        {
+            if (savedAtUtcTicks <= 0L || cleanedShown >= 0f)
+            {
+                return;
+            }
+
+            double paid = session.ComeBack(savedAtUtcTicks, DateTime.UtcNow.Ticks, out double seconds);
+            if (!(paid > 0d))
+            {
+                return;
+            }
+
+            offlinePaid = paid;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "[Ads] offline {0:0} s away paid {1:0.0}", seconds, paid));
+            hud.ShowOffline(paid, seconds, ads.Status == RewardedAdStatus.Ready);
+            Refresh(false);
+            Save();
+        }
+
+        /// <summary>
+        /// Every <see cref="AdCheckSeconds"/>: the "2×" button (offered when the pacing allows, the ad is loaded and no boost
+        /// runs; the countdown while it runs) and the offline card's ad as soon as one is loaded. When the boost starts or ends,
+        /// the HUD's "+X/s" are written again.
+        /// </summary>
+        private void ShowAds(float dt)
+        {
+            bool boosting = session.Boost.IsActive;
+            if (boosting != boostShownActive)
+            {
+                boostShownActive = boosting;
+                adCheckLeft = 0f;
+                hud.Show(session, party);
+            }
+
+            adCheckLeft -= dt;
+            if (adCheckLeft > 0f)
+            {
+                return;
+            }
+
+            adCheckLeft = AdCheckSeconds;
+
+            bool ready = ads.Status == RewardedAdStatus.Ready && !adShowing;
+            bool offered = ready && !party && !boosting && offers.CanOffer(DateTime.UtcNow.Ticks);
+            hud.ShowBoost(offered, session.Boost.RemainingSeconds);
+            if (offlinePaid > 0d)
+            {
+                hud.OfferOfflineDouble(ready);
+            }
+        }
+
+        /// <summary>The "2×" button: the rewarded ad, and the boost when it was watched to the end (IR.6).</summary>
+        public void WatchBoostAd()
+        {
+            if (adShowing || party || session.Boost.IsActive || !offers.CanOffer(DateTime.UtcNow.Ticks))
+            {
+                return;
+            }
+
+            sound.Tap();
+            adShowing = true;
+            ads.ShowRewardedAd(result =>
+            {
+                adShowing = false;
+                if (result != RewardedAdResult.Earned || !session.ActivateBoost())
+                {
+                    Debug.Log("[Ads] boost ad " + result);
+                    return;
+                }
+
+                offers.RecordWatched(DateTime.UtcNow.Ticks);
+                SaveAds();
+                Debug.Log("[Ads] boost earned: 2x for " + session.Boost.RemainingSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
+                sound.Rewarded();
+                hud.ShowWord("2× GANHO!");
+                adCheckLeft = 0f;
+            });
+        }
+
+        /// <summary>The offline card's ad: the time away pays twice when it was watched to the end (IR.6).</summary>
+        public void WatchOfflineAd()
+        {
+            if (adShowing || !(offlinePaid > 0d))
+            {
+                return;
+            }
+
+            sound.Tap();
+            adShowing = true;
+            ads.ShowRewardedAd(result =>
+            {
+                adShowing = false;
+                if (result != RewardedAdResult.Earned || !(offlinePaid > 0d))
+                {
+                    Debug.Log("[Ads] offline ad " + result);
+                    return;
+                }
+
+                double extra = session.MultiplyComeBack(offlinePaid);
+                Debug.Log(string.Format(CultureInfo.InvariantCulture, "[Ads] offline doubled: +{0:0.0}", extra));
+                hud.ShowOfflineDoubled(offlinePaid + extra);
+                offlinePaid = 0d;
+                sound.Rewarded();
+                Refresh(false);
+                Save();
+            });
+        }
+
+        private void CloseOffline()
+        {
+            offlinePaid = 0d;
+            sound.Tap();
+            hud.HideOffline();
         }
 
         /// <summary>Shows the state on every view; <paramref name="effects"/> plays the arrivals (not on load).</summary>

@@ -150,6 +150,13 @@ namespace JungleDegree.IdleRecycling.Editor
             (GameObject card, TMP_Text cardTitle, TMP_Text cardLine, Button next) = ParkCard(ui, safe, colors);
             (Image banner, TMP_Text bannerLine, Button protect, Button unbury) = Tantrum(ui, safe, colors, (moneyY + plateY) * 0.5f);
             (RectTransform speech, TMP_Text speechLine) = Speech(ui, safe, colors);
+            string adIcon = SdfFontFactory.IconTag(StageFonts.Ad);
+            (Button boost, TMP_Text boostLabel) = ui.PillButton("Boost", safe, bottom, new Vector2(BoostX, moneyY),
+                new Vector2(BoostWidth, MoneyHeight), colors.Reward, adIcon + " 2×", (int)ButtonSize, true);
+            boostLabel.spriteAsset = fonts.Icons;
+            boost.gameObject.SetActive(false);
+            (GameObject offline, TMP_Text offlineAmount, TMP_Text offlineLine, Button offlineDouble, Button offlineClose) =
+                OfflineCard(ui, safe, colors, fonts, coin, adIcon);
 
             var hud = root.AddComponent<LineHud>();
             var data = new SerializedObject(hud);
@@ -206,6 +213,15 @@ namespace JungleDegree.IdleRecycling.Editor
             underProtect.arraySize = 2;
             underProtect.GetArrayElementAtIndex(0).objectReferenceValue = capsule.gameObject;
             underProtect.GetArrayElementAtIndex(1).objectReferenceValue = plate.gameObject;
+            data.FindProperty("boostButton").objectReferenceValue = boost;
+            data.FindProperty("boostLabel").objectReferenceValue = boostLabel;
+            data.FindProperty("adTag").stringValue = adIcon;
+            data.FindProperty("offlineCard").objectReferenceValue = offline;
+            data.FindProperty("offlineAmount").objectReferenceValue = offlineAmount;
+            data.FindProperty("offlineLine").objectReferenceValue = offlineLine;
+            data.FindProperty("offlineDouble").objectReferenceValue = offlineDouble;
+            data.FindProperty("offlineClose").objectReferenceValue = offlineClose;
+            data.FindProperty("closeBeside").vector2Value = new Vector2(OfflineCloseX, OfflineButtonY);
             data.ApplyModifiedPropertiesWithoutUndo();
 
             var wiring = new SerializedObject(game);
@@ -348,6 +364,51 @@ namespace JungleDegree.IdleRecycling.Editor
                 new Vector2(560f, ButtonHeight), colors.Primary, "PRÓXIMO TERRENO", (int)ButtonSize);
             page.gameObject.SetActive(false);
             return (page.gameObject, title, line, next);
+        }
+
+        /// <summary>The rewarded ad's button (IR.6): beside the money capsule, inside the column, as tall as the capsule.</summary>
+        public const float BoostWidth = 180f;
+        public const float BoostX = CapsuleWidth * 0.5f + ScreenFit.Gap + BoostWidth * 0.5f;
+
+        /// <summary>The offline card's size and its two buttons (the ad's, wide, and OK), canvas units.</summary>
+        public const float OfflineCardHeight = 600f;
+        public const float OfflineButtonY = 110f;
+        public const float OfflineDoubleWidth = 540f;
+        public const float OfflineCloseWidth = 316f;
+        public const float OfflineDoubleX = -(ScreenFit.Width - 2f * ScreenFit.SideMargin - 80f) * 0.5f + OfflineDoubleWidth * 0.5f;
+        public const float OfflineCloseX = OfflineDoubleX + OfflineDoubleWidth * 0.5f + ScreenFit.Gap + OfflineCloseWidth * 0.5f;
+
+        /// <summary>
+        /// The card on coming back (IR.6): a veil, the light card with "enquanto você estava fora...", the money the line made
+        /// meanwhile and how long the Bibopzis worked, the ad that doubles it (the reward's gold) and OK (the main action).
+        /// </summary>
+        private static (GameObject, TMP_Text, TMP_Text, Button, Button) OfflineCard(UiBuilder ui, RectTransform safe, UiRoleColors colors,
+            StageFonts.Set fonts, string coin, string adIcon)
+        {
+            RectTransform content = ui.MenuPage("OfflineCard", safe, 0.35f, out RectTransform page);
+            float inner = ScreenFit.Width - 2f * ScreenFit.SideMargin - 80f;
+            Image card = ui.Card("Card", content, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f),
+                new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin, OfflineCardHeight));
+            UiBuilder.Column(card.rectTransform);
+            TMP_Text title = ui.Caption("Title", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -110f),
+                new Vector2(inner, 150f), MoneySize, colors.Ink, true);
+            title.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            title.text = "ENQUANTO VOCÊ ESTAVA FORA...";
+            TMP_Text amount = ui.Caption("Amount", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -250f),
+                new Vector2(inner, 90f), MoneySize, colors.Ink, true);
+            amount.spriteAsset = fonts.Icons;
+            amount.text = "+" + coin + " " + IncrementalNumberFormat.ToText(1234d);
+            TMP_Text line = ui.Caption("Line", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -330f),
+                new Vector2(inner, 60f), LineSize, colors.Ink, true);
+            line.text = "OS BIBOPZIS TRABALHARAM 2 H";
+            (Button twice, TMP_Text twiceLabel) = ui.PillButton("Double", (RectTransform)card.transform, new Vector2(0.5f, 0f),
+                new Vector2(OfflineDoubleX, OfflineButtonY), new Vector2(OfflineDoubleWidth, ButtonHeight), colors.Reward,
+                adIcon + " 2× COM ANÚNCIO", (int)ButtonSize, true);
+            twiceLabel.spriteAsset = fonts.Icons;
+            (Button close, TMP_Text _) = ui.PillButton("Close", (RectTransform)card.transform, new Vector2(0.5f, 0f),
+                new Vector2(OfflineCloseX, OfflineButtonY), new Vector2(OfflineCloseWidth, ButtonHeight), colors.Primary, "OK", (int)ButtonSize);
+            page.gameObject.SetActive(false);
+            return (page.gameObject, amount, line, twice, close);
         }
 
         /// <summary>The pill sprite: a 64 px white disc with a soft edge, sliced by half its side (<see cref="ClayUi.MakePill"/>).</summary>

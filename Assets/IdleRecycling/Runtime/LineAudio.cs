@@ -72,6 +72,7 @@ namespace JungleDegree.IdleRecycling
         public void BibopziHit() => GameAudio.PlayExtra(bonk);
         public void AreaBloomed() => GameAudio.PlayExtra(bloom);
         public void Tap() => GameAudio.Play(GameSound.ButtonClick);
+        public void Rewarded() => GameAudio.Play(GameSound.AdReward);
 
         /// <summary>The park is revealed: the fanfare, then the park's loop.</summary>
         public void Park()

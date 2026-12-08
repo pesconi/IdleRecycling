@@ -187,6 +187,42 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-08 — T22 — Anúncio premiado 2× e ganho offline (IR.6) — técnica — decidida pelo maestro
+
+- **Anúncio:** o `RewardedAdService` do kit, num componente do objeto `Game`, com um `AdUnitSettings` próprio do jogo
+  (`Assets/IdleRecycling/Settings/AdUnits.asset`) **com as unidades vazias**: assim todo build, inclusive o de release,
+  carrega a unidade de teste pública do Google (`ca-app-pub-3940256099942544/5224354917`) e nunca a unidade antiga de
+  outro jogo que o kit usa quando nenhum `AdUnitSettings` é dado. O ID do app continua o de exemplo do Google (T10). As
+  unidades reais entram na IR.7, pelo usuário (regra 1). O teste `TheAdUnitsAreEmptySoEveryBuildLoadsGooglesTestUnit`
+  segura isso. Nenhum pacote novo: o SDK já vinha do kit (`com.google.ads.mobile` 11.6.0, versão fixa).
+- **Botão "2×"** ao lado do dinheiro (pílula no ouro de recompensa do kit, ícone de play desenhado por código na folha de
+  ícones da fonte, 180 × 92, dentro da coluna): aparece quando a oferta vale e o anúncio está carregado; com o 2×
+  correndo, mostra "2× m:ss" e não aceita toque; some sob o "PROTEGER!". O 2× é o `TimedMultiplier` do kit na
+  `LineSession` (2 min, acumula até 4), passado ao `Deliver`: dobra o dinheiro, não a limpeza (T7). O "+X/s" do topo
+  (dinheiro real dos últimos 10 s) já o reflete; os "+X/s" dos botões são multiplicados pelo fator enquanto ele corre.
+  Não é salvo: fechar o app o perde, como no simulador.
+- **Ritmo das ofertas** (`AdOffers`, lógica pura em `Economy`, usada pelo jogo e pelo simulador): até `adDailyLimit` = 20
+  por dia UTC e `adSpacingSeconds` = 300 s de relógio entre um anúncio assistido e a próxima oferta. Relógio para trás
+  nunca trava a oferta. Salvo numa **chave própria** (`IdleRecycling.Ads`, texto `A1:ticks;dia;contagem` validado; texto
+  ruim = ritmo zerado): o save da linha (`IR2:`) não mudou de formato, então o save do usuário carrega sem migração.
+- **Offline:** na abertura (com a hora já salva) e na volta de uma pausa (a hora da gravação ao pausar), a sessão paga
+  pelo `OfflineEarnings` do kit (teto 2 h, 25%, mínimo 60 s) sobre o dinheiro por segundo da linha calma (sem birra, D13),
+  **na hora** — fechar o app com o cartão aberto não perde nada — e o cartão "Enquanto você estava fora..." mostra o
+  valor, o tempo e "2× com anúncio" (aparece assim que um anúncio carrega; paga o mesmo valor de novo; fora do limite
+  diário, um por volta) e OK. O anúncio na tela também pausa o app: essa pausa não conta como tempo fora.
+- **Verificação (OPPO, build de desenvolvimento instalado por cima, aberto pelo ícone):** o save do usuário (terreno 2)
+  carregou; o cartão pagou 17 min fora; o anúncio de teste abriu ("Anúncio de teste", "Recompensa concedida") e o 2×
+  começou (`[Ads] boost earned: 2x for 120 s`), com a contagem no botão e os ganhos dobrados. EditMode 86/86, isolamento
+  e `check` da economia PASS. Depois, o cartão de novo pelo ícone (3 min fora, +272K) e o anúncio dele dobrou (+544K,
+  `[Ads] offline doubled`); o "2×" do HUD ficou escondido nos 5 min do espaçamento.
+- **Alarme relativo (1× cada ponta, pior momento do marco, `gate.sh max-a min-a`):** máxima GPU p95 ≤ 17,2 ms (marco
+  17,1; limite 22), mínima ≤ 6,6 (marco 6,1; limite 11), CPU principal ≤ 9,4 ms, 30,3 qps sem quadro > 50 ms. **Ponto
+  aberto para o gate antes da loja:** PSS 524–539 MB na rodada (marco 391–419; limite 450) e 601 MB depois de dois
+  anúncios. A memória do Unity não mudou (`[Memory]` 391 MB reservados); o salto é do SDK de anúncios carregando um
+  anúncio (código 106 MB, Java 41 MB no `dumpsys meminfo`) [I: o SDK já estava no APK desde a IR.3, mas nada carregava
+  anúncio]. Na IR.7: medir com e sem o anúncio carregado e decidir com o usuário se o limite de PSS vale para a memória
+  do SDK de anúncios ou se o jogo corta memória.
+
 ### 2026-12-08 — D17 — Caminho rápido para a loja — A — usuário
 
 Origem: o usuário pediu para lançar o mais rápido possível ("somos uma empresa de uma pessoa só, nossa ideia é soltar

@@ -115,6 +115,10 @@ namespace JungleDegree.IdleRecycling.Economy
         [Tooltip("Most boost time that can be stacked by watching again.")]
         [SerializeField] private double adMaxSeconds = 240d;
         [SerializeField] private double offlineAdMultiplier = 2d;
+        [Tooltip("Most \"2× ganho\" ads offered in one UTC day (IR.6).")]
+        [SerializeField, Min(1)] private int adDailyLimit = 20;
+        [Tooltip("Seconds on the real clock from one \"2× ganho\" ad watched to the next offer (IR.6).")]
+        [SerializeField] private double adSpacingSeconds = 300d;
 
         public double HopperBaseRate => hopperBaseRate;
         public double BeltBaseRate => beltBaseRate;
@@ -157,6 +161,8 @@ namespace JungleDegree.IdleRecycling.Economy
         public double TierValueMultiplier => tierValueMultiplier;
         public double TerrainValueGrowth => terrainValueGrowth;
         public double OfflineAdMultiplier => offlineAdMultiplier;
+        public int AdDailyLimit => adDailyLimit;
+        public double AdSpacingSeconds => adSpacingSeconds;
         public int TierLevelCount => tierLevels.Length;
         public int TierLevel(int index) => tierLevels[index];
 
@@ -181,6 +187,9 @@ namespace JungleDegree.IdleRecycling.Economy
         public OfflineEarnings CreateOffline() => new OfflineEarnings(offlineMaxSeconds, offlineEfficiency, offlineMinSeconds);
 
         public TimedMultiplier CreateAdBoost() => new TimedMultiplier(adMultiplier, adSeconds, adMaxSeconds);
+
+        /// <summary>The pacing of the "2× ganho" offer (daily limit and spacing), with nothing watched yet.</summary>
+        public AdOffers CreateAdOffers() => new AdOffers(adDailyLimit, adSpacingSeconds);
 
         /// <summary>True when every number is usable; the game refuses to start the line otherwise.</summary>
         public bool IsValid(out string problem)
@@ -227,7 +236,7 @@ namespace JungleDegree.IdleRecycling.Economy
                 problem = "tier levels must be positive and ascending";
             }
             else if (!CreateTerrainGoals().IsValid || !CreateOffline().IsValid || !CreateAdBoost().IsValid
-                     || !(offlineAdMultiplier >= 1d))
+                     || !(offlineAdMultiplier >= 1d) || adDailyLimit < 1 || !(adSpacingSeconds >= 0d) || double.IsInfinity(adSpacingSeconds))
             {
                 problem = "terrain, offline or ad settings are invalid";
             }
