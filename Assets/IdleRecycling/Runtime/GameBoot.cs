@@ -35,6 +35,12 @@ namespace JungleDegree.IdleRecycling
 #if (DEVELOPMENT_BUILD || RELEASE_MEASUREMENT) && UNITY_ANDROID && !UNITY_EDITOR
             ApplyRenderArguments(Environment.GetCommandLineArgs(), GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset);
             gameObject.AddComponent<JungleDegree.StudioKit.Crowd.DevFrameTimingProbe>();
+            gameObject.AddComponent<MemoryReport>();
+            int passes = GpuLoad.ReadPasses(Environment.GetCommandLineArgs());
+            if (passes > 0)
+            {
+                gameObject.AddComponent<GpuLoad>().Begin(passes);
+            }
 #endif
         }
 

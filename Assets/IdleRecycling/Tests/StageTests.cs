@@ -337,6 +337,20 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
+        public void TheFullClockLoadIsReadOnlyWhenValid()
+        {
+            Assert.AreEqual(0, GpuLoad.ReadPasses(null));
+            Assert.AreEqual(0, GpuLoad.ReadPasses(new[] { GpuLoad.Argument }), "no value");
+            Assert.AreEqual(0, GpuLoad.ReadPasses(new[] { GpuLoad.Argument, "0" }));
+            Assert.AreEqual(0, GpuLoad.ReadPasses(new[] { GpuLoad.Argument, "33" }), "over the most passes");
+            Assert.AreEqual(0, GpuLoad.ReadPasses(new[] { GpuLoad.Argument, "-4" }));
+            Assert.AreEqual(0, GpuLoad.ReadPasses(new[] { GpuLoad.Argument, "4.5" }));
+            Assert.AreEqual(0, GpuLoad.ReadPasses(new[] { "-irgpuload", "4" }), "case matters, like the other arguments");
+            Assert.AreEqual(1, GpuLoad.ReadPasses(new[] { GpuLoad.Argument, "1" }), "1: only the cap lifted");
+            Assert.AreEqual(16, GpuLoad.ReadPasses(new[] { "-irQuality", "min", GpuLoad.Argument, "16" }));
+        }
+
+        [Test]
         public void TheGatesRenderArgumentsAreReadOnlyWhenValid()
         {
             var pipeline = ScriptableObject.CreateInstance<UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset>();

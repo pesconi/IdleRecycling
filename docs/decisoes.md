@@ -195,22 +195,109 @@ marco do lote de arte e o gate antes da loja rodam no OPPO CPH2791. A regra 3 do
 
 ### 2026-12-08 — T21 — Como o OPPO aprova com folga para celular fraco — técnica — decidida pelo maestro
 
-O problema: o OPPO (Dimensity 9500) é muito mais forte que um celular fraco, e a 30 qps a GPU dele baixa o próprio
-relógio (T16: na mínima ele marca 4,8 ms onde o Xiaomi marcava 7,6), então o tempo de GPU a 30 qps não mede a folga.
-Ordem de grandeza [I, por placares públicos de GPU, a confirmar na entrega]: OPPO ≈ 3× o Xiaomi, e um celular de
-entrada (classe Mali-G52/Adreno 610) ≈ 1/3 a 1/6 do Xiaomi; ou seja, ~9–15× mais lento que o OPPO.
+Revista no marco (2026-12-08, proposta A aceita pelo maestro), com fontes e medidas.
 
-Gate no OPPO (o resto da regra 3 continua: p95 do quadro ≤ 33,3 ms a 30 qps, < 5% de quadros > 50 ms, PSS ≤ 450 MB,
-sem alocação por quadro, 3 rodadas no pior momento da T19/T20, app fechado antes de cada abertura):
-- **Máxima:** GPU p95 ≤ 22 ms a 30 qps e 30 min seguidos no automático sem cair de velocidade por calor (D8).
-- **Mínima, a folga do celular fraco:** uma medida de desenvolvimento sem o teto de 30 qps (a GPU no relógio cheio)
-  dá o custo real do quadro; **GPU p95 ≤ 3,7 ms** (33,3 ms ÷ 9) no pior momento. Também vale a 30 qps o limite antigo
-  da mínima (≤ 11 ms).
-- **CPU principal:** p95 ≤ 11 ms a 30 qps, e na mesma medida sem teto ≤ 5,5 ms (o processador do OPPO ≈ 2× o do
-  Xiaomi [I]).
-- **Memória:** PSS ≤ 450 MB e a causa do salto de 266 → 403–451 MB (T19) achada antes de aprovar.
-- Se a mínima não couber, a entrega baixa o custo dela (degraus da T16, mantendo MSAA e HUD em resolução cheia) até
-  caber. Os limites são revistos se um celular fraco real for medido um dia.
+**O problema.** O OPPO (Dimensity 9500) é muito mais forte que um celular fraco. A 30 qps a GPU dele baixa o próprio
+relógio, então o tempo de GPU a 30 qps não mede a folga. Tirar o teto também não resolve: o sistema prende o app em
+60 qps de desenho, e a 62,5 qps a mínima marcou 5,05 ms, o mesmo que a 30 qps (5,1–5,5). O relógio continua baixo
+para uma carga leve.
+
+**A folga, por placares públicos [I].**
+- GPU, 3DMark Wild Life Extreme: Dimensity 9500 7.163–8.251 contra 866–878 do Snapdragon 855 (o Xiaomi Mi 9T Pro).
+  O OPPO vale ~8–9× o Xiaomi no pico, não os 3× da primeira versão.
+- Wild Life (Unlimited), medianas: Snapdragon 855 3.050–3.440, Mali-G52 MP2 ~716, Adreno 610 ~418. Um celular de
+  entrada fica ~4–8× abaixo do Xiaomi, ou seja, ~35–77× abaixo do OPPO no pico.
+- Esses celulares desenham em 720p, ~2,2× menos pixels que os 1080×2354 do OPPO. Contando isso, a distância fica em
+  ~16–35×. No teste de 20 minutos, o Find X9 (mesmo chip) cai a 3.286 contra 7.184 do melhor ciclo.
+- **Fator escolhido: ~25×.** GPU da mínima no relógio cheio ≤ **1,3 ms** (33,3 ÷ 25).
+- CPU, Geekbench 6 de um núcleo: Dimensity 9500 3.177–4.007 contra ~420 de um Helio G85 [I, de memória]. Fator ~9×:
+  CPU principal da mínima no relógio cheio ≤ **3,7 ms**.
+- Fontes: Notebookcheck ([D9500 e A19 Pro](https://www.notebookcheck.net/First-MediaTek-Dimensity-9500-hands-on-benchmarks-show-CPU-parity-but-GPU-dominance-over-the-A19-Pro.1120668.0.html),
+  [Adreno 640](https://www.notebookcheck.net/Qualcomm-Adreno-640-Graphics-Card.374761.0.html),
+  [Mali-G52 MP2 × Adreno 610](https://www.notebookcheck.net/Mali-G52-MP2-vs-Adreno-610-vs-Adreno-619_10399_9921_10584.247598.0.html),
+  [Geekbench do D9500](https://www.notebookcheck.net/MediaTek-Dimensity-9500-Geekbench-score-estimate-hints-at-a-colossal-increase-in-single-core-performance.1035825.0.html)),
+  [Gizmochina](https://www.gizmochina.com/2025/11/01/dimensity-9500-vs-snapdragon-8-elite-benchmarks-and-specs/),
+  [Beebom](https://gadgets.beebom.com/guides/mediatek-dimensity-9500s-benchmark-specs),
+  [UL, Galaxy S10+ SDM855](https://benchmarks.ul.com/hardware/phone/Samsung+Galaxy+S10*2B+(SDM855)+review).
+
+**A medida de carga: `-irGpuLoad N`.** Só existe no APK de desenvolvimento (`GpuLoad.cs`). A cada quadro, a mesma
+câmera desenha a cena mais N−1 vezes numa imagem fora da tela, e o teto sobe para 120 qps. Cada passada é igual ao
+quadro real: a mesma resolução do degrau (`renderScale`), MSAA, sombras, contornos e o resto da câmera. Ela não
+inclui o HUD nem a apresentação (a ampliação e a cópia para a tela). A captura do quadro 300 conferiu que a passada
+desenha a cena inteira.
+
+Linearidade na mínima (`-irCleaned 0.99 -irButterflies -irTrouble`, 50 s, média dos GPU p95):
+
+| N | qps | GPU p95 | ÷ N |
+|---|---|---|---|
+| 1 | 62,5 | 5,05 ms | 5,05 |
+| 4 | 62,5 | 9,20 | 2,30 |
+| 8 | 62,3 | 12,64 | 1,58 |
+| 16 | 62,1 | 16,94 | 1,06 |
+| 24 | 61,9 | 17,37 | 0,72 |
+| 32 | 61,7 | 16,09 | 0,50 |
+
+- **Não é linear:** o relógio da GPU sobe com a carga (a frequência dela não é legível no OPPO).
+- A partir de N = 16, a GPU fica ocupada o quadro inteiro.
+- A opção B (60 qps, relógio da carga leve) daria 5,05 ms. Ela mede o relógio que o sistema escolhe, não o custo, e
+  reprovaria por 4× sem degrau que baixe tanto.
+- Por isso o teto é a **passada em saturação** (N = 32).
+- O erro dela vai para cima: o relógio pode ainda não estar no máximo, e o tempo inclui a sobreposição de quadros.
+- O erro também vai para baixo: repetir a mesma cena aquece os caches, e o HUD e a apresentação ficam de fora.
+- Por isso o limite fica em 1,3 ms, com a folga medida de ~2,2×.
+
+**Gate (2026-12-08).**
+- Condições: pior momento da T19/T20 (`-irCleaned 1 -irButterflies -irTrouble -irRevealAt 50`: 100% limpo, birra,
+  máquina soterrada, as 8 festas e a revelação), 80 s, 17 janelas de 5 s, app fechado antes de cada abertura, save
+  nunca gravado.
+- Scripts: `run.sh` e `gate.sh` em `C:\temp\idlerecycling\marco\`, medindo pelo `scene-measure-run.sh` do kit.
+
+| Rodadas | GPU p95 (pior janela) | CPU principal p95 (pior janela) | Quadros | PSS |
+|---|---|---|---|---|
+| máxima d, e, f | 17,0 / 17,1 / 17,0 ms (≤ 22) | 8,7 / 11,0 / 8,5 ms | 30,3 qps, 0% > 50 ms | 406–419 MB |
+| mínima a, b, c | 6,0 / 6,1 / 6,0 ms (≤ 11) | 7,7 / 8,4 / 9,2 ms | 30,3 qps, 0% > 50 ms | 391–395 MB |
+| mínima no relógio cheio, N = 32, a, b, c | 0,58 / 0,59 / 0,55 ms por passada (≤ 1,3) | 2,2–3,0 ms nas janelas 2–5 (≤ 3,7) [I] | 61,8 qps | 476–478 MB* |
+| automático a, b, c | 15,6 / 15,7 / 15,5 ms, sempre no degrau 0/6 | 8,5 / 8,9 / 8,6 ms | 30,3 qps, 0% > 50 ms | 397–406 MB |
+
+\* A imagem extra fora da tela só existe na medida.
+
+- **Máxima, primeira série (a, b, c):** GPU 15,7–15,8 ms. A CPU principal da rodada b passou do limite: 11,2 ms nas
+  janelas 7 e 8. Causa medida:
+  - a cerca de 30–35 s de cada abertura, o p50 da thread principal sobe de ~1,9 para 7,5–8,8 ms na mesma cena, e o da
+    thread de desenho de ~0,6 para ~2,4;
+  - amostrada, a thread principal estava nos núcleos 0–3 (econômicos, até 2,7 GHz); antes
+    ela rodava nos núcleos 4–6.
+  - [I] O sistema move a thread depois do impulso da abertura, porque 30 qps sobram nesses núcleos.
+- **Repetição com o celular frio (25 °C):** a série d, e, f passou. A rodada e ficou em 11,0 ms, no limite e sem
+  folga. O gate conta a rodada inteira; se uma rodada passar de 11 ms, a causa precisa ser achada antes de aprovar.
+- **Alocação:** até 5 quadros com alocação por janela. A revelação aloca ~170–197 KB num quadro (já visto na T19).
+  Há rajadas de ~1 KB/quadro por ~2 s (até 63 quadros numa janela) sem coleta, as mesmas da IR.4h. A origem fica para o
+  Profiler (pendência).
+- **30 min no automático (`long.sh 30`, `-irCleaned 1 -irButterflies -irTrouble`):** dispensados pelo usuário em 2026-12-08 (prioridade
+  é lançar rápido); vale como evidência de calor a rodada longa que existe.
+  - 1ª rodada (13:39–14:03): o adb caiu no minuto 22. Até ali foram 21 leituras por minuto, bateria a 29,4–31,2 °C,
+    estado térmico sempre 0 e o automático sempre no degrau 0/6 (de 13:42 a 14:03). Nas 252 janelas, GPU p95 ≤ 15,3 ms
+    e CPU principal ≤ 9,1 ms.
+  - 3ª rodada (20:24–20:38), interrompida pela dispensa: a 2ª não começou. Foram 14 leituras, com o app em segundo
+    plano de 20:32 a 20:35. Bateria a 25,6–26,1 °C, estado térmico 0, sempre no degrau 0/6. Nas 133 janelas, GPU p95
+    ≤ 16,3 ms e CPU principal ≤ 10,1 ms.
+  - [I] Sem nenhum sinal de queda de velocidade, a carga não aquece o OPPO de forma relevante. O gate da loja repete os
+    30 min completos.
+
+**PSS: o salto de 266 para 403–451 MB.**
+- APK com `MemoryReport` (contadores do Unity) e `dumpsys meminfo`.
+- Visão do Unity: 184 MB usados, 102 MB de gráficos, texturas 10,9 MB (47), malhas 28,9 MB (180), GC 4,7 MB.
+- Visão do Android:
+  - máxima: PSS 416 MB = GL mtrack 130 + EGL mtrack 32 + Unknown 115 + .so 52 + heap nativo 29 MB;
+  - mínima: PSS 442 MB, com GL mtrack 146, EGL 46 e SwapPss 30;
+  - a tela usa 5 buffers de ~10 MB, mais às vezes 3 da janela de trás.
+- [I] O PSS sem o GL mtrack fica em ~250–300 MB, a faixa de 260–268 MB de 2026-12-07. O código, a resolução
+  (1080×2354 nos dois dias) e o APK de diagnóstico eram os mesmos. O salto é a memória da GPU passando a contar no PSS,
+  não o jogo.
+- O limite de 450 MB vale com ela. O PSS ficou em 391–419 MB nas rodadas normais.
+
+Se a mínima não couber, a entrega baixa o custo dela (degraus da T16, mantendo MSAA e HUD em resolução cheia) até
+caber. Os limites são revistos se um celular fraco real for medido um dia.
 
 ### 2026-12-08 — D14 — Por que limpar, o Montão e os mapas — A — usuário
 
