@@ -129,6 +129,12 @@ namespace JungleDegree.IdleRecycling.Editor
         public const float GridBack = -7.35f - PlayScene.FieldBack;
         public const float GridHeight = 0.02f;
 
+        /// <summary>How high a butterfly sits on a flower bed or a tuft of size 1 (their models are 0.22 m tall).</summary>
+        public const float PerchHeight = 0.2f;
+
+        /// <summary>How far a perch keeps from trees and lamps, so the butterfly on it is seen.</summary>
+        public const float PerchClearance = 1.1f;
+
         /// <summary>How far an area's patch of grass reaches from its middle (and how much its edge wanders).</summary>
         public const float AreaReach = 2.4f;
         public const float EdgeNoise = 0.35f;
@@ -408,6 +414,14 @@ namespace JungleDegree.IdleRecycling.Editor
                 centers.GetArrayElementAtIndex(i).vector3Value = PlayScene.Areas[i].center;
             }
 
+            Vector3[] perchPoints = Perches(blooms);
+            SerializedProperty perches = revival.FindProperty("perches");
+            perches.arraySize = perchPoints.Length;
+            for (int i = 0; i < perchPoints.Length; i++)
+            {
+                perches.GetArrayElementAtIndex(i).vector3Value = perchPoints[i];
+            }
+
             revival.FindProperty("reach").floatValue = AreaReach;
             revival.FindProperty("edgeNoise").floatValue = EdgeNoise;
             revival.FindProperty("parkCenter").vector3Value = PlayScene.VillainPosition;
@@ -537,6 +551,92 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             return most;
+        }
+
+        /// <summary>
+        /// Where each area's butterflies land (D15): on the flower beds on its own grass first, then on its tufts, then on free
+        /// grass of the area (off the small pond, the line and the bigger pieces), nearest its middle; never by a tree or a lamp; <see cref="TerrainRevival.ButterfliesPerParty"/> per area, in area order, on top of what they sit on.
+        /// </summary>
+        public static Vector3[] Perches(List<TerrainRevival.Bloom> blooms)
+        {
+            int each = TerrainRevival.ButterfliesPerParty;
+            var perches = new Vector3[PlayScene.Areas.Length * each];
+            for (int area = 0; area < PlayScene.Areas.Length; area++)
+            {
+                int found = 0;
+                foreach (int look in new[] { FlowersWarm, FlowersCool, Tuft })
+                {
+                    foreach (TerrainRevival.Bloom bloom in blooms)
+                    {
+                        if (found < each && bloom.area == area && bloom.look == look && !bloom.leaves && OwnGrass(bloom.position, area)
+                            && !NearTall(bloom.position, blooms))
+                        {
+                            perches[area * each + found++] = bloom.position + Vector3.up * (PerchHeight * bloom.scale);
+                        }
+                    }
+                }
+
+                // Not enough on its own grass (the small pond fills area 4): free grass of the area, nearest its middle first.
+                for (int ring = 1; ring <= 12 && found < each; ring++)
+                {
+                    for (int step = 0; step < 8 * ring && found < each; step++)
+                    {
+                        float angle = (step + 0.5f) * Mathf.PI * 2f / (8 * ring);
+                        Vector3 place = PlayScene.Areas[area].center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (0.2f * ring);
+                        if (OwnGrass(place, area) && !Near(place, perches, area * each, area * each + found, 0.5f)
+                            && !NearPiece(place, blooms, 0.45f) && !NearTall(place, blooms))
+                        {
+                            perches[area * each + found++] = place + Vector3.up * GridHeight;
+                        }
+                    }
+                }
+            }
+
+            return perches;
+        }
+
+        private static bool OwnGrass(Vector3 place, int area) =>
+            Place(place).area == area && !InSmallPond(place, 0.1f) && place.z < -PlayScene.FieldEdge - 0.2f;
+
+        private static bool Near(Vector3 place, Vector3[] points, int from, int to, float distance)
+        {
+            for (int i = from; i < to; i++)
+            {
+                if (Flat(points[i] - place) < distance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Whether a tree or a lamp stands within <see cref="PerchClearance"/> of <paramref name="place"/> (it would hide a butterfly there).</summary>
+        private static bool NearTall(Vector3 place, List<TerrainRevival.Bloom> blooms)
+        {
+            foreach (TerrainRevival.Bloom bloom in blooms)
+            {
+                string model = Looks[bloom.look].model;
+                if (!bloom.leaves && (model.StartsWith("park_tree") || model == "park_lamp") && Flat(bloom.position - place) < PerchClearance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool NearPiece(Vector3 place, List<TerrainRevival.Bloom> blooms, float distance)
+        {
+            foreach (TerrainRevival.Bloom bloom in blooms)
+            {
+                if (!bloom.leaves && Looks[bloom.look].model != "park_tuft" && Flat(bloom.position - place) < distance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Whether <paramref name="place"/> is on the small pond or within <paramref name="margin"/> metres of its rim.</summary>

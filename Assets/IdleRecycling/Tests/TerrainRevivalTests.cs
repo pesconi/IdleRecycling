@@ -47,6 +47,41 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
+        public void AnAreasPartyIsTwoSmallButterfliesThatLandOnItsCleanGrass()
+        {
+            // D15: a quiet party, two small butterflies that settle on the area (its flower beds), not a show over the dump.
+            Assert.AreEqual(2, TerrainRevival.ButterfliesPerParty);
+            Assert.LessOrEqual(PlayScene.Areas.Length * TerrainRevival.ButterfliesPerParty, TerrainRevival.MaxFlights, "every party at once fits the pool");
+            Vector3[] perches = LotRevival.Perches(LotRevival.Blooms());
+            TerrainRevival revival = Scene();
+            for (int area = 0; area < PlayScene.Areas.Length; area++)
+            {
+                revival.Celebrate(area);
+                for (int k = 0; k < TerrainRevival.ButterfliesPerParty; k++)
+                {
+                    Vector3 perch = perches[area * TerrainRevival.ButterfliesPerParty + k];
+                    (int owner, float _) = LotRevival.Place(perch);
+                    Assert.AreEqual(area, owner, "area " + area + " perch " + k + " is on its own grass");
+                    Assert.Less(perch.z, -PlayScene.FieldEdge, "off the line");
+                    Assert.IsFalse(LotRevival.InSmallPond(perch, 0f), "not on the water");
+                    int slot = area * TerrainRevival.ButterfliesPerParty + k;
+                    (Vector3 landed, float _, float size, float _) = revival.Flight(slot, TerrainRevival.FlySeconds + 1f);
+                    Assert.Less(Vector3.Distance(landed, perch), 1e-4f, "it lands on its perch");
+                    Assert.AreEqual(1f, size, 1e-4f, "resting at its size");
+                    Assert.Less(landed.y, 0.3f, "down on the flowers");
+                    (Vector3 high, float _, float _, float _) = revival.Flight(slot, TerrainRevival.FlySeconds * 0.5f);
+                    Assert.Greater(high.y, 0.4f, "a short hop up first");
+                    (Vector3 _, float _, float gone, float _) = revival.Flight(slot, TerrainRevival.FlightSeconds);
+                    Assert.AreEqual(0f, gone, 1e-4f, "and fades out");
+                }
+            }
+
+            Assert.AreEqual(PlayScene.Areas.Length * TerrainRevival.ButterfliesPerParty, revival.Flying);
+            revival.Advance(TerrainRevival.FlightSeconds + 1f);
+            Assert.AreEqual(0, revival.Flying, "all gone after the rest");
+        }
+
+        [Test]
         public void TheLotIsTheDumpAtTheStartAndTheParkAtTheEnd()
         {
             TerrainRevival revival = Scene();

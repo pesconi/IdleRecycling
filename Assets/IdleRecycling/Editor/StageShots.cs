@@ -47,7 +47,7 @@ namespace JungleDegree.IdleRecycling.Editor
         /// whether the park is on, and how many seconds into a tantrum (from its warning; 0: none).
         /// </summary>
         /// <summary>How far into an area's party the "festa" capture shows it (seconds).</summary>
-        public const float PartyShownAt = 0.7f;
+        public const float PartyShownAt = 1.1f;
 
         public readonly struct Pose
         {

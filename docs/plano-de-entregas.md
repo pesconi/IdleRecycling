@@ -10,10 +10,10 @@ escreva no mesmo repositório.
 ## Painel
 
 - **IR.4b ampliada feita (2026-12-08), aceite pendente: o terreno revive** (D6; D11 "A+"; T19). Cada área limpa
-  traz a grama do meio para fora e as suas peças com um pulinho, e a festa (4 borboletas por ~2 s e um som curto); um
+  traz a grama do meio para fora e as suas peças com um pulinho, e a festa discreta (D15: 2 borboletas pequenas que pousam na área e um som curto); um
   laguinho nasce com a área 5 e o lago grande fica para o "Ver o parque"; o fundo esverdeia e o céu fica azul com a
-  limpeza. OPPO no pior momento (100% + birra + as 8 festas + a revelação): GPU p95 15,0–15,9 ms na máxima e 6,2–6,3 na
-  mínima (degrau novo sem tufos, canteiros e véu do cartão), CPU principal ≤ 8,0 ms, alarme sem disparar. **Atenção:** o
+  limpeza. OPPO no pior momento (100% + birra + as 8 festas + a revelação), já com a D15: GPU p95 16,5–16,7 ms na máxima e
+  6,0–6,2 na mínima (degrau novo sem tufos, canteiros e véu do cartão), CPU principal ≤ 8,3 ms, alarme sem disparar. **Atenção:** o
   PSS do OPPO subiu de ~266 MB para 403–451 MB de um dia para o outro com o mesmo código ([I] estado do aparelho; T19):
   medir de novo no Xiaomi. Página de aceite (privada): <https://claude.ai/artifact/EbiDZ1f6gCbwfMCenpc6ea>. **Aceite:** abrir o jogo no OPPO pelo ícone,
   limpar uma área e ver a festa. **Próximo: o marco do Xiaomi** (~1 h com o celular emprestado).
@@ -515,6 +515,8 @@ escreva no mesmo repositório.
 - 2026-12-08 — IR.4b feita (T19): o terreno revive área por área com festa; OPPO no pior momento sem alarme (máxima
   15,0–15,9 ms, mínima 6,2–6,3 com o degrau novo, CPU ≤ 8,0); PSS do OPPO 403–451 MB no segundo dia, a conferir no
   Xiaomi; página de aceite publicada; aceite pendente. Próximo: o marco do Xiaomi.
+- 2026-12-08 — D15 na IR.4b: a festa da área tem 2 borboletas menores que pousam na grama limpa (T19); OPPO máxima
+  16,5–16,7 ms, mínima 6,0–6,2, sem alarme; save do usuário preservado; aceite pendente.
 
 ## Prompt da próxima sessão
 

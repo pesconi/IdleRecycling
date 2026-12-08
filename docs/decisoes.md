@@ -937,7 +937,7 @@ usuário intacto (terreno 0%, níveis 26/26/22), cena inteira, um toque em "Este
 - **A festa de cada área.** Quando `TerrainCleanup.AreaState` de uma área passa a 1 jogando, `TerrainRevival.SetCleaned`
   chama `Celebrate(área)` e devolve quantas áreas fecharam; a `LineGame` toca o `Bloom.wav` (farfalhar e duas notas
   subindo, `line_sounds.py`, sem sino). As borboletas são uma fila fixa de 32 voos (`MaxFlights`), 4 por área, 1,8 s
-  cada: uma asa (`park_butterfly_orange|blue`, 380 triângulos, sem contorno nem sombra) desenhada duas vezes, espelhada e
+  cada (depois da D15: 2 por área, menores, que pousam; ver abaixo): uma asa (`park_butterfly_orange|blue`, 380 triângulos, sem contorno nem sombra) desenhada duas vezes, espelhada e
   batendo, num `InstancedBatches` próprio; nada é criado em jogo.
 - **Laguinho no meio.** Um `park_pond` a 0,42 nasce com a área 5 (índice 4, frente à direita, ao lado da esteira); o
   lago grande continua só no "Ver o parque". O laguinho cobre quase todo o chão que é só da área 5 (o resto é das
@@ -993,3 +993,20 @@ andou desde a véspera (0% → 5%): ~80 s de uma rodada que abriu sem os argumen
 `am start` chegou: "brought to the front") mais os ganhos offline da noite; nada foi zerado. Desde então cada rodada
 fecha o app antes de abrir. **O OPPO caiu do adb duas vezes** (2026-12-07 ~21:02, com a K.r0 usando; 2026-12-08 10:19,
 logo depois de um `adb install -r` do APK de diagnóstico, antes do primeiro `force-stop`).
+
+**Depois da D15 (A, ajuste da IR.4b, 2026-12-08).** A festa ficou discreta: `ButterfliesPerParty` 4 → 2 e
+`ButterflyScale` 1,9 → 1,2. Cada borboleta sai da grama a 0,55 m do seu poleiro, faz um arco curto (1,3 s, até 0,7 m
+de altura), pousa, fica 4,5 s com as asas quase fechadas abrindo devagar e some em 0,4 s (6,2 s no total; a fila de 32
+voos não mudou). Os poleiros são dado (`TerrainRevival.perches`, 2 por área), escolhidos na montagem por
+`LotRevival.Perches`: canteiros e tufos da própria área, na grama dela (fora da linha e do laguinho) e a mais de 1,1 m
+de árvores e postes, que a escondiam na captura; sem candidato, uma busca em anéis em volta do centro da área. O teste
+`AnAreasPartyIsTwoSmallButterfliesThatLandOnItsCleanGrass` confere os poleiros, o pouso, o arco e o fim. EditMode
+68/68, isolamento PASS, `check` PASS. OPPO (D9), `oppo-d15.sh` (a rodada b da máxima foi interrompida pelo
+lado do PC, com o celular conectado, e refeita com `oppo-d15-rest.sh`), mesmo pior momento de antes (as 8 festas a
+cada 2 s, que mantêm os 32 voos sempre no ar, mais a revelação aos 50 s), 3× em cada ponta: **GPU p95 16,5–16,7 ms na
+máxima** (15,0–15,7 antes da revelação; na véspera 15,0–15,9: ×1,05, [I] o estado do OPPO, que também está com o PSS
+alto) e **6,0–6,2 ms na mínima** (antes 6,2–6,3); CPU principal p95 ≤ 8,3 ms, 30,3 fps médios, nenhum quadro > 50 ms.
+**Alarme sem disparar.** Alocação como antes: 4–24 KB em 1–2 quadros por janela e 226 KB uma vez, no quadro da
+revelação; nada por quadro. PSS 406–416 MB (igual à manhã; segue para o marco do Xiaomi). Instalado com `adb install
+-r`: o save do usuário ficou (terreno 2 a 52%, níveis 26/28/22, 9 Bibopzis); pelo ícone, cena inteira, e um toque em
+"Esteira" comprou (28 → 29); o app ficou instalado.

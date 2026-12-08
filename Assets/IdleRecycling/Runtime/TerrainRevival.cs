@@ -23,7 +23,7 @@ namespace JungleDegree.IdleRecycling
     /// (<see cref="scenery"/>, the same two colours per vertex) green, and the sky and its haze turn from the dump's dust to a
     /// clear blue (<see cref="Background"/>); the slab's rim that no patch reaches greens with them, so no seam shows.</para>
     /// <para>When an area is all clean while playing, its party: a few butterflies rise from its middle for
-    /// <see cref="FlightSeconds"/> (<see cref="Celebrate"/>; a pool of flights, each a wing drawn twice, mirrored and
+    /// <see cref="FlightSeconds"/>, landing on the area's perches (D15: two small ones that settle, not a show) (<see cref="Celebrate"/>; a pool of flights, each a wing drawn twice, mirrored and
     /// flapping, in batches) and <see cref="SetCleaned"/> tells the game, which plays the short sound.</para>
     /// </summary>
     public sealed class TerrainRevival : MonoBehaviour
@@ -53,10 +53,16 @@ namespace JungleDegree.IdleRecycling
         public const float PaintStep = 0.001f;
 
         /// <summary>An area's party (D11): how many butterflies, how long they fly, how big and how fast their wings beat.</summary>
-        public const int ButterfliesPerParty = 4;
+        public const int ButterfliesPerParty = 2;
         public const int MaxFlights = 32;
-        public const float FlightSeconds = 1.8f;
-        public const float ButterflyScale = 1.9f;
+        public const float FlySeconds = 1.3f;
+        public const float RestSeconds = 4.5f;
+        public const float FadeSeconds = 0.4f;
+        public const float FlightSeconds = FlySeconds + RestSeconds + FadeSeconds;
+        public const float ButterflyScale = 1.2f;
+        public const float RestFlapDegrees = 72f;
+        public const float TakeOffReach = 0.55f;
+        public const float FlyHeight = 0.7f;
         public const float FlapsPerSecond = 9f;
         public const float FlapDegrees = 55f;
         private const float NotFlying = -100f; // a flight not in the air (one waiting its turn has a small negative age)
@@ -131,6 +137,9 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("A butterfly's wing per look (hinged at the body, reaching out along -x): an area's party.")]
         [SerializeField] private InstancedLook[] butterflies = Array.Empty<InstancedLook>();
 
+        [Tooltip("Where an area's butterflies land (D15): ButterfliesPerParty perches per area, in area order (flower beds first).")]
+        [SerializeField] private Vector3[] perches = Array.Empty<Vector3>();
+
         [Tooltip("The looks that cover the ground (tufts, flower beds): left out on the quality's last step (StageDetail.SparseGround).")]
         [SerializeField] private int[] groundCover = Array.Empty<int>();
 
@@ -143,6 +152,7 @@ namespace JungleDegree.IdleRecycling
         private float[] flightAge;
         private Vector3[] flightFrom;
         private float[] flightTurn;
+        private Vector3[] flightLand;
         private int nextFlight;
         private bool flying;
         private float[] areaStates;
@@ -217,6 +227,11 @@ namespace JungleDegree.IdleRecycling
                 {
                     return "a ground cover look out of range: " + look;
                 }
+            }
+
+            if (perches == null || perches.Length != areaCenters.Length * ButterfliesPerParty)
+            {
+                return "the revival needs " + ButterfliesPerParty + " perches per area";
             }
 
             if (butterflies == null || butterflies.Length == 0)
@@ -328,6 +343,7 @@ namespace JungleDegree.IdleRecycling
             flightAge = new float[MaxFlights];
             flightFrom = new Vector3[MaxFlights];
             flightTurn = new float[MaxFlights];
+            flightLand = new Vector3[MaxFlights];
             for (int i = 0; i < MaxFlights; i++)
             {
                 flightAge[i] = NotFlying;
@@ -458,7 +474,7 @@ namespace JungleDegree.IdleRecycling
             return parties;
         }
 
-        /// <summary>The party of area <paramref name="area"/>: <see cref="ButterfliesPerParty"/> butterflies rise round its middle.</summary>
+        /// <summary>The party of area <paramref name="area"/>: <see cref="ButterfliesPerParty"/> small butterflies take off near its perches and land on them.</summary>
         public void Celebrate(int area)
         {
             Prepare();
@@ -471,30 +487,40 @@ namespace JungleDegree.IdleRecycling
             {
                 int i = nextFlight;
                 nextFlight = (nextFlight + 1) % MaxFlights;
-                float turn = (k + 0.37f * area) * Mathf.PI * 2f / ButterfliesPerParty;
-                flightAge[i] = -0.12f * k; // one after another
-                flightFrom[i] = areaCenters[area] + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * 0.4f;
-                flightTurn[i] = turn + 0.5f * Hash(area, k);
+                float turn = (k + 0.37f * area) * Mathf.PI * 2f / ButterfliesPerParty + 0.5f * Hash(area, k);
+                Vector3 land = perches[area * ButterfliesPerParty + k];
+                flightAge[i] = -0.25f * k; // one after another
+                flightLand[i] = land;
+                flightFrom[i] = new Vector3(land.x + Mathf.Cos(turn) * TakeOffReach, 0f, land.z + Mathf.Sin(turn) * TakeOffReach);
+                flightTurn[i] = turn;
             }
 
             flying = true;
         }
 
         /// <summary>
-        /// Where flight <paramref name="index"/> is <paramref name="age"/> seconds in, its heading (degrees) and its size (0 to
-        /// 1): it circles up from its start, comes in and fades out small.
+        /// Where flight <paramref name="index"/> is <paramref name="age"/> seconds in, its heading (degrees), its size (0 to 1)
+        /// and its wings' lift (degrees): it hops up from the grass in a short arc, lands on its perch, rests there with its
+        /// wings nearly closed, opening them slowly, and fades out small.
         /// </summary>
-        public (Vector3 position, float heading, float size) Flight(int index, float age)
+        public (Vector3 position, float heading, float size, float flap) Flight(int index, float age)
         {
-            float u = Mathf.Clamp01(age / FlightSeconds);
-            float angle = flightTurn[index] + u * 5.5f;
-            float radius = 0.35f + 0.25f * u;
-            Vector3 at = flightFrom[index] + new Vector3(Mathf.Cos(angle) * radius, 0.25f + 1.1f * u + 0.08f * Mathf.Sin(age * 14f),
-                Mathf.Sin(angle) * radius);
-            float heading = Mathf.Atan2(-Mathf.Sin(angle), Mathf.Cos(angle)) * Mathf.Rad2Deg;
-            float grow = Mathf.Clamp01(u / 0.12f), fade = Mathf.Clamp01((u - 0.8f) / 0.2f);
+            Vector3 from = flightFrom[index], land = flightLand[index];
+            float heading = Mathf.Atan2(land.x - from.x, land.z - from.z) * Mathf.Rad2Deg;
+            float grow = Mathf.Clamp01(age / 0.15f), fade = Mathf.Clamp01((age - FlySeconds - RestSeconds) / FadeSeconds);
             float size = grow * grow * (3f - 2f * grow) * (1f - fade * fade * (3f - 2f * fade));
-            return (at, heading, size);
+            if (age < FlySeconds)
+            {
+                float t = Mathf.Clamp01(age / FlySeconds);
+                float ease = t * t * (3f - 2f * t);
+                Vector3 side = new Vector3(Mathf.Cos(flightTurn[index] + 1.57f), 0f, Mathf.Sin(flightTurn[index] + 1.57f));
+                Vector3 at = Vector3.Lerp(from, land, ease) + side * (0.25f * Mathf.Sin(t * Mathf.PI))
+                    + Vector3.up * (FlyHeight * Mathf.Sin(t * Mathf.PI) + 0.04f * Mathf.Sin(age * 14f) * (1f - t));
+                return (at, heading, size, FlapDegrees * (0.5f + 0.5f * Mathf.Sin(age * Mathf.PI * 2f * FlapsPerSecond)));
+            }
+
+            float open = 0.5f + 0.5f * Mathf.Sin((age - FlySeconds) * Mathf.PI * 1.2f);
+            return (land, heading, size, RestFlapDegrees - 14f * open);
         }
 
         /// <summary>How far the world round the lot has turned to the park's (0 the dump's, 1 the park's) at <paramref name="fraction"/> cleaned.</summary>
@@ -794,13 +820,12 @@ namespace JungleDegree.IdleRecycling
                     continue;
                 }
 
-                (Vector3 at, float heading, float size) = Flight(i, age);
+                (Vector3 at, float heading, float size, float flap) = Flight(i, age);
                 if (size <= 0f)
                 {
                     continue;
                 }
 
-                float flap = FlapDegrees * (0.5f + 0.5f * Mathf.Sin(age * Mathf.PI * 2f * FlapsPerSecond));
                 Quaternion body = Quaternion.Euler(0f, heading, 0f);
                 Quaternion lift = Quaternion.Euler(0f, 0f, -flap);
                 int look = i % butterflies.Length;
