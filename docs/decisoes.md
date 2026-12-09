@@ -234,8 +234,17 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
   (`dotnet run -c Release --project Tools/economy-sim -- check`), capturas nos 4 formatos PASS (`StageShots.CaptureAndQuit`,
   poses `praia-*`, `mundos`, `chapeus`, `loja-chapeus-compra`), conferidas contra a lista low-cost. Tela mais pesada no
   teste: a Praia abaixo de 140 mil (o teste falhava com 141.036 antes do último corte, de −2.376). Build de
-  desenvolvimento: 66,4 MB. **OPPO:** pendente (aparelho desconectado do adb nesta sessão); a conferência do save, o
-  alarme na Praia (`marco/gate-praia.sh max-a min-a`) e o ícone ficam para quando ele voltar.
+  desenvolvimento instalado por cima no OPPO (`adb install -r`; o save foi copiado antes, por `run-as`, só para
+  conferência) e aberto pelo ícone: o save do usuário (`W2`, Lixão ciclo 2, 35 Sementes, níveis 50/51/52, Bibopzis 16)
+  virou `W3` sem perda (mesmo progresso 9,6 mi, mesmos níveis, Lavadora 0, visita sem tempo `-1`); nada tocado no jogo.
+  **Alarme no pior momento da Praia** (`marco/gate-praia.sh max-a min-a`: `-irWorld 1 -irCleaned 1 -irButterflies
+  -irTrouble -irRevealAt 50`, Lavadora no último modelo, nunca grava; o save conferido igual depois): GPU p95 ≤ 17,4 ms
+  na máxima e ≤ 7,8 na mínima (limites 22 / 11); CPU principal p95 ≤ 10,1 e ≤ 9,0 ms; 30,3 qps sem quadro > 50 ms;
+  alocação igual (5 quadros por janela). **PSS 591–597 MB** (538–542 na IR.5d: +~55 MB das 4 folhas de chapéu e da arte
+  da Praia [I]); segue para o gate antes da loja com o do SDK de anúncios (T22). APK de desenvolvimento 81,6 MB (dados
+  +~11 MB sobre o do marco [I]). A primeira rodada travou ao abrir: o laço de `-irWorld` comprava a Lavadora "até o
+  máximo", que ela não tem; corrigido (para no último modelo, teto de 200 compras), sem efeito fora do build de
+  desenvolvimento.
 
 ### 2026-12-09 — T24 — Equipe de 8, mochila e tênis, loja nova e ganchos (IR.5d, D19) — técnica — decidida pelo maestro
 
