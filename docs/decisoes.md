@@ -17,10 +17,10 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D7 | Folga da placa de vídeo: nitidez cheia agora e 92% como reserva para a IR.4e/4f/4b (a IR.4d passou sem folga) | **superada em 2026-12-07 pela D8 (A, qualidade adaptável)** | — |
 | D11 | O que o terreno limpo vira no mapa 1: o que cada área traz, a festa da área, a troca se a placa de vídeo pedir (IR.4b) | **decidida em 2026-12-07: A+** | — (a IR.4b foi fechada sobre ela) |
 | D14 | Por que limpar, o Montão e os mapas | **decidida em 2026-12-08: A** | — (falas na IR.4h; temas e chefes na IR.5) |
-| D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **aberta em 2026-12-09 (IR.5e)** | o aceite do gate antes da loja (não bloqueia código nem a IR.7) |
-| D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **aberta em 2026-12-09 (IR.5e)** | o aceite do gate antes da loja (não bloqueia código nem a IR.7) |
+| D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
+| D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
-### Ficha D20 (2026-12-09, entrega IR.5e) — aberta
+### Ficha D20 (2026-12-09, entrega IR.5e) — decidida em 2026-12-09 (A), fica como histórico
 
 ```text
 DECISÃO D20 — O limite de memória de 450 MB vale com ou sem o sistema de anúncios?
@@ -100,7 +100,7 @@ e o envio à loja espera a sua resposta.
 Responda: A, B, C, D, ou a letra + ajuste, ou "explica melhor".
 ```
 
-### Ficha D21 (2026-12-09, entrega IR.5e) — aberta
+### Ficha D21 (2026-12-09, entrega IR.5e) — decidida em 2026-12-09 (A), fica como histórico
 
 ```text
 DECISÃO D21 — Como contar a CPU quando o celular põe o jogo nos núcleos lentos
@@ -327,6 +327,22 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-09 — D20 — Limite de memória com o sistema de anúncios — A — usuário ("A e A", pelo maestro)
+
+Aprovado: "No IdleRecycling, o limite de memória do estúdio (450 MB no aparelho de referência) vale para o jogo sem o
+sistema de anúncios do Google. Com o sistema de anúncios, o total fora do anúncio (inclusive depois de assistir) fica em
+no máximo 650 MB no OPPO; o pico enquanto o anúncio está na tela é só registrado. É exceção deste jogo, como a D8; a
+regra do estúdio não muda para os outros." Medido na IR.5e (T27): sem anúncios 426 / 435 / 435 MB, com anúncios
+545–550 MB, 568–572 MB depois de um anúncio. A mitigação sugerida pela segunda opinião (ligar o sistema de anúncios só
+na oferta "2×", entrega no kit) não foi tornada condição: fica como opção técnica se a medida passar de 650 MB.
+
+### 2026-12-09 — D21 — CPU principal nos núcleos lentos — A — usuário ("A e A", pelo maestro)
+
+Aprovado: "No OPPO, a CPU principal do IdleRecycling é aprovada pela folga de celular fraco da T21 (≤ 3,7 ms com o
+relógio alto, sem carga extra) e pelos quadros (30 qps, p95 ≤ 33,3 ms, menos de 5% acima de 50 ms). Os 11 ms ficam como
+alarme: uma janela acima de 13 ms reprova e manda investigar." (A opção A da ficha dizia "12 reprova"; o texto aprovado,
+ajustado pela segunda opinião, vale: 13 ms.) Com isso, o gate oficial da IR.5e (T27) fica aprovado.
 
 ### 2026-12-09 — T27 — Gate oficial dos 3 mundos no OPPO e dois cortes de memória (IR.5e, D16, T21) — técnica — decidida pelo maestro
 
