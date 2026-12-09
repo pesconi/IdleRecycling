@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Android;
 using UnityEditor.Build;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -27,6 +28,12 @@ namespace JungleDegree.IdleRecycling.Editor
         private const string SettingsFolder = "Assets/IdleRecycling/Settings";
         private const string PipelinePath = SettingsFolder + "/IdleRecyclingURP.asset";
         private const string RendererPath = SettingsFolder + "/IdleRecyclingURP_Renderer.asset";
+        /// <summary>The launcher icon (IR.7): a square of a frame the game drew, made by Tools/store/store_graphics.py.</summary>
+        public const string LauncherIconPath = "Assets/IdleRecycling/Store/LauncherIcon.png";
+
+        /// <summary>The Android adaptive icon's two layers (Android 8+), made from the launcher icon by the same script.</summary>
+        public const string LauncherBackPath = "Assets/IdleRecycling/Store/LauncherIconBack.png";
+        public const string LauncherFrontPath = "Assets/IdleRecycling/Store/LauncherIconFront.png";
         private const int MinAndroidSdk = 26;
         private const int InputSystemOnly = 1;
 
@@ -45,6 +52,12 @@ namespace JungleDegree.IdleRecycling.Editor
             StageScene.Build();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
+        }
+
+        private static Texture2D LoadIcon(string path)
+        {
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path)
+                ?? throw new InvalidOperationException("missing launcher icon " + path + " (Tools/store/store_graphics.py makes it)");
         }
 
         public static void ConfigureAndQuit()
@@ -102,7 +115,7 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         // Android portrait (no autorotation to landscape), Input System only, the provisional development identity, frame
-        // timing stats on.
+        // timing stats on, the launcher icon.
         private static void ConfigurePlayer()
         {
             PlayerSettings.companyName = GameIdentity.CompanyName;
@@ -113,6 +126,16 @@ namespace JungleDegree.IdleRecycling.Editor
             // The adaptive quality reads the GPU's time in every build, the store's included (decision T16).
             PlayerSettings.enableFrameTimingStats = true;
             SetPlayerSetting("activeInputHandler", InputSystemOnly);
+            Texture2D icon = LoadIcon(LauncherIconPath), back = LoadIcon(LauncherBackPath), front = LoadIcon(LauncherFrontPath);
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            // Android draws its own (Unity 6.6 keeps only the adaptive kind; the default above is not used there).
+            PlatformIcon[] icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive);
+            foreach (PlatformIcon slot in icons)
+            {
+                slot.SetTextures(back, front);
+            }
+
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive, icons);
         }
 
         private static void SetPlayerSetting(string property, int value)

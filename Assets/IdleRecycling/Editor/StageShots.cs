@@ -32,6 +32,9 @@ namespace JungleDegree.IdleRecycling.Editor
 
         /// <summary>The shape of the crops (19.5:9, the commonest phone) and how much bigger than the screen they are drawn.</summary>
         public const int CropShape = 1;
+
+        /// <summary>The store's shape (Play's phone screenshots are 1080x1920): each pose is also saved at it as <c>&lt;pose&gt;-16x9.png</c> (IR.7).</summary>
+        public const int StoreShape = 0;
         public const int CropScale = 2;
 
         /// <summary>The crops, as fractions of the screen from its bottom-left corner: the line and the lot with the villain.</summary>
@@ -191,6 +194,21 @@ namespace JungleDegree.IdleRecycling.Editor
         /// machine working, written as numbered JPEGs into a "movimento" folder (the acceptance page plays them).
         /// </summary>
         public static readonly Pose MotionPose = new Pose("movimento", 31, 27, 24, 6, 0.5f);
+
+        /// <summary>
+        /// The icon's moment (IR.7, D2: the Bibopzis on the icon): the crew in straw hats at work, drawn as
+        /// <c>icone.png</c> (<see cref="IconSize"/> square) from in front of the Bibopzi walking most toward the camera,
+        /// the lot and its villain behind, without the HUD.
+        /// </summary>
+        public static readonly Pose IconPose = new Pose("icone", 31, 27, 24, 7, 0.5f, hat: 4);
+
+        public const int IconSize = 2048;
+
+        /// <summary>The icon camera, in metres at the figure's size: how far in front, how high, where it looks and its field of view.</summary>
+        public const float IconDistance = 2.4f, IconHeight = 1.1f, IconLookHeight = 0.55f, IconFieldOfView = 34f;
+
+        /// <summary>How far round from the Bibopzi's front the icon camera stands (degrees): a little off the front, so the face reads with some depth.</summary>
+        public const float IconTurn = 20f;
         public const int MotionFrames = 30;
         public const float MotionStep = 0.1f;
 
@@ -279,6 +297,39 @@ namespace JungleDegree.IdleRecycling.Editor
             }
         }
 
+        /// <summary>
+        /// Only the icon's frame (<see cref="IconPose"/>), into the shots folder. Batchmode:
+        ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.StageShots.IconAndQuit [-idleRecyclingShots folder]
+        /// </summary>
+        public static void IconAndQuit()
+        {
+            try
+            {
+                string folder = ReadFolder(Environment.GetCommandLineArgs());
+                Directory.CreateDirectory(folder);
+                using (var stage = new Stage())
+                {
+                    Icon(stage, folder);
+                }
+
+                EditorApplication.Exit(0);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                Debug.LogError("[IdleRecycling] FAIL icon");
+                EditorApplication.Exit(1);
+            }
+        }
+
+        private static void Icon(Stage stage, string folder)
+        {
+            stage.Show(IconPose);
+            RenderTexture icon = stage.DrawIcon(IconSize);
+            Save(Read(icon, new RectInt(0, 0, icon.width, icon.height)), Path.Combine(folder, IconPose.Name + ".png"));
+            stage.Release(icon);
+        }
+
         /// <summary>Writes every capture into <paramref name="folder"/>; returns the fit problems (none passes).</summary>
         public static List<string> Capture(string folder)
         {
@@ -303,6 +354,11 @@ namespace JungleDegree.IdleRecycling.Editor
                             Save(Read(target, new RectInt(0, 0, target.width, target.height)), Path.Combine(folder, pose.Name + ".png"));
                         }
 
+                        if (shape == StoreShape)
+                        {
+                            Save(Read(target, new RectInt(0, 0, target.width, target.height)), Path.Combine(folder, pose.Name + "-" + ScreenFit.ShapeNames[shape] + ".png"));
+                        }
+
                         ScreenFit.Paste(target, sheet, shape, SheetGap);
                         stage.Release(target);
                     }
@@ -318,6 +374,8 @@ namespace JungleDegree.IdleRecycling.Editor
 
                     stage.Release(big);
                 }
+
+                Icon(stage, folder);
 
                 string motion = Path.Combine(folder, MotionPose.Name);
                 Directory.CreateDirectory(motion);
@@ -765,6 +823,47 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
 
                 Canvas.ForceUpdateCanvases();
+                FrameBatches();
+                Camera.Render();
+                return target;
+            }
+
+            /// <summary>
+            /// The icon's square frame (<see cref="IconPose"/>): framed as the game would, then the camera moves in front of
+            /// the shown Bibopzi that faces it most, looking back at the lot; the HUD stays off.
+            /// </summary>
+            public RenderTexture DrawIcon(int size)
+            {
+                Canvas.enabled = false;
+                RenderTexture target = Draw(size, size);
+                Vector3 view = Vector3.ProjectOnPlane(Camera.transform.forward, Vector3.up).normalized;
+                BibopziStage figures = crew.Figures;
+                int best = 0;
+                float facing = float.MaxValue;
+                for (int i = 0; i < figures.Visible; i++)
+                {
+                    float toward = Vector3.Dot(Quaternion.Euler(0f, figures.YawOf(i), 0f) * Vector3.forward, view);
+                    if (toward < facing)
+                    {
+                        facing = toward;
+                        best = i;
+                    }
+                }
+
+                Vector3 feet = figures.PositionOf(best);
+                Vector3 toCamera = Quaternion.Euler(0f, figures.YawOf(best) + IconTurn, 0f) * Vector3.forward;
+                Camera.transform.position = feet + toCamera * IconDistance + Vector3.up * IconHeight;
+                Camera.transform.LookAt(feet + Vector3.up * IconLookHeight);
+                Camera.fieldOfView = IconFieldOfView;
+                FrameBatches();
+                Camera.Render();
+                Canvas.enabled = true;
+                return target;
+            }
+
+            // Every batch laid out for the camera as it stands (the figures, the line, the lot), before a render.
+            private void FrameBatches()
+            {
                 crew.Figures.Frame(clock, Camera);
                 crew.Frame(Camera);
                 tantrum.Frame(Camera);
@@ -775,8 +874,6 @@ namespace JungleDegree.IdleRecycling.Editor
                 machines.Frame(Camera);
                 truck.Frame(Camera);
                 finds.Frame(Camera);
-                Camera.Render();
-                return target;
             }
 
             public void Release(RenderTexture target)
