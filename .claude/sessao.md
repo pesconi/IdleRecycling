@@ -116,3 +116,7 @@ repositório: `CLAUDE.md`.
 - 2026-12-08 (usuário): **lançar rápido** — empresa de uma pessoa, sem tempo para testes de grande estúdio. Sem rodadas
   repetidas nem testes longos além do necessário; gate oficial só antes da loja; página de aceite só quando muda o
   que o usuário vê. Os 30 min de calor foram dispensados (21–22 min já sem calor).
+- 2026-12-09 (IR.5c): a entrega foi pausada pelo limite sem retomada gravada e a sessao seguinte refez o estado pelo
+  diff: grave `.claude/retomada/` logo no começo. A página de aceite com imagens sai por arquivos
+  (`publish_files`) e eles precisam estar na pasta de rascunho da sessão (de `C:\temp` o app recusa). Cada mundo é um
+  prefab em `Resources/Worlds` (T26): depois de mexer na arte de um mundo, rode o configure para regravar os três.

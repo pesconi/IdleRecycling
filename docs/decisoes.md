@@ -187,6 +187,38 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-09 — T26 — Ferro-velho, Ímã, Ferrugão e um mundo por vez na memória (IR.5c, D18) — técnica — decidida pelo maestro
+
+- **Ferro-velho** = `LotWorld` 3 (`Editor/LotWorlds.cs`), com os mesmos 15 papéis do terreno que revive: pátio de terra
+  e pilhas de carros prensados no fundo, lixo de metal (engrenagem, calota, cano, chapa, pneu, tambor), e o parque com
+  cerca colorida, banco, canteiro de pneu, girassóis e cata-vento. Modelos por `Tools/blender/scrap_models.py`, sons por
+  `Tools/audio/line_sounds.py` (`ScrapBed`, `ScrapRumble`, `ScrapRoll`, `ScrapGrumble`; [`licencas.md`](licencas.md)).
+- **Ímã** = a máquina do mundo 3 (`WorldMachineKind.Magnet`, `LineMachines.Magnet`), no mesmo lugar e botão da Lavadora
+  (a 5ª melhoria do save do kit; cada visita recomeça a fábrica, então o nível de uma não passa para a outra). Dois
+  efeitos, só em `LineTuning`: + 4% no valor do item por nível (`magnetValueStep`, o metal vendido à parte) e, do nível
+  25 em diante (`magnetLiftFrom`), + 6% por nível no funil, na esteira e no triturador (`magnetLiftStep`,
+  `LineModel.MachineLift`). É o alívio da parede dos níveis 50–100 que a T23 deixou para cá: a maior espera do mundo 3
+  caiu para 380 s e o alvo apertou de 8 para 7 min. Com o Ímã o mundo caía para ~59 min, então a meta subiu de 2,5 para
+  5,5 milhões de itens (117,2 min no casual, alvo 90–150; `dotnet run --project Tools/economy-sim -- check` PASS).
+  O simulador deixou de contar a máquina do mundo nos "níveis nos 3 primeiros minutos" (é uma coisa a mais para
+  comprar, não um começo mais rápido) e passou a medir os níveis dela por visita (`MachineBoughtOfVisit`).
+- **Ferrugão** (chefe do Ferro-velho, D14): o esqueleto do Montão outra vez, com falas em `VillainLines.Ferrugao`. A
+  birra é a mesma conta (D13) na forma `TantrumKind.Roll`: sucata grande rola do chefe até a linha, girando pelo caminho
+  andado; a máquina atingida fica **amassada** ("DESAMASSAR!"). `TantrumView` recebe o tipo da birra e os objetos da
+  varredura do próprio mundo, em vez de um "é onda?".
+- **Um mundo por vez na memória** (resposta ao PSS de 590–607 MB medido no OPPO antes desta mudança, `dumpsys meminfo`
+  com `-irWorld 0/1 -irCleaned`): cada mundo virou um prefab em `Resources/Worlds` com um `WorldSet` na raiz (chão,
+  fundo, chefe, terreno que revive, os 4 modelos da máquina dele, luz, paleta e camada de som); o `WorldScenery` carrega
+  o do mundo mostrado e solta o anterior (`Resources.UnloadUnusedAssets`). Isso instancia e destrói **só na troca de
+  mundo** (uma vez por visita), não por item nem por quadro: a regra 8 continua valendo
+  para itens, efeitos e UI. O construtor confere que nada no prefab aponta para fora dele. `-irNoAds` (só no APK de
+  desenvolvimento) deixa o SDK de anúncios sem iniciar, para medir a memória do jogo sem ele. **O ganho no PSS ainda não
+  foi medido** (o OPPO não estava conectado no fim da entrega); fica para o gate antes da loja.
+- **Loja:** `worldsWithArt = 3`: a versão da loja vai Lixão → Praia → Ferro-velho → ciclo; o menu MUNDOS mostra o
+  Ferro-velho aberto, com o postal dele (`Postcard_FerroVelho.png`, renderizado da cena).
+- **Save:** formato IR3 `W3` sem mudança; `FerroVelhoTests` cobre o Ferro-velho voltando inteiro do save e o save do
+  celular do usuário (copiado antes, sem os dados de anúncio) carregando como estava.
+
 ### 2026-12-09 — T25 — Praia, Lavadora, Marolão, menu de mundos e chapéus (IR.5b, D18 e D19) — técnica — decidida pelo maestro
 
 - **Mundos como dado na cena.** Cada mundo com arte é um `LotWorld` (`Editor/LotWorlds.cs`): chão e fundo, os 15

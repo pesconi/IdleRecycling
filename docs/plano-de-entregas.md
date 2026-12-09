@@ -9,6 +9,19 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.5c feita (2026-12-09), falta só o OPPO: Ferro-velho, Ímã e Ferrugão** (T26). O Ferro-velho é o mundo 3 com
+  chão, fundo, luz, lixo de metal e som próprios, revivendo área por área até virar jardim (cerca colorida, bancos,
+  girassóis, cata-ventos); o **Ímã** entra na linha só ali (+4% no valor por nível e, do nível 25 em diante, +6% de
+  ritmo na linha toda: alivia a parede dos níveis 50–100); o **Ferrugão** (do esqueleto do Montão) faz a birra da
+  **sucata rolando**, que amassa uma máquina ("DESAMASSAR!"). A versão da loja vai Lixão → Praia → Ferro-velho → ciclo e
+  o menu MUNDOS mostra o Ferro-velho aberto. Economia: mundo 3 em 117,2 min no casual, maior espera 380 s (alvo
+  apertou de 8 para 7 min), meta 5,5 milhões de itens, `check` PASS. Save IR3 `W3` sem mudança. **Memória:** só o mundo
+  mostrado fica carregado (prefabs em `Resources/Worlds`); antes disso o PSS no OPPO era 590–607 MB; o ganho **não foi
+  medido**. EditMode 117/117, isolamento PASS, capturas nos 4 formatos conferidas, APK de desenvolvimento compilado.
+  **Não feito (OPPO desconectado):** instalar por cima, alarme por ponta no pior momento do Ferro-velho, PSS e
+  conferência pelo ícone; entram como primeiro passo do gate. Página de aceite (privada):
+  <https://claude.ai/artifact/PxT82EcrKpTshAn1VfdRQQ>. **Próximo: IR.5e** (fecho da IR.5c no OPPO e gate oficial, antes da IR.7).
+
 - **IR.5b aceita (2026-12-09, "Aprovo a IR.5b"): Praia, Lavadora, Marolão, menu de mundos e chapéus** (T25).
   A Praia é o mundo 2 com chão, céu, luz, lixo e música próprios, revivendo área por área (coqueiros, guarda-sóis,
   espreguiçadeiras, poça de maré, gaivotas); a **Lavadora** entra na linha só ali (o item lavado vale mais); o
@@ -95,7 +108,8 @@ escreva no mesmo repositório.
   os limites da T21 (a folga do celular fraco é medida no relógio cheio com `-irGpuLoad`). O Xiaomi saiu.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; D2 e D3 antes da loja.
-- **Aceites pendentes:** nenhum. IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** **IR.5c** — falta o OPPO (instalar, alarme da GPU, PSS e conferência pelo ícone, feitos pela
+  sessão do gate) e depois o seu "Aprovo a IR.5c" olhando o Ferro-velho no celular. IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -113,7 +127,7 @@ escreva no mesmo repositório.
   ~~IR.4b~~ ampliada: o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
   birra (D12, D13, D14: ganho de cada melhoria; lixo dourado, conserto e máquina soterrada; falas do Montão) →
   ~~marco~~ gate do lote de arte no OPPO (D16, T21: folga para celular fraco) → **pela D17 (lançar rápido):**
-  ~~IR.6~~ anúncios premiados e offline → **pela D18:** ~~IR.5a~~ o laço (recomeço, Sementes, loja, galeria, ciclo) → ~~IR.5d~~ equipe, loja e ganchos (D19: Mochila/Tênis, pinturas e especiais, missões, achados, birra ativa, ritmo) → ~~IR.5b~~ mundo 2 Praia (Lavadora) e menu de mundos (D19) → **IR.5c** mundo 3 Ferro-velho (Ímã) → gate no OPPO → IR.7 loja
+  ~~IR.6~~ anúncios premiados e offline → **pela D18:** ~~IR.5a~~ o laço (recomeço, Sementes, loja, galeria, ciclo) → ~~IR.5d~~ equipe, loja e ganchos (D19: Mochila/Tênis, pinturas e especiais, missões, achados, birra ativa, ritmo) → ~~IR.5b~~ mundo 2 Praia (Lavadora) e menu de mundos (D19) → ~~IR.5c~~ mundo 3 Ferro-velho (Ímã; falta o OPPO) → **IR.5e** fecho da IR.5c no OPPO e gate oficial → IR.7 loja
   (gate oficial só antes dela). Temas e chefes próprios (D14) em atualizações depois do lançamento.
 
 ---
@@ -519,7 +533,7 @@ escreva no mesmo repositório.
   (medida de carga) e `MemoryReport` (contadores de memória do Unity); EditMode 80/80, isolamento PASS. Pendência:
   achar no Profiler as rajadas de ~1 KB/quadro (sem coleta) vistas desde a IR.4h.
 
-### IR.5 — Os 3 mundos (D18: IR.5a laço — feita em 2026-12-08, aceita em 2026-12-09; IR.5d equipe, loja e ganchos — feita e aceita em 2026-12-09; IR.5b Praia — feita e aceita em 2026-12-09; IR.5c Ferro-velho)
+### IR.5 — Os 3 mundos (D18: IR.5a laço — feita em 2026-12-08, aceita em 2026-12-09; IR.5d equipe, loja e ganchos — feita e aceita em 2026-12-09; IR.5b Praia — feita e aceita em 2026-12-09; IR.5c Ferro-velho — feita em 2026-12-09, falta o OPPO)
 
 - **D18 (2026-12-08) substitui a versão enxuta abaixo:** detalhes e texto aprovado em [`decisoes.md`](decisoes.md) (D18). IR.5a: recomeço da fábrica, Sementes e a loja delas, galeria de parques, ciclo depois do mundo 3, save com versão nova e migração, economia dos 3 mundos no simulador. IR.5b: mundo 2 Praia com a Lavadora e o chefe da onda. IR.5c: mundo 3 Ferro-velho com o Ímã e o chefe do entulho. Chapéus pela K.27 do kit.
 
@@ -541,6 +555,17 @@ escreva no mesmo repositório.
 - **Para a IR.5b:** a Praia ganha arte e a Lavadora (melhoria nova: o save do kit carrega o save com menos melhorias);
   `worldsWithArt` sobe para 2 no `LineGame`, o postal da Praia entra em `SeedsHudBuilder.PostcardPaths[1]` e a viagem do
   mundo em `worldTripScales`; rodar o simulador e manter o `check`.
+- **Resultado IR.5c (2026-12-09, T26):** Ferro-velho como `LotWorld` 3 (modelos por `Tools/blender/scrap_models.py`,
+  sons por `Tools/audio/line_sounds.py`), Ímã (`WorldMachineKind.Magnet`: `magnetValueStep` 0,04, `magnetLiftStep` 0,06
+  do nível `magnetLiftFrom` 25), Ferrugão com a birra `TantrumKind.Roll` e falas próprias, postal e `worldsWithArt = 3`.
+  Meta do mundo 3 de 2,5 para 5,5 milhões de itens. Cada mundo virou um prefab em `Resources/Worlds` (`WorldSet`),
+  carregado só quando é mostrado. Validação (2026-12-09): `PASS configure`; EditMode 117/117; `PASS engine isolation`;
+  `dotnet run --project Tools/economy-sim -- check` → `PASS economy targets` (mundo 3 casual 117,2 min, eficiente
+  121,8, maior espera 380 s, 54 níveis de Ímã); `StageShots.CaptureAndQuit` → `PASS shots`, capturas do Ferro-velho
+  conferidas contra a lista "low-cost"; `BuildAndroidDevAndQuit` → APK em `C:\temp\idlerecycling\IdleRecyclingDev.apk`.
+  **Sem aparelho:** `adb devices` vazio no fim da entrega; nada foi instalado nem medido com este código (as únicas
+  medidas são as de antes da mudança de memória: PSS 589,9 MB no Lixão e 607,2 MB na Praia). O script do alarme está
+  pronto em `C:\temp\idlerecycling\marco\gate-ferro.sh`.
 
 - **D17 (2026-12-08):** os terrenos 2 e 3 reaproveitam o mapa do terreno 1 com outra paleta (céu, chão, Montão) e metas maiores; temas e chefes próprios (D14) ficam para atualizações depois do lançamento.
 
@@ -562,6 +587,14 @@ escreva no mesmo repositório.
   com o SDK de anúncios carregado (limite 450), para o gate antes da loja (T22). Página de aceite (privada):
   <https://claude.ai/artifact/5RspEtJEtsPgRjSCQstLzg>.
 
+### IR.5e — Fecho da IR.5c no OPPO e gate oficial dos 3 mundos (próxima)
+
+- **O quê:** instalar a IR.5c no OPPO, alarme do Ferro-velho, PSS com um mundo por vez (T26), conferência pelo ícone e
+  o aceite da IR.5c; depois o gate oficial 3× em cada ponta nos 3 mundos (D16, T21), com a CPU principal nos núcleos
+  econômicos (T23) e o PSS (limite 450 MB; 590–607 MB antes da T26).
+- **Exige o usuário:** o OPPO conectado, desbloqueado e com a tela sem apagar; o "Aprovo a IR.5c".
+- **Aceite:** todos os limites do gate PASS, ou uma ficha ao usuário para o que não couber por causa do SDK de anúncios.
+
 ### IR.7 — Som completo, ícone e loja
 
 - **O quê:** músicas e efeitos de todos os terrenos, ícone, gráficos da loja e AAB pelas ferramentas do kit
@@ -570,6 +603,8 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-09 — IR.5c feita (T26): Ferro-velho, Ímã e Ferrugão; um mundo por vez na memória; validação verde e
+  capturas conferidas. OPPO desconectado: instalação, alarme, PSS e conferência pelo ícone ficam para a sessão do gate.
 - 2026-12-09 — IR.5a aceita pelo usuário ("Aprovo").
 - 2026-12-09 — IR.5d aceita ("Aprovo", no OPPO). K.27 aberta no kit (chapéus e, se couber, acessórios de costas e pés).
 - 2026-12-09 — IR.5d feita (T24): equipe de 8 com mochila e tênis, loja com pinturas e especiais, missões, achados e
@@ -631,24 +666,39 @@ escreva no mesmo repositório.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.5b (mundo 2 Praia com a Lavadora, D18)
+### Prompt da IR.5e (fecho da IR.5c no OPPO e gate oficial dos 3 mundos, antes da IR.7)
 
 ```text
-IR.5b — Mundo 2 Praia do IdleRecycling, com a Lavadora (D18).
+IR.5e — Fecho da IR.5c no OPPO e gate oficial dos 3 mundos do IdleRecycling (D16, T21), antes da loja (IR.7).
 
-LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md (nota "lançar rápido"), o Painel e a seção "IR.5" de
-docs/plano-de-entregas.md, docs/economia.md (seções 2, 5 e 6) e em docs/decisoes.md a D18, D14, T19, T21, T22 e T23.
+PRECISA DO OPPO CPH2791 conectado, desbloqueado e com a tela sem apagar. Se `adb devices` vier vazio, não faça mais
+nada: encerre pedindo isso ao usuário.
 
-O QUÊ (D18): a Praia como mundo 2 com arte própria (chão, céu, lixo de praia, o chefe da onda) no padrão de arte do
-estúdio, por código; a Lavadora como máquina e melhoria nova (só na Praia em diante; o save do kit carrega saves com
-menos melhorias); o postal da Praia (StageShots.PostcardAndQuit) em SeedsHudBuilder.PostcardPaths[1]; worldsWithArt
-= 2 no LineGame (a versão da loja passa a ir Lixão → Praia → Lixão ciclo 1). Números só em LineTuning
-(worldTripScales, a Lavadora), simulador e check PASS, economia.md atualizada. Save: formato IR3 preservado.
+LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md (aprendizados do OPPO e a nota "lançar rápido"), o Painel e as seções
+"IR.5" (Resultado IR.5c) e "Marco" de docs/plano-de-entregas.md, e em docs/decisoes.md a D8, D16, T21, T22, T23 e T26.
 
-VERIFICAÇÃO ENXUTA: EditMode verde e isolamento PASS; build de desenvolvimento no OPPO instalado por cima (nunca
--irFresh nem pm clear: o save do usuário está lá; para ver a Praia sem mexer no save, -irCleaned não grava, e o
-argumento do adb vai entre aspas duplas dentro das simples); uma rodada de alarme por ponta no pior momento da Praia;
-nunca compilar no Unity durante uma medida. O gate oficial 3× fica para antes da loja (IR.7), junto da CPU principal
-nos núcleos econômicos e do PSS com o SDK de anúncios (T22, T23). Conferência pelo ícone com captura; página de aceite
-curta; commit game: ... (IR.5b) e push.
+PASSO 1 — o que ficou da IR.5c (nada foi instalado nem medido com o código dela):
+- Editor fechado; `git -C ../studiokit status`; compile o APK de desenvolvimento (BuildAndroidDevAndQuit) e instale por
+  cima (`adb install -r`). Nunca -irFresh nem pm clear: o save do usuário está lá. Copie as preferências antes e depois.
+- Uma rodada de alarme por ponta no pior momento do Ferro-velho: `C:\temp\idlerecycling\marco\gate-ferro.sh max-a min-a`
+  (limites GPU p95 22 / 11 ms; CPU principal, quadro e picos como sempre). Nunca compilar no Unity durante uma medida.
+- PSS dos 3 mundos com `-irWorld N -irCleaned 1` (e com `-irNoAds` para separar o SDK de anúncios): era 590–607 MB antes
+  de a T26 carregar um mundo por vez; anote o ganho. Tempo da troca de mundo: linha `[World] shown N in X ms` do log.
+- Conferência pelo ícone, sem argumentos, com captura e um toque: o save do usuário abre como estava; o menu MUNDOS
+  mostra o Ferro-velho.
+- Registre no Resultado IR.5c e peça o "Aprovo a IR.5c" na página de aceite (atualize a que existe:
+  https://claude.ai/artifact/PxT82EcrKpTshAn1VfdRQQ).
+
+PASSO 2 — gate oficial 3× em cada ponta (T21), no pior momento de cada mundo (scripts em C:\temp\idlerecycling\marco\:
+gate.sh, gate-praia.sh, gate-ferro.sh): máxima GPU p95 ≤ 22 ms, mínima ≤ 11 ms, folga do celular fraco com
+-irGpuLoad 32, CPU principal p95 ≤ 11 ms (atenção aos núcleos econômicos depois de ~30 s, T23), p95 ≤ 33,3 ms,
+< 5% de quadros > 50 ms, sem alocação por quadro, PSS ≤ 450 MB. Espere o aparelho esfriar entre séries.
+
+Se o PSS não couber em 450 MB mesmo com um mundo por vez: meça por partes (-irNoAds, memória da GPU, T21/T22), corte o
+que for técnico (texturas, malhas, áudio) e, se o que sobra for o SDK de anúncios, leve ao usuário como ficha (o limite
+é regra do estúdio: só ele muda).
+
+FECHO: T nova em docs/decisoes.md com a tabela das medidas e os comandos; Painel, Resultado, Histórico e o prompt da
+IR.7; commits `game: ... (IR.5e)` (se houver código) e `docs: ... (IR.5e)`; push.
 ```
+
