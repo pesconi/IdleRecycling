@@ -9,6 +9,17 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.7 feita (2026-12-09), sem AAB: som completo, ícone com os Bibopzis e a ficha da loja "Junk to Park"** (T28).
+  O conserto da máquina tem som próprio em cada mundo e o prêmio tem o seu; medido no OPPO com o som novo: PASS (GPU p95
+  16,3 / 6,6 ms, PSS 424–437 MB sem anúncios, 547–554 com eles). O **ícone** é um quadro que o jogo desenha: um Bibopzi
+  de chapéu de palha trazendo uma caixa, o Montão ao fundo. Gráficos da loja por script (7 capturas, a primeira com a
+  equipe), e a ficha em inglês e português em [`loja/`](loja/en-US.md), conferida pelo kit. **Não feito:** o AAB e as
+  capturas finais nos dois idiomas (o jogo ainda só fala português). **Próximo: K.30** (textos por idioma no kit) →
+  **IR.8** (o jogo em português e inglês) → **fecho da loja** (AAB com `com.jungledegree.junktopark`, migração do save).
+  **Pendência do usuário (no fecho da loja):** se a conta da Play exigir, o teste fechado com 12 testadores por 14 dias
+  (o usuário ainda não tem testadores); a assinatura e o envio são sempre dele. Página de aceite (privada):
+  <https://claude.ai/artifact/2KjwGZevSionjLYJMnefNm>.
+
 - **IR.5e feita (2026-12-09): gate oficial dos 3 mundos no OPPO e a IR.5c conferida no aparelho** (T27). Dois cortes
   de memória (malhas só na placa de vídeo; chapéus da loja carregados só quando vestidos) tiraram ~40 MB: **sem o
   sistema de anúncios o jogo cabe nos 450 MB** (426 / 435 / 435 MB). Gate 3× em cada ponta, nos 3 mundos: placa de
@@ -613,14 +624,44 @@ escreva no mesmo repositório.
   426 / 435 / 435 MB (≤ 450), com anúncios 545–550 (D20). Gate 27 rodadas: GPU, folga de celular fraco, quadros e
   alocação PASS nos 3 mundos; CPU principal da máxima 11,2–11,4 ms em 3 de 9 rodadas de máxima (D21). Comandos e tabela na T27.
 
-### IR.7 — Som completo, ícone e loja
+### IR.7 — Som completo, ícone e loja (feita em 2026-12-09, sem AAB)
 
 - **O quê:** músicas e efeitos de todos os terrenos, ícone, gráficos da loja e AAB pelas ferramentas do kit
   (`Tools~/store`).
 - **Exige o usuário:** D2 (nome e application ID), D3 (mercado e idioma), contas e envio ao Play Console (sempre dele).
+- **Resultado (2026-12-09, T28; feita sem AAB):** som que faltava (`8bdb575`: desentupir de cada mundo e o prêmio),
+  medido no OPPO com o som novo (Lixão pior momento: GPU p95 16,3 / 6,6 ms, CPU 8,6 / 8,5, 30,3 qps, 0% > 50 ms; PSS
+  424–437 MB sem anúncios e 547–554 com eles: PASS, `marco/ir7b.out`). **Ícone com os Bibopzis** (D2): quadro próprio
+  do jogo (`StageShots.IconAndQuit`), um Bibopzi de chapéu de palha trazendo uma caixa, o Montão ao fundo; posto como
+  ícone do aparelho pelo `ProjectSetup`. Gráficos da loja por `Tools/store/store_graphics.py` (7 capturas, a primeira
+  com a equipe; destaque; ícone 512), em `C:\temp\idlerecycling\store7` até a IR.8. Ficha da loja em
+  [`loja/en-US.md`](loja/en-US.md) e [`loja/pt-BR.md`](loja/pt-BR.md), `listing_check` PASS. Configure, EditMode,
+  isolamento e build PASS. **Não feito:** o AAB (application ID da D2 e assinatura do usuário) e as capturas finais
+  nos dois idiomas: ficam para o fecho da loja, depois da K.30 e da IR.8 (T29).
+
+### K.30 — Textos por idioma (no `studiokit`; dependência da IR.8)
+
+- **Repositório:** `studiokit` (entrega do plano do kit, com o perfil e o aceite de lá; o kit nunca cita este jogo).
+- **O quê (T29):** tabela de textos por chave em dados (um arquivo por idioma), idioma do celular com volta ao inglês,
+  troca sem alocação por quadro, fonte do kit com os glifos do português e do inglês, conferência que falha com chave
+  faltando e a conferência de encaixe (`ScreenFit`) rodando em cada idioma.
+- **Junto:** o commit de passagem aqui (`docs: K.30 handoff, ...`).
+
+### IR.8 — O jogo em português e inglês (D3, T29)
+
+- **O quê:** todos os textos do jogo na tabela da K.30 (HUD, falas dos vilões, cartões, loja, mundos), a tradução
+  para o inglês (com os nomes dos vilões e dos mundos em inglês, conferidos contra a ficha da loja), as capturas nos 4
+  formatos nos dois idiomas sem problema de encaixe, e os gráficos finais da loja nos dois idiomas
+  (`Tools/store/store_graphics.py`), com a ficha conferida pelo `listing_check.py` do kit.
+- **Exige o usuário:** o aceite da tradução (página de aceite com as telas nos dois idiomas).
+- **Depois:** o fecho da loja (AAB com `com.jungledegree.junktopark` da D2, migração do save de `.idlerecycling.dev`
+  em T nova, assinatura e envio pelo usuário; teste fechado de 12 testadores por 14 dias se a conta da Play exigir).
 
 ## Histórico
 
+- 2026-12-09 — IR.7 feita sem AAB (T28): som que faltava, ícone com os Bibopzis (quadro próprio do jogo), gráficos da
+  loja por script e a ficha "Junk to Park" em inglês e português. Próximo: K.30 (textos por idioma no kit) → IR.8 →
+  fecho da loja.
 - 2026-12-09 — IR.5c aceita ("Aprovo a IR.5c"); D20 e D21 decididas (A e A): gate oficial dos 3 mundos aprovado.
 - 2026-12-09 — IR.5e feita (T27): IR.5c conferida no OPPO; cortes de memória (malhas, chapéus); gate oficial 3× nos 3
   mundos PASS menos dois pontos levados ao usuário (D20 memória com anúncios, D21 CPU nos núcleos lentos).
@@ -687,24 +728,19 @@ escreva no mesmo repositório.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.7 (som completo, ícone e loja)
+### Prompt da K.30 (textos por idioma, no studiokit)
 
 ```text
-IR.7 — Som completo, ícone e loja do IdleRecycling.
+K.30 — Textos por idioma no studiokit (dependência da IR.8 do IdleRecycling).
 
-LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e a seção "IR.7" de docs/plano-de-entregas.md, e em
-docs/decisoes.md as pendentes D2 (nome e application ID) e D3 (mercado e idioma), as decididas D20 (memória com
-anúncios) e D21 (CPU nos núcleos lentos), mais a T27 (gate dos 3 mundos).
+Repositório: C:\projects\games\studiokit (siga o CLAUDE.md, o perfil e o plano de lá; o kit nunca cita o jogo).
+LEIA PRIMEIRO: no IdleRecycling, docs/decisoes.md T29 (caminho dos idiomas) e D3 (mundo todo, português e inglês), e
+a seção "K.30" de docs/plano-de-entregas.md.
 
-O QUÊ: músicas e efeitos que faltam nos 3 mundos (`Tools/audio/line_sounds.py`, sem IA externa), ícone e gráficos da
-loja e o AAB pelas ferramentas do kit (`Tools~/store`). Sem D2/D3, use nome provisório só em arquivos locais e não
-gere nada definitivo; nada vai ao Play Console nem ao AdMob (sempre do usuário).
+O QUÊ: sistema genérico de textos por idioma: tabela por chave em dados (um arquivo por idioma), idioma do celular
+com volta ao inglês, troca sem alocação por quadro, fonte do kit com os glifos dos dois idiomas, conferência que falha
+com chave faltando e a conferência de encaixe (ScreenFit) rodando em cada idioma. Aceite no kit, com testes EditMode.
 
-DESEMPENHO: o gate da IR.5e (T27) vale para o que não mudar a cena; mudou a cena ou o som carregado, rode o alarme
-(`C:\temp\idlerecycling\marco\gate.sh max-a min-a`, e o do mundo mexido) e o PSS (`marco/mem-worlds.sh 40`), com os
-limites da D20 (450 MB sem anúncios, ≤ 650 com eles fora do anúncio) e da D21 (CPU principal: alarme 11 ms, reprova
-acima de 13). O OPPO precisa estar conectado e desbloqueado.
-
-FECHO: T nova em docs/decisoes.md; Painel, Resultado, Histórico e o prompt seguinte; página de aceite; commits
-`game: ... (IR.7)` e `docs: ... (IR.7)`; push.
+FECHO: commit da entrega em origin/main do studiokit e o commit de passagem no IdleRecycling
+(`docs: K.30 handoff, ...`), com o Painel apontando a IR.8 e o prompt dela.
 ```

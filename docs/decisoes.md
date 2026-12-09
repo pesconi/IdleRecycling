@@ -437,13 +437,25 @@ ajustado pela segunda opinião, vale: 13 ms.) Com isso, o gate oficial da IR.5e 
   vilão); `Reward` é o papel `AdReward` do tema do kit. Os 22 sons anteriores saíram com os mesmos bytes (md5).
   A música de cada mundo continua como na T25/T26 (groove da oficina + a camada do mundo); música própria por mundo
   fica para depois do lançamento, com os temas da D14 (D17).
-- **Ícone:** quadrado de um quadro que o jogo desenhou (o Montão bravo, `aviso-crop-lot` da captura), pelo
-  `store_art.icon` do kit; o 1024 vira o ícone do aparelho (`Assets/IdleRecycling/Store/LauncherIcon.png`, posto pelo
-  `ProjectSetup`; falta o arquivo = a configuração falha), o 512 vai para a loja. Não depende do nome (D2) nem da língua.
-- **Gráficos da loja:** `Tools/store/store_graphics.py` escolhe os quadros (7 capturas 1080×1920, destaque 1024×500 do
-  parque da Praia) sobre o `store_art` do kit; a captura (`StageShots`) passou a salvar também o formato 16:9 de cada
-  pose. As capturas mostram os textos em português: até a D3 ficam só em `C:\temp\idlerecycling\store`, fora do repositório.
-- **AAB:** não gerado. O identificador definitivo é a D2 e a assinatura é só do usuário (`signed-aab.ps1` do kit).
+- **Ícone (revisto na mesma entrega pela D2: os Bibopzis no ícone):** um quadro próprio que o jogo desenha, não um
+  recorte da tela: `StageShots.IconPose` ("icone", Bibopzis nível 7, chapéu de palha) e `Stage.DrawIcon`, que enquadra
+  como o jogo e depois põe a câmera diante do Bibopzi que mais anda para ela (20° fora da frente), o Montão ao fundo,
+  sem HUD, 2048×2048 (`StageShots.IconAndQuit` faz só ele). Do nível 9 em diante a mochila da equipe tampa o rosto de
+  perto, por isso o nível 7. O `store_art.icon` do kit reduz o quadro: o 1024 vira o ícone do aparelho
+  (`Assets/IdleRecycling/Store/LauncherIcon.png`, posto pelo `ProjectSetup`; falta o arquivo = a configuração falha),
+  o 512 vai para a loja. Conferido em 192 e 96 px. O Android não usa o ícone padrão: o `ProjectSetup` põe também o
+  ícone adaptativo da plataforma (o único tipo no Unity 6.6), com as camadas `LauncherIconBack.png`, o ícone
+  ampliado e desfocado, e `LauncherIconFront.png`, o ícone a 70%, feitas pelo mesmo script), senão o aparelho mostra
+  o cubo do Unity (visto no OPPO no primeiro build).
+- **Gráficos da loja:** `Tools/store/store_graphics.py` escolhe os quadros (7 capturas 1080×1920, a primeira com a
+  equipe de chapéu de palha na linha; destaque 1024×500 do parque da Praia) sobre o `store_art` do kit; a captura (`StageShots`) passou a salvar também o formato 16:9 de cada
+  pose. As capturas mostram os textos em português: ficam só em `C:\temp\idlerecycling\store7`, fora do repositório,
+  até a IR.8 gerar as finais nos dois idiomas (D3).
+- **Ficha da loja:** [`loja/en-US.md`](loja/en-US.md) e [`loja/pt-BR.md`](loja/pt-BR.md) (título "Junk to Park",
+  descrições curta e completa; a primeira frase é dos Bibopzis), `listing_check.py` do kit PASS (curta 79/80 e 78/80,
+  completa ~1,4 mil de 4 mil). Os nomes dos vilões em inglês ficam para a IR.8 (a ficha em inglês não os cita).
+- **AAB:** não gerado. O application ID da D2 (`com.jungledegree.junktopark`) entra no fecho da loja, com a migração do
+  save de `.idlerecycling.dev` (T nova lá); a assinatura é só do usuário (`signed-aab.ps1` do kit).
 - **Medida:** ver o fecho da IR.7 no plano (alarme max/min e PSS dos 3 mundos no OPPO, com o som novo carregado).
 
 ### 2026-12-09 — T27 — Gate oficial dos 3 mundos no OPPO e dois cortes de memória (IR.5e, D16, T21) — técnica — decidida pelo maestro
