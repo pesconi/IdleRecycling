@@ -8,7 +8,7 @@ namespace JungleDegree.IdleRecycling
     /// The line's sounds through the kit's <see cref="GameAudio"/> (voices, mute switch, pauses): the workshop groove while
     /// the line works (the run music), the lighter park loop on the park's card (the menu music), the kit's roles for a sale,
     /// a tap and the park's fanfare, and the game's extra sounds (purchase, new model, new Bibopzi, the villain's grumble,
-    /// a refused tap, the villain's tantrum of D4: its warning, its throw and the bonk of junk on a Bibopzi, and the rustle of an
+    /// a refused tap, the dig-out of a buried machine in each world's voice (IR.7), the villain's tantrum of D4: its warning, its throw and the bonk of junk on a Bibopzi, and the rustle of an
     /// area turning to park, IR.4b). The phase the kit's audio follows is this component's: playing, won (the fanfare), then the park.
     /// </summary>
     [RequireComponent(typeof(GameAudio))]
@@ -31,8 +31,12 @@ namespace JungleDegree.IdleRecycling
         public const string ScrapRumble = "ScrapRumble";
         public const string ScrapRoll = "ScrapRoll";
         public const string ScrapGrumble = "ScrapGrumble";
+        /// <summary>The dig-out of a buried machine, one per world (IR.7): the dump's shovel, the beach's shake, the scrapyard's hammer.</summary>
+        public const string DigOut = "DigOut";
+        public const string ShakeDry = "ShakeDry";
+        public const string HammerOut = "HammerOut";
         public static readonly string[] Extras =
-            { Buy, NewModel, NewHelper, Grumble, Refused, Tantrum, Throw, Bonk, Bloom, Tide, Wave, Gurgle, ScrapRumble, ScrapRoll, ScrapGrumble };
+            { Buy, NewModel, NewHelper, Grumble, Refused, Tantrum, Throw, Bonk, Bloom, Tide, Wave, Gurgle, ScrapRumble, ScrapRoll, ScrapGrumble, DigOut, ShakeDry, HammerOut };
 
         [SerializeField] private ThemeAudio theme = new ThemeAudio();
         [Tooltip("The layer over the groove comes with each world (WorldSet, IR.5c: only the shown world's sound is loaded); its volume.")]
@@ -56,6 +60,9 @@ namespace JungleDegree.IdleRecycling
         private int rumble = -1;
         private int roll = -1;
         private int creak = -1;
+        private int digOut = -1;
+        private int shakeDry = -1;
+        private int hammerOut = -1;
         private TantrumKind kind;
         private AudioClip worldLayer;
 
@@ -87,6 +94,9 @@ namespace JungleDegree.IdleRecycling
             rumble = theme.FindExtraSound(ScrapRumble);
             roll = theme.FindExtraSound(ScrapRoll);
             creak = theme.FindExtraSound(ScrapGrumble);
+            digOut = theme.FindExtraSound(DigOut);
+            shakeDry = theme.FindExtraSound(ShakeDry);
+            hammerOut = theme.FindExtraSound(HammerOut);
             GameAudio.SettingsChanged += ShowLayer;
         }
 
@@ -100,6 +110,7 @@ namespace JungleDegree.IdleRecycling
         public void VillainThrows() => GameAudio.PlayExtra(ByKind(toss, wave, roll));
         public void BibopziHit() => GameAudio.PlayExtra(bonk);
         public void AreaBloomed() => GameAudio.PlayExtra(bloom);
+        public void MachineFreed() => GameAudio.PlayExtra(ByKind(digOut, shakeDry, hammerOut));
         public void Tap() => GameAudio.Play(GameSound.ButtonClick);
         public void Rewarded() => GameAudio.Play(GameSound.AdReward);
 

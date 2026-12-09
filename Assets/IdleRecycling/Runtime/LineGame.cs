@@ -779,7 +779,7 @@ namespace JungleDegree.IdleRecycling
                 return;
             }
 
-            sound.Tap();
+            sound.MachineFreed();
             Puff(machines.Top(buried.Machine >= 0 ? buried.Machine : 0), 14);
             ShowTantrum();
         }

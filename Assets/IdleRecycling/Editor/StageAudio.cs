@@ -20,6 +20,7 @@ namespace JungleDegree.IdleRecycling.Editor
         public const string Sold = "Sold";
         public const string Click = "Click";
         public const string Fanfare = "Fanfare";
+        public const string Reward = "Reward";
         public const string DumpMusic = "DumpGroove";
         public const string ParkMusic = "ParkLoop";
 
@@ -34,7 +35,7 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             Sold, Click, Fanfare, LineAudio.Buy, LineAudio.NewModel, LineAudio.NewHelper, LineAudio.Grumble, LineAudio.Refused,
             LineAudio.Tantrum, LineAudio.Throw, LineAudio.Bonk, LineAudio.Bloom, LineAudio.Tide, LineAudio.Wave, LineAudio.Gurgle,
-            LineAudio.ScrapRumble, LineAudio.ScrapRoll, LineAudio.ScrapGrumble,
+            LineAudio.ScrapRumble, LineAudio.ScrapRoll, LineAudio.ScrapGrumble, LineAudio.DigOut, LineAudio.ShakeDry, LineAudio.HammerOut, Reward,
             DumpMusic, ParkMusic, BeachLayer, ScrapLayer,
         };
 
@@ -73,7 +74,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 (GameSound.Finish, Fanfare, 0.9f, 0.5f),
                 (GameSound.Defeat, LineAudio.Grumble, 0.85f, 1f),
                 (GameSound.ButtonBack, Click, 0.7f, 0.05f),
-                (GameSound.AdReward, LineAudio.NewModel, 0.9f, 0.3f),
+                (GameSound.AdReward, Reward, 0.85f, 0.3f),
             };
             SerializedProperty sounds = theme.FindPropertyRelative("sounds");
             sounds.arraySize = roles.Length;
@@ -104,6 +105,9 @@ namespace JungleDegree.IdleRecycling.Editor
                 (LineAudio.ScrapRumble, 0.85f, 2f, false),
                 (LineAudio.ScrapRoll, 0.85f, 1f, true),
                 (LineAudio.ScrapGrumble, 0.85f, 1f, false),
+                (LineAudio.DigOut, 0.8f, 0.3f, true),
+                (LineAudio.ShakeDry, 0.8f, 0.3f, true),
+                (LineAudio.HammerOut, 0.8f, 0.3f, true),
             };
             SerializedProperty extraSounds = theme.FindPropertyRelative("extraSounds");
             extraSounds.arraySize = extras.Length;

@@ -68,6 +68,10 @@ amostras, sem áudio de terceiros, sem serviço de fora, sementes fixas. Duas ex
   correntes), `ScrapRoll.wav` (a sucata rola e bate: rolar pesado acelerando até o estouro) e `ScrapGrumble.wav` (o
   Ferrugão perde o ânimo: dobradiça enferrujada rangendo sobre um rosnado, uma lata que assenta); gerados em
   2026-12-09, os anteriores saíram com os mesmos bytes (md5 igual em duas rodadas).
+  Da IR.7: o "desentupir!" com a voz de cada mundo — `DigOut.wav` (Lixão: duas pazadas no lixo e o estalo da máquina
+  solta), `ShakeDry.wav` (Praia: a máquina sacode a água, gotas espirrando), `HammerOut.wav` (Ferro-velho: três
+  marteladas na chapa e o painel voltando) — e `Reward.wav` (prêmio de anúncio ou achado: arpejo maior em notas
+  quadradas sobre um sopro, sem sino); gerados em 2026-12-09, os 22 anteriores saíram com os mesmos bytes (md5 igual).
 - Músicas: `DumpGroove.wav` (groove de oficina no lixão, ré menor, 96 bpm) e `ParkLoop.wav` (parque, sol maior,
   108 bpm), em laço sem emenda. Da IR.5b: `BeachBed.wav` (camada da Praia sobre o groove: o mar respirando em ondas
   longas, os acordes de ré menor do groove longos e macios, sem batida, e de vez em quando uma gaivota; 16 s em laço com

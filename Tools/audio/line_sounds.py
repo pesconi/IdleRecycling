@@ -1,4 +1,4 @@
-"""The game's sounds (IR.4; the tantrum's three in IR.4c; the beach's in IR.5b; the scrapyard's in IR.5c), by synthesis on the kit's blocks (studiokit Tools~/audio/synth.py): math only, fixed seeds,
+"""The game's sounds (IR.4; the tantrum's three in IR.4c; the beach's in IR.5b; the scrapyard's in IR.5c; the dig-outs and the reward in IR.7), by synthesis on the kit's blocks (studiokit Tools~/audio/synth.py): math only, fixed seeds,
 the same bytes every run. Tone of the art sheet (D1): a workshop groove on the dump, lighter in the park, no bells and no
 xylophone (13+). Written into Assets/IdleRecycling/Audio (registered in docs/licencas.md).
 
@@ -16,7 +16,7 @@ KIT_AUDIO = os.environ.get("STUDIOKIT_AUDIO") or os.path.normpath(
     os.path.join(HERE, "..", "..", "..", "studiokit", "com.jungledegree.studiokit", "Tools~", "audio"))
 sys.path.insert(0, KIT_AUDIO)
 import synth  # noqa: E402
-from synth import (SR, TAU, clank, driven_kick, env_ad, env_adsr, growl_bass, hiss, lowpass, midi, noise, normalize, place,  # noqa: E402
+from synth import (SR, TAU, bandpass, clank, driven_kick, env_ad, env_adsr, growl_bass, hiss, lowpass, midi, noise, normalize, place,  # noqa: E402
                    saw, square, stab, swept_lowpass, sweep_phase, t_axis, tick)
 
 
@@ -337,6 +337,62 @@ def scrap_bed(seconds=16.0, overlap=1.0):
     return normalize(loop, synth.MUSIC_PEAK_DB - 6.0)
 
 
+def dig_out():
+    """The dump's "desentupir!" (IR.7): two shovel scrapes through junk and a pop as the machine comes free, then a rising blip."""
+    out = np.zeros(int(0.5 * SR))
+    for i in range(2):
+        scrape = bandpass(noise(0.1, 1501 + i), 700.0, 3200.0) * env_ad(0.1, 0.01, 22.0)
+        place(out, scrape, i * 0.09, 0.6)
+    pop = np.sin(sweep_phase(180.0, 520.0, 0.07, 1.5)) * env_ad(0.07, 0.001, 40.0)
+    place(out, pop, 0.2, 0.8)
+    place(out, clank(560.0, 0.1, 1505, 50.0, 0.5), 0.2, 0.4)
+    blip = lowpass(square(sweep_phase(midi(72), midi(79), 0.1, 1.0), 7), 4600.0) * env_ad(0.1, 0.002, 24.0)
+    place(out, blip, 0.27, 0.45)
+    return out
+
+
+def shake_dry():
+    """The beach's "secar!" (IR.7): a machine shaking off the water, a spray of drops and a light rising blip."""
+    out = np.zeros(int(0.55 * SR))
+    seconds = 0.3
+    shake = 0.5 + 0.5 * np.sign(np.sin(TAU * 22.0 * t_axis(seconds)))
+    spray = bandpass(noise(seconds, 1601), 1500.0, 7000.0) * env_ad(seconds, 0.01, 7.0) * shake
+    place(out, spray, 0.0, 0.55)
+    rng = np.random.default_rng(1602)
+    for k in range(7):
+        drop = np.sin(sweep_phase(rng.uniform(900.0, 1500.0), rng.uniform(1800.0, 2600.0), 0.03, 1.0)) * env_ad(0.03, 0.001, 90.0)
+        place(out, drop, 0.05 + k * 0.035 + rng.uniform(0.0, 0.015), 0.25)
+    blip = lowpass(square(sweep_phase(midi(74), midi(81), 0.1, 1.0), 7), 4600.0) * env_ad(0.1, 0.002, 24.0)
+    place(out, blip, 0.32, 0.45)
+    return out
+
+
+def hammer_out():
+    """The scrapyard's "desamassar!" (IR.7): three hammer knocks on sheet metal, each higher, and the panel popping back."""
+    out = np.zeros(int(0.55 * SR))
+    for i, f in enumerate((330.0, 390.0, 470.0)):
+        place(out, clank(f, 0.11, 1701 + i, 44.0, 0.8), i * 0.08, 0.6)
+        place(out, lowpass(noise(0.03, 1711 + i), 1200.0) * env_ad(0.03, 0.001, 90.0), i * 0.08, 0.5)
+    pop = np.sin(sweep_phase(260.0, 640.0, 0.08, 1.6)) * env_ad(0.08, 0.001, 36.0)
+    place(out, pop, 0.27, 0.7)
+    blip = lowpass(square(sweep_phase(midi(71), midi(78), 0.1, 1.0), 7), 4600.0) * env_ad(0.1, 0.002, 24.0)
+    place(out, blip, 0.33, 0.45)
+    return out
+
+
+def reward():
+    """A reward lands (an ad watched, a find picked up; IR.7): a sparkle of square notes up a major arpeggio over a soft swell."""
+    out = np.zeros(int(0.6 * SR))
+    swell = lowpass(noise(0.4, 1801), 3200.0) * env_ad(0.4, 0.12, 8.0)
+    place(out, swell, 0.0, 0.18)
+    for i, note in enumerate((79, 83, 86, 91)):
+        ping = lowpass(square(TAU * midi(note) * t_axis(0.12), 5), 6200.0) * env_ad(0.12, 0.001, 26.0)
+        place(out, ping, 0.02 + i * 0.065, 0.42)
+    place(out, stab([midi(67), midi(71), midi(74)], 0.22, 3600.0), 0.28, 0.35)
+    place(out, tick(1802, 2600.0, 7600.0), 0.02, 0.3)
+    return out
+
+
 # The dump: a workshop groove in D minor at 96 bpm, metal clanks for hats, a fat square bass and a stab answer.
 DUMP = dict(
     tonic=38, bpm=96, prog=[0, 0, 8, 10, 0, 0, 5, 7],
@@ -358,7 +414,8 @@ PARK = dict(
 EFFECTS = {"Sold": sold, "Click": click, "Buy": buy, "NewModel": new_model, "NewHelper": new_helper,
            "Grumble": grumble, "Refused": refused, "Fanfare": fanfare, "Tantrum": tantrum, "Throw": throw, "Bonk": bonk,
            "Bloom": bloom, "Tide": tide, "Wave": wave, "Gurgle": gurgle,
-           "ScrapGrumble": scrap_grumble, "ScrapRumble": scrap_rumble, "ScrapRoll": scrap_roll}
+           "ScrapGrumble": scrap_grumble, "ScrapRumble": scrap_rumble, "ScrapRoll": scrap_roll,
+           "DigOut": dig_out, "ShakeDry": shake_dry, "HammerOut": hammer_out, "Reward": reward}
 MUSIC = {"DumpGroove": lambda: synth.pattern_loop(DUMP), "ParkLoop": lambda: synth.pattern_loop(PARK), "BeachBed": beach_bed,
          "ScrapBed": scrap_bed}
 
