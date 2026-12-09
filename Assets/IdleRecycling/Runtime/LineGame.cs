@@ -48,6 +48,7 @@ namespace JungleDegree.IdleRecycling
         public const float ShowcasePartySeconds = 2f;
         public const float CasualLookSeconds = 20f;
         public const float TroubleCalmSeconds = 6f;
+        private const int ShowcaseMostPurchases = 200;
 
         [SerializeField] private LineTuning tuning = new LineTuning();
         [SerializeField] private LineFlow flow;
@@ -248,8 +249,10 @@ namespace JungleDegree.IdleRecycling
         {
             if (cleanedShown >= 0f && worldShown >= 0 && session.TryJumpTo(worldShown))
             {
-                // The worst moment: the world's own machine at its top level (bought with money made up, never saved).
-                while (!session.IsMaxed(LineUpgrade.WorldMachine))
+                // The worst moment: the world's own machine in its last model (bought with money made up, never saved). The
+                // upgrade has no top level, so the loop stops at the model, with a cap in case a purchase is refused.
+                for (int bought = 0; bought < ShowcaseMostPurchases && session.Tier(LineUpgrade.WorldMachine) < LineMachines.LastModel
+                     && !session.IsMaxed(LineUpgrade.WorldMachine); bought++)
                 {
                     session.Economy.Earn(LineTuning.MoneyCurrency, session.Price(LineUpgrade.WorldMachine));
                     session.TryBuy(LineUpgrade.WorldMachine);

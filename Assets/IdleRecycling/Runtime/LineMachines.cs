@@ -25,6 +25,8 @@ namespace JungleDegree.IdleRecycling
 
         /// <summary>The worlds' own machines (D18) after the line's three, one per kind: the Praia's washer (IR.5b).</summary>
         public const int Washer = 3;
+        /// <summary>The index of each machine's last model (four models: <see cref="LineModel.Tier"/> 0 to 3).</summary>
+        public const int LastModel = 3;
 
         /// <summary>The machine a world's own machine of <paramref name="kind"/> is (-1 for none).</summary>
         public static int MachineOf(WorldMachineKind kind) => kind == WorldMachineKind.None ? -1 : Crusher + (int)kind;
