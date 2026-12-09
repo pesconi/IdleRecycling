@@ -17,7 +17,9 @@ escreva no mesmo repositório.
   usuário:** **D20** memória com o sistema de anúncios (545–550 MB parado, 568–572 depois de um anúncio, 702 com o
   anúncio na tela) e **D21** CPU principal na máxima 11,2–11,4 ms em 3 de 18 rodadas, quando o Android põe o jogo nos
   núcleos lentos. Conferência pelo ícone: o save do usuário abriu como estava e o MUNDOS mostra o Ferro-velho.
-  **Próximo: IR.7** (som, ícone e loja); as fichas D20/D21 só seguram o "gate aprovado" e o envio à loja.
+  **D20 e D21 decididas em 2026-12-09 ("A e A"): gate oficial aprovado** (450 MB sem o sistema de anúncios e ≤ 650 MB
+  com ele fora do anúncio; CPU principal aprovada pela folga de celular fraco e pelos quadros, 11 ms como alarme e
+  13 ms reprova). **IR.5c aceita** ("Aprovo a IR.5c", 2026-12-09). **Próximo: IR.7** (som, ícone e loja).
 
 - **IR.5c feita (2026-12-09), falta só o OPPO: Ferro-velho, Ímã e Ferrugão** (T26). O Ferro-velho é o mundo 3 com
   chão, fundo, luz, lixo de metal e som próprios, revivendo área por área até virar jardim (cerca colorida, bancos,
@@ -113,14 +115,12 @@ escreva no mesmo repositório.
 - **Decisões decididas recentes:** **D16** gate oficial no OPPO com folga para celular fraco (2026-12-08, substitui a D9); **D14** por que limpar, o Montão e os mapas (2026-12-08); **D11** o que o terreno limpo vira no mapa 1, "A+" (2026-12-07); **D10** campo maior com céu, "B+" (2026-12-07); 
   **D8** qualidade adaptável, GPU ≤ 22 ms na máxima e ≤ 11 ms na mínima (2026-12-07, supera a D7;
   [`decisoes.md`](decisoes.md#decididas)). **Pendentes do usuário:** D2 nome na loja e application ID, D3
-  mercado e idioma, **D20** memória com o sistema de anúncios, **D21** CPU nos núcleos lentos
-  ([`decisoes.md`](decisoes.md#pendentes)).
+  mercado e idioma ([`decisoes.md`](decisoes.md#pendentes)); **D20** e **D21** decididas em 2026-12-09 (A e A).
 - **Aparelho de teste (D16, 2026-12-08, substitui a D9):** o **OPPO CPH2791** no dia a dia e no gate oficial, com
   os limites da T21 (a folga do celular fraco é medida no relógio cheio com `-irGpuLoad`). O Xiaomi saiu.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; D2 e D3 antes da loja.
-- **Aceites pendentes:** **IR.5c** — o seu "Aprovo a IR.5c" olhando o Ferro-velho no celular (o OPPO já foi conferido
-  na IR.5e). IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** nenhum. IR.5c, IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -621,6 +621,7 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-09 — IR.5c aceita ("Aprovo a IR.5c"); D20 e D21 decididas (A e A): gate oficial dos 3 mundos aprovado.
 - 2026-12-09 — IR.5e feita (T27): IR.5c conferida no OPPO; cortes de memória (malhas, chapéus); gate oficial 3× nos 3
   mundos PASS menos dois pontos levados ao usuário (D20 memória com anúncios, D21 CPU nos núcleos lentos).
 - 2026-12-09 — IR.5c feita (T26): Ferro-velho, Ímã e Ferrugão; um mundo por vez na memória; validação verde e
@@ -692,16 +693,17 @@ escreva no mesmo repositório.
 IR.7 — Som completo, ícone e loja do IdleRecycling.
 
 LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e a seção "IR.7" de docs/plano-de-entregas.md, e em
-docs/decisoes.md as pendentes D2 (nome e application ID), D3 (mercado e idioma), D20 (memória com anúncios) e D21
-(CPU nos núcleos lentos), mais a T27 (gate dos 3 mundos).
+docs/decisoes.md as pendentes D2 (nome e application ID) e D3 (mercado e idioma), as decididas D20 (memória com
+anúncios) e D21 (CPU nos núcleos lentos), mais a T27 (gate dos 3 mundos).
 
 O QUÊ: músicas e efeitos que faltam nos 3 mundos (`Tools/audio/line_sounds.py`, sem IA externa), ícone e gráficos da
 loja e o AAB pelas ferramentas do kit (`Tools~/store`). Sem D2/D3, use nome provisório só em arquivos locais e não
 gere nada definitivo; nada vai ao Play Console nem ao AdMob (sempre do usuário).
 
 DESEMPENHO: o gate da IR.5e (T27) vale para o que não mudar a cena; mudou a cena ou o som carregado, rode o alarme
-(`C:\temp\idlerecycling\marco\gate.sh max-a min-a`, e o do mundo mexido) e o PSS (`marco/mem-worlds.sh 40`). Se a
-D20 ou a D21 tiverem resposta, aplique e registre. O OPPO precisa estar conectado e desbloqueado.
+(`C:\temp\idlerecycling\marco\gate.sh max-a min-a`, e o do mundo mexido) e o PSS (`marco/mem-worlds.sh 40`), com os
+limites da D20 (450 MB sem anúncios, ≤ 650 com eles fora do anúncio) e da D21 (CPU principal: alarme 11 ms, reprova
+acima de 13). O OPPO precisa estar conectado e desbloqueado.
 
 FECHO: T nova em docs/decisoes.md; Painel, Resultado, Histórico e o prompt seguinte; página de aceite; commits
 `game: ... (IR.7)` e `docs: ... (IR.7)`; push.
