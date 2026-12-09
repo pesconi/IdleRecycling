@@ -9,6 +9,12 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **K.30 feita no kit (2026-12-09): textos por idioma, `studiokit` 0.37.0** (commit `5a5e896`, tag `v0.37.0`; T77 do
+  kit). Um arquivo de texto por idioma (`@language xx` e `chave=valor`), o conjunto recusa chave faltando, idioma do
+  celular com volta ao inglês, troca sem alocar, `TextBinding` por tela, `ScreenFit.CheckEveryLanguage` e a fonte
+  assada com `SdfFontFactory.CharactersOf(set)` mais `TextTableCheck` (glifos). **Próximo: IR.8** (o jogo em português
+  e inglês; prompt no fim deste arquivo) → **fecho da loja**.
+
 - **IR.7 feita (2026-12-09), sem AAB: som completo, ícone com os Bibopzis e a ficha da loja "Junk to Park"** (T28).
   O conserto da máquina tem som próprio em cada mundo e o prêmio tem o seu; medido no OPPO com o som novo: PASS (GPU p95
   16,3 / 6,6 ms, PSS 424–437 MB sem anúncios, 547–554 com eles). O **ícone** é um quadro que o jogo desenha: um Bibopzi
@@ -639,13 +645,17 @@ escreva no mesmo repositório.
   isolamento e build PASS. **Não feito:** o AAB (application ID da D2 e assinatura do usuário) e as capturas finais
   nos dois idiomas: ficam para o fecho da loja, depois da K.30 e da IR.8 (T29).
 
-### K.30 — Textos por idioma (no `studiokit`; dependência da IR.8)
+### K.30 — Textos por idioma (no `studiokit`; feita em 2026-12-09, kit 0.37.0)
 
 - **Repositório:** `studiokit` (entrega do plano do kit, com o perfil e o aceite de lá; o kit nunca cita este jogo).
 - **O quê (T29):** tabela de textos por chave em dados (um arquivo por idioma), idioma do celular com volta ao inglês,
   troca sem alocação por quadro, fonte do kit com os glifos do português e do inglês, conferência que falha com chave
   faltando e a conferência de encaixe (`ScreenFit`) rodando em cada idioma.
 - **Junto:** o commit de passagem aqui (`docs: K.30 handoff, ...`).
+- **Feito:** kit `5a5e896` (tag `v0.37.0`): assembly `JungleDegree.StudioKit.Texts` (`TextTable`, `TextSet`,
+  `DeviceLanguage`), `TextBinding` e `ScreenFit.CheckEveryLanguage` na UI, `SdfFontFactory.CharactersOf` e
+  `TextTableCheck` no Editor; `dotnet` 551/551, EditMode 814 (810 + 4 saltados), isolamento PASS. Modo de usar na
+  seção K.30 do plano do kit.
 
 ### IR.8 — O jogo em português e inglês (D3, T29)
 
@@ -659,6 +669,7 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-09 — K.30 feita no kit (0.37.0, `5a5e896`): textos por idioma. Próximo: IR.8 → fecho da loja.
 - 2026-12-09 — IR.7 feita sem AAB (T28): som que faltava, ícone com os Bibopzis (quadro próprio do jogo), gráficos da
   loja por script e a ficha "Junk to Park" em inglês e português. Próximo: K.30 (textos por idioma no kit) → IR.8 →
   fecho da loja.
@@ -728,19 +739,25 @@ escreva no mesmo repositório.
 
 ## Prompt da próxima sessão
 
-### Prompt da K.30 (textos por idioma, no studiokit)
+### Prompt da IR.8 (o jogo em português e inglês)
 
 ```text
-K.30 — Textos por idioma no studiokit (dependência da IR.8 do IdleRecycling).
+IR.8 — O jogo em português e inglês (D3, T29), no IdleRecycling, sobre o studiokit 0.37.0 (K.30).
 
-Repositório: C:\projects\games\studiokit (siga o CLAUDE.md, o perfil e o plano de lá; o kit nunca cita o jogo).
-LEIA PRIMEIRO: no IdleRecycling, docs/decisoes.md T29 (caminho dos idiomas) e D3 (mundo todo, português e inglês), e
-a seção "K.30" de docs/plano-de-entregas.md.
+Repositório: C:\projects\games\IdleRecycling (siga AGENTS.md/CLAUDE.md e o perfil .claude/sessao.md de lá).
+LEIA PRIMEIRO: docs/decisoes.md D3 e T29; a seção "IR.8" deste plano; no studiokit, a seção "K.30" de
+docs/plano-de-entregas.md (modo de usar) e a T77 de docs/decisoes.md.
 
-O QUÊ: sistema genérico de textos por idioma: tabela por chave em dados (um arquivo por idioma), idioma do celular
-com volta ao inglês, troca sem alocação por quadro, fonte do kit com os glifos dos dois idiomas, conferência que falha
-com chave faltando e a conferência de encaixe (ScreenFit) rodando em cada idioma. Aceite no kit, com testes EditMode.
+O QUÊ: todos os textos do jogo (HUD, falas dos vilões, cartões, loja, mundos) em arquivos de texto do kit, um por
+idioma (en é a volta e a referência; pt), carregados num TextSet; idioma do celular na abertura
+(TextBinding.DeviceChoice) e, se fizer sentido, escolha do jogador salva sem mudar as chaves de save existentes;
+rótulos fixos por TextBinding, legendas com número por SetText(set.Get(id), número) sem alocar; a fonte do palco
+(Assets/IdleRecycling/Editor/StageFonts.cs) assada com SdfFontFactory.CharactersOf(set) mais os símbolos próprios; TextTableCheck no
+validador do jogo (falha com chave faltando ou glifo que a fonte não desenha); ScreenFit.CheckEveryLanguage nas
+capturas dos 4 formatos; tradução para o inglês com os nomes dos vilões e dos mundos conferidos contra a ficha da
+loja (docs/loja/); gráficos finais da loja nos dois idiomas (Tools/store/store_graphics.py) e a ficha conferida
+pelo listing_check.py do kit.
 
-FECHO: commit da entrega em origin/main do studiokit e o commit de passagem no IdleRecycling
-(`docs: K.30 handoff, ...`), com o Painel apontando a IR.8 e o prompt dela.
+ACEITE: validação do perfil verde nos dois idiomas, sem problema de encaixe; desempenho sem piora (gate do perfil se
+o laço quente mudar); página de aceite com as telas nos dois idiomas para o usuário aprovar a tradução.
 ```
