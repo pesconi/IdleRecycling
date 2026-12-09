@@ -24,6 +24,20 @@ Chapeu,3,16.88,23.75,3
 Chapeu,4,25.31,40.62,4
 Chapeu,5,37.97,65.94,5
 Chapeu,6,max,103.9,6
+Bibopzi Corredor,0,12,0,0
+Bibopzi Corredor,1,max,12,1
+Bibopzi Carregador,0,20,0,0
+Bibopzi Carregador,1,max,20,1
+Bibopzi Resistente,0,30,0,0
+Bibopzi Resistente,1,max,30,1
+Pintura 1,0,8,0,0
+Pintura 1,1,max,8,1
+Pintura 2,0,12,0,0
+Pintura 2,1,max,12,1
+Pintura 3,0,18,0,0
+Pintura 3,1,max,18,1
+Pintura 4,0,25,0,0
+Pintura 4,1,max,25,1
 
 mundo,ciclo,meta_itens,valor_do_item_x,sementes_do_parque
 1,0,24000,1,10

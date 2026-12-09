@@ -72,7 +72,9 @@ escreva no mesmo repositório.
   canvas (o jogo monta o seu desde a correção da IR.4); (5) quadros de "carregar de costas" com a caixa visível (hoje
   ela some atrás do corpo; o jogo desenha a sua sobre os ombros, T13); (6) a **qualidade adaptável** da IR.4g
   (`QualityLadder` puro e o componente que lê o `FrameTimingManager` e aplica os degraus, T16) como peça genérica do
-  kit, com os degraus e a lista de detalhes como dado de cada jogo (o kit nunca cita este jogo).
+  kit, com os degraus e a lista de detalhes como dado de cada jogo (o kit nunca cita este jogo). (7) **acessórios por figura** no
+  `studiocast` (algo preso a um ponto da figura animada, como costas e pés): a IR.5d desenha a mochila e o tênis como
+  modelos do jogo em lote, presos à posição e ao rumo de cada Bibopzi (T24); serve também aos chapéus da K.27.
 - **Decisões decididas recentes:** **D16** gate oficial no OPPO com folga para celular fraco (2026-12-08, substitui a D9); **D14** por que limpar, o Montão e os mapas (2026-12-08); **D11** o que o terreno limpo vira no mapa 1, "A+" (2026-12-07); **D10** campo maior com céu, "B+" (2026-12-07); 
   **D8** qualidade adaptável, GPU ≤ 22 ms na máxima e ≤ 11 ms na mínima (2026-12-07, supera a D7;
   [`decisoes.md`](decisoes.md#decididas)). **Pendentes do usuário:** D2 nome na loja e application ID, D3
@@ -81,7 +83,7 @@ escreva no mesmo repositório.
   os limites da T21 (a folga do celular fraco é medida no relógio cheio com `-irGpuLoad`). O Xiaomi saiu.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; D2 e D3 antes da loja.
-- **Aceites pendentes:** **IR.5a** (página acima; "Aprovo a IR.5a" no OPPO). IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** **IR.5d** (<https://claude.ai/artifact/Wi8y8CQGLjdQgqzgHgzxxc>; "Aprovo a IR.5d" no OPPO). IR.5a aceita em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -99,7 +101,7 @@ escreva no mesmo repositório.
   ~~IR.4b~~ ampliada: o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
   birra (D12, D13, D14: ganho de cada melhoria; lixo dourado, conserto e máquina soterrada; falas do Montão) →
   ~~marco~~ gate do lote de arte no OPPO (D16, T21: folga para celular fraco) → **pela D17 (lançar rápido):**
-  ~~IR.6~~ anúncios premiados e offline → **pela D18:** ~~IR.5a~~ o laço (recomeço, Sementes, loja, galeria, ciclo) → **IR.5d** equipe, loja e ganchos (D19: Mochila/Tênis, skins e especiais, missões, achados, birra ativa, ritmo) → **IR.5b** mundo 2 Praia (Lavadora) e menu de mundos (D19) → **IR.5c** mundo 3 Ferro-velho (Ímã) → gate no OPPO → IR.7 loja
+  ~~IR.6~~ anúncios premiados e offline → **pela D18:** ~~IR.5a~~ o laço (recomeço, Sementes, loja, galeria, ciclo) → ~~IR.5d~~ equipe, loja e ganchos (D19: Mochila/Tênis, pinturas e especiais, missões, achados, birra ativa, ritmo) → **IR.5b** mundo 2 Praia (Lavadora) e menu de mundos (D19) → **IR.5c** mundo 3 Ferro-velho (Ímã) → gate no OPPO → IR.7 loja
   (gate oficial só antes dela). Temas e chefes próprios (D14) em atualizações depois do lançamento.
 
 ---
@@ -505,7 +507,7 @@ escreva no mesmo repositório.
   (medida de carga) e `MemoryReport` (contadores de memória do Unity); EditMode 80/80, isolamento PASS. Pendência:
   achar no Profiler as rajadas de ~1 KB/quadro (sem coleta) vistas desde a IR.4h.
 
-### IR.5 — Os 3 mundos (D18: IR.5a laço — feita em 2026-12-08, aceite pendente; IR.5b Praia; IR.5c Ferro-velho)
+### IR.5 — Os 3 mundos (D18: IR.5a laço — feita em 2026-12-08, aceita em 2026-12-09; IR.5d equipe, loja e ganchos — feita em 2026-12-09, aceite pendente; IR.5b Praia; IR.5c Ferro-velho)
 
 - **D18 (2026-12-08) substitui a versão enxuta abaixo:** detalhes e texto aprovado em [`decisoes.md`](decisoes.md) (D18). IR.5a: recomeço da fábrica, Sementes e a loja delas, galeria de parques, ciclo depois do mundo 3, save com versão nova e migração, economia dos 3 mundos no simulador. IR.5b: mundo 2 Praia com a Lavadora e o chefe da onda. IR.5c: mundo 3 Ferro-velho com o Ímã e o chefe do entulho. Chapéus pela K.27 do kit.
 
@@ -516,6 +518,14 @@ escreva no mesmo repositório.
   2, 35 Sementes); "recomeçar" conferido sem gravar. Alarme: GPU sem disparar; CPU principal até 12,3 ms depois de ~30 s
   (núcleos econômicos [I]) e PSS com o SDK de anúncios ficam para o gate antes da loja. Página de aceite (privada):
   <https://claude.ai/artifact/AegVkxeA3tts5TwxDdeKX6>.
+- **Resultado IR.5d (2026-12-09, T24, D19):** equipe de no máximo 8 Bibopzis e, depois, mochila e tênis em rodízio
+  (modelos do jogo desenhados em lote nas figuras); loja de Sementes com abas (melhorias, pinturas das máquinas, chapéus
+  vazia até a K.27, especiais Corredor / Carregador / Resistente); missões em cadeia na faixa do topo, achado dourado a
+  cada 45–90 s, lixo da birra desviado no ar, primeira birra só depois da primeira vitória. Save IR3 `W2` com migração
+  do `W1`. Simulador `check` PASS com o ritmo dos 10 primeiros minutos como alvo (marcos a cada ≤ 20 s; casual 10,6 /
+  42,3 / 105,7 min). EditMode 106/106, isolamento e capturas nos 4 formatos PASS. OPPO pelo ícone: save do usuário convertido sem perda (35 Sementes, níveis 50/51/52, 8
+  Bibopzis com mochila 5 e tênis 4); alarme sem disparar (GPU 17,2 / 7,4 ms, CPU principal ≤ 9,3 ms). Página de aceite
+  (privada): <https://claude.ai/artifact/Wi8y8CQGLjdQgqzgHgzxxc>.
 - **Para a IR.5b:** a Praia ganha arte e a Lavadora (melhoria nova: o save do kit carrega o save com menos melhorias);
   `worldsWithArt` sobe para 2 no `LineGame`, o postal da Praia entra em `SeedsHudBuilder.PostcardPaths[1]` e a viagem do
   mundo em `worldTripScales`; rodar o simulador e manter o `check`.
@@ -548,6 +558,9 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-09 — IR.5a aceita pelo usuário ("Aprovo").
+- 2026-12-09 — IR.5d feita (T24): equipe de 8 com mochila e tênis, loja com pinturas e especiais, missões, achados e
+  birra ativa (D19); save `W2` com o save do usuário preservado; aceite pendente.
 - 2026-12-08 — IR.5a feita (T23): laço da D18 (recomeço da fábrica, Sementes, loja, galeria, ciclo), save IR3 com a
   migração conferida no OPPO pelo ícone (terreno 3 antigo → Lixão ciclo 2, 35 Sementes); aceite pendente.
 

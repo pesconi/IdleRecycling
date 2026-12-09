@@ -8,7 +8,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
     /// <summary>
     /// The economy targets of docs/economia.md section 3 (decision T5), checked against the scenarios of
     /// <see cref="Program.Scenarios"/>: 0 = active efficient, 1 = with ads, 2 = active casual, 3 = casual with ads,
-    /// 4 = sessions, 5 = sessions with ads, 6 = active casual that covers at every tantrum (D4), 7 and 8 = reads the gains (D12), without and with cover, 9 = the store build of IR.5a (the Lixão only, D18).
+    /// 4 = sessions, 5 = sessions with ads, 6 = active casual that covers at every tantrum (D4), 7 and 8 = reads the gains (D12), without and with cover, 9 = the store build of IR.5a (the Lixão only, D18), 10 = the casual who plays the hooks (D19, world 1 only).
     /// </summary>
     public static class Targets
     {
@@ -27,6 +27,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
             SimulationResult reader = results[7];
             SimulationResult readerCovering = results[8];
             SimulationResult lixaoOnly = results[9];
+            SimulationResult hooks = results[10];
 
             foreach (SimulationResult result in results)
             {
@@ -79,6 +80,14 @@ namespace JungleDegree.IdleRecycling.EconomySim
             missed += Range(log, "world 3 in sessions with ads (h of clock)", Hours(sessionsAds, 2), 12d, 60d);
             missed += Range(log, "offline return worth (min of play), median", MedianOnlineMinutes(sessions), 20d, 45d);
             missed += Range(log, "offline return worth (cheapest upgrades), median", MedianCheapest(sessions), 2d, 1e6d);
+            // D19: the first 10 minutes of a new player who plays the hooks: something every 30–60 s, a new model before minute 3,
+            // an area clean before minute 4, and the first tantrum only after a win.
+            missed += Range(log, "longest gap between milestones in the first 10 min, hooks (s)", hooks.LongestMilestoneGap, 0d, 60d);
+            missed += Range(log, "first model change, hooks (min)", hooks.FirstModelChangeSeconds / 60d, 0d, 3d);
+            missed += Range(log, "first area clean, hooks (min)", hooks.FirstAreaSeconds / 60d, 0d, 4d);
+            missed += Expect(log, "first tantrum after the first win, hooks", hooks.FirstTantrumSeconds > Math.Min(Positive(hooks.FirstAreaSeconds), Positive(hooks.FirstModelChangeSeconds)));
+            missed += Range(log, "missions paid on world 1, hooks", hooks.Missions, 6d, 1e6d);
+            missed += Range(log, "finds tapped on world 1, hooks", hooks.FindsTapped, 5d, 1e6d);
             return missed;
         }
 
@@ -114,6 +123,8 @@ namespace JungleDegree.IdleRecycling.EconomySim
         }
 
 
+
+        private static double Positive(double seconds) => seconds < 0d ? double.PositiveInfinity : seconds;
 
         private static double Hours(SimulationResult result, int visit) => result.Worlds[visit].WallSeconds / 3600d;
 

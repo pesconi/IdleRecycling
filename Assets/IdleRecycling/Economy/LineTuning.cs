@@ -56,7 +56,8 @@ namespace JungleDegree.IdleRecycling.Economy
         [SerializeField] private double helperCostGrowth = 2.4d;
         [Tooltip("Bibopzis working before any purchase.")]
         [SerializeField, Min(1)] private int startingHelpers = 1;
-        [Tooltip("Most Bibopzis in all (the upgrade's last level is this minus the starting ones).")]
+        [Tooltip("The helpers' upgrade goes this far, counted as Bibopzis (the upgrade's last level is this minus the starting ones): "
+                 + "past the crew's most (maxCrew) a level buys the crew's gear instead of a Bibopzi (D19).")]
         [SerializeField, Min(1)] private int maxHelpers = 40;
         [Tooltip("Seconds of one round trip (walk to the junk, pick a load, carry it to the funnel, throw it in) to each area of "
                  + "the lot, in the order they are cleaned (the nearest first): the trips grow as the lot gets cleaner (IR.4e, T17).")]
@@ -132,6 +133,72 @@ namespace JungleDegree.IdleRecycling.Economy
         [SerializeField] private double hatBaseCost = 5d;
         [SerializeField] private double hatCostGrowth = 1.5d;
         [SerializeField, Min(1)] private int hatCount = 6;
+
+        [Header("The crew (D19): at most this many Bibopzis on a map, then the Bibopzis' gear")]
+        [Tooltip("Most Bibopzis on a map, all of them on the screen; the helpers' levels past it buy a backpack and shoes, in turn.")]
+        [SerializeField, Min(1)] private int maxCrew = 8;
+        [Tooltip("Each backpack level adds this to every Bibopzi's load (0.125 = +12.5%: the ninth Bibopzi's worth, D19).")]
+        [SerializeField] private double backpackStep = 0.125d;
+        [Tooltip("Each shoes level adds this to every Bibopzi's pace (trips this much more often).")]
+        [SerializeField] private double shoesStep = 0.125d;
+
+        [Header("Special Bibopzis (D19): bought once with seeds, in the crew from the start of every world, one place of the crew each")]
+        [Tooltip("Seeds of the runner, the carrier and the tough one, in that order.")]
+        [SerializeField] private double[] specialCosts = { 12d, 20d, 30d };
+        [Tooltip("The runner's pace over a Bibopzi's (1.3 = +30%).")]
+        [SerializeField] private double runnerPace = 1.3d;
+        [Tooltip("The carrier's load over a Bibopzi's.")]
+        [SerializeField] private double carrierLoad = 2d;
+        [Tooltip("The tough one's repair time over a Bibopzi's (0.5 = back in half the time).")]
+        [SerializeField, Range(0.05f, 1f)] private double toughRepair = 0.5d;
+        [Tooltip("Seeds of each paint of the machines (looks only), besides the machines' own one that every player has.")]
+        [SerializeField] private double[] paintCosts = { 8d, 12d, 18d, 25d };
+
+        [Header("Missions (D19): one at a time on a thin strip, each the next of a chain")]
+        [Tooltip("What each mission asks, in order (MissionKind).")]
+        [SerializeField] private MissionKind[] missionKinds =
+        {
+            MissionKind.Buy, MissionKind.Buy, MissionKind.Buy, MissionKind.Buy, MissionKind.ModelChange, MissionKind.CleanArea,
+            MissionKind.Buy, MissionKind.Find, MissionKind.Protect, MissionKind.Deflect, MissionKind.Buy, MissionKind.CleanArea,
+            MissionKind.ModelChange, MissionKind.Buy,
+        };
+        [Tooltip("The upgrade a Buy mission names (LineUpgrade; -1 = any machine); unused by the other kinds.")]
+        [SerializeField] private int[] missionArgs = { 0, 1, 2, 3, -1, -1, -1, -1, -1, -1, 3, -1, -1, -1 };
+        [Tooltip("How many of it each mission asks.")]
+        [SerializeField] private double[] missionTargets = { 2d, 2d, 1d, 1d, 1d, 1d, 8d, 1d, 1d, 3d, 2d, 2d, 2d, 20d };
+        [Tooltip("After the last mission the chain goes on from this one...")]
+        [SerializeField, Min(0)] private int missionRepeatFrom = 4;
+        [Tooltip("...asking this much more each time round (1 + this × round).")]
+        [SerializeField] private double missionRoundGrowth = 0.5d;
+        [Tooltip("A mission pays this many seconds of the calm line's money...")]
+        [SerializeField] private double missionRewardSeconds = 12d;
+        [Tooltip("...and at least this much money.")]
+        [SerializeField] private double missionMinReward = 12d;
+        [Tooltip("Every this many missions, the reward is seeds instead (moderately, D19).")]
+        [SerializeField, Min(1)] private int missionSeedEvery = 4;
+        [SerializeField] private double missionSeeds = 1d;
+
+        [Header("Finds (D19): a rare shiny piece on the belt or the lot; a tap gives money or a short 2× (never seeds)")]
+        [Tooltip("Seconds between two finds: from this...")]
+        [SerializeField] private double findMinSeconds = 45d;
+        [Tooltip("...to this, spread with no randomness.")]
+        [SerializeField] private double findMaxSeconds = 90d;
+        [Tooltip("Seconds a find stays to be tapped.")]
+        [SerializeField] private double findShownSeconds = 10d;
+        [Tooltip("A find of money pays this many seconds of the calm line's money.")]
+        [SerializeField] private double findMoneySeconds = 15d;
+        [Tooltip("Every this many finds, the find is a short boost instead.")]
+        [SerializeField, Min(1)] private int findBoostEvery = 3;
+        [SerializeField] private double findBoostMultiplier = 2d;
+        [SerializeField] private double findBoostSeconds = 20d;
+
+        [Header("The tantrum, actively (D19): a tap on junk in the air knocks it aside for coins")]
+        [Tooltip("Pieces a throw sends (the most a player can knock aside in one tantrum).")]
+        [SerializeField, Min(1)] private int deflectsPerThrow = 8;
+        [Tooltip("A piece knocked aside pays this many seconds of the calm line's money.")]
+        [SerializeField] private double deflectMoneySeconds = 1.5d;
+        [Tooltip("A new world's first tantrum waits for a win (an area clean or a machine's new model), then this many seconds of calm (D19).")]
+        [SerializeField] private double firstTantrumAfterWin = 25d;
 
         [Header("Offline and rewarded ads")]
         [SerializeField] private double offlineMaxSeconds = 2d * 3600d;
@@ -210,19 +277,75 @@ namespace JungleDegree.IdleRecycling.Economy
             return double.IsNaN(value) ? 0d : Math.Min(double.MaxValue, value);
         }
 
-        /// <summary>The seed shop as the kit's data, in <see cref="SeedItem"/> order, paid in seeds (one allocation, at load).</summary>
+        /// <summary>
+        /// The seed shop as the kit's data, in <see cref="SeedItem"/> order, paid in seeds (one allocation, at load): the extra
+        /// Bibopzi, the multiplier, the hats, the three special Bibopzis (one level each) and the paints (one level each).
+        /// </summary>
         public UpgradeDefinition[] CreateSeedShop()
         {
-            return new[]
+            var items = new UpgradeDefinition[SeedShopCount];
+            items[(int)SeedItem.ExtraHelper] = new UpgradeDefinition(WorldLoop.SeedCurrency, extraHelperBaseCost, extraHelperCostGrowth,
+                extraHelperMax, UpgradeEffectGrowth.Additive, 0d, 1d);
+            items[(int)SeedItem.Multiplier] = new UpgradeDefinition(WorldLoop.SeedCurrency, shopMultiplierBaseCost, shopMultiplierCostGrowth, 0,
+                UpgradeEffectGrowth.Additive, 1d, shopMultiplierStep);
+            items[(int)SeedItem.Hat] = new UpgradeDefinition(WorldLoop.SeedCurrency, hatBaseCost, hatCostGrowth, hatCount,
+                UpgradeEffectGrowth.Additive, 0d, 1d);
+            for (int i = 0; i < SpecialCount; i++)
             {
-                new UpgradeDefinition(WorldLoop.SeedCurrency, extraHelperBaseCost, extraHelperCostGrowth, extraHelperMax,
-                    UpgradeEffectGrowth.Additive, 0d, 1d),
-                new UpgradeDefinition(WorldLoop.SeedCurrency, shopMultiplierBaseCost, shopMultiplierCostGrowth, 0,
-                    UpgradeEffectGrowth.Additive, 1d, shopMultiplierStep),
-                new UpgradeDefinition(WorldLoop.SeedCurrency, hatBaseCost, hatCostGrowth, hatCount,
-                    UpgradeEffectGrowth.Additive, 0d, 1d),
-            };
+                items[(int)SeedItem.Runner + i] = Once(specialCosts[i]);
+            }
+
+            for (int i = 0; i < PaintCount; i++)
+            {
+                items[(int)SeedItem.FirstPaint + i] = Once(paintCosts[i]);
+            }
+
+            return items;
         }
+
+        private static UpgradeDefinition Once(double cost) =>
+            new UpgradeDefinition(WorldLoop.SeedCurrency, cost, 1d, 1, UpgradeEffectGrowth.Additive, 0d, 1d);
+
+        /// <summary>The seed shop's items: the three of D18, the specials and the paints (D19).</summary>
+        public int SeedShopCount => (int)SeedItem.FirstPaint + PaintCount;
+
+        /// <summary>The special Bibopzis (runner, carrier, tough).</summary>
+        public const int SpecialCount = 3;
+
+        /// <summary>Paints of the machines on sale (the machines' own one is free and not counted).</summary>
+        public int PaintCount => paintCosts?.Length ?? 0;
+
+        public int MaxCrew => maxCrew;
+        public double BackpackStep => backpackStep;
+        public double ShoesStep => shoesStep;
+        public double RunnerPace => runnerPace;
+        public double CarrierLoad => carrierLoad;
+        public double ToughRepair => toughRepair;
+
+        public int MissionCount => missionKinds?.Length ?? 0;
+        public MissionKind MissionKindAt(int index) => missionKinds[index];
+        public int MissionArgAt(int index) => missionArgs[index];
+        public double MissionTargetAt(int index) => missionTargets[index];
+        public int MissionRepeatFrom => missionRepeatFrom;
+        public double MissionRoundGrowth => missionRoundGrowth;
+        public double MissionRewardSeconds => missionRewardSeconds;
+        public double MissionMinReward => missionMinReward;
+        public int MissionSeedEvery => missionSeedEvery;
+        public double MissionSeeds => missionSeeds;
+
+        public double FindMinSeconds => findMinSeconds;
+        public double FindMaxSeconds => findMaxSeconds;
+        public double FindShownSeconds => findShownSeconds;
+        public double FindMoneySeconds => findMoneySeconds;
+        public int FindBoostEvery => findBoostEvery;
+        public double FindBoostMultiplier => findBoostMultiplier;
+
+        /// <summary>The short boost a find gives (its multiplier and seconds; one at a time, never stacked).</summary>
+        public TimedMultiplier CreateFindBoost() => new TimedMultiplier(findBoostMultiplier, findBoostSeconds, findBoostSeconds);
+
+        public int DeflectsPerThrow => deflectsPerThrow;
+        public double DeflectMoneySeconds => deflectMoneySeconds;
+        public double FirstTantrumAfterWin => firstTantrumAfterWin;
         public double OfflineAdMultiplier => offlineAdMultiplier;
         public int AdDailyLimit => adDailyLimit;
         public double AdSpacingSeconds => adSpacingSeconds;
@@ -307,6 +430,22 @@ namespace JungleDegree.IdleRecycling.Economy
             {
                 problem = "the seeds' bonus, ad or shop is invalid";
             }
+            else if (!(maxCrew >= 1 && maxCrew <= maxHelpers && maxCrew >= startingHelpers + extraHelperMax + SpecialCount
+                         && IsFiniteAtLeast(backpackStep, 0d) && IsFiniteAtLeast(shoesStep, 0d)
+                         && IsFiniteAtLeast(runnerPace, 1d) && IsFiniteAtLeast(carrierLoad, 1d) && toughRepair > 0d && toughRepair <= 1d))
+            {
+                problem = "the crew needs room for the starting, the shop's and the special Bibopzis, and gear and specials that only help";
+            }
+            else if (!MissionsAreValid())
+            {
+                problem = "every mission needs a kind, an upgrade that exists, a target above 0, and the chain a place to go on from";
+            }
+            else if (!(findMinSeconds > 0d && findMaxSeconds >= findMinSeconds && !double.IsInfinity(findMaxSeconds)
+                         && findShownSeconds > 0d && findShownSeconds < findMinSeconds && IsFiniteAtLeast(findMoneySeconds, 0d)
+                         && CreateFindBoost().IsValid && IsFiniteAtLeast(deflectMoneySeconds, 0d) && IsFiniteAtLeast(firstTantrumAfterWin, 0d)))
+            {
+                problem = "the finds, the knocked-aside junk or the first tantrum's wait are invalid";
+            }
             else if (!CreateOffline().IsValid || !CreateAdBoost().IsValid
                      || !(offlineAdMultiplier >= 1d) || adDailyLimit < 1 || !(adSpacingSeconds >= 0d) || double.IsInfinity(adSpacingSeconds))
             {
@@ -339,7 +478,8 @@ namespace JungleDegree.IdleRecycling.Economy
         private bool SeedShopIsValid()
         {
             if (!(moneyPerSeed >= 0d) || double.IsInfinity(moneyPerSeed) || !(seedAdMultiplier >= 1d) || double.IsInfinity(seedAdMultiplier)
-                || !(shopMultiplierStep >= 0d) || double.IsInfinity(shopMultiplierStep))
+                || !(shopMultiplierStep >= 0d) || double.IsInfinity(shopMultiplierStep)
+                || specialCosts == null || specialCosts.Length != SpecialCount || paintCosts == null || PaintCount > WorldLoop.MostPaints)
             {
                 return false;
             }
@@ -354,6 +494,31 @@ namespace JungleDegree.IdleRecycling.Economy
 
             return true;
         }
+
+        private bool MissionsAreValid()
+        {
+            int count = MissionCount;
+            if (count == 0 || missionArgs == null || missionTargets == null || missionArgs.Length != count || missionTargets.Length != count
+                || missionRepeatFrom >= count || !IsFiniteAtLeast(missionRoundGrowth, 0d) || !IsFiniteAtLeast(missionRewardSeconds, 0d)
+                || !IsFiniteAtLeast(missionMinReward, 0d) || missionSeedEvery < 1 || !IsFiniteAtLeast(missionSeeds, 0d))
+            {
+                return false;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                bool kind = Enum.IsDefined(typeof(MissionKind), missionKinds[i]);
+                bool arg = missionKinds[i] != MissionKind.Buy || (missionArgs[i] >= -1 && missionArgs[i] < UpgradeCount);
+                if (!kind || !arg || !(missionTargets[i] >= 1d) || double.IsInfinity(missionTargets[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool IsFiniteAtLeast(double value, double least) => value >= least && !double.IsInfinity(value);
 
         private static bool IsPositive(double[] values)
         {

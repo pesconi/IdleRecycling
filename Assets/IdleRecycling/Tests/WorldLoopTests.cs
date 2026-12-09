@@ -146,7 +146,7 @@ namespace JungleDegree.IdleRecycling.Tests
             session.Deliver(1234d);
             session.TryBuy(LineUpgrade.Crusher);
             string text = session.Save(99L);
-            StringAssert.StartsWith("IR3:W1;", text);
+            StringAssert.StartsWith("IR3:W2;", text);
 
             var loaded = new LineSession(tuning);
             Assert.IsTrue(loaded.TryLoad(text, out long savedAt));
@@ -170,7 +170,8 @@ namespace JungleDegree.IdleRecycling.Tests
             string good = loop.Write();
             string[] bad =
             {
-                null, "", "W1", "W2" + good.Substring(2), good + ";1;1;1;1;1;1;1;1;1", good.Replace(";1;2;", ";9;2;"),
+                null, "", "W1", "W2", "W3" + good.Substring(2), good.Replace(";40;40;0;0;0;", ";40;40;0;1;0;"),
+                good.Replace(";40;40;0;0;0;", ";40;40;0;0;-1;"), good.Replace(";40;40;0;0;0;0;", ";40;40;0;0;0;NaN;"), good + ";1;1;1;1;1;1;1;1;1", good.Replace(";1;2;", ";9;2;"),
                 good.Replace(";1;2;", ";-1;2;"), good.Replace(";1;2;", ";1;99999;"), good.Replace(";40;40;", ";50;40;"),
                 good.Replace(";40;40;", ";NaN;40;"), good.Replace(";40;40;", ";40;Infinity;"), good.Replace(";40;40;0;", ";40;40;2;"),
                 good.Replace(";40;40;0;0;", ";40;40;0;99;"), good.Substring(0, good.LastIndexOf(';')) + ";-3", new string('1', 5000),
@@ -221,7 +222,9 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.AreEqual(26, after.Level(LineUpgrade.Hopper));
             Assert.AreEqual(29, after.Level(LineUpgrade.Belt));
             Assert.AreEqual(22, after.Level(LineUpgrade.Crusher));
-            Assert.AreEqual(9, after.Helpers, "the levels kept");
+            Assert.AreEqual(8, after.Level(LineUpgrade.Helpers), "the levels kept");
+            Assert.AreEqual(8, after.Helpers, "D19: 8 Bibopzis on the map...");
+            Assert.AreEqual(1, after.Rates.Backpack, "...and the 9th one's level as the first backpack");
             Assert.AreEqual(tuning.WorldSeeds(0, 0), after.Loop.Seeds, 1e-9, "the park of terrain 1 gives its seeds");
             Assert.AreEqual(1, after.Loop.Parks(0), "and its postcard");
 

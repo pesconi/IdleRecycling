@@ -50,6 +50,9 @@ namespace JungleDegree.IdleRecycling.Economy
         private int tantrums;
         private int lastHits;
         private bool lastCovered;
+        private bool waitingForWin;
+        private int tough = -1;
+        private int deflected;
         private int revision;
 
         public LineCrew(LineTuning tuning)
@@ -107,11 +110,17 @@ namespace JungleDegree.IdleRecycling.Economy
         /// <summary>Seconds Bibopzi <paramref name="index"/>'s repair lasts in all (0 when working).</summary>
         public double RepairLength(int index) => InRepair(index) ? repairLength[index] : 0d;
 
-        /// <summary>Calm from the start, everybody working, nothing buried, no junk near and none gold (a new line, a load, a new terrain).</summary>
-        public void Reset()
+        /// <summary>
+        /// Calm from the start, everybody working, nothing buried, no junk near and none gold (a new line, a load, a new world).
+        /// With <paramref name="waitForWin"/> the first tantrum waits for <see cref="Win"/> (D19: a new world's first tantrum comes
+        /// only after the player won something).
+        /// </summary>
+        public void Reset(bool waitForWin = false)
         {
             phase = TantrumPhase.Calm;
             phaseLeft = tuning.TantrumCalmSeconds;
+            waitingForWin = waitForWin;
+            deflected = 0;
             nearLeft = 0d;
             goldLeft = 0d;
             buriedLeft = 0d;
@@ -136,6 +145,58 @@ namespace JungleDegree.IdleRecycling.Economy
             }
 
             covering = true;
+            revision++;
+            return true;
+        }
+
+        /// <summary>True while a new world's first tantrum waits for the player to win something (D19).</summary>
+        public bool WaitingForWin => waitingForWin;
+
+        /// <summary>
+        /// The player won something (an area clean, a machine's new model): a first tantrum that waited for it comes after
+        /// <see cref="LineTuning.FirstTantrumAfterWin"/> seconds of calm at the least (false when nothing waited).
+        /// </summary>
+        public bool Win()
+        {
+            if (!waitingForWin)
+            {
+                return false;
+            }
+
+            waitingForWin = false;
+            if (phase == TantrumPhase.Calm)
+            {
+                phaseLeft = Math.Max(phaseLeft, tuning.FirstTantrumAfterWin);
+            }
+
+            revision++;
+            return true;
+        }
+
+        /// <summary>The crew's place of the tough Bibopzi (D19: back from repairs sooner), or -1 when it is not in the crew.</summary>
+        public int Tough => tough;
+
+        /// <summary>Sets the tough Bibopzi's place (<see cref="LineModel.SlotOf"/>); -1 for none.</summary>
+        public void SetTough(int slot)
+        {
+            tough = slot >= 0 && slot < repairLeft.Length ? slot : -1;
+        }
+
+        /// <summary>Pieces of this throw knocked aside so far (D19).</summary>
+        public int Deflected => deflected;
+
+        /// <summary>
+        /// The player's tap on a piece in the air while the villain throws (D19): it is knocked aside (the caller pays its
+        /// coins). False out of a throw or past the throw's pieces.
+        /// </summary>
+        public bool Deflect()
+        {
+            if (phase != TantrumPhase.Throwing || deflected >= tuning.DeflectsPerThrow)
+            {
+                return false;
+            }
+
+            deflected++;
             revision++;
             return true;
         }
@@ -268,6 +329,12 @@ namespace JungleDegree.IdleRecycling.Economy
             phaseLeft -= seconds;
             while (phaseLeft <= 0d)
             {
+                if (phase == TantrumPhase.Calm && waitingForWin)
+                {
+                    phaseLeft = 0d; // the calm holds until the player wins something (D19)
+                    break;
+                }
+
                 Advance(helpers);
             }
         }
@@ -295,6 +362,7 @@ namespace JungleDegree.IdleRecycling.Economy
                     phase = TantrumPhase.Throwing;
                     phaseLeft += tuning.TantrumThrowSeconds;
                     lastHits = 0;
+                    deflected = 0;
                     lastCovered = covering;
                     if (!covering)
                     {
@@ -337,7 +405,7 @@ namespace JungleDegree.IdleRecycling.Economy
                     continue;
                 }
 
-                repairLength[i] = RepairSeconds(tuning, i, tantrums);
+                repairLength[i] = RepairSeconds(tuning, i, tantrums) * (i == tough ? tuning.ToughRepair : 1d);
                 repairLeft[i] = repairLength[i];
                 working--;
                 lastHits++;

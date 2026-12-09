@@ -107,6 +107,8 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 new Scenario { Name = "ativo-le-ganho-protege", Policy = BuyPolicy.BestGain, Covers = true },
                 // The store build while the other worlds have no art (IR.5a): the Lixão again and again, on the cycle.
                 new Scenario { Name = "so-lixao-casual", Policy = BuyPolicy.Casual, OpenWorlds = 1, Worlds = 3 },
+                // D19: the casual who also plays the hooks (covers, knocks junk aside, taps the finds when it looks): the first minutes' pacing.
+                new Scenario { Name = "ativo-casual-ganchos", Policy = BuyPolicy.Casual, Covers = true, Deflects = true, TapsFinds = true, Worlds = 1 },
             };
         }
 
@@ -153,7 +155,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     switch ((LineUpgrade)u)
                     {
                         case LineUpgrade.Helpers:
-                            rate = LineModel.Helpers(tuning, level).ToString(Invariant) + " bibopzis";
+                            rate = CrewText(tuning, level);
                             break;
                         default:
                             tier = LineModel.Tier(tuning, level);
@@ -200,7 +202,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
         private static void WriteSeedShop(LineTuning tuning, string path)
         {
             UpgradeDefinition[] items = tuning.CreateSeedShop();
-            string[] names = { "Bibopzi extra", "Multiplicador", "Chapeu" };
+            string[] names = SeedItemNames(tuning);
             var csv = new StringBuilder("item,nivel,custo_do_proximo_em_sementes,custo_acumulado,efeito\n");
             for (int i = 0; i < items.Length; i++)
             {
@@ -260,6 +262,31 @@ namespace JungleDegree.IdleRecycling.EconomySim
             }
 
             Write(path, csv);
+        }
+
+        // The crew a level of Bibopzis gives (D19): up to 8 on the lot, then the backpack and the shoes.
+        private static string CrewText(LineTuning tuning, int level)
+        {
+            LineModel.CrewShape(tuning, level, WorldRun.Plain, out int members, out int backpack, out int shoes, out double crew);
+            return members.ToString(Invariant) + " bibopzis" + (backpack + shoes > 0 ? " mochila " + backpack.ToString(Invariant) + " tenis " + shoes.ToString(Invariant) : string.Empty)
+                + " forca " + Number(crew);
+        }
+
+        private static string[] SeedItemNames(LineTuning tuning)
+        {
+            var names = new string[tuning.SeedShopCount];
+            names[(int)SeedItem.ExtraHelper] = "Bibopzi extra";
+            names[(int)SeedItem.Multiplier] = "Multiplicador";
+            names[(int)SeedItem.Hat] = "Chapeu";
+            names[(int)SeedItem.Runner] = "Bibopzi Corredor";
+            names[(int)SeedItem.Carrier] = "Bibopzi Carregador";
+            names[(int)SeedItem.Tough] = "Bibopzi Resistente";
+            for (int i = 0; i < tuning.PaintCount; i++)
+            {
+                names[(int)SeedItem.FirstPaint + i] = "Pintura " + (i + 1).ToString(Invariant);
+            }
+
+            return names;
         }
 
         /// <summary>The name the player sees (the docs and the CSV files are in Portuguese, like the studio documents).</summary>

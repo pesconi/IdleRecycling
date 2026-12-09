@@ -27,14 +27,15 @@ namespace JungleDegree.IdleRecycling
 
             LineTuning numbers = session.Tuning;
             LineRates rates = session.Rates;
-            int landed = crew.Run(deltaTime, session.Crew, numbers, session.Terrain.Fraction);
+            float landed = crew.Run(deltaTime, session.Crew, numbers, session.Terrain.Fraction);
             tantrum.Run(deltaTime, session.Crew, crew, (float)numbers.TantrumThrowSeconds);
             buried.Run(deltaTime, party ? null : session.Crew);
             double capacity = party ? 0d : session.MachineCapacity; // a buried machine holds the line (D13)
-            if (landed > 0 && crew.Shown > 0)
+            float perTrip = crew.LoadsPerTrip;
+            if (landed > 0f && perTrip > 0f)
             {
-                // Each figure shown throws for its share of the Bibopzis (8 shown, the rest are a number).
-                double load = rates.Load * rates.Helpers / crew.Shown;
+                // What lands over a trip is what the crew brings (D19: its gear and specials in rates.Crew, 8 figures at most).
+                double load = rates.Load * rates.Crew / perTrip;
                 flow.Feed(landed * load, rates.Capacity * FunnelSeconds);
             }
 

@@ -3,7 +3,9 @@
 Entrega IR.1 (2026-12-06); refeita na IR.4c para o laço da decisão D4 (os Bibopzis trazem o lixo, o Montão faz birra),
 re-simulada na IR.4d (linha em U, D5), na IR.4e (campo maior, D10) e na IR.4h (birra nova e ganho visível, D12, D13), e
 **refeita na IR.5a para a D18**: três mundos (Lixão, Praia, Ferro-velho) com a fábrica recomeçando do zero entre eles,
-Sementes que dão dinheiro para sempre, a loja de Sementes e o ciclo mais difícil depois do mundo 3.
+Sementes que dão dinheiro para sempre, a loja de Sementes e o ciclo mais difícil depois do mundo 3. **Na IR.5d (D19)**:
+no máximo 8 Bibopzis, depois mochila e tênis; Bibopzis especiais e pinturas na loja; missões, achados e lixo desviado no
+ar, com o ritmo dos 10 primeiros minutos conferido pelo simulador (seção 2a).
 Decisões técnicas T4 a T7, T12 e T23 em [`decisoes.md`](decisoes.md). Os números moram num lugar só,
 [`LineTuning.cs`](../Assets/IdleRecycling/Economy/LineTuning.cs), e as contas em
 [`LineModel.cs`](../Assets/IdleRecycling/Economy/LineModel.cs) (a linha), [`LineCrew.cs`](../Assets/IdleRecycling/Economy/LineCrew.cs)
@@ -65,8 +67,11 @@ curva desta página é, portanto, a que o jogo joga. As tabelas completas estão
   dinheiro, o dinheiro que entrou de fato por segundo nos últimos 10 s (`RecentRate`: cai na birra, sobe no dourado).
 - **Triturador** também dá valor: `valor = 1 × (1 + 0,1 × nível) × 1,25^modelo × valor do mundo × bônus das Sementes`
   (o valor do mundo e o bônus estão na seção 2).
-- **Bibopzis**: comprados um a um, até 40 (8 aparecem trabalhando, o resto é número no HUD). Custo 30, × 2,4 a cada um.
-  Os Bibopzis extras da loja de Sementes entram de graça no começo de cada mundo, por cima dos comprados.
+- **Bibopzis (D19)**: comprados um a um até **8 no mapa** (todos na tela). Os níveis seguintes da mesma compra (até 40,
+  custo 30, × 2,4 a cada um) dão, em rodízio, **mochila** (+12,5% de carga para todos, a mochila cresce nas costas) e
+  **tênis** (+12,5% de ritmo, as viagens ficam mais curtas; tênis vermelhos nos pés). O 9º Bibopzi de antes vira a 1ª
+  mochila: quem tinha 12 Bibopzis tem 8 na tela e 2 níveis de mochila e 2 de tênis, que rendem pelo menos o que os 4 a mais rendiam
+  (teste `NoLevelBringsLessThanTheBibopzisItGaveBefore`). Os extras e os especiais da loja de Sementes ocupam lugares dos 8.
 - **Terreno limpo** conta itens: cada item que sai da linha soma 1, até a meta do mundo (seção 2). A barra para em
   100% e o jogador toca para ver o parque; o cartão do parque mostra as Sementes ganhas, oferece "2× com anúncio" e
   "recomeçar". Mundo novo ou save carregado: a birra recomeça calma.
@@ -82,7 +87,7 @@ Nomes no código (inglês, neutros): `Hopper` = Funil, `Belt` = Esteira, `Crushe
 | Funil | 6 | 1,22 | 3,0 | 0,90 | dobra nos níveis 10, 25, 50, 100… |
 | Esteira | 10 | 1,23 | 3,65 | 0,96 | idem (3,65 desde a IR.4h: com 3,6 o funil 6 e a esteira 5 empatavam em 8,4 itens/s, e o "+X/s" dos dois dava 0) |
 | Triturador | 15 | 1,24 | 3,3 | 0,90 | idem; valor do item +10% por nível e × 1,25 por modelo |
-| Bibopzis | 30 | 2,4 | 1 Bibopzi | +1 | até 40; viagem de 7,8 a 26,4 s pela área; carga 17 × (1 + 0,15 × níveis das máquinas) |
+| Bibopzis | 30 | 2,4 | 1 Bibopzi | +1 até 8, depois mochila e tênis (+12,5% cada) | até 40 níveis; viagem de 7,8 a 26,4 s pela área; carga 17 × (1 + 0,15 × níveis das máquinas) |
 
 | Birra do Montão | Valor |
 |---|---|
@@ -113,9 +118,28 @@ bônus. O anúncio no cartão do parque **dobra as Sementes daquele parque** (fi
 |---|---|---|---|
 | +1 Bibopzi no começo de cada mundo | 4, × 3 por nível | +1 Bibopzi grátis | 4 |
 | Dinheiro + 25% | 6, × 1,6 por nível | × (1 + 0,25 × nível) no dinheiro | sem teto |
-| Chapéus | 5, × 1,5 por nível | só aparência | 6 (aparecem com os chapéus do kit, K.27; até lá ficam fora da tela) |
+| Chapéus | 5, × 1,5 por nível | só aparência | 6 (aba pronta e vazia até os chapéus do kit, K.27) |
+| Pinturas das máquinas (D19) | 8, 12, 18, 25 | só aparência: a carroceria de todas as máquinas na cor (Menta, Telha, Uva, Noite) | uma vez cada; vestir é grátis |
+| Corredor (D19) | 12 | um Bibopzi azul com +30% de ritmo | 1 |
+| Carregador (D19) | 20 | um Bibopzi amarelo com carga × 2 | 1 |
+| Resistente (D19) | 30 | um Bibopzi verde: atingido, volta do conserto na metade do tempo | 1 |
+
+Sem sorteio: cada item tem preço e efeito escritos. Os especiais entram no começo de cada mundo, cada um num lugar dos 8.
 
 O dinheiro de um mundo é `renda da linha × (1 + 0,02 × Sementes ganhas) × multiplicador da loja`.
+
+### 2a. Ganchos (D19)
+
+| Gancho | Valor |
+|---|---|
+| Missões: faixa fina sob o dinheiro, uma por vez, em cadeia | 14 na primeira volta (comprar, trocar modelo, limpar área, achar, proteger, desviar), depois repete da 5ª com o alvo × 1,5 por volta |
+| Missão paga | 12 s da renda (mínimo 12); uma a cada 4 paga 1 Semente em vez de dinheiro |
+| Achado raro: aparece a cada | 45 a 90 s (determinístico), alternando esteira e terreno; fica 10 s |
+| Achado tocado | 15 s da renda; um a cada 3 dá 2× dinheiro por 20 s; nunca Sementes |
+| Lixo da birra tocado no ar | 1,5 s da renda por peça, até 8 por arremesso |
+| Primeira birra | só 25 s depois da primeira vitória (primeira troca de modelo ou área limpa) |
+
+O cenário "casual com ganchos" do simulador toca tudo isso e confere o ritmo dos 10 primeiros minutos (seção 3).
 
 | Offline e anúncio | Valor |
 |---|---|
@@ -136,51 +160,56 @@ economy targets`).
 
 | Alvo (conferido por `Tools/economy-sim check`) | Faixa | Resultado |
 |---|---|---|
-| Mundo 1, casual | 10–18 min | 12,2 min |
-| Mundo 2, casual (minutos no mundo) | 35–60 min | 46,2 min |
-| Mundo 3, casual (minutos no mundo) | 90–150 min | 115,5 min |
-| Mundo 1, eficiente | 6–18 min | 10,0 min |
-| Mundo 3, eficiente | 60–150 min | 132,2 min |
-| Mundo 1 / 3, quem lê o ganho | 6–18 / 60–150 min | 10,1 / 119,6 min |
-| **O recomeço é ganho na hora**: níveis comprados nos 3 primeiros min, visita nova ÷ anterior (casual) | ≥ 1,15× | 3,1× (M2÷M1), 1,4× (M3÷M2), 1,2× (Lixão ciclo 1 ÷ M3) |
-| Lixão ciclo 1 ÷ Lixão ciclo 0, casual | 1–4× | 1,9× (22,8 min) |
-| Versão da loja (só o Lixão aberto): 2ª visita ao Lixão | 10–60 min | 31,0 min |
-| Idem, níveis nos 3 primeiros min, 2ª ÷ 1ª | ≥ 1,15× | 4,5× |
-| Anúncio a cada 5 min encurta o mundo 3 (casual / eficiente) | 10–40% / 5–40% | 10,4% / 8,2% |
-| Proteger em toda birra encurta o mundo 1 (casual / lê o ganho) | 15–45% | 26,8% / 28,0% |
-| Triturador nas compras de quem lê o ganho | ≤ 55% | 29,7% |
+| Mundo 1, casual | 10–18 min | 10,6 min |
+| Mundo 2, casual (minutos no mundo) | 35–60 min | 42,3 min |
+| Mundo 3, casual (minutos no mundo) | 90–150 min | 105,7 min |
+| Mundo 1, eficiente | 6–18 min | 8,1 min |
+| Mundo 3, eficiente | 60–150 min | 123,7 min |
+| Mundo 1 / 3, quem lê o ganho | 6–18 / 60–150 min | 8,6 / 114,1 min |
+| **O recomeço é ganho na hora**: níveis comprados nos 3 primeiros min, visita nova ÷ anterior (casual) | ≥ 1,15× | 2,3× (M2÷M1), 1,4× (M3÷M2), 1,2× (Lixão ciclo 1 ÷ M3) |
+| Lixão ciclo 1 ÷ Lixão ciclo 0, casual | 1–4× | 1,9× (20,7 min) |
+| Versão da loja (só o Lixão aberto): 2ª visita ao Lixão | 10–60 min | 28,0 min |
+| Idem, níveis nos 3 primeiros min, 2ª ÷ 1ª | ≥ 1,15× | 3,1× |
+| Anúncio a cada 5 min encurta o mundo 3 (casual / eficiente) | 10–40% / 5–40% | 13,3% / 6,2% |
+| Proteger em toda birra encurta o mundo 1 (casual / lê o ganho) | 15–45% | 25,5% / 25,5% |
+| Triturador nas compras de quem lê o ganho | ≤ 55% | 30,0% |
 | Primeira melhoria ao alcance | ≤ 10 s | 3 s |
-| Primeira troca de modelo / primeiro Bibopzi, casual | ≤ 6 / ≤ 12 min | 2,0 / 2,0 min |
-| Maior espera entre compras, casual: mundo 1 / 2 / 3 | ≤ 60 s / 6 min / 8 min | 40 s / 2 min / 7,3 min |
+| Primeira troca de modelo / primeiro Bibopzi, casual | ≤ 6 / ≤ 12 min | 1,0 / 1,0 min |
+| Maior espera entre compras, casual: mundo 1 / 2 / 3 | ≤ 60 s / 6 min / 8 min | 40 s / 100 s / 6 min |
 | Mundo 1 dentro da primeira sessão | ≤ 0,3 h de relógio | 0,2 h |
-| Mundo 3 em sessões (15 min na 1ª, depois 10 min a cada 3 h) | 18–72 h | 41,4 h |
-| Idem, com anúncios | 12–60 h | 35,1 h |
+| Mundo 3 em sessões (15 min na 1ª, depois 10 min a cada 3 h) | 18–72 h | 38,2 h |
+| Idem, com anúncios | 12–60 h | 35,0 h |
 | Volta depois de 2 h ou mais vale (mediana) | 20–45 min de jogo | 30 min |
-| Idem, em melhorias mais baratas | ≥ 2 | 6,7 |
+| Idem, em melhorias mais baratas | ≥ 2 | 7,1 |
+| **Ganchos (D19), primeiros 10 min** do jogador que toca missões, achados e o lixo no ar: maior intervalo entre marcos | ≤ 60 s | 20 s |
+| Idem: primeira troca de modelo / primeira área limpa | ≤ 3 / ≤ 4 min | 1,0 / 3,0 min |
+| Idem: primeira birra só depois da primeira vitória | sim | sim |
+| Idem: missões pagas / achados tocados no mundo 1 | ≥ 6 / ≥ 5 | 11 / 6 |
 
 Por cenário (minutos ativos no mundo; entre parênteses, horas de relógio acumuladas quando há tempo fora; a 4ª visita é
 o Lixão no ciclo 1):
 
 | Cenário | Mundo 1 | Mundo 2 | Mundo 3 | Lixão, ciclo 1 |
 |---|---|---|---|---|
-| eficiente | 10,0 | 46,3 | 132,2 | 25,3 |
-| eficiente com anúncio | 7,8 | 37,6 | 121,4 | 23,3 |
-| casual | 12,2 | 46,2 | 115,5 | 22,8 |
-| casual com anúncio | 9,8 | 38,0 | 103,4 | 20,3 |
-| casual que protege | 9,0 | 34,7 | 90,4 | 18,1 |
-| lê o ganho | 10,1 | 42,7 | 119,6 | 23,6 |
-| lê o ganho e protege | 7,3 | 29,1 | 85,6 | 17,4 |
-| sessões, casual | 12,2 (0,2 h) | 31,9 (9,7 h) | 97,5 (41,4 h) | 20,0 (47,7 h) |
-| sessões, casual com anúncio | 9,8 (0,2 h) | 26,5 (9,6 h) | 88,3 (35,1 h) | 18,1 (41,4 h) |
-| só o Lixão aberto (versão da loja), casual | 12,2 | — | — | 31,0 (2ª visita); 3ª visita 294,9 |
+| eficiente | 8,1 | 39,3 | 123,7 | 23,9 |
+| eficiente com anúncio | 6,6 | 33,8 | 116,1 | 22,2 |
+| casual | 10,6 | 42,3 | 105,7 | 20,7 |
+| casual com anúncio | 8,8 | 35,1 | 91,6 | 18,3 |
+| casual que protege | 7,9 | 32,3 | 87,3 | 17,8 |
+| lê o ganho | 8,6 | 38,5 | 114,1 | 22,4 |
+| lê o ganho e protege | 6,4 | 27,1 | 82,4 | 16,8 |
+| sessões, casual | 10,6 (0,2 h) | 27,3 (9,6 h) | 92,2 (38,2 h) | 18,3 (44,5 h) |
+| sessões, casual com anúncio | 8,8 (0,1 h) | 26,1 (9,6 h) | 83,1 (35,0 h) | 17,2 (41,3 h) |
+| só o Lixão aberto (versão da loja), casual | 10,6 | — | — | 28,0 (2ª visita); 3ª visita 275,8 |
+| casual com ganchos (missões, achados, lixo no ar; D19) | 7,1 | — | — | — |
 
-Ritmo: o primeiro parque sai na primeira sessão (~12 min, 10 Sementes = +20% de dinheiro para sempre); o segundo mundo
-leva ~46 min ativos; o terceiro, ~2 h. O casual chega ao fim do mundo 3 com 120 Sementes ganhas (+240%), 2 Bibopzis
-extras e o multiplicador no nível 2.
+Ritmo: o primeiro parque sai na primeira sessão (~11 min, 10 Sementes = +20% de dinheiro para sempre); quem toca os
+ganchos o limpa em ~7 min. O segundo mundo leva ~42 min ativos; o terceiro, ~1 h 45. Os números caíram ~10% desde a
+IR.5a porque as missões pagam a todos (elas se cumprem jogando) e os especiais entram na loja (D19).
 
 **Por que o mundo 3 tem a espera mais longa (8 min).** De zero, o Ferro-velho em ~2 h passa por uma parede entre os
 níveis 50 e 100 das máquinas (o modelo seguinte custa muito mais que o anterior). Meta 2,5 milhões e valor × 9 dão 115
-min ao casual com a maior espera em 7,3 min; o alvo do mundo 3 subiu para 8 min (o dos mundos 1 e 2 ficou em 60 s e 6
+min ao casual com a maior espera em 7,3 min (6 min desde a D19); o alvo do mundo 3 subiu para 8 min (o dos mundos 1 e 2 ficou em 60 s e 6
 min). A máquina nova do Ferro-velho (Ímã, IR.5c) é o lugar de aliviar essa parede.
 
 ## 4. Anúncios e offline

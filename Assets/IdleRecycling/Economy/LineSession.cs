@@ -38,6 +38,8 @@ namespace JungleDegree.IdleRecycling.Economy
         private readonly IncrementalSnapshot snapshot;
         private readonly LineCrew crew;
         private readonly TimedMultiplier boost;
+        private readonly TimedMultiplier findBoost;
+        private readonly FindClock finds;
         private readonly OfflineEarnings offline;
         private StageProgress terrain;
         private int terrainCarry;
@@ -46,6 +48,10 @@ namespace JungleDegree.IdleRecycling.Economy
         private int ratesLoopRevision = -1;
         private int ratesArea = -1;
         private WorldRun run;
+        private int areasCleaned;
+        private int missionsPaid;
+        private double lastMissionMoney;
+        private double lastMissionSeeds;
 
         public LineSession(LineTuning tuning)
         {
@@ -65,9 +71,12 @@ namespace JungleDegree.IdleRecycling.Economy
             snapshot = new IncrementalSnapshot(LineTuning.CurrencyCount, LineTuning.UpgradeCount);
             crew = new LineCrew(tuning);
             boost = tuning.CreateAdBoost();
+            findBoost = tuning.CreateFindBoost();
+            finds = new FindClock(tuning);
             offline = tuning.CreateOffline();
             terrain = new StageProgress(tuning.CreateWorldGoal(loop.World, loop.Cycle));
             run = loop.Run;
+            crew.Reset(waitForWin: true); // a new player's first tantrum comes after a first win (D19)
         }
 
         public LineTuning Tuning => tuning;
@@ -86,8 +95,24 @@ namespace JungleDegree.IdleRecycling.Economy
         /// </summary>
         public TimedMultiplier Boost => boost;
 
-        /// <summary>Money multiplier now: the ad's while it runs, 1 otherwise.</summary>
-        public double BoostFactor => boost.Current;
+        /// <summary>Money multiplier now: the ad's or a find's while one runs (the larger: they never stack), 1 otherwise.</summary>
+        public double BoostFactor => Math.Max(boost.Current, findBoost.Current);
+
+        /// <summary>A find's short boost (D19), run on play time with the ad's.</summary>
+        public TimedMultiplier FindBoost => findBoost;
+
+        /// <summary>When the rare finds show (D19).</summary>
+        public FindClock Finds => finds;
+
+        /// <summary>The chain of missions (D19, kept by the loop and saved with it).</summary>
+        public MissionChain Missions => loop.Missions;
+
+        /// <summary>Missions paid so far in this session (grows by one with each; the HUD celebrates on it).</summary>
+        public int MissionsPaid => missionsPaid;
+
+        /// <summary>What the last mission paid: money, or seeds.</summary>
+        public double LastMissionMoney => lastMissionMoney;
+        public double LastMissionSeeds => lastMissionSeeds;
         public double Money => economy.Balance(LineTuning.MoneyCurrency);
 
         /// <summary>Grows on every change of money, levels, cleaning, world, seeds or shop (the HUD and the views redraw on it).</summary>
@@ -103,6 +128,7 @@ namespace JungleDegree.IdleRecycling.Economy
                 {
                     run = loop.Run;
                     rates = LineModel.Compute(tuning, economy, run, terrain.Fraction);
+                    crew.SetTough(LineModel.SlotOf(SeedItem.Tough, run.Specials));
                     ratesEconomyRevision = economy.Revision;
                     ratesLoopRevision = loop.Revision;
                     ratesArea = area;
@@ -139,8 +165,15 @@ namespace JungleDegree.IdleRecycling.Economy
         /// <summary>The rewarded ad was watched: "2× ganho" for its seconds more (false when at its cap).</summary>
         public bool ActivateBoost() => boost.Activate();
 
-        /// <summary>Runs the boost's clock <paramref name="seconds"/> of play.</summary>
-        public void TickBoost(double seconds) => boost.Tick(seconds);
+        /// <summary>Runs the boosts' clocks (the ad's and a find's) <paramref name="seconds"/> of play.</summary>
+        public void TickBoost(double seconds)
+        {
+            boost.Tick(seconds);
+            findBoost.Tick(seconds);
+        }
+
+        /// <summary>Runs the finds' clock <paramref name="seconds"/> of play (not during the park's party).</summary>
+        public void TickFinds(double seconds) => finds.Tick(seconds);
 
         /// <summary>
         /// The player is back after the line was saved at <paramref name="savedAtUtcTicks"/> (T6, IR.6): the kit's
@@ -189,8 +222,66 @@ namespace JungleDegree.IdleRecycling.Economy
         /// <summary>Runs the Bibopzis and the tantrum <paramref name="seconds"/> (the line itself is run by the caller).</summary>
         public void Tick(double seconds) => crew.Tick(seconds, Rates.Helpers);
 
-        /// <summary>The player's tap during a tantrum's warning: the Bibopzis take cover (false when it is not the time).</summary>
-        public bool Protect() => crew.Protect();
+        /// <summary>
+        /// The player's tap during a tantrum's warning: the Bibopzis take cover (false when it is not the time). In time (the
+        /// warning) it counts for a mission that asks it.
+        /// </summary>
+        public bool Protect()
+        {
+            bool inTime = crew.Phase == TantrumPhase.Warning;
+            if (!crew.Protect())
+            {
+                return false;
+            }
+
+            if (inTime)
+            {
+                Report(MissionKind.Protect, -1, 1d);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// The player's tap on a piece of junk in the air (D19): knocked aside, it pays the calm line's money for
+        /// <see cref="LineTuning.DeflectMoneySeconds"/>. Returns the money (0 out of a throw or past its pieces).
+        /// </summary>
+        public double Deflect()
+        {
+            if (!crew.Deflect())
+            {
+                return 0d;
+            }
+
+            double money = Pay(tuning.DeflectMoneySeconds * Rates.MoneyPerSecond);
+            Report(MissionKind.Deflect, -1, 1d);
+            return money;
+        }
+
+        /// <summary>
+        /// The player's tap on the find showing (D19): money (the calm line's for <see cref="LineTuning.FindMoneySeconds"/>)
+        /// or the short boost. False when none shows; <paramref name="money"/> is what it paid (0 for a boost).
+        /// </summary>
+        public bool TapFind(out FindKind kind, out double money)
+        {
+            money = 0d;
+            if (!finds.Take(out kind))
+            {
+                return false;
+            }
+
+            if (kind == FindKind.Boost)
+            {
+                findBoost.Activate();
+            }
+            else
+            {
+                money = Pay(tuning.FindMoneySeconds * Rates.MoneyPerSecond);
+            }
+
+            Report(MissionKind.Find, -1, 1d);
+            return true;
+        }
 
         /// <summary>Model index of a machine (0 before its first marked level); the helpers have none.</summary>
         public int Tier(LineUpgrade upgrade) => upgrade == LineUpgrade.Helpers ? 0 : LineModel.Tier(tuning, Level(upgrade));
@@ -199,7 +290,30 @@ namespace JungleDegree.IdleRecycling.Economy
         public bool IsMaxed(LineUpgrade upgrade) => economy.IsMaxed((int)upgrade);
         public bool CanBuy(LineUpgrade upgrade) => economy.CanBuy((int)upgrade);
 
-        public bool TryBuy(LineUpgrade upgrade) => economy.TryBuy((int)upgrade);
+        public bool TryBuy(LineUpgrade upgrade) => TryBuy(upgrade, 1);
+
+        /// <summary>
+        /// Buys <paramref name="count"/> levels of <paramref name="upgrade"/> at once (false, and nothing bought, when the money does not
+        /// pay them all). A purchase counts for a mission that asks it, and a machine's new model is a win (D19: the first tantrum).
+        /// </summary>
+        public bool TryBuy(LineUpgrade upgrade, int count)
+        {
+            int tier = Tier(upgrade);
+            if (count < 1 || !economy.TryBuy((int)upgrade, count))
+            {
+                return false;
+            }
+
+            Report(MissionKind.Buy, (int)upgrade, count);
+            int newTier = Tier(upgrade);
+            if (newTier > tier)
+            {
+                crew.Win();
+                Report(MissionKind.ModelChange, -1, newTier - tier);
+            }
+
+            return true;
+        }
 
         /// <summary>Buys a level of <paramref name="item"/> in the seed shop (D18) with the seeds to spend.</summary>
         public bool TryBuySeedItem(SeedItem item) => loop.TryBuy(item);
@@ -221,7 +335,56 @@ namespace JungleDegree.IdleRecycling.Economy
             double money = Math.Min(double.MaxValue, items * Rates.ValuePerItem * boost * crew.ValueFactor); // gold junk (D13)
             economy.Earn(LineTuning.MoneyCurrency, money);
             terrain.Add(items);
+            int areas = AreasCleaned();
+            if (areas > areasCleaned)
+            {
+                int cleanedNow = areas - areasCleaned;
+                areasCleaned = areas;
+                crew.Win();
+                Report(MissionKind.CleanArea, -1, cleanedNow);
+            }
+
             return money;
+        }
+
+        // Areas of the lot all clean (the trips' areas, in cleaning order).
+        private int AreasCleaned()
+        {
+            double fraction = terrain.Fraction;
+            return fraction >= 1d ? tuning.TripAreaCount : (int)(fraction * tuning.TripAreaCount);
+        }
+
+        // Money paid by a hook (a mission, a find, a knocked-aside piece): what the calm line makes, never negative.
+        private double Pay(double money)
+        {
+            money = double.IsNaN(money) ? 0d : Math.Min(double.MaxValue, Math.Max(0d, money));
+            economy.Earn(LineTuning.MoneyCurrency, money);
+            return money;
+        }
+
+        // The player did something a mission may count; a mission done pays at once: seeds every few, money otherwise.
+        private void Report(MissionKind kind, int upgrade, double amount)
+        {
+            MissionChain missions = loop.Missions;
+            if (!missions.Report(kind, upgrade, amount))
+            {
+                return;
+            }
+
+            int done = missions.Number - 1;
+            lastMissionMoney = 0d;
+            lastMissionSeeds = 0d;
+            if (MissionChain.PaysSeedsAt(tuning, done))
+            {
+                lastMissionSeeds = tuning.MissionSeeds;
+                loop.EarnSeeds(lastMissionSeeds);
+            }
+            else
+            {
+                lastMissionMoney = Pay(Math.Max(tuning.MissionMinReward, tuning.MissionRewardSeconds * Rates.MoneyPerSecond));
+            }
+
+            missionsPaid++;
         }
 
         /// <summary>The park's ad was watched (D18): this park's seeds count twice (false when not ready or already doubled).</summary>
@@ -253,7 +416,21 @@ namespace JungleDegree.IdleRecycling.Economy
             terrainCarry += terrain.Revision + 1; // the revision keeps growing across the replaced stage
             terrain = new StageProgress(tuning.CreateWorldGoal(loop.World, loop.Cycle)); // once per world, never per frame
             terrain.TryRestore(0, progress);
-            crew.Reset();
+            areasCleaned = AreasCleaned();
+            StartCalm();
+        }
+
+        /// <summary>True once the player won something on this visit (an area clean, a machine's new model): the tantrums run.</summary>
+        public bool HasWon => AreasCleaned() > 0 || Tier(LineUpgrade.Hopper) > 0 || Tier(LineUpgrade.Belt) > 0 || Tier(LineUpgrade.Crusher) > 0;
+
+        /// <summary>
+        /// The line starts calm (a load, a new world, a new session of the economy simulation): the tantrum from its calm, waiting
+        /// for a first win when there was none yet on this visit (D19), and the finds a whole interval away.
+        /// </summary>
+        public void StartCalm()
+        {
+            crew.Reset(waitForWin: !HasWon);
+            finds.Reset();
         }
 
         /// <summary>
@@ -276,7 +453,7 @@ namespace JungleDegree.IdleRecycling.Economy
                     }
                 }
 
-                if (cheapest < 0 || !economy.TryBuy(cheapest))
+                if (cheapest < 0 || !TryBuy((LineUpgrade)cheapest))
                 {
                     return bought;
                 }

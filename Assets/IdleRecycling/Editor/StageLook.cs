@@ -104,13 +104,14 @@ namespace JungleDegree.IdleRecycling.Editor
             };
 
             // The three materials of the standard: the highlight is what tells them apart.
+            // The metal ones take the seed shop's paint on the machines' bodies (D19: the kit's vinyl accent, marked in the models).
             set.Bodies[StageModels.Finish.Matte] = Body("Matte", 0f, 0.3f, 0.6f);
-            set.Bodies[StageModels.Finish.Metal] = Body("Metal", 0.55f, 0.18f, 1f);
+            set.Bodies[StageModels.Finish.Metal] = Body("Metal", 0.55f, 0.18f, 1f, accent: true);
             set.Bodies[StageModels.Finish.Plastic] = Body("Plastic", 0.4f, 0.32f, 1f);
             set.Ground = Body("Ground", 0f, 0.3f, 0.6f);
             set.Ground.renderQueue = GroundQueue;
             set.InstancedBodies[StageModels.Finish.Matte] = Body("Matte Instanced", 0f, 0.3f, 0.6f, true);
-            set.InstancedBodies[StageModels.Finish.Metal] = Body("Metal Instanced", 0.55f, 0.18f, 1f, true);
+            set.InstancedBodies[StageModels.Finish.Metal] = Body("Metal Instanced", 0.55f, 0.18f, 1f, true, accent: true);
             set.InstancedBodies[StageModels.Finish.Plastic] = Body("Plastic Instanced", 0.4f, 0.32f, 1f, true);
             foreach (StageModels.Model model in StageModels.All)
             {
@@ -126,7 +127,7 @@ namespace JungleDegree.IdleRecycling.Editor
             return set;
         }
 
-        private static Material Body(string name, float gloss, float size, float rim, bool instanced = false)
+        private static Material Body(string name, float gloss, float size, float rim, bool instanced = false, bool accent = false)
         {
             return StageAssets.SaveMaterial($"{Folder}/Lot1 {name}.mat", ToonShaderIds.ToonVinylShader, material =>
             {
@@ -134,6 +135,14 @@ namespace JungleDegree.IdleRecycling.Editor
                 material.SetFloat("_VinylSpecSize", size);
                 material.SetFloat("_VinylRim", rim);
                 SetInstanced(material, instanced);
+                if (accent)
+                {
+                    ToonVinylAccent.EnableOn(material);
+                }
+                else
+                {
+                    ToonVinylAccent.RemoveFrom(material);
+                }
             });
         }
 

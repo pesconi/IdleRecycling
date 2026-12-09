@@ -10,7 +10,8 @@ namespace JungleDegree.IdleRecycling.Editor
     /// <summary>
     /// Builds the seeds' HUD (D18, IR.5a) from the kit's pieces, as <see cref="StageHud"/> builds the line's: the seeds' button
     /// left of the money (a light face, the seed icon and the count), the seed shop's page (a light card: the title, the seeds
-    /// and the money bonus, the shown items as the line's upgrade buttons, "parques" and "fechar") and the gallery of parks (a
+    /// and the money bonus, the four tabs of D19, the tab's items as the line's upgrade buttons with a round swatch, "parques" and
+    /// "fechar") and the gallery of parks (a
     /// light card with a postcard per world: the park's picture in an ink frame and its caption). Wires them to
     /// <see cref="SeedsHud"/> and the game. Three text sizes only.
     /// </summary>
@@ -27,11 +28,19 @@ namespace JungleDegree.IdleRecycling.Editor
         public const int PictureWidth = 1024;
         public const int PictureHeight = 484;
 
-        public const float ShopCardHeight = 760f;
-        public const float ItemHeight = 140f;
+        /// <summary>The shop's card (D19): the title, the seeds' line, the tabs, up to <see cref="SeedsHud.Slots"/> items and the two buttons.</summary>
+        public const float ShopCardHeight = 1230f;
+        public const float ItemHeight = 120f;
+        public const float TabHeight = 80f;
+        public const float TabsY = -265f;
+        public const float FirstItemY = -330f;
+        public const float SwatchSize = 64f;
         public const float GalleryTop = 220f;
         public const float GalleryBottom = 250f;
         public const float PostcardStep = 420f;
+
+        // The swatch's colour in the still prefab (the game writes it per tab).
+        private static Color ShopLooksColor(int slot) => slot == 0 ? ShopLooks.OwnPaintColor : ShopLooks.PaintColors[(slot - 1) % ShopLooks.PaintColors.Length];
 
         public static Button Build(UiBuilder ui, RectTransform safe, UiRoleColors colors, StageFonts.Set fonts, string seed,
             GameObject root, Vector2 buttonPosition, LineGame game)
@@ -56,17 +65,48 @@ namespace JungleDegree.IdleRecycling.Editor
             TMP_Text shopLine = ui.Caption("Line", shopCard.rectTransform, top, new Vector2(0f, -180f), new Vector2(inner, 60f),
                 StageHud.LineSize, colors.Ink, true);
             shopLine.text = seed + " 0   DINHEIRO +0% PARA SEMPRE";
-            var itemButtons = new Button[SeedsHud.ShownItems.Length];
+            // The tabs (D19): four pills across the card, the bar's text size; the game colours the one shown.
+            int tabCount = SeedsHud.TabNames.Length;
+            float tabWidth = (inner - (tabCount - 1) * ScreenFit.Gap * 0.5f) / tabCount;
+            var tabButtons = new Button[tabCount];
+            var tabLabels = new TMP_Text[tabCount];
+            for (int i = 0; i < tabCount; i++)
+            {
+                float x = -inner * 0.5f + tabWidth * 0.5f + i * (tabWidth + ScreenFit.Gap * 0.5f);
+                (Button tab, TMP_Text tabLabel) = ui.PillButton("Tab" + (SeedsHud.Tab)i, shopCard.rectTransform, top,
+                    new Vector2(x, TabsY), new Vector2(tabWidth, TabHeight), i == 0 ? colors.Primary : colors.Unavailable,
+                    SeedsHud.TabNames[i], (int)StageHud.LineSize, i != 0);
+                tabButtons[i] = tab;
+                tabLabels[i] = tabLabel;
+            }
+
+            var itemButtons = new Button[SeedsHud.Slots];
             var itemLabels = new TMP_Text[itemButtons.Length];
+            var swatches = new Image[itemButtons.Length];
+            Sprite pill = StageHud.EnsurePill();
             for (int i = 0; i < itemButtons.Length; i++)
             {
-                (Button item, TMP_Text label) = ui.PillButton("Item" + SeedsHud.ShownItems[i], shopCard.rectTransform, top,
-                    new Vector2(0f, -290f - i * (ItemHeight + ScreenFit.Gap)), new Vector2(inner, ItemHeight), colors.Unavailable,
-                    "+1 BIBOPZI NO COMEÇO\n" + seed + " 4", (int)StageHud.ButtonSize, true);
+                (Button item, TMP_Text label) = ui.PillButton("Item" + i, shopCard.rectTransform, top,
+                    new Vector2(0f, FirstItemY - ItemHeight * 0.5f - i * (ItemHeight + ScreenFit.Gap)), new Vector2(inner, ItemHeight),
+                    colors.Unavailable, "+1 BIBOPZI NO COMEÇO\n" + seed + " 4", (int)StageHud.ButtonSize, true);
                 label.spriteAsset = fonts.Icons;
+                // A paint's colour or a special's body, a round swatch with the ink line at the button's left.
+                Image swatch = UiBuilder.Image("Swatch", (RectTransform)item.transform, pill, new Vector2(0f, 0.5f),
+                    new Vector2(ItemHeight * 0.5f, 0f), new Vector2(SwatchSize, SwatchSize), ShopLooksColor(i));
+                ClayUi.MakePill(swatch, pill, SwatchSize);
+                ClayUi.AddInkLine(swatch, colors.Ink, 4f);
+                swatch.raycastTarget = false;
+                swatch.gameObject.SetActive(false);
                 itemButtons[i] = item;
                 itemLabels[i] = label;
+                swatches[i] = swatch;
             }
+
+            TMP_Text hatsNote = ui.Caption("HatsNote", shopCard.rectTransform, top, new Vector2(0f, FirstItemY - 120f), new Vector2(inner, 120f),
+                StageHud.LineSize, colors.Ink, true);
+            hatsNote.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            hatsNote.text = "OS CHAPÉUS DOS BIBOPZIS CHEGAM EM BREVE";
+            hatsNote.gameObject.SetActive(false);
 
             (Button galleryButton, TMP_Text _) = ui.PillButton("Parks", shopCard.rectTransform, bottom,
                 new Vector2(StageHud.OfflineDoubleX, StageHud.OfflineButtonY), new Vector2(StageHud.OfflineDoubleWidth, StageHud.ButtonHeight),
@@ -119,14 +159,29 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("shopPage").objectReferenceValue = shopPage.gameObject;
             data.FindProperty("shopLine").objectReferenceValue = shopLine;
             SerializedProperty items = data.FindProperty("items");
+            SerializedProperty swatchList = data.FindProperty("swatches");
             items.arraySize = itemButtons.Length;
+            swatchList.arraySize = itemButtons.Length;
             for (int i = 0; i < itemButtons.Length; i++)
             {
                 SerializedProperty entry = items.GetArrayElementAtIndex(i);
                 entry.FindPropertyRelative("button").objectReferenceValue = itemButtons[i];
                 entry.FindPropertyRelative("face").objectReferenceValue = itemButtons[i].GetComponent<Image>();
                 entry.FindPropertyRelative("label").objectReferenceValue = itemLabels[i];
+                swatchList.GetArrayElementAtIndex(i).objectReferenceValue = swatches[i];
             }
+
+            SerializedProperty tabList = data.FindProperty("tabs");
+            SerializedProperty tabLabelList = data.FindProperty("tabLabels");
+            tabList.arraySize = tabButtons.Length;
+            tabLabelList.arraySize = tabButtons.Length;
+            for (int i = 0; i < tabButtons.Length; i++)
+            {
+                tabList.GetArrayElementAtIndex(i).objectReferenceValue = tabButtons[i];
+                tabLabelList.GetArrayElementAtIndex(i).objectReferenceValue = tabLabels[i];
+            }
+
+            data.FindProperty("hatsNote").objectReferenceValue = hatsNote;
 
             data.FindProperty("galleryButton").objectReferenceValue = galleryButton;
             data.FindProperty("shopClose").objectReferenceValue = shopClose;

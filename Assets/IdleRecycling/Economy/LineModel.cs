@@ -11,8 +11,13 @@ namespace JungleDegree.IdleRecycling.Economy
         public double CrusherRate;
         /// <summary>Items per second the machines take: the slowest of the three (decision D4: the machines set it).</summary>
         public double Capacity;
-        /// <summary>Bibopzis working (the starting ones plus one per level).</summary>
+        /// <summary>Bibopzis on the map (the starting one, the shop's extra and special ones, one per level; at most the crew's most, D19).</summary>
         public int Helpers;
+        /// <summary>The crew's gear (D19): levels of the backpack (load) and of the shoes (pace), bought past the crew's most.</summary>
+        public int Backpack;
+        public int Shoes;
+        /// <summary>What the crew brings over one plain Bibopzi: the loads times the paces of all of them (gear and specials).</summary>
+        public double Crew;
         /// <summary>Items one Bibopzi carries in a trip (grows with the machines' levels).</summary>
         public double Load;
         /// <summary>Items per second the Bibopzis bring to the funnel at full speed (D4: they set how much arrives).</summary>
@@ -60,9 +65,9 @@ namespace JungleDegree.IdleRecycling.Economy
                 HopperRate = MachineRate(tuning, economy.Upgrade((int)LineUpgrade.Hopper), hopperLevel),
                 BeltRate = MachineRate(tuning, economy.Upgrade((int)LineUpgrade.Belt), beltLevel),
                 CrusherRate = MachineRate(tuning, economy.Upgrade((int)LineUpgrade.Crusher), crusherLevel),
-                Helpers = Helpers(tuning, helperLevel, run.ExtraHelpers),
                 Load = Load(tuning, hopperLevel, beltLevel, crusherLevel),
             };
+            CrewShape(tuning, helperLevel, run, out rates.Helpers, out rates.Backpack, out rates.Shoes, out rates.Crew);
 
             rates.Bottleneck = LineUpgrade.Hopper;
             rates.Capacity = rates.HopperRate;
@@ -78,7 +83,7 @@ namespace JungleDegree.IdleRecycling.Economy
                 rates.Bottleneck = LineUpgrade.Crusher;
             }
 
-            rates.Supply = Clamp(rates.Helpers * rates.Load / (tuning.TripSeconds(cleaned) * run.TripScale));
+            rates.Supply = Clamp(rates.Crew * rates.Load / (tuning.TripSeconds(cleaned) * run.TripScale));
             if (rates.Supply < rates.Capacity)
             {
                 rates.Bottleneck = LineUpgrade.Helpers;
@@ -140,10 +145,64 @@ namespace JungleDegree.IdleRecycling.Economy
         /// <summary>A gain below this share of the money a second "não ajuda agora" (D12).</summary>
         public const double HelpsNothingShare = 1e-6d;
 
-        /// <summary>Bibopzis working at a level of the upgrade, with the seed shop's <paramref name="extra"/> ones from the start (D18).</summary>
-        public static int Helpers(LineTuning tuning, int helperLevel, int extra = 0)
+        /// <summary>
+        /// The helpers' upgrade counted as Bibopzis (D4, D18): the starting ones, the seed shop's <paramref name="extra"/> ones and
+        /// <paramref name="specials"/> special ones from the start, one per level. Past the crew's most these are the gear's
+        /// levels (<see cref="CrewShape"/>).
+        /// </summary>
+        public static int Helpers(LineTuning tuning, int helperLevel, int extra = 0, int specials = 0)
         {
-            return tuning.StartingHelpers + Math.Max(0, extra) + Math.Max(0, helperLevel);
+            return tuning.StartingHelpers + Math.Max(0, extra) + Math.Max(0, specials) + Math.Max(0, helperLevel);
+        }
+
+        /// <summary>
+        /// The crew of D19 at a level of the helpers' upgrade: at most <see cref="LineTuning.MaxCrew"/> Bibopzis
+        /// (<paramref name="members"/>), and every level past it the crew's gear, the backpack first and the shoes next, in turn.
+        /// <paramref name="crew"/> is what they bring over one plain Bibopzi: each one's load times its pace, the special ones
+        /// with their own (the runner's pace, the carrier's load; the tough one carries like any), every load grown by the
+        /// backpack and every pace by the shoes. Never less than the Bibopzis the same level gave before D19 (one per level):
+        /// (1 + b/8)(1 + s/8) × 8 ≥ 8 + b + s.
+        /// </summary>
+        public static void CrewShape(LineTuning tuning, int helperLevel, in WorldRun run, out int members, out int backpack, out int shoes, out double crew)
+        {
+            int specials = SpecialCount(run.Specials);
+            int all = Helpers(tuning, helperLevel, run.ExtraHelpers, specials);
+            members = Math.Min(all, tuning.MaxCrew);
+            int gear = all - members;
+            backpack = (gear + 1) / 2;
+            shoes = gear / 2;
+            double each = members - specials
+                + (run.Has(SeedItem.Runner) ? tuning.RunnerPace : 0d)
+                + (run.Has(SeedItem.Carrier) ? tuning.CarrierLoad : 0d)
+                + (run.Has(SeedItem.Tough) ? 1d : 0d);
+            crew = Clamp(each * (1d + tuning.BackpackStep * backpack) * (1d + tuning.ShoesStep * shoes));
+        }
+
+        /// <summary>Special Bibopzis in a mask of <see cref="WorldRun.Specials"/>.</summary>
+        public static int SpecialCount(int specials)
+        {
+            int count = 0;
+            for (int i = 0; i < LineTuning.SpecialCount; i++)
+            {
+                count += (specials >> i) & 1;
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// The crew's place (0 = the first) of special <paramref name="item"/> in a crew with <paramref name="specials"/> (D19: the
+        /// specials come first, in the shop's order), or -1 when it is not in the crew.
+        /// </summary>
+        public static int SlotOf(SeedItem item, int specials)
+        {
+            int bit = (int)item - (int)SeedItem.Runner;
+            if (bit < 0 || bit >= LineTuning.SpecialCount || ((specials >> bit) & 1) == 0)
+            {
+                return -1;
+            }
+
+            return SpecialCount(specials & ((1 << bit) - 1));
         }
 
         /// <summary>Items in one Bibopzi's load: the base, grown by the sum of the machines' levels.</summary>

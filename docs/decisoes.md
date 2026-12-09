@@ -187,6 +187,56 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-09 — T24 — Equipe de 8, mochila e tênis, loja nova e ganchos (IR.5d, D19) — técnica — decidida pelo maestro
+
+- **Equipe (D19 item 1).** `LineTuning.maxCrew` = 8: a compra "Bibopzis" continua com 40 níveis e o mesmo preço; até o
+  8º cada nível é um Bibopzi, depois os níveis dão, em rodízio, **mochila** (`backpackStep` +12,5% de carga para todos) e
+  **tênis** (`shoesStep` +12,5% de ritmo). `LineModel.CrewShape` monta a equipe (comprados + extras da loja + especiais,
+  no máximo 8; o que passa vira equipamento) e `LineRates` ganhou `Backpack`, `Shoes` e `Crew` (o que a equipe traz sobre
+  um Bibopzi comum). Teste: nenhum nível rende menos que o Bibopzi que dava antes. **Migração sem perda:** o save guarda
+  níveis, não Bibopzis, então o save do usuário (12 Bibopzis = nível 11) carrega com 8 na tela, 2 mochilas e 2 tênis,
+  rendendo pelo menos o mesmo.
+- **Visual do equipamento.** O kit não tem acessório por figura (a figura do Bibopzi é um adesivo animado do
+  `studiocast`): a mochila e o tênis são modelos 3D do jogo (`crew_backpack` 864 triângulos, `crew_shoes` 1.920, saídos do
+  `stage_models.py`), desenhados em lote (`InstancedBatches`) presos à posição e ao rumo de cada Bibopzi; a mochila
+  cresce com o nível (até × 1,45), o tênis aparece nos pés. Sem rastro. **Lacuna do kit** levada ao maestro: acessórios
+  por figura (chapéu, mochila, calçado) no `studiocast`, junto da K.27.
+- **Loja de Sementes (item 2).** Abas **Melhorias / Pinturas / Chapéus / Especiais** (`SeedsHud.Tab`, 5 lugares por
+  aba). **Pinturas** (8/12/18/25 Sementes, compra única, vestir grátis): a carroceria de madeira e metal de todas as
+  máquinas vira "acento" no `stage_models.py` (UV3) e toma uma cor global do kit (`ToonVinylAccent.Wear`), trocada só
+  quando a pintura muda: zero custo por quadro. **Chapéus:** aba pronta e vazia ("chegam em breve") até a K.27.
+  **Especiais** (12/20/30, compra única, um lugar dos 8 cada, cor própria do `BibopziPaints`): Corredor (azul, +30% de
+  ritmo), Carregador (amarelo, carga × 2, caixa maior), Resistente (verde, conserto na metade). Sem sorteio. O bônus de
+  +2% por Semente continua contando as ganhas.
+- **Save IR3 `W2`** (mesma chave): o laço ganhou a pintura vestida e a missão atual; o `W1` da IR.5a carrega com pintura
+  0 e missão 0 (teste com o save do usuário: Lixão ciclo 2, 35 Sementes). Pintura não comprada, missão fora da faixa ou
+  número não finito recusam o save inteiro (nada muda).
+- **Ganchos (item 3)**, tudo em `Economy` (puro, testado, igual no simulador):
+  - `MissionChain`: 14 missões em cadeia, uma por vez, depois repete da 5ª com alvo × 1,5 por volta; paga 12 s da renda
+    (mínimo 12) e uma em cada 4 paga 1 Semente. As missões se cumprem jogando (comprar, trocar modelo, limpar área,
+    achar, proteger, desviar), então pagam a todos. Faixa fina (64 px, 72% de opacidade) sob o dinheiro, que some sob o
+    aviso da birra, o brinde e a festa.
+  - `FindClock`: um achado a cada 45–90 s (sequência fixa, sem `Random`), alternando esteira e terreno, por 10 s; o toque
+    paga 15 s da renda ou, um em cada 3, 2× por 20 s (o maior dos dois 2× vale; nunca Sementes). `FindView`: uma peça
+    dourada em lote com sombra, flutuando e girando, faíscas pelo `puff` já existente, pisca nos últimos 2 s.
+  - Birra ativa: durante o arremesso, tocar numa peça no ar (a mais perto do dedo, raio 7,5% da altura da tela) a desvia
+    para fora do terreno e paga 1,5 s da renda, até 8 por arremesso. O voo ficou 1,35 s (era 0,95) para dar tempo.
+  - **Primeira birra só depois da primeira vitória** (primeira troca de modelo ou área limpa) + 25 s.
+  - Toques no mundo: um `TapCatcher` (imagem transparente em tela cheia sob o HUD) recebe o toque que nenhum botão pegou.
+- **Ritmo dos 10 primeiros minutos como alvo do `check`** (cenário `ativo-casual-ganchos`): maior intervalo entre marcos
+  ≤ 60 s (deu 20 s), primeira troca de modelo ≤ 3 min (1,0), primeira área ≤ 4 min (3,0), primeira birra depois da
+  primeira vitória, ≥ 6 missões e ≥ 5 achados no mundo 1 (11 e 6). Para o mundo 1 do casual continuar ≥ 10 min com as
+  missões pagando a todos, a missão paga 12 s da renda (o rascunho tinha 20). `check` PASS; números em
+  [`economia.md`](economia.md).
+- **Verificação (2026-12-09):** EditMode 106/106, isolamento PASS, `check` PASS, capturas nos 4 formatos PASS (poses
+  novas equipe, pintura, achado e as três abas da loja; o botão das Sementes some com a loja aberta, que no 16:9 o
+  cobria). OPPO, build de desenvolvimento instalado por cima e aberto pelo ícone: o save do usuário (`W1`, Lixão ciclo 2,
+  35 Sementes, níveis 50/51/52, Bibopzis nível 16) virou `W2` sem perda: 35 Sementes, os mesmos níveis e dinheiro, 8
+  Bibopzis com mochila 5 e tênis 4 na tela; loja e abas abertas por toque (nada comprado). **Alarme** (`gate.sh max-a
+  min-a`, não grava o save): GPU p95 ≤ 17,2 ms na máxima e ≤ 7,4 na mínima; CPU principal p95 ≤ 8,8 e ≤ 9,3 ms; 30,3
+  qps sem quadro > 50 ms; alocação igual à de antes (5 quadros por janela); PSS 538–542 MB (o do SDK de anúncios, T22,
+  segue para o gate antes da loja).
+
 ### 2026-12-08 — T23 — Mundos, Sementes, loja, galeria e a migração do save (IR.5a, D18) — técnica — decidida pelo maestro
 
 - **Economia como dado.** `LineTuning` ganhou os mundos (`worldGoals` 24 mil / 450 mil / 2,5 milhões, `worldValues`

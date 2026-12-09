@@ -142,6 +142,8 @@ namespace JungleDegree.IdleRecycling.Editor
             new Model("item_bag_gold", 800, Finish.Metal, 0.012f),
             new Model("workshop", 5000, Finish.Matte, 0.02f),
             new Model("montao_bed", 7000, Finish.Plastic, 0.025f),
+            new Model("crew_backpack", 1200, Finish.Plastic, 0.012f),
+            new Model("crew_shoes", 2400, Finish.Plastic, 0.01f),
         };
 
         /// <summary>The machines' models in order (funnel, belt, crusher; tiers 0 to 3 of the sheet).</summary>

@@ -87,6 +87,7 @@ namespace JungleDegree.IdleRecycling.Tests
         public void NotHidingBuriesAMachineThatATapDigsOut()
         {
             var session = new LineSession(tuning);
+            session.Crew.Win(); // the tantrums run after a first win (D19)
             LineRates rates = session.Rates;
             Assert.AreEqual(LineCrew.NoMachine, session.Crew.Buried);
             Assert.AreEqual(rates.Capacity, session.MachineCapacity, 1e-12);
@@ -158,6 +159,7 @@ namespace JungleDegree.IdleRecycling.Tests
         public void TheGoldPaysOnEveryItemSold()
         {
             var session = new LineSession(tuning);
+            session.Crew.Win();
             double plain = session.Deliver(10d);
             session.Tick(tuning.TantrumCalmSeconds + 0.01d);
             Assert.IsTrue(session.Protect());
@@ -216,6 +218,7 @@ namespace JungleDegree.IdleRecycling.Tests
         public void TheSessionRunsTheCrewAndTheSaveKeepsItsFormat()
         {
             var session = new LineSession(tuning);
+            session.Crew.Win();
             double full = session.ItemsPerSecond;
             Assert.AreEqual(session.Rates.ItemsPerSecond, full, 1e-12);
 

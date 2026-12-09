@@ -106,6 +106,12 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Button offlineClose;
         [Tooltip("Where OK stands beside the ad's button, and alone when there is no ad.")]
         [SerializeField] private Vector2 closeBeside = new Vector2(282f, 110f);
+        [Header("D19: the mission strip and the taps on the lot")]
+        [Tooltip("The thin strip at the top with the mission now (under the tantrum's banner, which takes its place).")]
+        [SerializeField] private GameObject missionStrip;
+        [SerializeField] private TMP_Text missionLine;
+        [Tooltip("The invisible full-screen catcher behind the controls (the junk in the air, the finds).")]
+        [SerializeField] private TapCatcher taps;
 
         private readonly HudText moneyText = new HudText(64);
         private readonly HudText barText = new HudText();
@@ -121,6 +127,9 @@ namespace JungleDegree.IdleRecycling
         private readonly HudText boostText = new HudText(32);
         private readonly HudText offlineText = new HudText(48);
         private readonly HudText offlineLineText = new HudText(48);
+        private readonly HudText missionText = new HudText(96);
+        private int missionShown = int.MinValue;
+        private bool stripAllowed = true;
         private readonly int[] faceState = { -1, -1, -1, -1 };
         private readonly Color[] faceColor = new Color[LineTuning.UpgradeCount];
         private FloatingLabelPool gainPool;
@@ -148,6 +157,8 @@ namespace JungleDegree.IdleRecycling
         public event Action OfflineDoublePressed;
         public event Action OfflineClosePressed;
         public event Action SeedsDoublePressed;
+        /// <summary>A finger went down on the lot, not on a control (screen pixels; D19).</summary>
+        public event Action<Vector2> LotTapped;
 
         /// <summary>True while the "enquanto você estava fora" card is up.</summary>
         public bool OfflineShown => offlineCard != null && offlineCard.activeSelf;
@@ -167,7 +178,8 @@ namespace JungleDegree.IdleRecycling
                 || tantrumBanner == null || tantrumLine == null || protectButton == null || unburyButton == null
                 || speech == null || speechLine == null
                 || boostButton == null || boostLabel == null || offlineCard == null || offlineAmount == null || offlineLine == null
-                || offlineDouble == null || offlineClose == null || cardSeeds == null || cardNote == null || cardDouble == null)
+                || offlineDouble == null || offlineClose == null || cardSeeds == null || cardNote == null || cardDouble == null
+                || missionStrip == null || missionLine == null || taps == null)
             {
                 return "a HUD piece is missing";
             }
@@ -212,6 +224,7 @@ namespace JungleDegree.IdleRecycling
             offlineDouble.onClick.AddListener(() => OfflineDoublePressed?.Invoke());
             offlineClose.onClick.AddListener(() => OfflineClosePressed?.Invoke());
             cardDouble.onClick.AddListener(() => SeedsDoublePressed?.Invoke());
+            taps.Tapped += point => LotTapped?.Invoke(point);
             boostButton.gameObject.SetActive(false);
             offlineCard.SetActive(false);
             gainPool = new FloatingLabelPool(gains, 1.1f, 1f);
@@ -276,6 +289,8 @@ namespace JungleDegree.IdleRecycling
             {
                 bannerText.WriteTo(tantrumLine);
             }
+
+            ShowStrip();
 
             if (protect == protectShown && unbury == unburyShown)
             {
@@ -416,6 +431,9 @@ namespace JungleDegree.IdleRecycling
         {
             boostFactor = session.BoostFactor;
             WriteMoney(session);
+            stripAllowed = !partyRunning;
+            ShowMission(session.Missions);
+            ShowStrip();
 
             float cleaned = session.Terrain.Fraction;
             if (cleaned != barShown)
@@ -435,14 +453,22 @@ namespace JungleDegree.IdleRecycling
                 double gain = maxed ? 0d : session.Gain(upgrade);
                 bool helps = !maxed && !LineModel.HelpsNothing(gain, rates.MoneyPerSecond);
                 bool affordable = !maxed && session.CanBuy(upgrade);
-                HudText text = upgradeTexts[i].Clear().Append(UpgradeNames[i]).Append(' ');
-                if (upgrade == LineUpgrade.Helpers)
+                HudText text = upgradeTexts[i].Clear();
+                if (upgrade != LineUpgrade.Helpers)
                 {
-                    text.Append(session.Helpers); // all of them, the ones on the lot and the ones beyond (D4)
+                    text.Append(UpgradeNames[i]).Append(" NV ").Append(session.Level(upgrade));
+                }
+                else if (rates.Helpers < session.Tuning.MaxCrew)
+                {
+                    text.Append(UpgradeNames[i]).Append(' ').Append(rates.Helpers); // the crew on the lot, up to 8 (D19)
+                }
+                else if (rates.Backpack == rates.Shoes)
+                {
+                    text.Append("MOCHILA NV ").Append(rates.Backpack); // past the 8th the crew's gear, the backpack next...
                 }
                 else
                 {
-                    text.Append("NV ").Append(session.Level(upgrade));
+                    text.Append("TÊNIS NV ").Append(rates.Shoes); // ...or the shoes
                 }
 
                 text.Append('\n');
@@ -540,6 +566,13 @@ namespace JungleDegree.IdleRecycling
             gainPool.Show(gainText.Buffer, gainText.Length, gold ? goldGainColor : gainColor);
         }
 
+        /// <summary>Seeds jump off the pile: "+", the seed and how many (a mission's, D19).</summary>
+        public void ShowSeedGain(double seeds)
+        {
+            gainText.Clear().Append('+').Append(seedTag).AppendShort(seeds);
+            gainPool.Show(gainText.Buffer, gainText.Length, goldGainColor);
+        }
+
         /// <summary>A word jumps off the pile (a new model, a new Bibopzi).</summary>
         public void ShowWord(string word)
         {
@@ -615,6 +648,67 @@ namespace JungleDegree.IdleRecycling
             card.SetActive(false);
         }
 
+        /// <summary>
+        /// The mission strip (D19): what the mission now asks, how far it is and, when it pays seeds, the seed; written when the
+        /// chain changed. One at a time; it pays by itself when done (the game shows the reward).
+        /// </summary>
+        public void ShowMission(MissionChain missions)
+        {
+            if (missions.Revision == missionShown)
+            {
+                return;
+            }
+
+            missionShown = missions.Revision;
+            int target = (int)Math.Round(missions.Target);
+            missionText.Clear().Append("MISSÃO: ");
+            switch (missions.Kind)
+            {
+                case MissionKind.Buy:
+                    missionText.Append("COMPRE ").Append(target).Append(' ');
+                    if (missions.Arg >= 0)
+                    {
+                        missionText.Append(target == 1 ? "NÍVEL DE " : "NÍVEIS DE ").Append(UpgradeNames[Mathf.Clamp(missions.Arg, 0, UpgradeNames.Length - 1)]);
+                    }
+                    else
+                    {
+                        missionText.Append(target == 1 ? "MELHORIA DE MÁQUINA" : "MELHORIAS DE MÁQUINA");
+                    }
+
+                    break;
+                case MissionKind.ModelChange:
+                    missionText.Append("TROQUE ").Append(target).Append(target == 1 ? " MÁQUINA DE MODELO" : " MÁQUINAS DE MODELO");
+
+                    break;
+                case MissionKind.CleanArea:
+                    missionText.Append("LIMPE ").Append(target).Append(target == 1 ? " ÁREA DO TERRENO" : " ÁREAS DO TERRENO");
+                    break;
+                case MissionKind.Protect:
+                    missionText.Append("PROTEJA OS BIBOPZIS DE ").Append(target).Append(target == 1 ? " BIRRA" : " BIRRAS");
+                    break;
+                case MissionKind.Find:
+                    missionText.Append("PEGUE ").Append(target).Append(target == 1 ? " ACHADO BRILHANTE" : " ACHADOS BRILHANTES");
+                    break;
+                default:
+                    missionText.Append("REBATA ").Append(target).Append(target == 1 ? " LIXO NO AR" : " LIXOS NO AR");
+                    break;
+            }
+
+            missionText.Append("  <size=80%>").Append((int)Math.Floor(missions.Count)).Append('/').Append(target);
+            missionText.Append("  +").Append(missions.PaysSeeds ? seedTag : coinTag).Append("</size>");
+            missionText.WriteTo(missionLine);
+        }
+
+        // The strip shows when nothing takes its place: not under the tantrum's banner, the toast or the park.
+        private void ShowStrip()
+        {
+            bool shown = stripAllowed && bannerKind < 0 && !toast.activeSelf;
+            if (missionStrip.activeSelf != shown)
+            {
+                missionStrip.SetActive(shown);
+            }
+        }
+
         /// <summary>The toast at the top: the world the factory starts in ("PRAIA"; "LIXÃO · CICLO 2" when it comes back, D18).</summary>
         public void ShowWorldToast(string world, int cycle)
         {
@@ -627,6 +721,7 @@ namespace JungleDegree.IdleRecycling
             toastText.WriteTo(toastLine);
             toast.SetActive(true);
             toastLeft = toastSeconds;
+            ShowStrip();
         }
 
         private void Update()
@@ -639,6 +734,7 @@ namespace JungleDegree.IdleRecycling
                 if (toastLeft <= 0f)
                 {
                     toast.SetActive(false);
+                    ShowStrip();
                 }
             }
 

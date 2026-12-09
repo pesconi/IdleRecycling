@@ -24,6 +24,8 @@ namespace JungleDegree.IdleRecycling
         private const int ShadowLook = 0;
         private const int LoadLook = 0;
         private const int GoldLoadLook = 1;
+        private const int BackpackLook = 0;
+        private const int ShoesLook = 1;
 
         [Header("Figures (the studio cast)")]
         [Tooltip("The cast's stage on the moves sheet, with at least Most figures.")]
@@ -82,8 +84,28 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("The carry back lasts this many times the walk out (the cast walks faster than it carries).")]
         [SerializeField, Range(0.25f, 4f)] private float carryRatio = BibopziMoves.WalkSpeed / BibopziMoves.CarrySpeed;
 
+        [Header("The crew of D19: the specials and the gear past the 8th")]
+        [Tooltip("The carrier's thrown load is drawn this much bigger.")]
+        [SerializeField, Min(1f)] private float carrierLoadSize = 1.35f;
+        [Tooltip("The backpack (worn on the back once the crew has one) and the pair of shoes (under the feet).")]
+        [SerializeField] private InstancedLook backpack;
+        [SerializeField] private InstancedLook shoes;
+        [Tooltip("The backpack's height over the feet and how far behind the figure it hangs (metres at the figure's size).")]
+        [SerializeField] private float backpackHeight = 0.34f;
+        [SerializeField] private float backpackBehind = 0.1f;
+        [Tooltip("Each backpack level past the first makes it this much bigger, up to the most.")]
+        [SerializeField, Min(0f)] private float backpackGrowth = 0.07f;
+        [SerializeField, Min(1f)] private float backpackMostSize = 1.45f;
+
         private InstancedBatches shadows;
         private InstancedBatches loads;
+        private InstancedBatches gear;
+        private float[] paces;
+        private float[] carries;
+        private int specials;
+        private int backpackLevel;
+        private int shoesLevel;
+        private float shoesPace = 1f;
         private float[] progress;
         private Vector3[] targets;
         private int[] thrownPiece;
@@ -108,7 +130,7 @@ namespace JungleDegree.IdleRecycling
         /// <summary>Bibopzis shown now.</summary>
         public int Shown => Mathf.Max(0, shown);
 
-        public int DrawCalls => (stage != null ? stage.DrawCalls : 0) + (shadows?.DrawCalls ?? 0) + (loads?.DrawCalls ?? 0);
+        public int DrawCalls => (stage != null ? stage.DrawCalls : 0) + (shadows?.DrawCalls ?? 0) + (loads?.DrawCalls ?? 0) + (gear?.DrawCalls ?? 0);
 
         /// <summary>The cast's stage the figures are drawn on (captures enable it and draw it for their camera).</summary>
         public BibopziStage Figures => stage;
@@ -128,7 +150,7 @@ namespace JungleDegree.IdleRecycling
                 return "the crew needs the cast's stage with " + most + " figures";
             }
 
-            return stage.Validate() ?? shadow.Validate() ?? load.Validate() ?? goldLoad.Validate();
+            return stage.Validate() ?? shadow.Validate() ?? load.Validate() ?? goldLoad.Validate() ?? backpack.Validate() ?? shoes.Validate();
         }
 
         private void Prepare()
@@ -140,6 +162,15 @@ namespace JungleDegree.IdleRecycling
 
             shadows = new InstancedBatches(new[] { shadow }, most, gameObject.layer);
             loads = new InstancedBatches(new[] { load, goldLoad }, most, gameObject.layer);
+            gear = new InstancedBatches(new[] { backpack, shoes }, most, gameObject.layer);
+            paces = new float[most];
+            carries = new float[most];
+            for (int i = 0; i < most; i++)
+            {
+                paces[i] = 1f;
+                carries[i] = 1f;
+            }
+
             progress = new float[most];
             targets = new Vector3[most];
             thrownPiece = new int[most];
@@ -168,8 +199,10 @@ namespace JungleDegree.IdleRecycling
         {
             shadows?.Dispose();
             loads?.Dispose();
+            gear?.Dispose();
             shadows = null;
             loads = null;
+            gear = null;
         }
 
         /// <summary>Where Bibopzi <paramref name="index"/> stands now.</summary>
@@ -230,6 +263,78 @@ namespace JungleDegree.IdleRecycling
             mouth = point;
         }
 
+        /// <summary>
+        /// The crew of D19 from the economy: the specials (the first slots, in the shop's order: own paint, the runner's pace,
+        /// the carrier's load) and the gear past the 8th (the backpack, the shoes, which also quicken every walk). Cheap: call it
+        /// when the rates change.
+        /// </summary>
+        public void SetCrew(in LineRates rates, int specialMask, LineTuning tuning)
+        {
+            Prepare();
+            specials = specialMask;
+            backpackLevel = rates.Backpack;
+            shoesLevel = rates.Shoes;
+            shoesPace = 1f + (float)(tuning.ShoesStep * rates.Shoes);
+            for (int i = 0; i < most; i++)
+            {
+                paces[i] = shoesPace;
+                carries[i] = 1f;
+            }
+
+            int runner = LineModel.SlotOf(SeedItem.Runner, specialMask);
+            int carrier = LineModel.SlotOf(SeedItem.Carrier, specialMask);
+            if (runner >= 0 && runner < most)
+            {
+                paces[runner] *= (float)tuning.RunnerPace;
+            }
+
+            if (carrier >= 0 && carrier < most)
+            {
+                carries[carrier] = (float)tuning.CarrierLoad;
+            }
+        }
+
+        /// <summary>
+        /// What the shown crew lands in one trip's time, in plain loads (each one's pace times its load): a landed load of
+        /// <see cref="Run"/> is worth the crew's items over a trip divided by this, so what lands is what the economy brings.
+        /// </summary>
+        public float LoadsPerTrip
+        {
+            get
+            {
+                Prepare();
+                float sum = 0f;
+                for (int i = 0; i < Shown; i++)
+                {
+                    sum += paces[i] * carries[i];
+                }
+
+                return sum;
+            }
+        }
+
+        /// <summary>Bibopzi <paramref name="index"/>'s paint: a special's own, or the crew's.</summary>
+        public Color PaintOf(int index)
+        {
+            int slot = 0;
+            for (int bit = 0; bit < LineTuning.SpecialCount; bit++)
+            {
+                if (((specials >> bit) & 1) == 0)
+                {
+                    continue;
+                }
+
+                if (slot == index)
+                {
+                    return ShopLooks.SpecialColors[bit];
+                }
+
+                slot++;
+            }
+
+            return paint;
+        }
+
         /// <summary>The park's party: every Bibopzi cheers where it is (false: back to work).</summary>
         public void SetParty(bool on)
         {
@@ -239,12 +344,13 @@ namespace JungleDegree.IdleRecycling
         /// <summary>
         /// Moves every shown Bibopzi <paramref name="deltaTime"/> seconds along its trip (the economy's
         /// <see cref="LineTuning.TripSeconds"/> when <paramref name="cleaned"/> of the lot is clean), as <paramref name="crew"/> leaves it (cover, a hit, junk near the line), and
-        /// tells the cast's stage where each one is and what it does. Returns how many thrown loads landed in the funnel.
+        /// tells the cast's stage where each one is and what it does. Returns the loads that landed in the funnel, in plain loads (a
+        /// carrier's counts for its load; <see cref="LoadsPerTrip"/>).
         /// </summary>
-        public int Run(float deltaTime, LineCrew crew, LineTuning tuning, float cleaned)
+        public float Run(float deltaTime, LineCrew crew, LineTuning tuning, float cleaned)
         {
             Prepare();
-            int landed = 0;
+            float landed = 0f;
             float tripSeconds = Mathf.Max(0.5f, (float)tuning.TripSeconds(cleaned));
             float pickShare = pickSeconds / tripSeconds;
             float dropShare = dropSeconds / tripSeconds;
@@ -283,7 +389,7 @@ namespace JungleDegree.IdleRecycling
                     continue;
                 }
 
-                float speed = near;
+                float speed = near * paces[i];
                 CrewMove before = CrewTrip.Stage(progress[i], pickShare, dropShare, out float was, carryRatio);
                 progress[i] += deltaTime * speed / tripSeconds;
                 if (progress[i] >= 1f)
@@ -296,7 +402,7 @@ namespace JungleDegree.IdleRecycling
                 CrewMove move = CrewTrip.Stage(progress[i], pickShare, dropShare, out float along, carryRatio);
                 if (before == CrewMove.Drop && was < CrewTrip.ThrowLands && (move != CrewMove.Drop || along >= CrewTrip.ThrowLands))
                 {
-                    landed++; // the load went into the funnel's mouth
+                    landed += carries[i]; // the load went into the funnel's mouth
                 }
 
                 if (before == CrewMove.Pick && move == CrewMove.Carry && thrownPiece[i] >= 0)
@@ -436,7 +542,7 @@ namespace JungleDegree.IdleRecycling
             {
                 stage.SetPlace(i, positions[i], YawFor(moves[i], yaws[i]));
                 stage.SetPose(i, partying ? BibopziStage.Pose.Cheer : PoseOf(moves[i]));
-                stage.SetLook(i, dented[i] ? figureSize * dentedSize : figureSize, dented[i] ? dentedPaint : paint);
+                stage.SetLook(i, dented[i] ? figureSize * dentedSize : figureSize, dented[i] ? dentedPaint : PaintOf(i));
             }
         }
 
@@ -524,15 +630,17 @@ namespace JungleDegree.IdleRecycling
             Prepare();
             shadows.Clear();
             loads.Clear();
+            gear.Clear();
             for (int i = 0; i < Shown; i++)
             {
                 Vector3 feet = positions[i];
+                AddGear(i, feet);
                 shadows.Add(ShadowLook, new Vector3(feet.x, shadowHeight, feet.z), Quaternion.identity, shadowSize);
                 if (moves[i] == CrewMove.Drop
                     && CrewTrip.Thrown(feet + Vector3.up * loadHeight, mouth, amounts[i], throwHeight, out Vector3 flying))
                 {
                     // The carry clip holds its own box; throwing, the box goes up over the head and flies into the funnel.
-                    loads.Add(golden ? GoldLoadLook : LoadLook, flying, Quaternion.Euler(amounts[i] * 220f, yaws[i], 0f), 1f);
+                    loads.Add(golden ? GoldLoadLook : LoadLook, flying, Quaternion.Euler(amounts[i] * 220f, yaws[i], 0f), carries[i] > 1f ? carrierLoadSize : 1f);
                 }
                 else if (moves[i] == CrewMove.Carry && ShowsBack(yaws[i]))
                 {
@@ -543,6 +651,32 @@ namespace JungleDegree.IdleRecycling
 
             shadows.Draw(camera);
             loads.Draw(camera);
+            gear.Draw(camera);
+        }
+
+        // The gear past the 8th (D19): the backpack hangs behind the figure (seen over its back when it walks away, peeking out
+        // beside it otherwise), the shoes lie under its feet; both turn with the way the figure faces.
+        private void AddGear(int index, Vector3 feet)
+        {
+            if (backpackLevel <= 0 && shoesLevel <= 0)
+            {
+                return;
+            }
+
+            float yaw = partying ? 0f : YawFor(moves[index], yaws[index]);
+            Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+            float size = dented[index] ? figureSize * dentedSize : figureSize;
+            if (backpackLevel > 0)
+            {
+                float grown = Mathf.Min(backpackMostSize, 1f + backpackGrowth * (backpackLevel - 1));
+                Vector3 back = turn * Vector3.back * (backpackBehind * size);
+                gear.Add(BackpackLook, feet + Vector3.up * (backpackHeight * size) + back, turn, size * grown);
+            }
+
+            if (shoesLevel > 0)
+            {
+                gear.Add(ShoesLook, feet, turn, size);
+            }
         }
     }
 }

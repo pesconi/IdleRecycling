@@ -18,6 +18,7 @@ namespace JungleDegree.IdleRecycling
         private const int Flying = 1;
         private const int Lying = 2;
         private const int Reserved = 3;
+        private const int Deflected = 4;
 
         [Tooltip("Bottle, can, box, bag: the junk that flies.")]
         [SerializeField] private InstancedLook[] looks = Array.Empty<InstancedLook>();
@@ -31,12 +32,16 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("Where the pieces that hit nobody land, near the line (used in turn).")]
         [SerializeField] private Vector3[] landingSpots = Array.Empty<Vector3>();
         [SerializeField, Min(1)] private int piecesPerThrow = 8;
-        [SerializeField, Min(0.2f)] private float flightSeconds = 0.95f;
+        [Tooltip("Seconds a piece flies (D19: long enough to be tapped in the air).")]
+        [SerializeField, Min(0.2f)] private float flightSeconds = 1.35f;
         [SerializeField, Min(0f)] private float arcHeight = 2.6f;
         [Tooltip("How far a piece that hits a Bibopzi bounces off it.")]
         [SerializeField, Min(0f)] private float bounce = 0.45f;
         [SerializeField] private float lyingHeight = 0.12f;
         [SerializeField, Min(0.1f)] private float fadeSeconds = 1.5f;
+        [Tooltip("A piece knocked aside (D19) flies off this far and high in this many seconds, shrinking away.")]
+        [SerializeField] private Vector3 deflectTravel = new Vector3(2.6f, 1.6f, 1.2f);
+        [SerializeField, Min(0.1f)] private float deflectSeconds = 0.6f;
 
         private InstancedBatches batches;
         private InstancedBatches shadows;
@@ -159,6 +164,17 @@ namespace JungleDegree.IdleRecycling
             nearLeft = crew.Phase == TantrumPhase.Calm ? (float)crew.NearLeft : float.MaxValue;
             for (int i = 0; i < states.Length; i++)
             {
+                if (states[i] == Deflected)
+                {
+                    clock[i] += deltaTime;
+                    if (clock[i] >= deflectSeconds)
+                    {
+                        states[i] = Hidden;
+                    }
+
+                    continue;
+                }
+
                 if (states[i] != Flying)
                 {
                     continue;
@@ -222,6 +238,54 @@ namespace JungleDegree.IdleRecycling
             kinds[piece] = (int)(hash % (uint)looks.Length);
             float spin = 60f + (hash >> 12) % 300u;
             spins[piece] = onABibopzi ? -spin : spin;
+        }
+
+        /// <summary>
+        /// The player's tap at <paramref name="screenPoint"/> (pixels) during a throw (D19): the flying piece nearest it, within
+        /// <paramref name="radius"/> pixels as <paramref name="camera"/> sees it, is knocked aside and flies off the lot. False
+        /// when none is near; <paramref name="at"/> is where it was hit.
+        /// </summary>
+        public bool TryDeflect(Camera camera, Vector2 screenPoint, float radius, out Vector3 at)
+        {
+            Prepare();
+            at = default;
+            int best = -1;
+            float bestDistance = radius * radius;
+            for (int i = 0; i < states.Length; i++)
+            {
+                if (states[i] != Flying || clock[i] < 0f)
+                {
+                    continue;
+                }
+
+                Vector3 position = FlightPoint(i);
+                Vector3 screen = camera.WorldToScreenPoint(position);
+                float distance = (new Vector2(screen.x, screen.y) - screenPoint).sqrMagnitude;
+                if (screen.z > 0f && distance <= bestDistance)
+                {
+                    bestDistance = distance;
+                    best = i;
+                    at = position;
+                }
+            }
+
+            if (best < 0)
+            {
+                return false;
+            }
+
+            float side = at.x < 0f ? -1f : 1f; // away from the middle of the lot
+            states[best] = Deflected;
+            from[best] = at;
+            to[best] = at + new Vector3(side * deflectTravel.x, deflectTravel.y, deflectTravel.z);
+            clock[best] = 0f;
+            return true;
+        }
+
+        private Vector3 FlightPoint(int piece)
+        {
+            float t = clock[piece] / flightSeconds;
+            return Vector3.Lerp(from[piece], to[piece], t) + Vector3.up * (4f * arcHeight * t * (1f - t));
         }
 
         /// <summary>
@@ -292,6 +356,17 @@ namespace JungleDegree.IdleRecycling
                 Vector3 position;
                 Quaternion rotation;
                 float scale = 1f;
+                if (state == Deflected)
+                {
+                    float k = Mathf.Clamp01(clock[i] / deflectSeconds);
+                    position = Vector3.Lerp(from[i], to[i], k) + Vector3.up * (0.8f * k * (1f - k));
+                    float whirl = 900f * clock[i];
+                    rotation = Quaternion.Euler(whirl, whirl * 0.5f, whirl * 0.3f);
+                    scale = 1f - k;
+                    batches.Add(gold ? kinds[i] + looks.Length : kinds[i], position, rotation, scale);
+                    continue; // high in the air: no shadow on the lot
+                }
+
                 if (state == Flying)
                 {
                     float t = clock[i] / flightSeconds;
@@ -300,7 +375,7 @@ namespace JungleDegree.IdleRecycling
                         continue; // still in the fist
                     }
 
-                    position = Vector3.Lerp(from[i], to[i], t) + Vector3.up * (4f * arcHeight * t * (1f - t));
+                    position = FlightPoint(i);
                     float turn = Mathf.Abs(spins[i]) * clock[i] * 4f;
                     rotation = Quaternion.Euler(turn, turn * 0.7f, 0f);
                     scale = 0.85f + 0.15f * t;

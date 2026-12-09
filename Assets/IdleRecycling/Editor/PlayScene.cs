@@ -336,6 +336,7 @@ namespace JungleDegree.IdleRecycling.Editor
             public TerrainRevival Revival;
             public LineAudio Audio;
             public TruckView Truck;
+            public FindView Finds;
         }
 
         /// <summary>Builds the lot's playable pieces under <paramref name="lot"/>; the HUD is bound afterwards.</summary>
@@ -354,6 +355,7 @@ namespace JungleDegree.IdleRecycling.Editor
             };
             built.Crew = BuildCrew(lot, cast, meshes, look, disc, built.Areas, built.Tantrum);
             built.Buried = BuildBuried(lot, meshes, look, built.Machines);
+            built.Finds = BuildFinds(lot, meshes, look, disc, built.Areas);
 
             var gameObject = new GameObject("Game", typeof(GameAudio), typeof(LineAudio), typeof(RewardedAdService), typeof(LineGame));
             built.Audio = gameObject.GetComponent<LineAudio>();
@@ -364,6 +366,9 @@ namespace JungleDegree.IdleRecycling.Editor
             var crewWiring = new SerializedObject(built.Crew);
             crewWiring.FindProperty("sparks").objectReferenceValue = puff; // the workshop's sparks: the puff, tinted (D13)
             crewWiring.ApplyModifiedPropertiesWithoutUndo();
+            var findWiring = new SerializedObject(built.Finds);
+            findWiring.FindProperty("sparks").objectReferenceValue = puff; // the find's shine: the puff, small and warm (D19)
+            findWiring.ApplyModifiedPropertiesWithoutUndo();
 
             var game = new SerializedObject(built.Game);
             game.FindProperty("flow").objectReferenceValue = built.Flow;
@@ -372,6 +377,7 @@ namespace JungleDegree.IdleRecycling.Editor
             game.FindProperty("crew").objectReferenceValue = built.Crew;
             game.FindProperty("tantrum").objectReferenceValue = built.Tantrum;
             game.FindProperty("buried").objectReferenceValue = built.Buried;
+            game.FindProperty("finds").objectReferenceValue = built.Finds;
             game.FindProperty("areas").objectReferenceValue = built.Areas;
             game.FindProperty("revival").objectReferenceValue = built.Revival;
             game.FindProperty("truck").objectReferenceValue = built.Truck;
@@ -702,6 +708,8 @@ namespace JungleDegree.IdleRecycling.Editor
             crew.FindProperty("shadowSize").floatValue = StageScene.BibopziShadowSize.x;
             SetLook(crew.FindProperty("load"), Look(LoadModel, LoadScale, meshes, look));
             SetLook(crew.FindProperty("goldLoad"), Look(GoldModel(LoadModel), LoadScale, meshes, look));
+            SetLook(crew.FindProperty("backpack"), Look(BackpackModel, 1f, meshes, look)); // the gear past the 8th (D19)
+            SetLook(crew.FindProperty("shoes"), Look(ShoesModel, 1f, meshes, look));
             SetPoints(crew.FindProperty("workshopSpots"), WorkshopSpots);
             crew.FindProperty("workshopBench").vector3Value = WorkshopBench;
             Model(StageModels.WorkshopModel, root.transform, meshes, look, Matrix4x4.TRS(WorkshopPlace, Quaternion.identity, Vector3.one * WorkshopScale),
@@ -745,6 +753,39 @@ namespace JungleDegree.IdleRecycling.Editor
             SetPoints(tantrum.FindProperty("landingSpots"), LandingSpots);
             tantrum.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<TantrumView>();
+        }
+
+        /// <summary>The crew's gear past the 8th Bibopzi (D19).</summary>
+        public const string BackpackModel = "crew_backpack";
+        public const string ShoesModel = "crew_shoes";
+
+        /// <summary>Where a find sticks on the upper belt (D19), on its surface before the machines' lift.</summary>
+        public static readonly Vector3[] BeltFindSpots =
+        {
+            new Vector3(0.55f, 0.44f, UpperRow), new Vector3(0.05f, 0.44f, UpperRow), new Vector3(-0.4f, 0.44f, UpperRow),
+        };
+
+        /// <summary>The rare find (D19): the gold junk, its shadow, where it sticks on the belt or lies on the lot.</summary>
+        private static FindView BuildFinds(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look,
+            InstancedLook disc, TerrainAreas areas)
+        {
+            var root = new GameObject("Finds", typeof(FindView));
+            root.transform.SetParent(lot, false);
+            var finds = new SerializedObject(root.GetComponent<FindView>());
+            SerializedProperty looks = finds.FindProperty("looks");
+            looks.arraySize = ThrownLooks.Length;
+            for (int i = 0; i < ThrownLooks.Length; i++)
+            {
+                SetLook(looks.GetArrayElementAtIndex(i), Look(GoldModel(ThrownLooks[i].model), ThrownLooks[i].scale, meshes, look));
+            }
+
+            SetLook(finds.FindProperty("shadow"), disc);
+            finds.FindProperty("shadowHeight").floatValue = StageLook.ShadowHeight + 0.0015f;
+            SetPoints(finds.FindProperty("beltSpots"), BeltFindSpots);
+            SetPoints(finds.FindProperty("lotSpots"), LandingSpots);
+            finds.FindProperty("areas").objectReferenceValue = areas;
+            finds.ApplyModifiedPropertiesWithoutUndo();
+            return root.GetComponent<FindView>();
         }
 
         /// <summary>The junk heaped over a buried machine (D13): the thrown kinds with a tire and a plank, at the thrown size.</summary>

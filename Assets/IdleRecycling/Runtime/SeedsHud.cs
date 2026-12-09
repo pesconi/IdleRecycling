@@ -8,19 +8,35 @@ using UnityEngine.UI;
 namespace JungleDegree.IdleRecycling
 {
     /// <summary>
-    /// The seeds on the HUD (D18, IR.5a), built by the Editor from the kit's pieces (StageHud): the seeds' button left of the
-    /// money (the seed and how many there are to spend), the seed shop's page (the seeds, the money every seed earned adds for
-    /// ever, the items with their level and price in seeds, and the parks' button) and the gallery of parks (a postcard per
-    /// world the game shows: the park's picture once it was cleaned, how many times). The hats of the shop wait for the kit's
-    /// (K.27) and are not shown. Texts are written from fixed buffers and only when they change; nothing is created at run time.
+    /// The seeds on the HUD (D18, IR.5a; D19, IR.5d), built by the Editor from the kit's pieces (StageHud): the seeds' button left
+    /// of the money (the seed and how many there are to spend), the seed shop's page (the seeds, the money every seed earned adds
+    /// for ever, four tabs and the items of the tab shown, and the parks' button) and the gallery of parks (a postcard per world
+    /// the game shows: the park's picture once it was cleaned, how many times). The tabs (D19): the upgrades (an extra Bibopzi,
+    /// the multiplier), the machines' paints (their own and the shop's, bought once and worn at will), the hats (ready as data;
+    /// they come with the kit's, K.27) and the special Bibopzis (each bought once). No lottery: every price is shown. Texts are
+    /// written from fixed buffers and only when they change; nothing is created at run time.
     /// </summary>
     public sealed class SeedsHud : MonoBehaviour
     {
         /// <summary>The worlds as the player reads them (D18), in the tuning's order.</summary>
         public static readonly string[] WorldNames = { "LIXÃO", "PRAIA", "FERRO-VELHO" };
 
-        /// <summary>What the shop shows, in its buttons' order: the hats come with the kit's (K.27).</summary>
-        public static readonly SeedItem[] ShownItems = { SeedItem.ExtraHelper, SeedItem.Multiplier };
+        /// <summary>The shop's tabs, in their buttons' order.</summary>
+        public enum Tab
+        {
+            Upgrades,
+            Paints,
+            Hats,
+            Specials,
+        }
+
+        public static readonly string[] TabNames = { "MELHORIAS", "PINTURAS", "CHAPÉUS", "ESPECIAIS" };
+
+        /// <summary>The upgrades' tab: what the shop sold before D19.</summary>
+        public static readonly SeedItem[] UpgradeItems = { SeedItem.ExtraHelper, SeedItem.Multiplier };
+
+        /// <summary>Item buttons on the card: the most a tab shows (the machines' own paint and the shop's four).</summary>
+        public const int Slots = 5;
 
         [Serializable]
         public struct Postcard
@@ -35,7 +51,13 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private string seedTag = "";
         [SerializeField] private GameObject shopPage;
         [SerializeField] private TMP_Text shopLine;
-        [SerializeField] private LineHud.UpgradeButton[] items = new LineHud.UpgradeButton[2];
+        [SerializeField] private Button[] tabs = new Button[4];
+        [SerializeField] private TMP_Text[] tabLabels = new TMP_Text[4];
+        [SerializeField] private LineHud.UpgradeButton[] items = new LineHud.UpgradeButton[Slots];
+        [Tooltip("A round swatch on each item's left: a paint's colour, a special's body.")]
+        [SerializeField] private Image[] swatches = new Image[Slots];
+        [Tooltip("The hats' tab before the kit's hats (K.27).")]
+        [SerializeField] private TMP_Text hatsNote;
         [SerializeField] private Button galleryButton;
         [SerializeField] private Button shopClose;
         [SerializeField] private GameObject galleryPage;
@@ -56,12 +78,18 @@ namespace JungleDegree.IdleRecycling
 
         private readonly HudText seedsText = new HudText(32);
         private readonly HudText lineText = new HudText(64);
-        private readonly HudText[] itemTexts = { new HudText(), new HudText() };
+        private readonly HudText[] itemTexts = { new HudText(), new HudText(), new HudText(), new HudText(), new HudText() };
         private readonly HudText[] postcardTexts = { new HudText(48), new HudText(48), new HudText(48) };
-        private readonly int[] faceState = { -1, -1 };
+        private readonly int[] faceState = { -1, -1, -1, -1, -1 };
+        private readonly int[] tabState = { -1, -1, -1, -1 };
+        private Tab tab;
+        private WorldLoop shownLoop;
+        private LineTuning tuning;
 
         public event Action SeedsPressed;
         public event Action<SeedItem> BuyPressed;
+        /// <summary>The machines are to wear paint <c>k</c> (0 their own; an owned paint of the shop).</summary>
+        public event Action<int> WearPressed;
         public event Action GalleryPressed;
         public event Action ClosePressed;
 
@@ -78,9 +106,26 @@ namespace JungleDegree.IdleRecycling
                 return "a piece of the seeds' HUD is missing";
             }
 
-            if (items == null || items.Length != ShownItems.Length)
+            if (items == null || items.Length != Slots || swatches == null || swatches.Length != Slots || hatsNote == null
+                || tabs == null || tabs.Length != TabNames.Length || tabLabels == null || tabLabels.Length != TabNames.Length)
             {
-                return "the seed shop needs its items";
+                return "the seed shop needs its tabs, items and swatches";
+            }
+
+            for (int i = 0; i < Slots; i++)
+            {
+                if (swatches[i] == null)
+                {
+                    return "a seed shop swatch is missing";
+                }
+            }
+
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                if (tabs[i] == null || tabLabels[i] == null)
+                {
+                    return "a seed shop tab is missing";
+                }
             }
 
             foreach (LineHud.UpgradeButton item in items)
@@ -120,8 +165,14 @@ namespace JungleDegree.IdleRecycling
             seedsButton.onClick.AddListener(() => SeedsPressed?.Invoke());
             for (int i = 0; i < items.Length; i++)
             {
-                SeedItem item = ShownItems[i];
-                items[i].button.onClick.AddListener(() => BuyPressed?.Invoke(item));
+                int slot = i;
+                items[i].button.onClick.AddListener(() => Pressed(slot));
+            }
+
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                var shown = (Tab)i;
+                tabs[i].onClick.AddListener(() => ShowTab(shown));
             }
 
             galleryButton.onClick.AddListener(() => GalleryPressed?.Invoke());
@@ -135,6 +186,7 @@ namespace JungleDegree.IdleRecycling
         public void Show(WorldLoop loop)
         {
             seedsText.Clear().Append(seedTag).Append(' ').AppendShort(Math.Floor(loop.Seeds)).WriteTo(seedsLabel);
+            shownLoop = loop;
             if (!ShopShown)
             {
                 return;
@@ -142,11 +194,51 @@ namespace JungleDegree.IdleRecycling
 
             lineText.Clear().Append(seedTag).Append(' ').AppendShort(Math.Floor(loop.Seeds)).Append("   DINHEIRO +")
                 .AppendShort(Math.Round((loop.MoneyMultiplier - 1d) * 100d)).Append("% PARA SEMPRE").WriteTo(shopLine);
-            for (int i = 0; i < items.Length; i++)
+            for (int i = 0; i < tabs.Length; i++)
             {
-                SeedItem item = ShownItems[i];
+                SetTabFace(i, (Tab)i == tab);
+            }
+
+            int count = SlotCount(tab, tuning);
+            hatsNote.gameObject.SetActive(tab == Tab.Hats);
+            for (int i = 0; i < Slots; i++)
+            {
+                bool used = i < count;
+                items[i].button.gameObject.SetActive(used);
+                if (used)
+                {
+                    WriteSlot(loop, i);
+                }
+            }
+        }
+
+        /// <summary>Items the tab shows: the upgrades two, the paints the machines' own and the shop's, the hats none yet (K.27), the specials three.</summary>
+        public static int SlotCount(Tab tab, LineTuning tuning)
+        {
+            switch (tab)
+            {
+                case Tab.Upgrades:
+                    return UpgradeItems.Length;
+                case Tab.Paints:
+                    return Math.Min(Slots, 1 + tuning.PaintCount);
+                case Tab.Specials:
+                    return LineTuning.SpecialCount;
+                default:
+                    return 0;
+            }
+        }
+
+        // One item's button: its name and what it does on the first line, its price in seeds (or its state) on the second, its
+        // swatch, and its face: green when a tap does something now.
+        private void WriteSlot(WorldLoop loop, int slot)
+        {
+            HudText text = itemTexts[slot].Clear();
+            Image swatch = swatches[slot];
+            bool active;
+            if (tab == Tab.Upgrades)
+            {
+                SeedItem item = UpgradeItems[slot];
                 bool maxed = loop.IsMaxed(item);
-                HudText text = itemTexts[i].Clear();
                 if (item == SeedItem.ExtraHelper)
                 {
                     text.Append("+1 BIBOPZI NO COMEÇO");
@@ -157,24 +249,113 @@ namespace JungleDegree.IdleRecycling
                 }
 
                 text.Append("  <size=70%>NV ").Append(loop.Level(item)).Append("</size>\n");
-                if (maxed)
+                Price(text, loop, item, maxed ? "MÁX" : null);
+                active = !maxed && loop.CanBuy(item);
+                swatch.gameObject.SetActive(false);
+            }
+            else if (tab == Tab.Paints)
+            {
+                bool own = slot == 0;
+                bool owned = loop.OwnsPaint(slot);
+                bool worn = loop.Paint == slot;
+                text.Append(own ? ShopLooks.OwnPaintName : ShopLooks.PaintNames[slot - 1]).Append('\n');
+                if (worn)
                 {
-                    text.Append("MÁX");
+                    text.Append("EM USO");
+                }
+                else if (owned)
+                {
+                    text.Append("USAR");
                 }
                 else
                 {
-                    text.Append(seedTag).Append(' ').AppendShort(Math.Ceiling(loop.Price(item)));
+                    Price(text, loop, PaintItem(slot), null);
                 }
 
-                text.WriteTo(items[i].label);
-                SetFace(i, !maxed && loop.CanBuy(item));
+                active = !worn && (owned || loop.CanBuy(PaintItem(slot)));
+                swatch.gameObject.SetActive(true);
+                swatch.color = own ? ShopLooks.OwnPaintColor : ShopLooks.PaintColors[slot - 1];
+            }
+            else
+            {
+                var item = (SeedItem)((int)SeedItem.Runner + slot);
+                bool owned = loop.IsMaxed(item);
+                text.Append(ShopLooks.SpecialNames[slot]).Append("  <size=70%>").Append(ShopLooks.SpecialDeeds[slot]).Append("</size>\n");
+                Price(text, loop, item, owned ? "NA EQUIPE" : null);
+                active = !owned && loop.CanBuy(item);
+                swatch.gameObject.SetActive(true);
+                swatch.color = ShopLooks.SpecialColors[slot];
+            }
+
+            text.WriteTo(items[slot].label);
+            SetFace(slot, active);
+        }
+
+        private void Price(HudText text, WorldLoop loop, SeedItem item, string instead)
+        {
+            if (instead != null)
+            {
+                text.Append(instead);
+            }
+            else
+            {
+                text.Append(seedTag).Append(' ').AppendShort(Math.Ceiling(loop.Price(item)));
             }
         }
 
-        public void OpenShop(WorldLoop loop)
+        private static SeedItem PaintItem(int paint) => (SeedItem)((int)SeedItem.FirstPaint + paint - 1);
+
+        // A tap on an item: buy it, or (a paint owned) wear it.
+        private void Pressed(int slot)
         {
+            if (shownLoop == null)
+            {
+                return;
+            }
+
+            if (tab == Tab.Upgrades)
+            {
+                BuyPressed?.Invoke(UpgradeItems[slot]);
+            }
+            else if (tab == Tab.Paints)
+            {
+                if (shownLoop.OwnsPaint(slot))
+                {
+                    WearPressed?.Invoke(slot);
+                }
+                else
+                {
+                    BuyPressed?.Invoke(PaintItem(slot));
+                }
+            }
+            else if (tab == Tab.Specials)
+            {
+                BuyPressed?.Invoke((SeedItem)((int)SeedItem.Runner + slot));
+            }
+        }
+
+        /// <summary>Shows <paramref name="shown"/>'s items.</summary>
+        public void ShowTab(Tab shown)
+        {
+            TabPressed?.Invoke();
+            tab = shown;
+            if (shownLoop != null)
+            {
+                Show(shownLoop);
+            }
+        }
+
+        /// <summary>A tab was tapped (the game plays the tap).</summary>
+        public event Action TabPressed;
+
+        public Tab Shown => tab;
+
+        public void OpenShop(WorldLoop loop, LineTuning numbers)
+        {
+            tuning = numbers;
             galleryPage.SetActive(false);
             shopPage.SetActive(true);
+            seedsButton.gameObject.SetActive(false); // under the page: it comes back on closing
             Show(loop);
         }
 
@@ -182,6 +363,7 @@ namespace JungleDegree.IdleRecycling
         public void OpenGallery(WorldLoop loop, int openWorlds)
         {
             shopPage.SetActive(false);
+            seedsButton.gameObject.SetActive(false);
             int shown = Mathf.Clamp(openWorlds, 1, postcards.Length);
             for (int i = 0; i < postcards.Length; i++)
             {
@@ -217,6 +399,30 @@ namespace JungleDegree.IdleRecycling
         {
             shopPage.SetActive(false);
             galleryPage.SetActive(false);
+            seedsButton.gameObject.SetActive(true);
+        }
+
+        // The tab shown: the main action's face; the others light.
+        private void SetTabFace(int index, bool selected)
+        {
+            int state = selected ? 1 : 0;
+            if (tabState[index] == state)
+            {
+                return;
+            }
+
+            tabState[index] = state;
+            Image face = tabs[index].GetComponent<Image>();
+            Color color = selected ? available : unavailable;
+            face.color = color;
+            Shadow slab = face.GetComponent<Shadow>();
+            if (slab != null)
+            {
+                slab.effectColor = ClayUi.SlabColor(color);
+            }
+
+            tabLabels[index].fontSharedMaterial = selected ? textOnColor : textOnCard;
+            tabLabels[index].color = selected ? Color.white : ink;
         }
 
         // 1: the seeds pay (green, white text); 0: unavailable (light face, ink text), as the line's buttons.

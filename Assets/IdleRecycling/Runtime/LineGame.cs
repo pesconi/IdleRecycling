@@ -54,6 +54,10 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private HelperCrew crew;
         [SerializeField] private TantrumView tantrum;
         [SerializeField] private BuriedView buried;
+        [Tooltip("The rare find on the belt or the lot (D19).")]
+        [SerializeField] private FindView finds;
+        [Tooltip("How near a tap must land to a piece in the air or a find, as a share of the screen's height (D19).")]
+        [SerializeField, Range(0.02f, 0.2f)] private float tapRadius = 0.075f;
         [Tooltip("The camera the lot is seen through (the balloon and the dig-out button stand over what it shows).")]
         [SerializeField] private Camera view;
         [SerializeField] private TerrainAreas areas;
@@ -100,7 +104,6 @@ namespace JungleDegree.IdleRecycling
         private float logLeft;
         private double activeSeconds;
         private int shownCrewRevision = int.MinValue;
-        private int shownHelpers;
         private TantrumPhase hudPhase;
         private int thudsHeard;
         private RecentRate rate;
@@ -117,6 +120,11 @@ namespace JungleDegree.IdleRecycling
         private double offlinePaid;
         private long lastSavedAt;
         private bool allWorlds;
+        private int shownMissionsPaid;
+        private int shownPaint = -1;
+        private int shownBackpack = -1;
+        private int shownShoes = -1;
+        private double shownBoostFactor = 1d;
 
         public LineSession Session => session;
         public bool PartyRunning => party;
@@ -125,7 +133,7 @@ namespace JungleDegree.IdleRecycling
         public string Validate()
         {
             if (flow == null || machines == null || villain == null || crew == null || tantrum == null || buried == null || view == null || areas == null || revival == null || truck == null
-                || hud == null || seeds == null || sound == null || ads == null || confetti == null || puff == null)
+                || hud == null || seeds == null || sound == null || ads == null || confetti == null || puff == null || finds == null)
             {
                 return "a piece of the lot is missing";
             }
@@ -136,7 +144,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             return flow.Validate() ?? machines.Validate() ?? villain.Validate() ?? crew.Validate() ?? tantrum.Validate() ?? buried.Validate() ?? areas.Validate() ?? revival.Validate()
-                ?? truck.Validate() ?? hud.Validate() ?? seeds.Validate();
+                ?? truck.Validate() ?? hud.Validate() ?? seeds.Validate() ?? finds.Validate() ?? ShopLooks.Validate(tuning);
         }
 
         private void Awake()
@@ -169,6 +177,9 @@ namespace JungleDegree.IdleRecycling
             seeds.BuyPressed += BuySeedItem;
             seeds.GalleryPressed += OpenGallery;
             seeds.ClosePressed += CloseSeeds;
+            seeds.WearPressed += Wear;
+            seeds.TabPressed += sound.Tap;
+            hud.LotTapped += TapLot;
             saveLeft = saveSeconds;
             lookLeft = CasualLookSeconds;
         }
@@ -327,6 +338,13 @@ namespace JungleDegree.IdleRecycling
             activeSeconds += dt;
             double sold = LinePlay.Step(dt, session, party, BeltSpeed(machines.Shown(1)), crew, tantrum, buried, flow, machines, truck);
             ShowTantrum();
+            if (!party)
+            {
+                session.TickFinds(dt);
+            }
+
+            finds.Run(dt, session.Finds, machines.Lift(1));
+            ShowMissionPaid();
             if (sold > 0d)
             {
                 double earned = session.Deliver(sold, session.BoostFactor); // the ad's 2× while it runs (IR.6, T7)
@@ -434,9 +452,10 @@ namespace JungleDegree.IdleRecycling
         private void ShowAds(float dt)
         {
             bool boosting = session.Boost.IsActive;
-            if (boosting != boostShownActive)
+            if (boosting != boostShownActive || session.BoostFactor != shownBoostFactor)
             {
                 boostShownActive = boosting;
+                shownBoostFactor = session.BoostFactor; // the ad's or a find's 2× (D19): the "+X/s" follow it
                 adCheckLeft = 0f;
                 hud.Show(session, party);
             }
@@ -541,19 +560,29 @@ namespace JungleDegree.IdleRecycling
             }
 
             ShowLifts(machines, flow, crew);
+            LineRates rates = session.Rates;
+            crew.SetCrew(rates, session.Run.Specials, tuning);
             if (crew.SetCount(session.Helpers) && effects)
             {
                 sound.HelperArrived();
                 hud.ShowWord("+1 BIBOPZI");
                 Puff(crew.Spot(crew.Shown - 1) + Vector3.up * 0.5f, 14);
             }
-            else if (effects && session.Helpers > crew.Shown && session.Helpers > crew.Most && shownHelpers < session.Helpers)
+            else if (effects && (rates.Backpack > shownBackpack || rates.Shoes > shownShoes))
             {
+                // Past the 8th (D19): the crew's gear grows, the backpack and the shoes in turn.
                 sound.HelperArrived();
-                hud.ShowWord("+1 BIBOPZI");
+                hud.ShowWord(rates.Backpack > shownBackpack ? "MOCHILA MAIOR!" : "TÊNIS NOVO!");
+                Puff(crew.Spot(0) + Vector3.up * 0.5f, 10);
             }
 
-            shownHelpers = session.Helpers;
+            shownBackpack = rates.Backpack;
+            shownShoes = rates.Shoes;
+            if (session.Loop.Paint != shownPaint)
+            {
+                shownPaint = session.Loop.Paint;
+                ShopLooks.Wear(shownPaint); // the machines' paint (D19): one global, on a change only
+            }
 
             float cleaned = session.Terrain.Fraction;
             areas.SetCleaned(cleaned);
@@ -719,6 +748,7 @@ namespace JungleDegree.IdleRecycling
             sound.Tap();
             crew.SetParty(true);
             tantrum.Clear();
+            finds.Clear();
             buried.Clear();
             shownCrewRevision = int.MinValue;
             ShowTantrum();
@@ -766,6 +796,7 @@ namespace JungleDegree.IdleRecycling
             hud.HideCard();
             villain.Return();
             parkSpoken = false;
+            finds.Clear();
             parkLineLeft = -1f;
             buried.Clear();
             rate.Reset();
@@ -805,7 +836,7 @@ namespace JungleDegree.IdleRecycling
         private void OpenShop()
         {
             sound.Tap();
-            seeds.OpenShop(session.Loop);
+            seeds.OpenShop(session.Loop, tuning);
         }
 
         private void OpenGallery()
@@ -830,7 +861,106 @@ namespace JungleDegree.IdleRecycling
             }
 
             sound.Bought();
+            int paint = (int)item - (int)SeedItem.FirstPaint + 1;
+            if (paint > 0)
+            {
+                session.Loop.TryWear(paint); // a paint bought is worn at once
+            }
+            else if (item >= SeedItem.Runner && item <= SeedItem.Tough)
+            {
+                hud.ShowWord("BIBOPZI ESPECIAL!");
+            }
+
             Refresh(true);
+            Save();
+        }
+
+        /// <summary>The paints' tab: the machines wear paint <paramref name="paint"/> (their own, or one bought).</summary>
+        public void Wear(int paint)
+        {
+            if (!session.Loop.TryWear(paint))
+            {
+                sound.Refuse();
+                return;
+            }
+
+            sound.Bought();
+            Refresh(false);
+            Save();
+        }
+
+        /// <summary>
+        /// A tap on the lot (D19): during a throw, the piece in the air nearest the finger is knocked aside for coins; otherwise
+        /// the find, when the finger is on it, pays (money or a short 2×).
+        /// </summary>
+        private void TapLot(Vector2 point)
+        {
+            if (party)
+            {
+                return;
+            }
+
+            float radius = Screen.height * tapRadius;
+            if (session.Crew.Phase == TantrumPhase.Throwing && tantrum.TryDeflect(view, point, radius, out Vector3 hit))
+            {
+                double coins = session.Deflect();
+                if (coins > 0d)
+                {
+                    sound.Tap();
+                    hud.ShowGain(coins);
+                    Puff(hit, 10);
+                }
+
+                return;
+            }
+
+            if (!finds.Showing)
+            {
+                return;
+            }
+
+            Vector3 screen = view.WorldToScreenPoint(finds.Point);
+            if (screen.z <= 0f || (new Vector2(screen.x, screen.y) - point).sqrMagnitude > radius * radius
+                || !session.TapFind(out FindKind kind, out double money))
+            {
+                return;
+            }
+
+            Puff(finds.Point, 14);
+            finds.Take();
+            sound.Rewarded();
+            if (kind == FindKind.Boost)
+            {
+                hud.ShowWord("ACHADO! 2× GANHO");
+                adCheckLeft = 0f;
+            }
+            else
+            {
+                hud.ShowWord("ACHADO!");
+                hud.ShowGain(money);
+            }
+        }
+
+        // A mission done (D19) pays by itself in the session: the word, the reward off the pile, and a save.
+        private void ShowMissionPaid()
+        {
+            if (session.MissionsPaid == shownMissionsPaid)
+            {
+                return;
+            }
+
+            shownMissionsPaid = session.MissionsPaid;
+            sound.Rewarded();
+            hud.ShowWord("MISSÃO CUMPRIDA!");
+            if (session.LastMissionSeeds > 0d)
+            {
+                hud.ShowSeedGain(session.LastMissionSeeds);
+            }
+            else
+            {
+                hud.ShowGain(session.LastMissionMoney);
+            }
+
             Save();
         }
 

@@ -43,6 +43,10 @@ namespace JungleDegree.IdleRecycling.EconomySim
         public int OpenWorlds = 3;
         /// <summary>Sends the Bibopzis to cover at the last moment of every tantrum's warning (D4); otherwise never.</summary>
         public bool Covers;
+        /// <summary>Taps every piece of junk it can knock aside during a throw (D19).</summary>
+        public bool Deflects;
+        /// <summary>Taps every find the moment it shows (D19); otherwise only when it looks.</summary>
+        public bool TapsFinds;
     }
 
     /// <summary>When a world became a park.</summary>
@@ -134,6 +138,14 @@ namespace JungleDegree.IdleRecycling.EconomySim
         public readonly double[] LongestWaitOfVisit = new double[TargetWorlds];
         private const int TargetWorlds = Simulation.TargetWorlds;
         public int AdsWatched;
+        /// <summary>D19 hooks: missions paid, finds tapped, junk knocked aside.</summary>
+        public int Missions;
+        public int FindsTapped;
+        public int Deflected;
+        /// <summary>First area of the lot clean and first tantrum (-1 = none), longest gap between two milestones in the first minutes.</summary>
+        public double FirstAreaSeconds = -1d;
+        public double FirstTantrumSeconds = -1d;
+        public double LongestMilestoneGap;
         public bool TimedOut;
     }
 
@@ -153,32 +165,33 @@ namespace JungleDegree.IdleRecycling.EconomySim
         public const int TargetWorlds = 3;
         /// <summary>The window at the start of each visit where "the new world starts faster" is measured (D18).</summary>
         public const double StartWindowSeconds = 180d;
+        /// <summary>The first minutes whose pacing is measured (D19: a milestone every 30–60 s).</summary>
+        public const double PacingWindowSeconds = 600d;
 
         public static SimulationResult Run(LineTuning tuning, Scenario scenario)
         {
             var result = new SimulationResult { Scenario = scenario };
-            var economy = new IncrementalEconomy(LineTuning.CurrencyCount, tuning.CreateUpgrades());
-            var loop = new WorldLoop(tuning);
-            var terrain = new StageProgress(tuning.CreateWorldGoal(loop.World, loop.Cycle));
-            var zero = new IncrementalSnapshot(LineTuning.CurrencyCount, LineTuning.UpgradeCount);
-            TimedMultiplier ad = tuning.CreateAdBoost();
+            // The game's own session (D19): the hooks (missions, finds, the first tantrum after a win) as the game runs them.
+            var session = new LineSession(tuning);
+            IncrementalEconomy economy = session.Economy;
+            WorldLoop loop = session.Loop;
+            LineCrew crew = session.Crew;
             AdOffers offers = tuning.CreateAdOffers(); // the game's daily limit and spacing, on the wall clock (IR.6)
-            OfflineEarnings offline = tuning.CreateOffline();
-            var crew = new LineCrew(tuning);
 
             double active = 0d;
             double wall = 0d;
             double sessionClock = 0d;
             double lastPurchase = 0d;
+            double lastMilestone = 0d;
             double lastAd = double.NegativeInfinity;
             double nextLook = 0d;
             double nextSample = 0d;
             double visitStart = 0d;
             int levelsAtStart = -1;
             int visit = 0;
-            int session = 0;
+            int sessionNumber = 0;
+            int missionsSeen = 0;
             var levelsBefore = new int[LineTuning.UpgradeCount];
-            WorldRun run = loop.Run;
             (int extra, int multiplier) shopAtStart = (0, 0);
 
             while (result.Worlds.Count < scenario.Worlds)
@@ -189,16 +202,16 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     break;
                 }
 
-                LineRates rates = LineModel.Compute(tuning, economy, run, terrain.Fraction);
+                LineRates rates = session.Rates;
                 if (active >= nextSample && visit < TargetWorlds)
                 {
-                    result.Timeline.Add(Sample(active, loop, terrain, economy, rates));
+                    result.Timeline.Add(Sample(active, session));
                     nextSample += TimelineEverySeconds;
                 }
 
-                if (scenario.AdEverySeconds > 0d && !ad.IsActive && active - lastAd >= scenario.AdEverySeconds && offers.CanOffer(WallTicks(wall)))
+                if (scenario.AdEverySeconds > 0d && !session.Boost.IsActive && active - lastAd >= scenario.AdEverySeconds && offers.CanOffer(WallTicks(wall)))
                 {
-                    if (ad.Activate())
+                    if (session.ActivateBoost())
                     {
                         offers.RecordWatched(WallTicks(wall));
                         lastAd = active;
@@ -208,23 +221,42 @@ namespace JungleDegree.IdleRecycling.EconomySim
 
                 if (scenario.Covers && crew.Phase == TantrumPhase.Warning && crew.PhaseLeft <= StepSeconds)
                 {
-                    crew.Protect();
+                    session.Protect();
                 }
 
-                double items = LineModel.Flow(rates, crew.WorkFactor(rates.Helpers), crew.MachineCapacity(rates)) * StepSeconds;
+                if (scenario.Deflects && crew.Phase == TantrumPhase.Throwing)
+                {
+                    while (session.Deflect() > 0d)
+                    {
+                        result.Deflected++;
+                    }
+                }
+
+                if (result.FirstTantrumSeconds < 0d && crew.Phase != TantrumPhase.Calm)
+                {
+                    result.FirstTantrumSeconds = active;
+                }
+
                 double gold = crew.ValueFactor;
-                crew.Tick(StepSeconds, rates.Helpers);
-                economy.Earn(LineTuning.MoneyCurrency, items * rates.ValuePerItem * gold * ad.Current);
+                double items = session.ItemsPerSecond * StepSeconds;
+                session.Deliver(items, session.BoostFactor);
+                session.Tick(StepSeconds);
                 result.GoldSeconds += gold > 1d ? StepSeconds : 0d;
                 result.RepairHelperSeconds += (1d - Working(crew, rates.Helpers)) * rates.Helpers * StepSeconds;
                 result.BuriedSeconds += crew.Buried != LineCrew.NoMachine ? StepSeconds : 0d;
-                terrain.Add(items);
                 if (result.FirstAffordableSeconds < 0d && AnyAffordable(economy))
                 {
                     result.FirstAffordableSeconds = active + StepSeconds;
                 }
 
-                ad.Tick(StepSeconds);
+                if (result.FirstAreaSeconds < 0d && tuning.TripArea(session.Terrain.Fraction) > 0)
+                {
+                    result.FirstAreaSeconds = active + StepSeconds;
+                    Milestone(result, active + StepSeconds, ref lastMilestone);
+                }
+
+                session.TickBoost(StepSeconds);
+                session.TickFinds(StepSeconds);
                 active += StepSeconds;
                 wall += StepSeconds;
                 sessionClock += StepSeconds;
@@ -233,30 +265,25 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     levelsAtStart = TotalLevels(economy);
                 }
 
-                if (terrain.IsGoalReached)
+                if (session.IsParkReady)
                 {
                     // The park (D18): its seeds (twice for the player who watches ads), the shop, the factory anew in the next world.
                     if (scenario.AdEverySeconds > 0d)
                     {
-                        loop.DoubleParkSeeds();
+                        session.DoubleParkSeeds();
                     }
 
                     double earned = loop.ParkSeeds;
-                    WorldMark mark = Mark(loop, active, active - visitStart, wall, economy, rates);
+                    WorldMark mark = Mark(loop, active, active - visitStart, wall, economy, session.Rates);
                     mark.LevelsAtStart = levelsAtStart < 0 ? TotalLevels(economy) : levelsAtStart;
                     mark.ExtraHelpers = shopAtStart.extra;
                     mark.Multiplier = shopAtStart.multiplier;
-                    loop.Finish(scenario.OpenWorlds);
+                    session.FinishWorld(scenario.OpenWorlds);
                     mark.Seeds = earned;
                     mark.SeedsEarned = loop.SeedsEarned;
                     result.Worlds.Add(mark);
                     BuySeedItems(loop);
                     shopAtStart = (loop.Level(SeedItem.ExtraHelper), loop.Level(SeedItem.Multiplier));
-                    zero.Clear();
-                    economy.TryReadFrom(zero);
-                    terrain = new StageProgress(tuning.CreateWorldGoal(loop.World, loop.Cycle));
-                    run = loop.Run;
-                    crew.Reset();
                     visit++;
                     active += CelebrationSeconds;
                     wall += CelebrationSeconds;
@@ -271,18 +298,25 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     levelsBefore[i] = economy.Level(i);
                 }
 
-                bool looks = scenario.Policy != BuyPolicy.Efficient && active >= nextLook;
-                if (looks && crew.Unbury())
+                bool looks = scenario.Policy == BuyPolicy.Efficient || active >= nextLook;
+                if (looks && scenario.Policy != BuyPolicy.Efficient && session.Unbury())
                 {
                     result.DugOut++; // the casual looks every 20 s: a buried machine is dug out then (D13)
                 }
 
+                // A find is tapped when the player looks (the efficient one never looks away); D19.
+                if ((looks || scenario.TapsFinds) && session.TapFind(out FindKind _, out double _))
+                {
+                    result.FindsTapped++;
+                    Milestone(result, active, ref lastMilestone);
+                }
+
                 int bought = scenario.Policy == BuyPolicy.Efficient
-                    ? BuyEfficient(tuning, economy, run, terrain.Fraction)
+                    ? BuyEfficient(tuning, session)
                     : !looks ? 0
-                    : scenario.Policy == BuyPolicy.BestGain ? BuyBestGain(tuning, economy, run, terrain.Fraction)
-                    : BuyCheapest(economy);
-                if (looks)
+                    : scenario.Policy == BuyPolicy.BestGain ? BuyBestGain(tuning, session)
+                    : session.BuyCheapest();
+                if (looks && scenario.Policy != BuyPolicy.Efficient)
                 {
                     nextLook += Scenario.CasualLookSeconds;
                 }
@@ -298,37 +332,69 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 if (bought > 0)
                 {
                     RecordPurchase(result, tuning, economy, visit, active, ref lastPurchase, bought);
+                    Milestone(result, active, ref lastMilestone);
                 }
 
-                double sessionLength = session == 0 && scenario.FirstSessionSeconds > 0d ? scenario.FirstSessionSeconds : scenario.SessionSeconds;
+                if (session.MissionsPaid != missionsSeen)
+                {
+                    result.Missions += session.MissionsPaid - missionsSeen;
+                    missionsSeen = session.MissionsPaid;
+                    Milestone(result, active, ref lastMilestone);
+                }
+
+                double sessionLength = sessionNumber == 0 && scenario.FirstSessionSeconds > 0d ? scenario.FirstSessionSeconds : scenario.SessionSeconds;
                 if (scenario.SessionSeconds > 0d && sessionClock >= sessionLength)
                 {
-                    session++;
+                    sessionNumber++;
                     sessionClock = 0d;
                     lastPurchase = active; // a wait does not carry across the time away
-                    ComeBack(tuning, scenario, economy, run, terrain, ad, offline, result, session, visit, ref wall);
-                    crew.Reset(); // a new session starts calm, as a loaded game does
+                    ComeBack(scenario, session, result, sessionNumber, visit, ref wall);
+                    session.StartCalm(); // a new session starts calm, as a loaded game does
                     lastAd = double.NegativeInfinity;
                 }
             }
 
-            result.Timeline.Add(Sample(active, loop, terrain, economy, LineModel.Compute(tuning, economy, run, terrain.Fraction)));
+            result.Timeline.Add(Sample(active, session));
             return result;
         }
 
-        // The seed shop after each park: the cheapest of the items that change the game (the hats are for looks), again and again.
+        // A moment the player feels as progress (a purchase, a mission paid, an area clean, a find): the longest gap between two
+        // in the first minutes is the pacing target (D19).
+        private static void Milestone(SimulationResult result, double active, ref double lastMilestone)
+        {
+            if (active <= PacingWindowSeconds)
+            {
+                result.LongestMilestoneGap = Math.Max(result.LongestMilestoneGap, active - lastMilestone);
+            }
+
+            lastMilestone = active;
+        }
+
+        // The seed shop after each park: the cheapest of the items that change the game (the hats and paints are for looks).
         private static void BuySeedItems(WorldLoop loop)
         {
             while (true)
             {
-                SeedItem pick = loop.Price(SeedItem.ExtraHelper) <= loop.Price(SeedItem.Multiplier) && !loop.IsMaxed(SeedItem.ExtraHelper)
-                    ? SeedItem.ExtraHelper : SeedItem.Multiplier;
+                SeedItem pick = SeedItem.Multiplier;
+                double price = loop.Price(SeedItem.Multiplier);
+                for (int i = 0; i < GameChangers.Length; i++)
+                {
+                    SeedItem item = GameChangers[i];
+                    if (!loop.IsMaxed(item) && loop.Price(item) < price)
+                    {
+                        pick = item;
+                        price = loop.Price(item);
+                    }
+                }
+
                 if (!loop.TryBuy(pick))
                 {
                     return;
                 }
             }
         }
+
+        private static readonly SeedItem[] GameChangers = { SeedItem.ExtraHelper, SeedItem.Runner, SeedItem.Carrier, SeedItem.Tough };
 
         private static int TotalLevels(IncrementalEconomy economy)
         {
@@ -344,15 +410,17 @@ namespace JungleDegree.IdleRecycling.EconomySim
         // The wall clock as UTC ticks for the ad pacing: the simulation starts at midnight of day 1.
         private static long WallTicks(double wallSeconds) => TimeSpan.TicksPerDay + (long)(wallSeconds * TimeSpan.TicksPerSecond);
 
-        private static void ComeBack(LineTuning tuning, Scenario scenario, IncrementalEconomy economy, in WorldRun run, StageProgress terrain,
-            TimedMultiplier ad, OfflineEarnings offline, SimulationResult result, int session, int visit, ref double wall)
+        private static void ComeBack(Scenario scenario, LineSession session, SimulationResult result, int sessionNumber, int visit, ref double wall)
         {
-            LineRates rates = LineModel.Compute(tuning, economy, run, terrain.Fraction);
+            IncrementalEconomy economy = session.Economy;
             long savedAt = TimeSpan.FromSeconds(1d).Ticks;
             long now = savedAt + TimeSpan.FromSeconds(scenario.AwaySeconds).Ticks;
-            double credited = offline.CreditedSeconds(savedAt, now);
-            double boost = scenario.OfflineAd ? tuning.OfflineAdMultiplier : 1d;
-            double money = offline.Amount(rates.MoneyPerSecond, credited) * boost;
+            double perSecond = session.Rates.MoneyPerSecond;
+            double money = session.ComeBack(savedAt, now, out double credited);
+            if (scenario.OfflineAd)
+            {
+                money += session.MultiplyComeBack(money);
+            }
 
             double cheapest = double.PositiveInfinity;
             for (int i = 0; i < economy.UpgradeCount; i++)
@@ -365,30 +433,30 @@ namespace JungleDegree.IdleRecycling.EconomySim
 
             result.Returns.Add(new OfflineReturn
             {
-                Session = session,
+                Session = sessionNumber,
                 Visit = visit,
                 CreditedSeconds = credited,
                 Money = money,
                 CheapestUpgradesWorth = money / cheapest,
-                OnlineMinutesWorth = rates.MoneyPerSecond > 0d ? money / (rates.MoneyPerSecond * 60d) : 0d,
+                OnlineMinutesWorth = perSecond > 0d ? money / (perSecond * 60d) : 0d,
             });
 
-            economy.Earn(LineTuning.MoneyCurrency, money);
-            // Offline pays money only: the world is cleaned by the line the player watches (decision T6).
-            ad.Tick(double.MaxValue); // a boost does not run while away
+            // Offline pays money only: the world is cleaned by the line the player watches (decision T6). A boost does not run while away.
+            session.TickBoost(double.MaxValue);
             wall += scenario.AwaySeconds;
         }
 
         // Buys the plan that pays for itself soonest, the moment all of it is affordable, until none is.
-        private static int BuyEfficient(LineTuning tuning, IncrementalEconomy economy, in WorldRun run, double cleaned)
+        private static int BuyEfficient(LineTuning tuning, LineSession session)
         {
+            IncrementalEconomy economy = session.Economy;
             int bought = 0;
             var plan = new int[LineTuning.UpgradeCount];
-            while (BestPlan(tuning, economy, run, plan, cleaned) && CostOf(economy, plan) <= economy.Balance(LineTuning.MoneyCurrency))
+            while (BestPlan(tuning, economy, session.Run, plan, session.Terrain.Fraction) && CostOf(economy, plan) <= session.Money)
             {
                 for (int i = 0; i < plan.Length; i++)
                 {
-                    if (plan[i] > 0 && economy.TryBuy(i, plan[i]))
+                    if (plan[i] > 0 && session.TryBuy((LineUpgrade)i, plan[i]))
                     {
                         bought += plan[i];
                     }
@@ -530,12 +598,13 @@ namespace JungleDegree.IdleRecycling.EconomySim
         }
 
         // Reads every button's "+X/s" (LineModel.Gain, D12) and buys the best gain for its price, again and again.
-        private static int BuyBestGain(LineTuning tuning, IncrementalEconomy economy, in WorldRun run, double cleaned)
+        private static int BuyBestGain(LineTuning tuning, LineSession session)
         {
+            IncrementalEconomy economy = session.Economy;
             int bought = 0;
             while (true)
             {
-                double money = LineModel.Compute(tuning, economy, run, cleaned).MoneyPerSecond;
+                double money = session.Rates.MoneyPerSecond;
                 int best = -1;
                 double bestWorth = 0d;
                 for (int i = 0; i < economy.UpgradeCount; i++)
@@ -545,7 +614,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                         continue;
                     }
 
-                    double gain = LineModel.Gain(tuning, economy, (LineUpgrade)i, run, cleaned);
+                    double gain = session.Gain((LineUpgrade)i);
                     if (LineModel.HelpsNothing(gain, money))
                     {
                         continue;
@@ -559,33 +628,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     }
                 }
 
-                if (best < 0 || !economy.TryBuy(best))
-                {
-                    return bought;
-                }
-
-                bought++;
-            }
-        }
-
-        private static int BuyCheapest(IncrementalEconomy economy)
-        {
-            int bought = 0;
-            while (true)
-            {
-                int cheapest = -1;
-                double cost = double.PositiveInfinity;
-                for (int i = 0; i < economy.UpgradeCount; i++)
-                {
-                    double next = economy.IsMaxed(i) ? double.PositiveInfinity : economy.CostToBuy(i);
-                    if (next < cost)
-                    {
-                        cost = next;
-                        cheapest = i;
-                    }
-                }
-
-                if (cheapest < 0 || !economy.TryBuy(cheapest))
+                if (best < 0 || !session.TryBuy((LineUpgrade)best))
                 {
                     return bought;
                 }
@@ -646,8 +689,12 @@ namespace JungleDegree.IdleRecycling.EconomySim
             };
         }
 
-        private static TimelineSample Sample(double active, WorldLoop loop, StageProgress terrain, IncrementalEconomy economy, LineRates rates)
+        private static TimelineSample Sample(double active, LineSession session)
         {
+            WorldLoop loop = session.Loop;
+            StageProgress terrain = session.Terrain;
+            IncrementalEconomy economy = session.Economy;
+            LineRates rates = session.Rates;
             return new TimelineSample
             {
                 ActiveSeconds = active,

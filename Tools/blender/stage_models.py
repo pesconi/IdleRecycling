@@ -745,6 +745,60 @@ def montao_bed():
 # rivets, safety bands and beacon, bigger and doubled: the sheet's tiers 0-3, the game's levels 0, 10, 25 and 50), the
 # press, the villain in its three moods (angry, worried, defeated), the lot's ground and fixed props (the loose junk is
 # laid per area by the game, IR.4), the items and the bale.
+# The crew's gear (IR.5d, D19): past the 8th Bibopzi every level is a bigger backpack or new shoes. The backpack hangs on a
+# Bibopzi's back (the game places it behind the figure, its outer face away from the way it goes); the shoes are a pair under
+# its feet, the toes along the way it goes (Unity +z = Blender -y). Unity metres at the figure's size.
+def crew_backpack():
+    pal = f.Palette()
+    pack = pal.add("plastic.pack", "#2F9C8F")
+    pack_d = pal.add("plastic.packdark", "#226F67")
+    flap = pal.add("plastic.packflap", "#F2B33D")
+    strap = pal.add("plastic.strap", "#2B2C33")
+    buckle = pal.add("metal.buckle", "#C9D3DA")
+    s = Shape()
+    s.add(rbox(0.12, 0.065, 0.15, r=0.04, inner=1), pack, xform(pos=(0, 0.02, 0.15)))
+    s.add(rbox(0.125, 0.07, 0.05, r=0.035), flap, xform(pos=(0, 0.025, 0.27)))
+    s.add(rbox(0.08, 0.03, 0.06, r=0.02), pack_d, xform(pos=(0, 0.09, 0.1)))
+    for x in (-0.05, 0.05):
+        s.add(rbox(0.012, 0.008, 0.03, r=0.004), strap, xform(pos=(x, 0.098, 0.22)))
+        s.add(rbox(0.014, 0.006, 0.01, r=0.003), buckle, xform(pos=(x, 0.1, 0.19)))
+        s.add(tube([(x * 1.6, -0.04, 0.27), (x * 1.8, -0.06, 0.15), (x * 1.6, -0.04, 0.04)], 0.012, 6), strap)
+    s.add(tube([(-0.04, 0.0, 0.31), (0.0, 0.0, 0.34), (0.04, 0.0, 0.31)], 0.01, 6), strap)
+    return s, pal, {"height": 0.35}
+
+
+def crew_shoes():
+    pal = f.Palette()
+    upper = pal.add("plastic.shoe", "#D9473B")
+    sole = pal.add("plastic.sole", "#F7F3EA")
+    lace = pal.add("plastic.lace", "#F7F3EA")
+    stripe = pal.add("plastic.shoestripe", "#2B2C33")
+    s = Shape()
+    for x in (-0.065, 0.065):
+        s.add(rbox(0.04, 0.085, 0.012, r=0.01), sole, xform(pos=(x, -0.005, 0.012)))
+        s.add(blob(0.05, 31 if x < 0 else 32, 0.04, 2, scale=(0.8, 1.55, 0.7), flat_bottom=-0.02), upper, xform(pos=(x, 0.005, 0.03)))
+        s.add(sphere(0.03, 10, 5), sole, xform(pos=(x, -0.06, 0.025), scale=(1.15, 0.9, 0.7)))
+        for k in range(3):
+            s.add(rbox(0.022, 0.004, 0.004, r=0.002), lace, xform(pos=(x, -0.02 + 0.022 * k, 0.062 - 0.004 * k)))
+        s.add(rbox(0.004, 0.035, 0.008, r=0.002), stripe, xform(pos=(x + (0.041 if x > 0 else -0.041), 0.02, 0.035)))
+    return s, pal, {"height": 0.08}
+
+
+# The machines' bodies take the paint of the seed shop (D19): their body colour is the kit's vinyl accent (UV3.x = 1), so the
+# game repaints every machine with one global colour and no new material or draw (ToonVinylAccent).
+PAINTED_PARTS = ("wood.body", "metal.body")
+
+
+def painted(build):
+    def wrapped():
+        s, pal, meta = build()
+        for index, entry in enumerate(pal.entries):
+            if entry["name"] in PAINTED_PARTS:
+                pal.entries[index] = simple_mesh.palette_entry(entry["name"], entry["srgb"], entry["tint"], accent=True)
+        return s, pal, meta
+    return wrapped
+
+
 MODELS = {
     "montao_angry": lambda: f.villain_heap("angry"),
     "montao_worried": lambda: f.villain_heap("worried"),
@@ -790,6 +844,10 @@ for _kind in ("bottle", "can", "box", "bag"):
     MODELS[f"item_{_kind}_gold"] = (lambda k=_kind: gold_item(k))
 MODELS["workshop"] = workshop
 MODELS["montao_bed"] = montao_bed
+MODELS["crew_backpack"] = crew_backpack
+MODELS["crew_shoes"] = crew_shoes
+for _name in [k for k in MODELS if k.startswith(("funnel_", "belt_", "crusher_")) and k[-1].isdigit()] + ["press_1"]:
+    MODELS[_name] = painted(MODELS[_name])
 
 
 def main():

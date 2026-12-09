@@ -78,6 +78,12 @@ namespace JungleDegree.IdleRecycling.Editor
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0f;
 
+            // D19: the lot's own taps (the junk in the air, the finds) on an invisible graphic behind every control, never drawn.
+            RectTransform catcher = UiBuilder.Stretch("Taps", root.transform);
+            var catcherImage = catcher.gameObject.AddComponent<Image>();
+            catcherImage.color = new Color(1f, 1f, 1f, 0f);
+            catcherImage.canvasRenderer.cullTransparentMesh = true;
+            var taps = catcher.gameObject.AddComponent<TapCatcher>();
             RectTransform safe = UiBuilder.Stretch("Safe", root.transform);
             safe.gameObject.AddComponent<SafeAreaFitter>();
             UiRoleColors colors = Colors;
@@ -153,6 +159,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 ParkCard(ui, safe, colors, fonts, seed, adIcon);
             (Image banner, TMP_Text bannerLine, Button protect, Button unbury) = Tantrum(ui, safe, colors, (moneyY + plateY) * 0.5f);
             (RectTransform speech, TMP_Text speechLine) = Speech(ui, safe, colors);
+            (GameObject strip, TMP_Text stripLine) = MissionStrip(ui, safe, fonts);
             (Button boost, TMP_Text boostLabel) = ui.PillButton("Boost", safe, bottom, new Vector2(BoostX, moneyY),
                 new Vector2(BoostWidth, MoneyHeight), colors.Reward, adIcon + " 2×", (int)ButtonSize, true);
             boostLabel.spriteAsset = fonts.Icons;
@@ -231,6 +238,9 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("offlineDouble").objectReferenceValue = offlineDouble;
             data.FindProperty("offlineClose").objectReferenceValue = offlineClose;
             data.FindProperty("closeBeside").vector2Value = new Vector2(OfflineCloseX, OfflineButtonY);
+            data.FindProperty("missionStrip").objectReferenceValue = strip;
+            data.FindProperty("missionLine").objectReferenceValue = stripLine;
+            data.FindProperty("taps").objectReferenceValue = taps;
             data.ApplyModifiedPropertiesWithoutUndo();
 
             var wiring = new SerializedObject(game);
@@ -307,6 +317,24 @@ namespace JungleDegree.IdleRecycling.Editor
             protect.gameObject.SetActive(false);
             unbury.gameObject.SetActive(false);
             return (plate, line, protect, unbury);
+        }
+
+        /// <summary>The mission strip (D19): thin, at the top of the sky where the tantrum's banner comes (which takes its place).</summary>
+        public const float MissionY = -96f;
+        public const float MissionHeight = 64f;
+
+        private static (GameObject, TMP_Text) MissionStrip(UiBuilder ui, RectTransform safe, StageFonts.Set fonts)
+        {
+            float width = ScreenFit.Width - 2f * ScreenFit.SideMargin;
+            Image plate = ui.Plate("MissionStrip", safe, new Vector2(0.5f, 1f), new Vector2(0f, MissionY), new Vector2(width, MissionHeight), 0.72f);
+            UiBuilder.Column(plate.rectTransform);
+            plate.raycastTarget = false;
+            TMP_Text line = ui.Caption("Line", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(width - 48f, MissionHeight - 10f), LineSize, Color.white, false);
+            line.spriteAsset = fonts.Icons;
+            line.raycastTarget = false;
+            line.text = "MISSÃO: COMPRE 2 NÍVEIS DE FUNIL  0/2";
+            return (plate.gameObject, line);
         }
 
         /// <summary>The balloon's size (canvas units): two short lines of the bar's size.</summary>

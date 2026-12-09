@@ -72,8 +72,13 @@ namespace JungleDegree.IdleRecycling.Editor
         public readonly struct Pose
         {
             public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
-                bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null, SeedsMenu menu = SeedsMenu.None)
+                bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null, SeedsMenu menu = SeedsMenu.None,
+                SeedsHud.Tab tab = SeedsHud.Tab.Upgrades, int specials = 0, int paint = 0, bool find = false)
             {
+                Tab = tab;
+                Specials = specials;
+                Paint = paint;
+                Find = find;
                 What = trouble;
                 Menu = menu;
                 Speech = speech;
@@ -106,6 +111,12 @@ namespace JungleDegree.IdleRecycling.Editor
 
             /// <summary>The seeds' page up in the shot (D18), with seeds from a world cleaned once.</summary>
             public SeedsMenu Menu { get; }
+
+            /// <summary>D19: the shop's tab shown, the special Bibopzis in the crew (mask), the machines' paint, a find showing.</summary>
+            public SeedsHud.Tab Tab { get; }
+            public int Specials { get; }
+            public int Paint { get; }
+            public bool Find { get; }
         }
 
         /// <summary>
@@ -133,6 +144,14 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("conserto", 31, 27, 24, 6, 0.5f, false, 0f, true, -1, Trouble.Workshop),
             new Pose("loja", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop),
             new Pose("galeria", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Gallery),
+            // D19 (IR.5d): the three specials and the gear past the 8th, the machines in a paint of the shop; a find on the belt;
+            // the shop's tabs.
+            new Pose("equipe", 31, 27, 24, 9, 0.5f, specials: 7, paint: 1),
+            new Pose("pintura", 100, 100, 100, 20, 0.3f, specials: 7, paint: 3),
+            new Pose("achado", 24, 21, 18, 4, 0.25f, find: true),
+            new Pose("loja-pinturas", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Paints, paint: 1),
+            new Pose("loja-especiais", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Specials, specials: 1),
+            new Pose("loja-chapeus", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Hats),
         };
 
         /// <summary>
@@ -300,6 +319,37 @@ namespace JungleDegree.IdleRecycling.Editor
                 session.Loop.TryBuy(SeedItem.Multiplier);
             }
 
+            // D19: the specials and the paint, bought with the seeds they cost (the shop's shots spend the Lixão's own).
+            if (pose.Specials != 0 || pose.Paint > 0)
+            {
+                double cost = pose.Paint > 0 ? session.Loop.Price((SeedItem)((int)SeedItem.FirstPaint + pose.Paint - 1)) : 0d;
+                for (int bit = 0; bit < LineTuning.SpecialCount; bit++)
+                {
+                    cost += ((pose.Specials >> bit) & 1) != 0 ? session.Loop.Price((SeedItem)((int)SeedItem.Runner + bit)) : 0d;
+                }
+
+                if (pose.Menu == SeedsMenu.None)
+                {
+                    session.Loop.EarnSeeds(cost);
+                }
+
+                for (int bit = 0; bit < LineTuning.SpecialCount; bit++)
+                {
+                    if (((pose.Specials >> bit) & 1) != 0)
+                    {
+                        session.Loop.TryBuy((SeedItem)((int)SeedItem.Runner + bit));
+                    }
+                }
+
+                if (pose.Paint > 0)
+                {
+                    session.Loop.TryBuy((SeedItem)((int)SeedItem.FirstPaint + pose.Paint - 1));
+                    session.Loop.TryWear(pose.Paint);
+                }
+            }
+
+            session.Crew.Win(); // a capture shows the line after its first win (D19: the tantrums run)
+
             session.Terrain.Add(session.Terrain.Goal * pose.Cleaned);
             double cheapest = double.MaxValue;
             for (int upgrade = 0; upgrade < LineTuning.UpgradeCount; upgrade++)
@@ -358,6 +408,7 @@ namespace JungleDegree.IdleRecycling.Editor
             private readonly HelperCrew crew;
             private readonly TantrumView tantrum;
             private readonly BuriedView buried;
+            private readonly FindView finds;
             private readonly TerrainAreas areas;
             private readonly TerrainRevival revival;
             private readonly TruckView truck;
@@ -402,6 +453,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 crew = (HelperCrew)wiring.FindProperty("crew").objectReferenceValue;
                 tantrum = (TantrumView)wiring.FindProperty("tantrum").objectReferenceValue;
                 buried = (BuriedView)wiring.FindProperty("buried").objectReferenceValue;
+                finds = (FindView)wiring.FindProperty("finds").objectReferenceValue;
                 // In edit mode nothing enables the cast's stage; the capture does (as the cast's own sample test does).
                 Message(crew.Figures, "OnEnable")();
                 areas = (TerrainAreas)wiring.FindProperty("areas").objectReferenceValue;
@@ -445,7 +497,10 @@ namespace JungleDegree.IdleRecycling.Editor
                 villain.gameObject.SetActive(true);
 
                 crew.SetParty(false);
+                crew.SetCrew(session.Rates, session.Run.Specials, session.Tuning);
                 crew.SetCount(session.Helpers);
+                ShopLooks.Wear(session.Loop.Paint);
+                finds.Clear();
                 crew.Scatter();
                 tantrum.Clear();
                 buried.Clear();
@@ -508,6 +563,13 @@ namespace JungleDegree.IdleRecycling.Editor
                     }
                 }
 
+                if (pose.Find)
+                {
+                    // The first find of the visit, on the belt, a moment after it showed.
+                    session.TickFinds(FindClock.Interval(session.Tuning, session.Finds.Number) + 0.01d);
+                    finds.Run(0.8f, session.Finds, machines.Lift(1));
+                }
+
                 LineCrew bibopzis = session.Crew;
                 TantrumPhase phase = pose.Park ? TantrumPhase.Calm : bibopzis.Phase;
                 float length = (float)(phase == TantrumPhase.Warning ? session.Tuning.TantrumWarningSeconds : session.Tuning.TantrumThrowSeconds);
@@ -525,7 +587,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 seeds.Show(session.Loop);
                 if (pose.Menu == SeedsMenu.Shop)
                 {
-                    seeds.OpenShop(session.Loop);
+                    seeds.OpenShop(session.Loop, session.Tuning);
+                    seeds.ShowTab(pose.Tab);
                 }
                 else if (pose.Menu == SeedsMenu.Gallery)
                 {
@@ -617,6 +680,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 flow.Frame(0.4f, Camera);
                 machines.Frame(Camera);
                 truck.Frame(Camera);
+                finds.Frame(Camera);
                 Camera.Render();
                 return target;
             }
@@ -635,6 +699,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 Message(crew, "OnDestroy")();
                 Message(tantrum, "OnDestroy")();
                 Message(buried, "OnDestroy")();
+                Message(finds, "OnDestroy")();
+                ShopLooks.Wear(0);
                 Message(flow, "OnDestroy")();
                 Message(areas, "OnDestroy")();
                 revival.Release();
