@@ -20,10 +20,11 @@ namespace JungleDegree.IdleRecycling
         private const int Reserved = 3;
         private const int Deflected = 4;
 
-        [Tooltip("Bottle, can, box, bag: the junk that flies.")]
+        [Tooltip("The junk that flies, per world (WorldLooks): the dump's bottle, can, box, bag; the beach's flip-flop, bottle, buoy, pail.")]
         [SerializeField] private InstancedLook[] looks = Array.Empty<InstancedLook>();
         [Tooltip("The same junk in gold (D13: what the villain throws at Bibopzis that hid in time), in the same order.")]
         [SerializeField] private InstancedLook[] goldLooks = Array.Empty<InstancedLook>();
+        [SerializeField, Min(1)] private int worlds = 1;
         [Tooltip("A flat disc of 1 m in the lot's shadow colour.")]
         [SerializeField] private InstancedLook shadow;
         [SerializeField] private float shadowHeight = 0.056f;
@@ -43,6 +44,14 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Vector3 deflectTravel = new Vector3(2.6f, 1.6f, 1.2f);
         [SerializeField, Min(0.1f)] private float deflectSeconds = 0.6f;
 
+        [Header("The beach's wave (IR.5b)")]
+        [Tooltip("The breaking wave that carries the junk in a wave world (its model, hidden the rest of the time); none on a lot without one.")]
+        [SerializeField] private Transform wave;
+        [Tooltip("Depth (z) where the wave breaks, on the field's edge by the line (D5: the machines are out of its reach).")]
+        [SerializeField] private float waveReach = 0.2f;
+        [Tooltip("How high the surf tosses the junk it carries (lower than a throw).")]
+        [SerializeField, Min(0f)] private float waveArc = 0.9f;
+
         private InstancedBatches batches;
         private InstancedBatches shadows;
         private int[] states;
@@ -55,6 +64,10 @@ namespace JungleDegree.IdleRecycling
         private TantrumPhase seenPhase;
         private float nearLeft;
         private int thuds;
+        private int lookOffset;
+        private bool waveWorld;
+        private float waveAt = -1f;
+        private Vector3 waveSize = Vector3.zero;
 
         /// <summary>Grows each time a piece lands on a Bibopzi (the game plays the bonk).</summary>
         public int Thuds => thuds;
@@ -80,8 +93,17 @@ namespace JungleDegree.IdleRecycling
 
         public int DrawCalls => (batches?.DrawCalls ?? 0) + (shadows?.DrawCalls ?? 0);
 
+        /// <summary>How far the wave has rolled (0 at the villain, 1 broken by the line), or -1 when none rolls.</summary>
+        public float WaveAt => waveAt;
+
         public string Validate()
         {
+            string grouped = WorldLooks.Validate(looks?.Length ?? 0, worlds);
+            if (grouped != null)
+            {
+                return grouped;
+            }
+
             if (looks == null || looks.Length == 0 || landingSpots == null || landingSpots.Length == 0
                 || goldLooks == null || goldLooks.Length != looks.Length)
             {
@@ -139,6 +161,51 @@ namespace JungleDegree.IdleRecycling
             shadows = null;
         }
 
+        /// <summary>
+        /// Throws world <paramref name="world"/>'s junk from now on (D18); <paramref name="waves"/> when its villain's tantrum is a
+        /// wave (the Praia, IR.5b): the surf rolls in from the villain while the junk flies, lower, and breaks by the line.
+        /// </summary>
+        public void SetWorld(int world, bool waves)
+        {
+            lookOffset = WorldLooks.Offset(world, looks.Length, worlds);
+            waveWorld = waves && wave != null;
+            ShowWave(-1f);
+        }
+
+        /// <summary>
+        /// The wave at <paramref name="at"/> of its roll (0 to 1; below 0 hidden): from the villain's place to the field's edge,
+        /// swelling up as it comes and spreading flat as it breaks. Moves one transform; nothing allocated.
+        /// </summary>
+        public void ShowWave(float at)
+        {
+            waveAt = waveWorld && at >= 0f ? Mathf.Min(1f, at) : -1f;
+            if (wave == null)
+            {
+                return;
+            }
+
+            bool shown = waveAt >= 0f;
+            if (wave.gameObject.activeSelf != shown)
+            {
+                wave.gameObject.SetActive(shown);
+            }
+
+            if (!shown)
+            {
+                return;
+            }
+
+            float roll = waveAt * waveAt * (3f - 2f * waveAt);
+            wave.localPosition = new Vector3(0f, 0f, Mathf.Lerp(throwFrom.z, waveReach, roll));
+            float swell = Mathf.Sin(Mathf.PI * Mathf.Min(1f, 0.15f + waveAt * 0.95f));
+            if (waveSize == Vector3.zero)
+            {
+                waveSize = wave.localScale; // the model's own size on the lot, taken before the first roll changes it
+            }
+
+            wave.localScale = Vector3.Scale(waveSize, new Vector3(1f, Mathf.Max(0.05f, swell), 0.8f + 0.4f * waveAt));
+        }
+
         /// <summary>Every piece gone (a new terrain, a load).</summary>
         public void Clear()
         {
@@ -161,6 +228,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             seenPhase = crew.Phase;
+            ShowWave(waveWorld && crew.Phase == TantrumPhase.Throwing ? 1f - (float)(crew.PhaseLeft / Mathf.Max(0.01f, throwSeconds)) : -1f);
             nearLeft = crew.Phase == TantrumPhase.Calm ? (float)crew.NearLeft : float.MaxValue;
             for (int i = 0; i < states.Length; i++)
             {
@@ -235,7 +303,7 @@ namespace JungleDegree.IdleRecycling
             from[piece] = throwFrom + new Vector3(spread, 0f, 0f);
             to[piece] = new Vector3(landing.x, lyingHeight, landing.z);
             clock[piece] = -delay;
-            kinds[piece] = (int)(hash % (uint)looks.Length);
+            kinds[piece] = (int)(hash % (uint)WorldLooks.PerWorld(looks.Length, worlds));
             float spin = 60f + (hash >> 12) % 300u;
             spins[piece] = onABibopzi ? -spin : spin;
         }
@@ -285,7 +353,7 @@ namespace JungleDegree.IdleRecycling
         private Vector3 FlightPoint(int piece)
         {
             float t = clock[piece] / flightSeconds;
-            return Vector3.Lerp(from[piece], to[piece], t) + Vector3.up * (4f * arcHeight * t * (1f - t));
+            return Vector3.Lerp(from[piece], to[piece], t) + Vector3.up * (4f * (waveWorld ? waveArc : arcHeight) * t * (1f - t));
         }
 
         /// <summary>
@@ -363,7 +431,7 @@ namespace JungleDegree.IdleRecycling
                     float whirl = 900f * clock[i];
                     rotation = Quaternion.Euler(whirl, whirl * 0.5f, whirl * 0.3f);
                     scale = 1f - k;
-                    batches.Add(gold ? kinds[i] + looks.Length : kinds[i], position, rotation, scale);
+                    batches.Add(lookOffset + (gold ? kinds[i] + looks.Length : kinds[i]), position, rotation, scale);
                     continue; // high in the air: no shadow on the lot
                 }
 
@@ -387,7 +455,7 @@ namespace JungleDegree.IdleRecycling
                     scale = state == Lying ? fade : 1f;
                 }
 
-                batches.Add(gold ? kinds[i] + looks.Length : kinds[i], position, rotation, scale);
+                batches.Add(lookOffset + (gold ? kinds[i] + looks.Length : kinds[i]), position, rotation, scale);
                 shadows.Add(0, new Vector3(position.x, shadowHeight, position.z), Quaternion.identity, 0.42f * scale);
             }
 

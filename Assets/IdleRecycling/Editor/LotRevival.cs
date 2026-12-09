@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using JungleDegree.StudioKit.Toon;
 using JungleDegree.StudioKit.UI;
 using UnityEditor;
 using UnityEngine;
@@ -115,8 +116,6 @@ namespace JungleDegree.IdleRecycling.Editor
         public static readonly Vector3[] Stumps = { S(-3.4f, 3.0f + PlayScene.FieldBack), S(-3.6f, -2.8f), S(3.5f, 5.5f + PlayScene.FieldBack) };
 
         /// <summary>Small things scattered over each area: tufts of grass and patches of flowers, from a fixed seed.</summary>
-        public const int TuftsPerArea = 7;
-        public const int FlowersPerArea = 2;
         public const int ScatterSeed = 4711;
 
         /// <summary>
@@ -186,15 +185,18 @@ namespace JungleDegree.IdleRecycling.Editor
             return (best, Mathf.Min(1f, Order(point, best)));
         }
 
-        /// <summary>The ground's grid with the dump's colours (its colours) and the park's (UV channel 4).</summary>
-        public static Ground BuildGround()
+        /// <summary>The dump's ground (IR.4b).</summary>
+        public static Ground BuildGround() => BuildGround(LotWorlds.Lixao);
+
+        /// <summary>The ground's grid with <paramref name="world"/>'s colours before (its colours) and after (UV channel 4).</summary>
+        public static Ground BuildGround(LotWorld world)
         {
             int columns = Mathf.CeilToInt(2f * GridHalfWidth / GridStep);
             int rows = Mathf.CeilToInt((GridFront - GridBack) / GridStep);
             int count = (columns + 1) * (rows + 1);
             var vertices = new Vector3[count];
             var ground = new Ground { Dirty = new Color32[count], Clean = new Color32[count] };
-            Color32 dirt = StageLook.Dirt;
+            Color32 dirt = world.Dirt;
             dirt.a = 0;
             for (int r = 0; r <= rows; r++)
             {
@@ -203,9 +205,9 @@ namespace JungleDegree.IdleRecycling.Editor
                     int i = r * (columns + 1) + c;
                     var point = new Vector3(-GridHalfWidth + 2f * GridHalfWidth * c / columns, GridHeight, GridBack + (GridFront - GridBack) * r / rows);
                     vertices[i] = point;
-                    ground.Dirty[i] = WithoutTint(Color32.Lerp(dirt, Puddle, PuddleWeight(point)));
+                    ground.Dirty[i] = WithoutTint(Color32.Lerp(dirt, world.Puddle, PuddleWeight(point)));
                     float tone = TerrainRevival.Noise(point, 0.55f);
-                    ground.Clean[i] = WithoutTint(tone < 0f ? Color32.Lerp(Grass, GrassDark, -tone * 1.6f) : Color32.Lerp(Grass, GrassLight, tone * 1.6f));
+                    ground.Clean[i] = WithoutTint(tone < 0f ? Color32.Lerp(world.Clean, world.CleanDark, -tone * 1.6f) : Color32.Lerp(world.Clean, world.CleanLight, tone * 1.6f));
                 }
             }
 
@@ -238,7 +240,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 park.Add(new Vector4(clean.r, clean.g, clean.b, clean.a));
             }
 
-            ground.Mesh = new Mesh { name = "Lot1 Ground Top" };
+            ground.Mesh = new Mesh { name = world.Tag + " Ground Top" };
             ground.Mesh.vertices = vertices;
             ground.Mesh.normals = normals;
             ground.Mesh.uv = uv;
@@ -251,7 +253,10 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         /// <summary>Every piece: the park's main ones, the path, the scattered tufts and flowers, the fence, the stumps and the pond.</summary>
-        public static List<TerrainRevival.Bloom> Blooms()
+        public static List<TerrainRevival.Bloom> Blooms() => Blooms(LotWorlds.Lixao);
+
+        /// <summary><paramref name="world"/>'s pieces: the same places, its own density of scattered tufts and flowers.</summary>
+        public static List<TerrainRevival.Bloom> Blooms(LotWorld world)
         {
             var blooms = new List<TerrainRevival.Bloom>();
             var taken = new List<Vector3>();
@@ -285,9 +290,9 @@ namespace JungleDegree.IdleRecycling.Editor
             for (int area = 0; area < PlayScene.Areas.Length; area++)
             {
                 TerrainAreas.Area at = PlayScene.Areas[area];
-                for (int k = 0; k < TuftsPerArea + FlowersPerArea; k++)
+                for (int k = 0; k < world.TuftsPerArea + world.FlowersPerArea; k++)
                 {
-                    bool flower = k >= TuftsPerArea;
+                    bool flower = k >= world.TuftsPerArea;
                     for (int tries = 0; tries < 30; tries++)
                     {
                         double angle = random.NextDouble() * Math.PI * 2d;
@@ -346,28 +351,29 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         /// <summary>
-        /// Writes the revival under <paramref name="lot"/>: the ground's top (a renderer of its own in the ground's material),
+        /// Writes <paramref name="world"/>'s revival under its own objects (<paramref name="root"/>, where its ground, backdrop and
+        /// apron are): the ground's top (a renderer of its own in the ground's material),
         /// the pieces' looks with their projected shadows (made once here from each model at its own foot) and the data.
         /// </summary>
-        public static TerrainRevival Build(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look,
-            Func<string, InstancedLook> lookOf)
+        public static TerrainRevival Build(Transform root, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look,
+            Func<string, InstancedLook> lookOf, LotWorld world, ToonPalette palette)
         {
-            var root = new GameObject("Revival", typeof(TerrainRevival));
-            root.transform.SetParent(lot, false);
-            Ground ground = BuildGround();
-            Mesh top = StageAssets.SaveMesh(ground.Mesh, GroundTopPath);
-            GameObject topObject = StageScene.Renderer(GroundTopName, lot, top, look.Ground);
+            var holder = new GameObject("Revival", typeof(TerrainRevival));
+            holder.transform.SetParent(root, false);
+            Ground ground = BuildGround(world);
+            Mesh top = StageAssets.SaveMesh(ground.Mesh, GroundTopPathOf(world));
+            GameObject topObject = StageScene.Renderer(GroundTopName, root, top, look.Ground);
 
-            var revival = new SerializedObject(root.GetComponent<TerrainRevival>());
+            var revival = new SerializedObject(holder.GetComponent<TerrainRevival>());
             SerializedProperty looks = revival.FindProperty("looks");
             SerializedProperty shadowOf = revival.FindProperty("shadowOf");
             SerializedProperty shadows = revival.FindProperty("shadows");
-            looks.arraySize = Looks.Length;
-            shadowOf.arraySize = Looks.Length;
+            looks.arraySize = world.Revival.Length;
+            shadowOf.arraySize = world.Revival.Length;
             var shadowLooks = new List<InstancedLook>();
-            for (int i = 0; i < Looks.Length; i++)
+            for (int i = 0; i < world.Revival.Length; i++)
             {
-                (string model, bool shadow) = Looks[i];
+                (string model, bool shadow) = world.Revival[i];
                 PlayScene.SetLook(looks.GetArrayElementAtIndex(i), lookOf(model));
                 int index = -1;
                 if (shadow)
@@ -377,7 +383,7 @@ namespace JungleDegree.IdleRecycling.Editor
                     index = shadowLooks.Count;
                     shadowLooks.Add(new InstancedLook
                     {
-                        body = StageAssets.SaveMesh(cast, StageLook.Folder + "/" + model + " Shadow.asset"),
+                        body = StageAssets.SaveMesh(cast, world.Folder + "/" + model + " Shadow.asset"),
                         bodyMaterial = look.InstancedShadow,
                         scale = 1f,
                     });
@@ -392,7 +398,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 PlayScene.SetLook(shadows.GetArrayElementAtIndex(i), shadowLooks[i]);
             }
 
-            List<TerrainRevival.Bloom> blooms = Blooms();
+            List<TerrainRevival.Bloom> blooms = Blooms(world);
             SerializedProperty list = revival.FindProperty("blooms");
             list.arraySize = blooms.Count;
             for (int i = 0; i < blooms.Count; i++)
@@ -436,25 +442,27 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             SerializedProperty wings = revival.FindProperty("butterflies");
-            wings.arraySize = Butterflies.Length;
-            for (int i = 0; i < Butterflies.Length; i++)
+            wings.arraySize = world.Fliers.Length;
+            for (int i = 0; i < world.Fliers.Length; i++)
             {
-                PlayScene.SetLook(wings.GetArrayElementAtIndex(i), lookOf(Butterflies[i]));
+                PlayScene.SetLook(wings.GetArrayElementAtIndex(i), lookOf(world.Fliers[i]));
             }
 
             // The world round the lot (D11 "A+"): the far hills get the park's colours in UV4 (the apron has them from
             // StageScene.Apron), and the sky turns from the dump's palette to the park's.
-            MeshFilter hills = lot.Find(StageScene.BackdropModel).GetComponent<MeshFilter>();
-            hills.sharedMesh = StageAssets.SaveMesh(WithParkColours(hills.sharedMesh, BackdropPark), BackdropPath);
+            // The beach's backdrop is modelled clean: its before is the same seen through the dirt (LotWorlds.Murk).
+            MeshFilter hills = root.Find(world.Backdrop).GetComponent<MeshFilter>();
+            hills.sharedMesh = StageAssets.SaveMesh(world.BackdropPark != null ? WithParkColours(hills.sharedMesh, world.BackdropPark)
+                : WithMurk(hills.sharedMesh), BackdropPathOf(world));
             SerializedProperty scenery = revival.FindProperty("scenery");
             scenery.arraySize = 2;
             scenery.GetArrayElementAtIndex(0).objectReferenceValue = hills;
-            scenery.GetArrayElementAtIndex(1).objectReferenceValue = lot.Find(StageScene.ApronName).GetComponent<MeshFilter>();
-            SetSky(revival.FindProperty("dumpSky"), look.Palette.SkyTop, look.Palette.SkyBottom, look.Palette.Fog);
-            SetSky(revival.FindProperty("parkSky"), ParkSkyTop, ParkSkyBottom, ParkFog);
+            scenery.GetArrayElementAtIndex(1).objectReferenceValue = root.Find(StageScene.ApronName).GetComponent<MeshFilter>();
+            SetSky(revival.FindProperty("dumpSky"), palette.SkyTop, palette.SkyBottom, palette.Fog);
+            SetSky(revival.FindProperty("parkSky"), world.ParkSkyTop, world.ParkSkyBottom, world.ParkFog);
 
             revival.ApplyModifiedPropertiesWithoutUndo();
-            return root.GetComponent<TerrainRevival>();
+            return holder.GetComponent<TerrainRevival>();
         }
 
         public const string GroundTopName = "Ground Top";
@@ -464,7 +472,10 @@ namespace JungleDegree.IdleRecycling.Editor
 
         /// <summary>The butterflies of an area's party (D11), one wing model each.</summary>
         public static readonly string[] Butterflies = { "park_butterfly_orange", "park_butterfly_blue" };
-        public const string BackdropPath = StageLook.Folder + "/Lot1 Backdrop.asset";
+
+        public static string BackdropPathOf(LotWorld world) => world.Folder + "/" + world.Tag + " Backdrop.asset";
+
+        public static string GroundTopPathOf(LotWorld world) => world.Folder + "/" + world.Tag + " Ground Top.asset";
 
         /// <summary>The park's sky (D1 "céu azul", D11): a clear blue top over a pale horizon, and a light haze in the distance.</summary>
         public static readonly Color ParkSkyTop = UiRoleColors.Hex(0x5aa6e0);
@@ -497,6 +508,22 @@ namespace JungleDegree.IdleRecycling.Editor
             return best;
         }
 
+        /// <summary>A copy of <paramref name="mesh"/> modelled clean: its own colours go to UV channel
+        /// <see cref="TerrainRevival.CleanChannel"/> (after) and its vertex colours become them seen through the dirt (before).</summary>
+        public static Mesh WithMurk(Mesh mesh)
+        {
+            Mesh copy = WithParkColours(mesh, colour => colour);
+            Color32[] own = mesh.colors32;
+            var murky = new Color32[own.Length];
+            for (int i = 0; i < own.Length; i++)
+            {
+                murky[i] = LotWorlds.Murk(own[i]);
+            }
+
+            copy.colors32 = murky;
+            return copy;
+        }
+
         /// <summary>A copy of <paramref name="mesh"/> with the park's colour of each vertex in UV channel
         /// <see cref="TerrainRevival.CleanChannel"/> (<paramref name="park"/> of its dump colour).</summary>
         public static Mesh WithParkColours(Mesh mesh, Func<Color32, Color32> park)
@@ -521,7 +548,6 @@ namespace JungleDegree.IdleRecycling.Editor
             sky.FindPropertyRelative("bottom").colorValue = bottom;
             sky.FindPropertyRelative("fog").colorValue = fog;
         }
-        public const string GroundTopPath = StageLook.Folder + "/Lot1 Ground Top.asset";
 
         private static TerrainRevival.Bloom Piece(int look, Vector3 place, float scale, int area, float order, float yaw)
         {

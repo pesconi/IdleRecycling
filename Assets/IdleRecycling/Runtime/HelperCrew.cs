@@ -30,6 +30,8 @@ namespace JungleDegree.IdleRecycling
         [Header("Figures (the studio cast)")]
         [Tooltip("The cast's stage on the moves sheet, with at least Most figures.")]
         [SerializeField] private BibopziStage stage;
+        [Tooltip("The same stage on each hat's moves sheet (K.27), in the shop's order (ShopLooks.HatIds), off until worn.")]
+        [SerializeField] private BibopziStage[] hatStages = new BibopziStage[0];
         [SerializeField, Min(0.01f)] private float figureSize = 1f;
         [SerializeField] private Color paint = Color.white;
         [Tooltip("Most Bibopzis shown at once; more are counted on the HUD.")]
@@ -130,10 +132,29 @@ namespace JungleDegree.IdleRecycling
         /// <summary>Bibopzis shown now.</summary>
         public int Shown => Mathf.Max(0, shown);
 
-        public int DrawCalls => (stage != null ? stage.DrawCalls : 0) + (shadows?.DrawCalls ?? 0) + (loads?.DrawCalls ?? 0) + (gear?.DrawCalls ?? 0);
+        public int DrawCalls => (Stage != null ? Stage.DrawCalls : 0) + (shadows?.DrawCalls ?? 0) + (loads?.DrawCalls ?? 0) + (gear?.DrawCalls ?? 0);
 
         /// <summary>The cast's stage the figures are drawn on (captures enable it and draw it for their camera).</summary>
-        public BibopziStage Figures => stage;
+        public BibopziStage Figures => Stage;
+
+        // The stage of the hat worn (the base's until a hat is).
+        private BibopziStage Stage => worn != null ? worn : stage;
+        private BibopziStage worn;
+
+        /// <summary>The hat the crew wears (0: none, the base; <c>k</c>: the shop's hat <c>k</c>, K.27). True when it changed.</summary>
+        public bool Wear(int hat)
+        {
+            BibopziStage next = hat <= 0 || hat > hatStages.Length ? stage : hatStages[hat - 1];
+            if (next == Stage)
+            {
+                return false;
+            }
+
+            Stage.gameObject.SetActive(false); // a stage off releases its batches; the next one takes the figures from the next frame
+            next.gameObject.SetActive(true);
+            worn = next;
+            return true;
+        }
 
         public CrewMove MoveOf(int index) => moves[index];
 
@@ -148,6 +169,14 @@ namespace JungleDegree.IdleRecycling
             if (stage == null || stage.FigureCount < most)
             {
                 return "the crew needs the cast's stage with " + most + " figures";
+            }
+
+            foreach (BibopziStage hat in hatStages)
+            {
+                if (hat == null || hat.FigureCount < most || hat.Validate() != null)
+                {
+                    return "every hat's stage needs " + most + " figures";
+                }
             }
 
             return stage.Validate() ?? shadow.Validate() ?? load.Validate() ?? goldLoad.Validate() ?? backpack.Validate() ?? shoes.Validate();
@@ -537,12 +566,13 @@ namespace JungleDegree.IdleRecycling
         // a dented one duller and a little smaller (D13).
         private void Pose()
         {
-            stage.Visible = Shown;
+            BibopziStage figures = Stage;
+            figures.Visible = Shown;
             for (int i = 0; i < Shown; i++)
             {
-                stage.SetPlace(i, positions[i], YawFor(moves[i], yaws[i]));
-                stage.SetPose(i, partying ? BibopziStage.Pose.Cheer : PoseOf(moves[i]));
-                stage.SetLook(i, dented[i] ? figureSize * dentedSize : figureSize, dented[i] ? dentedPaint : PaintOf(i));
+                figures.SetPlace(i, positions[i], YawFor(moves[i], yaws[i]));
+                figures.SetPose(i, partying ? BibopziStage.Pose.Cheer : PoseOf(moves[i]));
+                figures.SetLook(i, dented[i] ? figureSize * dentedSize : figureSize, dented[i] ? dentedPaint : PaintOf(i));
             }
         }
 

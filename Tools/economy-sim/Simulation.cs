@@ -69,6 +69,8 @@ namespace JungleDegree.IdleRecycling.EconomySim
         /// <summary>Seeds this park gave, and every seed earned by then.</summary>
         public double Seeds;
         public double SeedsEarned;
+        /// <summary>Seeds of the record bands this park paid (D19).</summary>
+        public double RecordBonus;
         /// <summary>Levels bought in the first <see cref="Simulation.StartWindowSeconds"/> of the visit (D18: the new world starts faster).</summary>
         public int LevelsAtStart;
         /// <summary>The seed shop's levels when the visit started: extra Bibopzis, multiplier.</summary>
@@ -281,6 +283,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     session.FinishWorld(scenario.OpenWorlds);
                     mark.Seeds = earned;
                     mark.SeedsEarned = loop.SeedsEarned;
+                    mark.RecordBonus = loop.LastRecordBonus;
                     result.Worlds.Add(mark);
                     BuySeedItems(loop);
                     shopAtStart = (loop.Level(SeedItem.ExtraHelper), loop.Level(SeedItem.Multiplier));
@@ -425,7 +428,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
             double cheapest = double.PositiveInfinity;
             for (int i = 0; i < economy.UpgradeCount; i++)
             {
-                if (!economy.IsMaxed(i))
+                if (!economy.IsMaxed(i) && session.Sells((LineUpgrade)i))
                 {
                     cheapest = Math.Min(cheapest, economy.CostToBuy(i));
                 }
@@ -478,7 +481,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
             double balance = economy.Balance(LineTuning.MoneyCurrency);
             var plan = new int[LineTuning.UpgradeCount];
             double bestSeconds = double.PositiveInfinity;
-            for (int kind = 0; kind < 3; kind++)
+            for (int kind = 0; kind < 4; kind++)
             {
                 Array.Clear(plan, 0, plan.Length);
                 if (kind == 0)
@@ -489,9 +492,17 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 {
                     plan[(int)LineUpgrade.Helpers] = 1;
                 }
-                else
+                else if (kind == 2)
                 {
                     LineStep(tuning, economy, plan);
+                }
+                else if (run.HasMachine)
+                {
+                    plan[(int)LineUpgrade.WorldMachine] = 1; // the world's machine (D18): more value per item
+                }
+                else
+                {
+                    continue;
                 }
 
                 if (!IsBuyable(economy, plan))
@@ -501,7 +512,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
 
                 LineRates next = LineModel.Compute(tuning, economy,
                     economy.Level(0) + plan[0], economy.Level(1) + plan[1], economy.Level(2) + plan[2],
-                    economy.Level(3) + plan[3], run, cleaned);
+                    economy.Level(3) + plan[3], economy.Level(4) + plan[4], run, cleaned);
                 double extra = next.MoneyPerSecond - now.MoneyPerSecond;
                 if (!(extra > 0d))
                 {
@@ -609,7 +620,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 double bestWorth = 0d;
                 for (int i = 0; i < economy.UpgradeCount; i++)
                 {
-                    if (!economy.CanBuy(i))
+                    if (!session.CanBuy((LineUpgrade)i))
                     {
                         continue;
                     }

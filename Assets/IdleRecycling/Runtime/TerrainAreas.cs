@@ -35,8 +35,10 @@ namespace JungleDegree.IdleRecycling
 
         [Tooltip("The areas in the order they are cleaned.")]
         [SerializeField] private Area[] areas = Array.Empty<Area>();
-        [Tooltip("Bottle, can, box, bag, tire, plank (the line's junk lying on the ground).")]
+        [Tooltip("Per world (WorldLooks): bottle, can, box, bag, tire, plank (the line's junk lying on the ground); the Praia's own after.")]
         [SerializeField] private InstancedLook[] looks = Array.Empty<InstancedLook>();
+        [Tooltip("The worlds the looks are grouped by (D18).")]
+        [SerializeField, Min(1)] private int worlds = 1;
         [SerializeField] private Piece[] pieces = Array.Empty<Piece>();
         [Tooltip("A flat disc of 1 m drawn under each piece in the lot's shadow colour (instanced).")]
         [SerializeField] private InstancedLook shadow;
@@ -47,6 +49,7 @@ namespace JungleDegree.IdleRecycling
         private float[] areaStates;
         private float[] pieceScales;
         private float cleaned = -1f;
+        private int lookOffset;
 
         public int AreaCount => areas.Length;
         public int PieceCount => pieces.Length;
@@ -106,6 +109,12 @@ namespace JungleDegree.IdleRecycling
                 return "the lot needs areas, looks and pieces";
             }
 
+            string grouped = WorldLooks.Validate(looks.Length, worlds);
+            if (grouped != null)
+            {
+                return grouped;
+            }
+
             foreach (InstancedLook look in looks)
             {
                 string problem = look.Validate();
@@ -117,7 +126,7 @@ namespace JungleDegree.IdleRecycling
 
             foreach (Piece piece in pieces)
             {
-                if (piece.look < 0 || piece.look >= looks.Length || piece.area < 0 || piece.area >= areas.Length)
+                if (piece.look < 0 || piece.look >= WorldLooks.PerWorld(looks.Length, worlds) || piece.area < 0 || piece.area >= areas.Length)
                 {
                     return "a piece names a look or an area that does not exist";
                 }
@@ -160,6 +169,12 @@ namespace JungleDegree.IdleRecycling
             areaStates = new float[areas.Length];
             pieceScales = new float[pieces.Length];
             SetCleaned(0f);
+        }
+
+        /// <summary>Shows world <paramref name="world"/>'s junk (D18: the same places, its own looks).</summary>
+        public void SetWorld(int world)
+        {
+            lookOffset = WorldLooks.Offset(world, looks.Length, worlds);
         }
 
         /// <summary>Shows the lot cleaned this far (0 to 1).</summary>
@@ -211,7 +226,7 @@ namespace JungleDegree.IdleRecycling
                 }
 
                 Piece piece = pieces[i];
-                batches.Add(piece.look, piece.position, piece.rotation, piece.scale * scale);
+                batches.Add(lookOffset + piece.look, piece.position, piece.rotation, piece.scale * scale);
                 if (piece.shadow > 0f)
                 {
                     shadows.Add(0, new Vector3(piece.position.x, shadowHeight, piece.position.z), Quaternion.identity, piece.shadow * scale);

@@ -1,4 +1,5 @@
 using System;
+using JungleDegree.IdleRecycling.Economy;
 using UnityEngine;
 
 namespace JungleDegree.IdleRecycling
@@ -17,10 +18,26 @@ namespace JungleDegree.IdleRecycling
     /// </summary>
     public sealed class LineMachines : MonoBehaviour
     {
-        public const int Count = 3;
+        public const int Count = 4;
         public const int Funnel = 0;
         public const int Belt = 1;
         public const int Crusher = 2;
+
+        /// <summary>The worlds' own machines (D18) after the line's three, one per kind: the Praia's washer (IR.5b).</summary>
+        public const int Washer = 3;
+
+        /// <summary>The machine a world's own machine of <paramref name="kind"/> is (-1 for none).</summary>
+        public static int MachineOf(WorldMachineKind kind) => kind == WorldMachineKind.None ? -1 : Crusher + (int)kind;
+
+        /// <summary>The machine an upgrade grows on the line (-1 for the Bibopzis; the world's machine by its kind).</summary>
+        public static int MachineOf(LineUpgrade upgrade, WorldMachineKind kind) =>
+            upgrade == LineUpgrade.Helpers ? -1 : upgrade == LineUpgrade.WorldMachine ? MachineOf(kind) : (int)upgrade;
+
+        /// <summary>The upgrade that grows <paramref name="machine"/> (the worlds' own machines grow with the world's machine upgrade).</summary>
+        public static LineUpgrade UpgradeOf(int machine) => machine <= Crusher ? (LineUpgrade)machine : LineUpgrade.WorldMachine;
+
+        /// <summary>Whether <paramref name="machine"/> stands on the line of a world whose own machine is <paramref name="kind"/>.</summary>
+        public static bool Present(int machine, WorldMachineKind kind) => machine <= Crusher || machine == MachineOf(kind);
 
         [Serializable]
         public struct Machine
@@ -38,6 +55,8 @@ namespace JungleDegree.IdleRecycling
             Roll,
             /// <summary>Goes down and up with the press's stroke; turns about its axis by its rate in degrees per metre.</summary>
             Press,
+            /// <summary>Turns about its axis while junk is on the line (the washer's brush; its rate in turns per turn of the rollers).</summary>
+            Spin,
         }
 
         [Serializable]
@@ -108,6 +127,7 @@ namespace JungleDegree.IdleRecycling
         private InstancedBatches batches;
         private float rollRate;
         private float rollAngle;
+        private float spinAngle;
         private float plate;
         private long lastPast = -1;
         private float coughLeft;
@@ -280,10 +300,28 @@ namespace JungleDegree.IdleRecycling
             return machine < 0 || shown[machine] < 0 ? 0f : machines[machine].lifts[shown[machine]];
         }
 
-        /// <summary>Shows the model of <paramref name="tier"/>; true when it changed (a new model came in).</summary>
-        public bool SetTier(int machine, int tier)
+        /// <summary>
+        /// Shows the model of <paramref name="tier"/>, or none when the machine is not on this world's line
+        /// (<paramref name="present"/> false: the washer outside the Praia); true when a new model came in.
+        /// </summary>
+        public bool SetTier(int machine, int tier, bool present = true)
         {
             Prepare();
+            if (!present)
+            {
+                if (shown[machine] >= 0)
+                {
+                    foreach (GameObject hidden in machines[machine].models)
+                    {
+                        hidden.SetActive(false);
+                    }
+
+                    shown[machine] = -1;
+                }
+
+                return false;
+            }
+
             int model = ModelFor(machine, tier);
             if (model == shown[machine])
             {
@@ -304,6 +342,13 @@ namespace JungleDegree.IdleRecycling
             }
 
             return changed;
+        }
+
+        /// <summary>True when <paramref name="machine"/> is on the line now.</summary>
+        public bool IsShown(int machine)
+        {
+            Prepare();
+            return shown[machine] >= 0;
         }
 
         /// <summary>The middle of a machine's shown model, a little above it (for effects and labels).</summary>
@@ -328,6 +373,7 @@ namespace JungleDegree.IdleRecycling
             Prepare();
             rollRate = 0f;
             rollAngle = 0f;
+            spinAngle = 0f;
             plate = plateRest;
             lastPast = -1;
             coughLeft = 0f;
@@ -354,6 +400,10 @@ namespace JungleDegree.IdleRecycling
             float roll = flow.InCrusher > 0 ? rollSpeed * speed : 0f;
             rollRate = Mathf.MoveTowards(rollRate, roll, rollSpeed * speed / rollSpinUp * deltaTime);
             rollAngle = Mathf.Repeat(rollAngle + rollRate * deltaTime, 360f * 64f);
+            if (flow.Count > 0)
+            {
+                spinAngle = Mathf.Repeat(spinAngle + rollSpeed * speed * deltaTime, 360f * 64f); // the washer's brush, while junk runs under it
+            }
 
             // The press's plate rests on the highest block in it and goes back up when the block is out (a block that comes
             // in under the rising plate lifts it: the plate never cuts into a block).
@@ -388,9 +438,9 @@ namespace JungleDegree.IdleRecycling
             {
                 Part part = parts[i];
                 float degrees;
-                if (part.motion == Motion.Roll)
+                if (part.motion == Motion.Roll || part.motion == Motion.Spin)
                 {
-                    degrees = rollAngle * part.rate;
+                    degrees = (part.motion == Motion.Roll ? rollAngle : spinAngle) * part.rate;
                 }
                 else
                 {

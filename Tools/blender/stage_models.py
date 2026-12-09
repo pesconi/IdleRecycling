@@ -20,6 +20,7 @@ sys.path.insert(0, KIT)
 sys.path.insert(0, HERE)
 import simple_mesh  # noqa: E402
 import ficha_models as f  # noqa: E402
+import beach_models as b  # noqa: E402
 import ir_geometry as g  # noqa: E402
 from ir_geometry import Shape, xform, rbox, blob, sphere, tube, cylinder, lathe  # noqa: E402
 
@@ -615,38 +616,12 @@ def park_stone():
 
 # The tantrum's leftovers (IR.4h, D13 and D14): the junk turned gold when the Bibopzis dodged it, the workshop where a struck
 # Bibopzi is mended, and the villain turned into a flower bed of the park.
-GOLD_RAMP = ("#7A4E10", "#C98A1E", "#F2B83A", "#FFE68A")
-
-
-def _luma(hex_rgb):
-    r, gr, b = (int(hex_rgb[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
-    return 0.299 * r + 0.587 * gr + 0.114 * b
-
-
-def _ramp(t):
-    """A gold of the ramp at t (0 dark to 1 light), blended between its four stops."""
-    stops = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in GOLD_RAMP]
-    t = max(0.0, min(1.0, t)) * (len(stops) - 1)
-    i = min(int(t), len(stops) - 2)
-    k = t - i
-    rgb = [round(a + (b - a) * k) for a, b in zip(stops[i], stops[i + 1])]
-    return "#%02X%02X%02X" % tuple(rgb)
-
 
 def gold_item(kind):
-    """An item of the line in gold (D13: the junk the Bibopzis dodged): the same shape, every colour moved onto a warm gold
-    ramp by its lightness (the darks stay dark, so the item still reads), and a little four-point glint on top."""
-    s, pal, meta = item(kind)
-    lumas = [_luma(e["srgb"]) for e in pal.entries]
-    low, high = min(lumas), max(lumas)
-    for index, entry in enumerate(pal.entries):
-        t = 0.25 + 0.75 * ((lumas[index] - low) / (high - low) if high > low else 0.5)
-        pal.entries[index] = simple_mesh.palette_entry(entry["name"], _ramp(t), entry["tint"], accent=entry["accent"])
-    glint = pal.add("glow.glint", "#FFF6CF")
+    """An item of the line in gold (D13: the junk the Bibopzis dodged), by the gold recolour every world's junk shares
+    (beach_models.gold_of): the same shape on a warm gold ramp by lightness, a little four-point glint on top."""
     top = {"bottle": 0.47, "can": 0.36, "box": 0.3, "bag": 0.4, "tire": 0.3, "plank": 0.08}[kind]
-    for rot in ((0, 0, 0), (0, 0, 90)):
-        s.add(sphere(1.0, 6, 3), glint, xform(pos=(0.08, -0.06, top), rot=rot, scale=(0.075, 0.012, 0.012)))
-    return s, pal, meta
+    return b.gold_of(item(kind), top)
 
 
 def workshop():
@@ -846,7 +821,8 @@ MODELS["workshop"] = workshop
 MODELS["montao_bed"] = montao_bed
 MODELS["crew_backpack"] = crew_backpack
 MODELS["crew_shoes"] = crew_shoes
-for _name in [k for k in MODELS if k.startswith(("funnel_", "belt_", "crusher_")) and k[-1].isdigit()] + ["press_1"]:
+MODELS.update(b.MODELS)
+for _name in [k for k in MODELS if k.startswith(("funnel_", "belt_", "crusher_", "washer_")) and k[-1].isdigit()] + ["press_1"]:
     MODELS[_name] = painted(MODELS[_name])
 
 
@@ -854,7 +830,7 @@ def main():
     if not bpy.app.version_string.startswith(BLENDER):
         raise SystemExit(f"Blender {BLENDER} is pinned; this is {bpy.app.version_string}")
     os.makedirs(OUT, exist_ok=True)
-    scripts = [os.path.join(HERE, name) for name in ("stage_models.py", "ficha_models.py", "ir_geometry.py")]
+    scripts = [os.path.join(HERE, name) for name in ("stage_models.py", "beach_models.py", "ficha_models.py", "ir_geometry.py")]
     scripts.append(os.path.join(KIT, "simple_mesh.py"))
     total = 0
     for name, build in MODELS.items():

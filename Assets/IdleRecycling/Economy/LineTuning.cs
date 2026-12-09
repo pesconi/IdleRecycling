@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace JungleDegree.IdleRecycling.Economy
 {
-    /// <summary>The four upgrades, in the order of <see cref="LineTuning.CreateUpgrades"/>.</summary>
+    /// <summary>The five upgrades, in the order of <see cref="LineTuning.CreateUpgrades"/>.</summary>
     public enum LineUpgrade
     {
         /// <summary>Hopper at the top of the line: items per second it takes in.</summary>
@@ -15,6 +15,29 @@ namespace JungleDegree.IdleRecycling.Economy
         Crusher = 2,
         /// <summary>Studio helper robots (Bibopzis): one more per level carries junk from the ground to the funnel (D4).</summary>
         Helpers = 3,
+        /// <summary>
+        /// The world's own machine (D18: the Praia's washer; the Ferro-velho's magnet comes with IR.5c): each level makes every
+        /// item worth more and its model changes at the tier levels; a world without one (<see cref="WorldMachineKind.None"/>)
+        /// does not sell it.
+        /// </summary>
+        WorldMachine = 4,
+    }
+
+    /// <summary>The machine a world adds to the line (D18), as data per world (<see cref="LineTuning.WorldMachineOf"/>).</summary>
+    public enum WorldMachineKind
+    {
+        None = 0,
+        /// <summary>The Praia's washer: the washed item is worth more (IR.5b).</summary>
+        Washer = 1,
+    }
+
+    /// <summary>How a world's villain throws its tantrum (D14, D18): the same rule and reward, its own look.</summary>
+    public enum TantrumKind
+    {
+        /// <summary>The Montão throws junk over the lot.</summary>
+        Throw = 0,
+        /// <summary>The Praia's boss sends a wave of junk across the sand and soaks a machine (IR.5b).</summary>
+        Wave = 1,
     }
 
     /// <summary>
@@ -25,7 +48,10 @@ namespace JungleDegree.IdleRecycling.Economy
     [Serializable]
     public sealed class LineTuning
     {
-        public const int UpgradeCount = 4;
+        public const int UpgradeCount = 5;
+
+        /// <summary>The upgrades of a save written before the world's machine (IR.5b): the kit's codec loads them with it at 0.</summary>
+        public const int LegacyUpgradeCount = 4;
         public const int MoneyCurrency = 0;
         public const int CurrencyCount = 1;
 
@@ -103,13 +129,33 @@ namespace JungleDegree.IdleRecycling.Economy
 
         [Header("Worlds (D18): each one starts the factory anew; items to clean, value, trips and seeds of each, in order")]
         [Tooltip("Items to clean in each world on its first visit (Lixão, Praia, Ferro-velho).")]
-        [SerializeField] private double[] worldGoals = { 24000d, 450000d, 2500000d };
+        [SerializeField] private double[] worldGoals = { 24000d, 900000d, 2500000d };
         [Tooltip("Each world's items are worth this many times a Lixão item (before the cycle, the seeds and the shop).")]
         [SerializeField] private double[] worldValues = { 1d, 3d, 9d };
         [Tooltip("Each world's trips take this many times the Lixão's (its own map sets it; 1 while it reuses the Lixão's).")]
         [SerializeField] private double[] worldTripScales = { 1d, 1d, 1d };
         [Tooltip("Seeds the player takes from each world when it becomes a park, on its first visit.")]
         [SerializeField] private double[] worldSeeds = { 10d, 30d, 80d };
+        [Tooltip("Each world's own machine (D18): the Praia's washer; none in the Lixão (the Ferro-velho's comes with IR.5c).")]
+        [SerializeField] private WorldMachineKind[] worldMachines = { WorldMachineKind.None, WorldMachineKind.Washer, WorldMachineKind.None };
+        [Tooltip("How each world's villain throws its tantrum (D14): the Montão throws, the Praia's boss sends a wave.")]
+        [SerializeField] private TantrumKind[] worldTantrums = { TantrumKind.Throw, TantrumKind.Wave, TantrumKind.Throw };
+        [Tooltip("Minutes of active play each world is made for (D18: ~15, ~45, ~2 h): the record's bands are shares of it.")]
+        [SerializeField] private double[] worldTargetMinutes = { 15d, 45d, 120d };
+
+        [Header("The world's machine (D18): each level makes every item worth more")]
+        [SerializeField] private double worldMachineBaseCost = 600d;
+        [SerializeField] private double worldMachineCostGrowth = 1.3d;
+        [Tooltip("Added to the item value multiplier per level of the world's machine (1 + this × level), times the tiers' value step.")]
+        [SerializeField] private double worldMachineValueStep = 0.08d;
+
+        [Header("The worlds' menu (D19 item 2): replaying a world, records")]
+        [Tooltip("A world played again (not the next one of the loop) pays this share of its seeds.")]
+        [SerializeField, Range(0f, 1f)] private double replaySeedShare = 0.5d;
+        [Tooltip("The record's bands, as shares of the world's target minutes (descending): finishing under a band not reached before pays a bonus once.")]
+        [SerializeField] private double[] recordBands = { 1.5d, 1d, 0.75d, 0.5d };
+        [Tooltip("Each new band reached pays this share of the world's first-visit seeds (at least 1).")]
+        [SerializeField] private double recordBandSeedShare = 0.25d;
 
         [Header("The cycle (D18): after the last world the worlds come back, harder and paying more seeds")]
         [SerializeField] private double cycleGoalGrowth = 20d;
@@ -129,10 +175,10 @@ namespace JungleDegree.IdleRecycling.Economy
         [SerializeField] private double shopMultiplierStep = 0.25d;
         [SerializeField] private double shopMultiplierBaseCost = 6d;
         [SerializeField] private double shopMultiplierCostGrowth = 1.6d;
-        [Tooltip("Shop: the Bibopzis' hats, one per level, for looks only (they come from the kit, K.27).")]
-        [SerializeField] private double hatBaseCost = 5d;
+        [Tooltip("Shop: the Bibopzis' work hats of the kit (K.27), one more per level in the catalogue's order, for looks only (IR.5b).")]
+        [SerializeField] private double hatBaseCost = 6d;
         [SerializeField] private double hatCostGrowth = 1.5d;
-        [SerializeField, Min(1)] private int hatCount = 6;
+        [SerializeField, Min(1)] private int hatCount = 4;
 
         [Header("The crew (D19): at most this many Bibopzis on a map, then the Bibopzis' gear")]
         [Tooltip("Most Bibopzis on a map, all of them on the screen; the helpers' levels past it buy a backpack and shoes, in turn.")]
@@ -268,6 +314,27 @@ namespace JungleDegree.IdleRecycling.Economy
 
         public double WorldTripScale(int world) => worldTripScales[world];
 
+        /// <summary>The machine <paramref name="world"/> adds to the line (none past the data).</summary>
+        public WorldMachineKind WorldMachineOf(int world) =>
+            worldMachines != null && world >= 0 && world < worldMachines.Length ? worldMachines[world] : WorldMachineKind.None;
+
+        /// <summary>How <paramref name="world"/>'s villain throws its tantrum.</summary>
+        public TantrumKind TantrumOf(int world) =>
+            worldTantrums != null && world >= 0 && world < worldTantrums.Length ? worldTantrums[world] : TantrumKind.Throw;
+
+        public double WorldMachineValueStep => worldMachineValueStep;
+        public double ReplaySeedShare => replaySeedShare;
+        public int RecordBandCount => recordBands?.Length ?? 0;
+
+        /// <summary>Active seconds under which a visit of <paramref name="world"/> reaches record band <paramref name="band"/>.</summary>
+        public double RecordBandSeconds(int world, int band) => worldTargetMinutes[world] * 60d * recordBands[band];
+
+        /// <summary>Seeds one new record band of <paramref name="world"/> pays (at least 1).</summary>
+        public double RecordBandSeeds(int world) => Math.Max(1d, Math.Round(worldSeeds[world] * recordBandSeedShare));
+
+        /// <summary>Hats on sale (the kit's work hats, K.27).</summary>
+        public int HatCount => hatCount;
+
         /// <summary>Seeds taken from <paramref name="world"/> when it becomes a park on visit <paramref name="cycle"/> (before the ad).</summary>
         public double WorldSeeds(int world, int cycle) => Math.Round(Grown(worldSeeds[world], cycleSeedGrowth, cycle));
 
@@ -365,6 +432,8 @@ namespace JungleDegree.IdleRecycling.Economy
                     UpgradeEffectGrowth.Additive, crusherBaseRate, crusherRatePerLevel),
                 new UpgradeDefinition(MoneyCurrency, helperBaseCost, helperCostGrowth, Math.Max(1, maxHelpers - startingHelpers),
                     UpgradeEffectGrowth.Additive, startingHelpers, 1d),
+                new UpgradeDefinition(MoneyCurrency, worldMachineBaseCost, worldMachineCostGrowth, 0,
+                    UpgradeEffectGrowth.Additive, 1d, worldMachineValueStep),
             };
         }
 
@@ -459,9 +528,31 @@ namespace JungleDegree.IdleRecycling.Economy
         {
             if (!IsPositive(worldGoals) || !IsPositive(worldValues) || !IsPositive(worldTripScales) || !IsPositive(worldSeeds)
                 || worldValues.Length != worldGoals.Length || worldTripScales.Length != worldGoals.Length
-                || worldSeeds.Length != worldGoals.Length || worldGoals.Length > WorldLoop.MostWorlds)
+                || worldSeeds.Length != worldGoals.Length || worldGoals.Length > WorldLoop.MostWorlds
+                || worldMachines == null || worldMachines.Length != worldGoals.Length
+                || worldTantrums == null || worldTantrums.Length != worldGoals.Length
+                || !IsPositive(worldTargetMinutes) || worldTargetMinutes.Length != worldGoals.Length
+                || !IsPositive(recordBands) || recordBands.Length > WorldLoop.MostBands
+                || !(replaySeedShare >= 0d && replaySeedShare <= 1d) || !IsFiniteAtLeast(recordBandSeedShare, 0d)
+                || !IsFiniteAtLeast(worldMachineValueStep, 0d))
             {
                 return false;
+            }
+
+            for (int i = 0; i < worldGoals.Length; i++)
+            {
+                if (!Enum.IsDefined(typeof(WorldMachineKind), worldMachines[i]) || !Enum.IsDefined(typeof(TantrumKind), worldTantrums[i]))
+                {
+                    return false;
+                }
+            }
+
+            for (int i = 1; i < recordBands.Length; i++)
+            {
+                if (!(recordBands[i] < recordBands[i - 1]))
+                {
+                    return false;
+                }
             }
 
             foreach (double growth in new[] { cycleGoalGrowth, cycleValueGrowth, cycleSeedGrowth })

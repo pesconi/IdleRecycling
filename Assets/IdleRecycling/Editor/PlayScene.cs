@@ -45,6 +45,7 @@ namespace JungleDegree.IdleRecycling.Editor
             (new Vector3(1.9f, 0f, UpperRow), 0f),
             (new Vector3(0.5f, 0f, UpperRow), 0f),
             (new Vector3(-0.94f, 0f, UpperRow), 0f),
+            (new Vector3(0.5f, 0f, UpperRow), 0f), // the Praia's washer straddles the straight belt at its middle (IR.5b)
         };
 
         /// <summary>Where the U belt starts (beside the crusher): it is a part of the belt's model of the same tier.</summary>
@@ -66,6 +67,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new[] { 0f, 0.2f, 0.552f, 0.792f },
             new[] { 0f, 0.059f, 0.126f, 0.196f },
             new[] { 0f, 0.052f, 0.208f, 0.4f },
+            new[] { 0f, 0f, 0f, 0f }, // the washer: the junk passes under it on the belt
         };
 
         /// <summary>The villain at the top of the lot. Its moods are drawn at this scale (until IR.4c they were scaled twice,
@@ -328,31 +330,41 @@ namespace JungleDegree.IdleRecycling.Editor
             public LineGame Game;
             public LineFlow Flow;
             public LineMachines Machines;
-            public MontaoView Villain;
+            public MontaoView[] Villains;
             public HelperCrew Crew;
             public TantrumView Tantrum;
             public BuriedView Buried;
             public TerrainAreas Areas;
-            public TerrainRevival Revival;
+            public TerrainRevival[] Revivals;
+            public WorldScenery Scenery;
             public LineAudio Audio;
             public TruckView Truck;
             public FindView Finds;
         }
 
         /// <summary>Builds the lot's playable pieces under <paramref name="lot"/>; the HUD is bound afterwards.</summary>
-        public static Built Build(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look, Cast cast)
+        public static Built Build(Transform lot, Transform[] worldRoots, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look,
+            Cast cast, ToonVinylLookApplier lightApplier, ToonPaletteApplier paletteApplier)
         {
             InstancedLook disc = ShadowDisc(look);
+            LotWorld[] worlds = LotWorlds.All;
             var built = new Built
             {
                 Machines = BuildMachines(lot, meshes, look),
-                Villain = BuildVillain(lot, meshes, look),
+                Villains = new MontaoView[worlds.Length],
+                Revivals = new TerrainRevival[worlds.Length],
                 Areas = BuildAreas(lot, meshes, look, disc),
-                Revival = LotRevival.Build(lot, meshes, look, model => Look(model, 1f, meshes, look)),
                 Flow = BuildFlow(lot, meshes, look),
                 Tantrum = BuildTantrum(lot, meshes, look, disc),
                 Truck = BuildTruck(lot, meshes, look),
             };
+            for (int w = 0; w < worlds.Length; w++)
+            {
+                built.Villains[w] = BuildVillain(worldRoots[w], meshes, look, worlds[w]);
+                built.Revivals[w] = LotRevival.Build(worldRoots[w], meshes, look, model => Look(model, 1f, meshes, look), worlds[w], look.Palettes[w]);
+            }
+
+            built.Scenery = BuildScenery(lot, worldRoots, built, look, lightApplier, paletteApplier);
             built.Crew = BuildCrew(lot, cast, meshes, look, disc, built.Areas, built.Tantrum);
             built.Buried = BuildBuried(lot, meshes, look, built.Machines);
             built.Finds = BuildFinds(lot, meshes, look, disc, built.Areas);
@@ -373,13 +385,12 @@ namespace JungleDegree.IdleRecycling.Editor
             var game = new SerializedObject(built.Game);
             game.FindProperty("flow").objectReferenceValue = built.Flow;
             game.FindProperty("machines").objectReferenceValue = built.Machines;
-            game.FindProperty("villain").objectReferenceValue = built.Villain;
+            game.FindProperty("scenery").objectReferenceValue = built.Scenery;
             game.FindProperty("crew").objectReferenceValue = built.Crew;
             game.FindProperty("tantrum").objectReferenceValue = built.Tantrum;
             game.FindProperty("buried").objectReferenceValue = built.Buried;
             game.FindProperty("finds").objectReferenceValue = built.Finds;
             game.FindProperty("areas").objectReferenceValue = built.Areas;
-            game.FindProperty("revival").objectReferenceValue = built.Revival;
             game.FindProperty("truck").objectReferenceValue = built.Truck;
             game.FindProperty("sound").objectReferenceValue = built.Audio;
             var rewarded = gameObject.GetComponent<RewardedAdService>();
@@ -390,8 +401,34 @@ namespace JungleDegree.IdleRecycling.Editor
             game.FindProperty("confetti").objectReferenceValue = confetti;
             game.FindProperty("puff").objectReferenceValue = puff;
             game.FindProperty("confettiPoint").vector3Value = VillainPosition + new Vector3(0f, 2.2f, 0.6f);
+            game.FindProperty("worldsWithArt").intValue = worlds.Length; // the Praia opens after the Lixão (IR.5b)
             game.ApplyModifiedPropertiesWithoutUndo();
             return built;
+        }
+
+        /// <summary>The worlds' own scenery (D18): each world's objects, villain, revival, light and palette, and the scene's appliers.</summary>
+        private static WorldScenery BuildScenery(Transform lot, Transform[] worldRoots, Built built, StageLook.Set look,
+            ToonVinylLookApplier lightApplier, ToonPaletteApplier paletteApplier)
+        {
+            var holder = new GameObject("Worlds", typeof(WorldScenery));
+            holder.transform.SetParent(lot, false);
+            var scenery = new SerializedObject(holder.GetComponent<WorldScenery>());
+            SerializedProperty list = scenery.FindProperty("worlds");
+            list.arraySize = worldRoots.Length;
+            for (int w = 0; w < worldRoots.Length; w++)
+            {
+                SerializedProperty world = list.GetArrayElementAtIndex(w);
+                world.FindPropertyRelative("root").objectReferenceValue = worldRoots[w].gameObject;
+                world.FindPropertyRelative("villain").objectReferenceValue = built.Villains[w];
+                world.FindPropertyRelative("revival").objectReferenceValue = built.Revivals[w];
+                world.FindPropertyRelative("light").objectReferenceValue = look.Lights[w];
+                world.FindPropertyRelative("palette").objectReferenceValue = look.Palettes[w];
+            }
+
+            scenery.FindProperty("lightApplier").objectReferenceValue = lightApplier;
+            scenery.FindProperty("paletteApplier").objectReferenceValue = paletteApplier;
+            scenery.ApplyModifiedPropertiesWithoutUndo();
+            return holder.GetComponent<WorldScenery>();
         }
 
         /// <summary>The game's ad units (IR.6): an asset with the units empty, so every build loads Google's test units.</summary>
@@ -488,6 +525,12 @@ namespace JungleDegree.IdleRecycling.Editor
                     if (m == LineMachines.Crusher)
                     {
                         CrusherParts(t, group.transform, meshes, look, parts);
+                    }
+                    else if (m == LineMachines.Washer)
+                    {
+                        // The washer's brush over the junk, the same place in every model, turning while the line runs.
+                        Matrix4x4 brush = Matrix4x4.TRS(StageModels.BrushPivot * LineScale, Quaternion.identity, Vector3.one * LineScale);
+                        parts.Add((Model(StageModels.BrushModel, group.transform, meshes, look, brush, null).transform, LineMachines.Motion.Spin, Vector3.forward, 1f));
                     }
 
                     group.SetActive(t == 0);
@@ -657,30 +700,53 @@ namespace JungleDegree.IdleRecycling.Editor
             return tracks;
         }
 
-        private static MontaoView BuildVillain(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
+        /// <summary>The name of a world's villain object ("Montao", "Marolao": its models' prefix, capitalised).</summary>
+        public static string VillainName(LotWorld world)
         {
-            var root = new GameObject("Montao", typeof(MontaoView));
+            string prefix = world.Villain[0].Substring(0, world.Villain[0].IndexOf('_'));
+            return char.ToUpperInvariant(prefix[0]) + prefix.Substring(1);
+        }
+
+        private static MontaoView BuildVillain(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look, LotWorld world)
+        {
+            var root = new GameObject(VillainName(world), typeof(MontaoView));
             root.transform.SetParent(lot, false);
             root.transform.localPosition = VillainPosition;
             root.transform.localScale = Vector3.one * VillainScale;
             var villain = new SerializedObject(root.GetComponent<MontaoView>());
             SerializedProperty moods = villain.FindProperty("moods");
-            moods.arraySize = StageModels.VillainModels.Length;
-            for (int i = 0; i < StageModels.VillainModels.Length; i++)
+            moods.arraySize = world.Villain.Length;
+            for (int i = 0; i < world.Villain.Length; i++)
             {
-                string name = StageModels.VillainModels[i];
+                string name = world.Villain[i];
                 GameObject mood = Model(name, root.transform, meshes, look, Matrix4x4.identity, $"{StageModels.MeshFolder}/{name} Shadow.asset");
                 mood.SetActive(i == 0);
                 moods.GetArrayElementAtIndex(i).objectReferenceValue = mood;
             }
 
-            GameObject bed = Model(StageModels.BedModel, lot, meshes, look, Matrix4x4.TRS(BedPlace, Quaternion.identity, Vector3.one * BedScale),
-                $"{StageModels.MeshFolder}/{StageModels.BedModel} Shadow.asset");
+            GameObject bed = Model(world.Bed, lot, meshes, look, Matrix4x4.TRS(BedPlace, Quaternion.identity, Vector3.one * BedScale),
+                $"{StageModels.MeshFolder}/{world.Bed} Shadow.asset");
             bed.SetActive(false);
             villain.FindProperty("bed").objectReferenceValue = bed.transform;
 
             villain.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<MontaoView>();
+        }
+
+        private static CastShape ShapeOf(Cast cast, string hat) =>
+            Array.Find(cast.Shapes, s => s.Hat.Id == hat) ?? throw new InvalidOperationException("the cast has no " + hat + " hat");
+
+        // A cast's stage for the crew on one hat's moves sheet: no figure placed by hand, the crew places them all.
+        private static BibopziStage CrewStage(string name, Transform parent, CastShape shape)
+        {
+            var figures = new GameObject(name, typeof(BibopziStage));
+            figures.transform.SetParent(parent, false);
+            var stage = new SerializedObject(figures.GetComponent<BibopziStage>());
+            stage.FindProperty("figureMesh").objectReferenceValue = shape.MovesQuad;
+            stage.FindProperty("figureMaterial").objectReferenceValue = shape.Moves;
+            stage.FindProperty("extra").intValue = VisibleBibopzis;
+            stage.ApplyModifiedPropertiesWithoutUndo();
+            return figures.GetComponent<BibopziStage>();
         }
 
         /// <summary>The crew (D4): the cast's sticker figures, their shadows, their loads and where they go.</summary>
@@ -689,17 +755,19 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             var root = new GameObject("Crew", typeof(HelperCrew));
             root.transform.SetParent(lot, false);
-            CastShape shape = cast.Shapes[0];
-            var figures = new GameObject("Crew Figures", typeof(BibopziStage));
-            figures.transform.SetParent(root.transform, false);
-            var stage = new SerializedObject(figures.GetComponent<BibopziStage>());
-            stage.FindProperty("figureMesh").objectReferenceValue = shape.MovesQuad;
-            stage.FindProperty("figureMaterial").objectReferenceValue = shape.Moves;
-            stage.FindProperty("extra").intValue = VisibleBibopzis; // no figure placed by hand: the crew places them all
-            stage.ApplyModifiedPropertiesWithoutUndo();
-
+            CastShape shape = ShapeOf(cast, StageScene.Hat);
             var crew = new SerializedObject(root.GetComponent<HelperCrew>());
-            crew.FindProperty("stage").objectReferenceValue = figures.GetComponent<BibopziStage>();
+            crew.FindProperty("stage").objectReferenceValue = CrewStage("Crew Figures", root.transform, shape);
+            // The shop's hats (K.27): the same stage on each hat's moves sheet, off until worn.
+            SerializedProperty hats = crew.FindProperty("hatStages");
+            hats.arraySize = ShopLooks.HatIds.Length;
+            for (int i = 0; i < ShopLooks.HatIds.Length; i++)
+            {
+                BibopziStage hat = CrewStage("Crew Figures " + ShopLooks.HatIds[i], root.transform, ShapeOf(cast, ShopLooks.HatIds[i]));
+                hat.gameObject.SetActive(false);
+                hats.GetArrayElementAtIndex(i).objectReferenceValue = hat;
+            }
+
             crew.FindProperty("figureSize").floatValue = StageScene.BibopziHeight / Mathf.Max(0.01f, shape.MovesHeight);
             crew.FindProperty("paint").colorValue = StageScene.PaintBody;
             crew.FindProperty("most").intValue = VisibleBibopzis;
@@ -733,19 +801,14 @@ namespace JungleDegree.IdleRecycling.Editor
             var root = new GameObject("Tantrum", typeof(TantrumView));
             root.transform.SetParent(lot, false);
             var tantrum = new SerializedObject(root.GetComponent<TantrumView>());
-            SerializedProperty looks = tantrum.FindProperty("looks");
-            looks.arraySize = ThrownLooks.Length;
-            for (int i = 0; i < ThrownLooks.Length; i++)
-            {
-                SetLook(looks.GetArrayElementAtIndex(i), Look(ThrownLooks[i].model, ThrownLooks[i].scale, meshes, look));
-            }
-
-            SerializedProperty goldLooks = tantrum.FindProperty("goldLooks");
-            goldLooks.arraySize = ThrownLooks.Length;
-            for (int i = 0; i < ThrownLooks.Length; i++)
-            {
-                SetLook(goldLooks.GetArrayElementAtIndex(i), Look(GoldModel(ThrownLooks[i].model), ThrownLooks[i].scale, meshes, look));
-            }
+            SetWorldLooks(tantrum.FindProperty("looks"), world => world.Thrown, model => model, meshes, look);
+            SetWorldLooks(tantrum.FindProperty("goldLooks"), world => world.Thrown, GoldModel, meshes, look);
+            tantrum.FindProperty("worlds").intValue = LotWorlds.All.Length;
+            // The Marolão's wave (IR.5b): its model rolls from the villain to the field's edge while the junk flies; hidden otherwise.
+            GameObject wave = Model(StageModels.WaveModel, root.transform, meshes, look, Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one * WaveScale), null);
+            wave.SetActive(false);
+            tantrum.FindProperty("wave").objectReferenceValue = wave.transform;
+            tantrum.FindProperty("waveReach").floatValue = FieldEdge - 0.1f;
 
             SetLook(tantrum.FindProperty("shadow"), disc);
             tantrum.FindProperty("shadowHeight").floatValue = StageLook.ShadowHeight + 0.001f;
@@ -772,12 +835,8 @@ namespace JungleDegree.IdleRecycling.Editor
             var root = new GameObject("Finds", typeof(FindView));
             root.transform.SetParent(lot, false);
             var finds = new SerializedObject(root.GetComponent<FindView>());
-            SerializedProperty looks = finds.FindProperty("looks");
-            looks.arraySize = ThrownLooks.Length;
-            for (int i = 0; i < ThrownLooks.Length; i++)
-            {
-                SetLook(looks.GetArrayElementAtIndex(i), Look(GoldModel(ThrownLooks[i].model), ThrownLooks[i].scale, meshes, look));
-            }
+            SetWorldLooks(finds.FindProperty("looks"), world => world.Thrown, GoldModel, meshes, look);
+            finds.FindProperty("worlds").intValue = LotWorlds.All.Length;
 
             SetLook(finds.FindProperty("shadow"), disc);
             finds.FindProperty("shadowHeight").floatValue = StageLook.ShadowHeight + 0.0015f;
@@ -800,12 +859,8 @@ namespace JungleDegree.IdleRecycling.Editor
             var root = new GameObject("Buried", typeof(BuriedView));
             root.transform.SetParent(lot, false);
             var buried = new SerializedObject(root.GetComponent<BuriedView>());
-            SerializedProperty looks = buried.FindProperty("looks");
-            looks.arraySize = BuriedLooks.Length;
-            for (int i = 0; i < BuriedLooks.Length; i++)
-            {
-                SetLook(looks.GetArrayElementAtIndex(i), Look(BuriedLooks[i].model, BuriedLooks[i].scale, meshes, look));
-            }
+            SetWorldLooks(buried.FindProperty("looks"), world => world.Buried, model => model, meshes, look);
+            buried.FindProperty("worlds").intValue = LotWorlds.All.Length;
 
             buried.FindProperty("machines").objectReferenceValue = machines;
             buried.ApplyModifiedPropertiesWithoutUndo();
@@ -853,6 +908,44 @@ namespace JungleDegree.IdleRecycling.Editor
             return new InstancedLook { body = disc, bodyMaterial = look.InstancedShadow, scale = 1f };
         }
 
+        /// <summary>The wave's size on the lot: as wide as the field (wave_crest is 3.28 m across at size 1).</summary>
+        public const float WaveScale = 2.6f;
+
+        /// <summary>A world's line looks: its four kinds of junk, then the crushed block and the bale.</summary>
+        public static (string model, float scale)[] FlowOf(LotWorld world)
+        {
+            var looks = new (string, float)[LineFlow.LookCount];
+            for (int i = 0; i < LineFlow.JunkKinds; i++)
+            {
+                looks[i] = world.Flow[i];
+            }
+
+            looks[LineFlow.CrushedLook] = FlowLooks[LineFlow.CrushedLook];
+            looks[LineFlow.BaleLook] = FlowLooks[LineFlow.BaleLook];
+            return looks;
+        }
+
+        /// <summary>A view's looks grouped by world (<see cref="WorldLooks"/>): each world's list, its models through <paramref name="model"/>.</summary>
+        private static void SetWorldLooks(SerializedProperty list, Func<LotWorld, (string model, float scale)[]> of, Func<string, string> model,
+            Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
+        {
+            int each = of(LotWorlds.All[0]).Length;
+            list.arraySize = each * LotWorlds.All.Length;
+            for (int w = 0; w < LotWorlds.All.Length; w++)
+            {
+                (string model, float scale)[] looks = of(LotWorlds.All[w]);
+                if (looks.Length != each)
+                {
+                    throw new InvalidOperationException(LotWorlds.All[w].Tag + ": every world has the same number of looks in a view");
+                }
+
+                for (int i = 0; i < each; i++)
+                {
+                    SetLook(list.GetArrayElementAtIndex(w * each + i), Look(model(looks[i].model), looks[i].scale, meshes, look));
+                }
+            }
+        }
+
         internal static InstancedLook Look(string model, float scale, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
         {
             StageModels.Model data = StageModels.Find(model);
@@ -897,12 +990,9 @@ namespace JungleDegree.IdleRecycling.Editor
                 machines.GetArrayElementAtIndex(i).intValue = Path[i].machine;
             }
 
-            SerializedProperty looks = flow.FindProperty("looks");
-            looks.arraySize = FlowLooks.Length;
-            for (int i = 0; i < FlowLooks.Length; i++)
-            {
-                SetLook(looks.GetArrayElementAtIndex(i), Look(FlowLooks[i].model, FlowLooks[i].scale, meshes, look));
-            }
+            // Per world: its four kinds of junk, then the crushed block and the bale (the same everywhere).
+            SetWorldLooks(flow.FindProperty("looks"), world => FlowOf(world), model => model, meshes, look);
+            flow.FindProperty("worlds").intValue = LotWorlds.All.Length;
 
             flow.FindProperty("visualRate").floatValue = ScreenItemsPerSecond;
             flow.ApplyModifiedPropertiesWithoutUndo();
@@ -975,11 +1065,17 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             SerializedProperty looks = areas.FindProperty("looks");
-            looks.arraySize = JunkLooks.Length;
-            for (int i = 0; i < JunkLooks.Length; i++)
+            int kinds = JunkLooks.Length;
+            looks.arraySize = kinds * LotWorlds.All.Length;
+            for (int w = 0; w < LotWorlds.All.Length; w++)
             {
-                SetLook(looks.GetArrayElementAtIndex(i), Look(JunkLooks[i].model, 1f, meshes, look));
+                for (int i = 0; i < kinds; i++)
+                {
+                    SetLook(looks.GetArrayElementAtIndex(w * kinds + i), Look(LotWorlds.All[w].Junk[i].model, 1f, meshes, look));
+                }
             }
+
+            areas.FindProperty("worlds").intValue = LotWorlds.All.Length;
 
             List<TerrainAreas.Piece> junk = Junk();
             SerializedProperty pieces = areas.FindProperty("pieces");

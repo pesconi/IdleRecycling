@@ -220,7 +220,14 @@ namespace JungleDegree.IdleRecycling.Economy
         public bool Unbury() => crew.Unbury();
 
         /// <summary>Runs the Bibopzis and the tantrum <paramref name="seconds"/> (the line itself is run by the caller).</summary>
-        public void Tick(double seconds) => crew.Tick(seconds, Rates.Helpers);
+        public void Tick(double seconds)
+        {
+            crew.Tick(seconds, Rates.Helpers);
+            if (!IsParkReady)
+            {
+                loop.AddPlaySeconds(seconds); // the record's clock (D19): active play on this visit
+            }
+        }
 
         /// <summary>
         /// The player's tap during a tantrum's warning: the Bibopzis take cover (false when it is not the time). In time (the
@@ -288,7 +295,10 @@ namespace JungleDegree.IdleRecycling.Economy
 
         public double Price(LineUpgrade upgrade) => economy.CostToBuy((int)upgrade);
         public bool IsMaxed(LineUpgrade upgrade) => economy.IsMaxed((int)upgrade);
-        public bool CanBuy(LineUpgrade upgrade) => economy.CanBuy((int)upgrade);
+        public bool CanBuy(LineUpgrade upgrade) => Sells(upgrade) && economy.CanBuy((int)upgrade);
+
+        /// <summary>True when this world sells <paramref name="upgrade"/>: all but the world's machine, which only a world that has one sells.</summary>
+        public bool Sells(LineUpgrade upgrade) => upgrade != LineUpgrade.WorldMachine || Run.HasMachine;
 
         public bool TryBuy(LineUpgrade upgrade) => TryBuy(upgrade, 1);
 
@@ -299,7 +309,7 @@ namespace JungleDegree.IdleRecycling.Economy
         public bool TryBuy(LineUpgrade upgrade, int count)
         {
             int tier = Tier(upgrade);
-            if (count < 1 || !economy.TryBuy((int)upgrade, count))
+            if (count < 1 || !Sells(upgrade) || !economy.TryBuy((int)upgrade, count))
             {
                 return false;
             }
@@ -421,7 +431,61 @@ namespace JungleDegree.IdleRecycling.Economy
         }
 
         /// <summary>True once the player won something on this visit (an area clean, a machine's new model): the tantrums run.</summary>
-        public bool HasWon => AreasCleaned() > 0 || Tier(LineUpgrade.Hopper) > 0 || Tier(LineUpgrade.Belt) > 0 || Tier(LineUpgrade.Crusher) > 0;
+        public bool HasWon => AreasCleaned() > 0 || Tier(LineUpgrade.Hopper) > 0 || Tier(LineUpgrade.Belt) > 0 || Tier(LineUpgrade.Crusher) > 0
+            || Tier(LineUpgrade.WorldMachine) > 0;
+
+        /// <summary>True right after a park (or for a new player): nothing played on this visit yet, so the worlds' menu may change it (D19).</summary>
+        public bool CanChooseWorld
+        {
+            get
+            {
+                if (!(terrain.Progress <= 0d))
+                {
+                    return false;
+                }
+
+                for (int i = 0; i < LineTuning.UpgradeCount; i++)
+                {
+                    if (economy.Level(i) > 0)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// The worlds' menu (D19 item 2): the factory, fresh after a park, starts in <paramref name="world"/> instead (a world already
+        /// cleaned is played again on its cycle, for less seeds). False, and nothing changes, when the visit was already played or
+        /// the world cannot be played.
+        /// </summary>
+        /// <summary>
+        /// A development build's look at <paramref name="world"/>: its first visit, nothing earned in the loop, the line's levels
+        /// and money as they were. The caller never saves the result. False, and nothing changes, for a world out of range.
+        /// </summary>
+        public bool TryJumpTo(int world)
+        {
+            if (!loop.TryStartAt(world, 0, 0d, 0))
+            {
+                return false;
+            }
+
+            StartWorld(0d);
+            return true;
+        }
+
+        public bool ChooseWorld(int world, int openWorlds)
+        {
+            if (!CanChooseWorld || !loop.TryChoose(world, openWorlds))
+            {
+                return false;
+            }
+
+            StartWorld(0d);
+            return true;
+        }
 
         /// <summary>
         /// The line starts calm (a load, a new world, a new session of the economy simulation): the tantrum from its calm, waiting
@@ -446,7 +510,7 @@ namespace JungleDegree.IdleRecycling.Economy
                 double price = double.MaxValue;
                 for (int i = 0; i < LineTuning.UpgradeCount; i++)
                 {
-                    if (economy.CanBuy(i) && economy.CostToBuy(i) < price)
+                    if (CanBuy((LineUpgrade)i) && economy.CostToBuy(i) < price)
                     {
                         price = economy.CostToBuy(i);
                         cheapest = i;

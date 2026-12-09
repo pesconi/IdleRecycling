@@ -144,14 +144,55 @@ namespace JungleDegree.IdleRecycling.Editor
             new Model("montao_bed", 7000, Finish.Plastic, 0.025f),
             new Model("crew_backpack", 1200, Finish.Plastic, 0.012f),
             new Model("crew_shoes", 2400, Finish.Plastic, 0.01f),
+            // The Praia (IR.5b, D18): the washer on the line in its four models and its brush, the Marolão (the Montão's frame,
+            // its own shape and colours) in its three moods and its bed, the beach's ground and backdrop, the props that go away
+            // and the beach that comes back, its junk (with gold), the wave and what it leaves on a soaked machine.
+            new Model("washer_1", 6000, Finish.Metal, 0.02f),
+            new Model("washer_2", 6000, Finish.Metal, 0.02f),
+            new Model("washer_3", 9000, Finish.Metal, 0.02f),
+            new Model("washer_4", 12000, Finish.Metal, 0.02f),
+            new Model("washer_brush", 1800, Finish.Plastic, 0.016f),
+            new Model("marolao_angry", 16500, Finish.Plastic, 0.03f),
+            new Model("marolao_worried", 16500, Finish.Plastic, 0.03f),
+            new Model("marolao_defeated", 16500, Finish.Plastic, 0.03f),
+            new Model("marolao_bed", 8500, Finish.Plastic, 0.025f),
+            new Model("ground_lot2", 2000, Finish.Matte, 0f),
+            new Model("backdrop_lot2", 8500, Finish.Matte, 0.05f),
+            new Model("lot2_driftwood", 700, Finish.Matte, 0.025f),
+            new Model("lot2_post", 400, Finish.Matte, 0.025f),
+            new Model("lot2_post_rope", 500, Finish.Matte, 0.025f),
+            new Model("beach_palm_round", 1000, Finish.Matte, 0.025f),
+            new Model("beach_palm_tall", 1150, Finish.Matte, 0.025f),
+            new Model("beach_umbrella_red", 650, Finish.Plastic, 0.02f),
+            new Model("beach_umbrella_blue", 650, Finish.Plastic, 0.02f),
+            new Model("beach_grass", 160, Finish.Matte, 0f),
+            new Model("beach_shells_warm", 550, Finish.Matte, 0f),
+            new Model("beach_shells_cool", 550, Finish.Matte, 0f),
+            new Model("beach_tidepool", 2000, Finish.Matte, 0.025f),
+            new Model("beach_chair", 1000, Finish.Matte, 0.02f),
+            new Model("beach_flag", 600, Finish.Matte, 0.02f),
+            new Model("beach_fence", 400, Finish.Matte, 0.02f),
+            new Model("beach_plank", 120, Finish.Matte, 0f),
+            new Model("beach_gull_a", 500, Finish.Matte, 0f),
+            new Model("beach_gull_b", 500, Finish.Matte, 0f),
+            new Model("item_flipflop", 600, Finish.Plastic, 0.012f),
+            new Model("item_buoy", 800, Finish.Plastic, 0.012f),
+            new Model("item_pail", 800, Finish.Plastic, 0.012f),
+            new Model("item_flipflop_gold", 700, Finish.Metal, 0.012f),
+            new Model("item_buoy_gold", 800, Finish.Metal, 0.012f),
+            new Model("item_pail_gold", 900, Finish.Metal, 0.012f),
+            new Model("wave_crest", 8000, Finish.Plastic, 0.03f),
+            new Model("soak_puddle", 900, Finish.Plastic, 0f),
+            new Model("soak_seaweed", 1400, Finish.Matte, 0.012f),
         };
 
-        /// <summary>The machines' models in order (funnel, belt, crusher; tiers 0 to 3 of the sheet).</summary>
+        /// <summary>The machines' models in order (funnel, belt, crusher, then the worlds' own: the washer; tiers 0 to 3 of the sheet).</summary>
         public static readonly string[][] MachineModels =
         {
             new[] { "funnel_1", "funnel_2", "funnel_3", "funnel_4" },
             new[] { "belt_1", "belt_2", "belt_3", "belt_4" },
             new[] { "crusher_1", "crusher_2", "crusher_3", "crusher_4" },
+            new[] { "washer_1", "washer_2", "washer_3", "washer_4" },
         };
 
         /// <summary>
@@ -180,6 +221,13 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The Bibopzis' workshop (D13) and the villain's flower bed in the park (D14).</summary>
         public const string WorkshopModel = "workshop";
         public const string BedModel = "montao_bed";
+
+        /// <summary>The washer's brush, turning over the junk in every model at the same place (IR.5b).</summary>
+        public const string BrushModel = "washer_brush";
+        public static readonly Vector3 BrushPivot = new Vector3(0f, 1.1f, 0f);
+
+        /// <summary>The beach's wave (the Marolão's tantrum) and its villain's bed.</summary>
+        public const string WaveModel = "wave_crest";
 
         /// <summary>The villain's moods in order (angry, worried, defeated).</summary>
         public static readonly string[] VillainModels = { "montao_angry", "montao_worried", "montao_defeated" };

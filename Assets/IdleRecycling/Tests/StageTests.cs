@@ -87,15 +87,15 @@ namespace JungleDegree.IdleRecycling.Tests
             }
 
             Assert.IsNotNull(lot.Find("Shadows"), "shadows");
-            Assert.IsNotNull(lot.Find("Apron"), "apron");
 
             LineGame game = Object.FindAnyObjectByType<LineGame>();
             Assert.IsNotNull(game, "game");
             Assert.IsNull(game.Validate());
 
             // Every machine in its four models (one shown, a group at its place), each with its ink and its own shadow, the
-            // belt's with the U belt of its tier (D5); the heaviest ones count.
+            // belt's with the U belt of its tier (D5); the heaviest ones count (a world's own machine only in its world, IR.5b).
             Transform machines = lot.Find("Machines");
+            var worldMachine = new int[StageModels.MachineModels.Length];
             for (int machine = 0; machine < StageModels.MachineModels.Length; machine++)
             {
                 string[] models = StageModels.MachineModels[machine];
@@ -113,7 +113,7 @@ namespace JungleDegree.IdleRecycling.Tests
                     // IR.4f: the crusher's rollers and gears are pieces of their own in its group.
                     foreach (Transform piece in group)
                     {
-                        if (piece.name == StageModels.RollerModels[tier] || piece.name == StageModels.GearModel)
+                        if (piece.name == StageModels.RollerModels[tier] || piece.name == StageModels.GearModel || piece.name == StageModels.BrushModel)
                         {
                             weight += Triangles(piece, piece.name);
                         }
@@ -131,7 +131,14 @@ namespace JungleDegree.IdleRecycling.Tests
                     heaviest = Mathf.Max(heaviest, weight);
                 }
 
-                triangles += heaviest;
+                if (machine > LineMachines.Crusher)
+                {
+                    worldMachine[machine] = heaviest;
+                }
+                else
+                {
+                    triangles += heaviest;
+                }
             }
 
             // The truck that takes the bales (D5): one model, its shadow riding along.
@@ -150,22 +157,67 @@ namespace JungleDegree.IdleRecycling.Tests
             triangles += Triangles(machines.Find(StageModels.PlateModel), StageModels.PlateModel);
             triangles += Triangles(machines.Find(StageModels.ScrewModel), StageModels.ScrewModel);
 
-            Transform villain = lot.Find("Montao");
-            int heaviestMood = 0;
-            foreach (string mood in StageModels.VillainModels)
+            // Each world's own (IR.5b): its ground and backdrop, its villain's heaviest mood, and (IR.4b, D11) the lot revived, every
+            // piece of its park at once with its ink and one area's party in the air; the heaviest world counts.
+            WorldScenery scenery = lot.GetComponentInChildren<WorldScenery>(true);
+            Assert.IsNotNull(scenery, "the worlds' scenery");
+            Assert.IsNull(scenery.Validate(), "the worlds' scenery");
+            Assert.AreEqual(LotWorlds.All.Length, scenery.Count, "one scenery per world with art");
+            int heaviestWorld = 0, park = 0;
+            string perWorld = "";
+            for (int w = 0; w < LotWorlds.All.Length; w++)
             {
-                Transform model = villain.Find(mood);
-                Assert.IsNotNull(model, mood);
-                heaviestMood = Mathf.Max(heaviestMood, Triangles(model, mood));
+                LotWorld world = LotWorlds.All[w];
+                Transform root = lot.Find(StageScene.WorldRootName(world));
+                Assert.IsNotNull(root, world.Tag);
+                Assert.AreEqual(w == 0, root.gameObject.activeSelf, world.Tag + ": the first world is shown in the saved scene");
+                Assert.IsNotNull(root.Find(StageScene.ApronName), world.Tag + " apron");
+                int machine = LineMachines.MachineOf(new LineTuning().WorldMachineOf(w));
+                int own = Triangles(root.Find(world.Ground), world.Ground) + Triangles(root.Find(world.Backdrop), world.Backdrop)
+                    + (machine >= 0 ? worldMachine[machine] : 0);
+                Transform villain = root.Find(PlayScene.VillainName(world));
+                Assert.AreSame(scenery.VillainOf(w), villain.GetComponent<MontaoView>(), world.Tag + " villain");
+                int heaviestMood = 0;
+                foreach (string mood in world.Villain)
+                {
+                    Transform model = villain.Find(mood);
+                    Assert.IsNotNull(model, mood);
+                    heaviestMood = Mathf.Max(heaviestMood, Triangles(model, mood));
+                }
+
+                TerrainRevival revival = scenery.RevivalOf(w);
+                Assert.IsNotNull(revival, world.Tag + " revival");
+                Assert.IsNull(revival.Validate(), world.Tag + " revival");
+                int worldPark = ParkTriangles(revival);
+                perWorld += " " + world.Tag + ": own " + own + ", villain " + heaviestMood + ", park " + worldPark + ";";
+                if (own + heaviestMood + worldPark > heaviestWorld)
+                {
+                    heaviestWorld = own + heaviestMood + worldPark;
+                    park = worldPark;
+                }
             }
 
-            triangles += heaviestMood;
+            triangles += heaviestWorld;
+            Assert.LessOrEqual(triangles, StageModels.StageBudget, "bodies on the heaviest screen: " + triangles + " (the park: " + park + ";" + perWorld + ")");
 
-            // IR.4b (D11): the lot revived, every piece of the park at once with its ink (trees, bushes, benches, lamps,
-            // flowers, tufts, the path's stones, the painted fence, both ponds) and one area's party in the air.
-            TerrainRevival revival = Object.FindAnyObjectByType<TerrainRevival>();
-            Assert.IsNotNull(revival, "the revival");
-            Assert.IsNull(revival.Validate(), "the revival");
+            HelperCrew crew = Object.FindAnyObjectByType<HelperCrew>();
+            Assert.IsNull(crew.Validate(), "the crew");
+            Assert.AreEqual(PlayScene.VisibleBibopzis, crew.Most, "D4: up to 8 Bibopzis shown, the rest a number");
+            Assert.Less(crew.Most, new LineTuning().MaxHelpers);
+            TantrumView tantrum = Object.FindAnyObjectByType<TantrumView>();
+            Assert.IsNotNull(tantrum, "the tantrum's junk");
+            Assert.IsNull(tantrum.Validate(), "the tantrum");
+
+            Canvas hud = Object.FindAnyObjectByType<Canvas>();
+            Assert.IsNotNull(hud, "hud");
+            Assert.AreEqual(StageHud.UpgradeNames.Length + 21 + SeedsHud.WorldNames.Length, hud.GetComponentsInChildren<Button>(true).Length,
+                "five upgrades (the world's machine's included), the park's button, the park card's ad and \"recomeçar\", \"proteger\", \"desentupir\", the ad's \"2×\", the offline card's ad and OK, the seeds' button, the shop's four tabs and five items, \"mundos\" and \"fechar\", and the worlds' menu's \"jogar\" per world and \"fechar\"");
+            Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include).Length, "one listener");
+        }
+
+        // The park at once with its ink and one area's party in the air.
+        private static int ParkTriangles(TerrainRevival revival)
+        {
             int park = 0;
             for (int i = 0; i < revival.BloomCount; i++)
             {
@@ -182,22 +234,7 @@ namespace JungleDegree.IdleRecycling.Tests
                 park += 2 * Indices(revival.ButterflyAt(k % revival.ButterflyCount).body);
             }
 
-            triangles += park;
-            Assert.LessOrEqual(triangles, StageModels.StageBudget, "bodies on the heaviest screen: " + triangles + " (the park: " + park + ")");
-
-            HelperCrew crew = Object.FindAnyObjectByType<HelperCrew>();
-            Assert.IsNull(crew.Validate(), "the crew");
-            Assert.AreEqual(PlayScene.VisibleBibopzis, crew.Most, "D4: up to 8 Bibopzis shown, the rest a number");
-            Assert.Less(crew.Most, new LineTuning().MaxHelpers);
-            TantrumView tantrum = Object.FindAnyObjectByType<TantrumView>();
-            Assert.IsNotNull(tantrum, "the tantrum's junk");
-            Assert.IsNull(tantrum.Validate(), "the tantrum");
-
-            Canvas hud = Object.FindAnyObjectByType<Canvas>();
-            Assert.IsNotNull(hud, "hud");
-            Assert.AreEqual(StageHud.UpgradeNames.Length + 21, hud.GetComponentsInChildren<Button>(true).Length,
-                "four upgrades, the park's button, the park card's ad and \"recomeçar\", \"proteger\", \"desentupir\", the ad's \"2×\", the offline card's ad and OK, the seeds' button, the shop's four tabs and five items, \"parques\" and \"fechar\", and the gallery's \"fechar\"");
-            Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include).Length, "one listener");
+            return park;
         }
 
         private static int Indices(Mesh mesh) => (int)mesh.GetIndexCount(0) / 3;
@@ -283,9 +320,10 @@ namespace JungleDegree.IdleRecycling.Tests
             int body = Queue("Lot/press_1");
             Assert.Less(body, Queue("Lot/press_1/Outline"));
             Assert.Less(Queue("Lot/press_1/Outline"), Queue("Lot/Shadows"));
-            Assert.Less(Queue("Lot/Shadows"), Queue("Lot/ground_lot1"));
-            Assert.AreEqual(Queue("Lot/ground_lot1"), Queue("Lot/Apron"));
-            Assert.AreEqual(Queue("Lot/ground_lot1"), Queue("Lot/" + LotRevival.GroundTopName));
+            string world = "Lot/" + StageScene.WorldRootName(LotWorlds.Lixao) + "/"; // the shown world's (the others share the materials)
+            Assert.Less(Queue("Lot/Shadows"), Queue(world + "ground_lot1"));
+            Assert.AreEqual(Queue(world + "ground_lot1"), Queue(world + StageScene.ApronName));
+            Assert.AreEqual(Queue(world + "ground_lot1"), Queue(world + LotRevival.GroundTopName));
         }
 
         [Test]
@@ -300,8 +338,16 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.IsNull(QualityLadder.Problem(quality.Tiers, quality.Steering));
             Assert.AreEqual(StageQuality.Tiers, quality.Tiers);
             Assert.AreEqual(StageQuality.Steering, quality.Steering);
-            Renderer backdropInk = GameObject.Find("Lot/" + StageScene.BackdropModel + "/Outline").GetComponent<Renderer>();
-            CollectionAssert.AreEquivalent(new[] { backdropInk }, quality.DetailOutlines);
+            // Every world's far backdrop (IR.5b), its root off when not shown.
+            var backdropInks = new Renderer[LotWorlds.All.Length];
+            for (int w = 0; w < backdropInks.Length; w++)
+            {
+                Transform root = GameObject.Find("Lot").transform.Find(StageScene.WorldRootName(LotWorlds.All[w]));
+                backdropInks[w] = root.Find(LotWorlds.All[w].Backdrop + "/Outline").GetComponent<Renderer>();
+            }
+
+            Renderer backdropInk = backdropInks[0];
+            CollectionAssert.AreEquivalent(backdropInks, quality.DetailOutlines);
             CollectionAssert.IsEmpty(quality.DetailShadows);
             Assert.AreEqual(1, quality.DetailVeils.Length, "the park card's veil");
             Assert.IsNotNull(quality.DetailVeils[0], "the park card's veil");
@@ -312,14 +358,17 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.IsTrue(PlayerSettings.enableFrameTimingStats, "every build reads the GPU's time");
         }
 
+        private static readonly string[] WorldTags = System.Array.ConvertAll(LotWorlds.All, w => w.Tag);
+
         [Test]
-        public void TheApronIsTheDirtFramingTheSlabOverItsBorder()
+        public void TheApronIsTheDirtFramingTheSlabOverItsBorder([ValueSource(nameof(WorldTags))] string tag)
         {
-            var ground = AssetDatabase.LoadAssetAtPath<Mesh>(StageModels.Find("ground_lot1").BodyPath);
-            Mesh apron = StageScene.Apron(ground);
+            LotWorld world = System.Array.Find(LotWorlds.All, w => w.Tag == tag);
+            var ground = AssetDatabase.LoadAssetAtPath<Mesh>(StageModels.Find(world.Ground).BodyPath);
+            Mesh apron = StageScene.Apron(ground, world);
             try
             {
-                Color32 dirt = StageLook.Dirt;
+                Color32 dirt = world.Dirt;
                 foreach (Color32 color in apron.colors32)
                 {
                     Assert.AreEqual((dirt.r, dirt.g, dirt.b), (color.r, color.g, color.b));

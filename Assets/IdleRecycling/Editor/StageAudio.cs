@@ -23,14 +23,19 @@ namespace JungleDegree.IdleRecycling.Editor
         public const string DumpMusic = "DumpGroove";
         public const string ParkMusic = "ParkLoop";
 
+        /// <summary>The beach's layer over the groove (IR.5b), per world in the tuning's order (none on the dump).</summary>
+        public const string BeachLayer = "BeachBed";
+        public static readonly string[] WorldLayers = { null, BeachLayer };
+
         /// <summary>Every clip of the game, effects then music.</summary>
         public static readonly string[] Clips =
         {
             Sold, Click, Fanfare, LineAudio.Buy, LineAudio.NewModel, LineAudio.NewHelper, LineAudio.Grumble, LineAudio.Refused,
-            LineAudio.Tantrum, LineAudio.Throw, LineAudio.Bonk, LineAudio.Bloom, DumpMusic, ParkMusic,
+            LineAudio.Tantrum, LineAudio.Throw, LineAudio.Bonk, LineAudio.Bloom, LineAudio.Tide, LineAudio.Wave, LineAudio.Gurgle,
+            DumpMusic, ParkMusic, BeachLayer,
         };
 
-        public static bool IsMusic(string clip) => clip == DumpMusic || clip == ParkMusic;
+        public static bool IsMusic(string clip) => clip == DumpMusic || clip == ParkMusic || clip == BeachLayer;
 
         /// <summary>Null when every clip is there, imported for release and registered; otherwise what is wrong.</summary>
         public static string Problem()
@@ -86,6 +91,9 @@ namespace JungleDegree.IdleRecycling.Editor
                 (LineAudio.Throw, 0.8f, 1f, true),
                 (LineAudio.Bonk, 0.75f, 0.08f, true),
                 (LineAudio.Bloom, 0.8f, 0.5f, false),
+                (LineAudio.Tide, 0.85f, 2f, false),
+                (LineAudio.Wave, 0.85f, 1f, true),
+                (LineAudio.Gurgle, 0.85f, 1f, false),
             };
             SerializedProperty extraSounds = theme.FindPropertyRelative("extraSounds");
             extraSounds.arraySize = extras.Length;
@@ -102,6 +110,24 @@ namespace JungleDegree.IdleRecycling.Editor
                 entry.FindPropertyRelative("vibrationAmplitude").intValue = 120;
             }
 
+            SerializedProperty layers = serialized.FindProperty("worldLayers");
+            layers.arraySize = WorldLayers.Length;
+            for (int i = 0; i < WorldLayers.Length; i++)
+            {
+                layers.GetArrayElementAtIndex(i).objectReferenceValue = WorldLayers[i] == null ? null : Load(WorldLayers[i]);
+            }
+
+            UnityEngine.AudioSource source = audio.GetComponent<UnityEngine.AudioSource>();
+            if (source == null)
+            {
+                source = audio.gameObject.AddComponent<UnityEngine.AudioSource>();
+            }
+
+            source.playOnAwake = false;
+            source.loop = true;
+            source.spatialBlend = 0f;
+            serialized.FindProperty("layer").objectReferenceValue = source;
+            serialized.FindProperty("layerVolume").floatValue = 0.5f;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             string problem = Problem();
             if (problem != null)

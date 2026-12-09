@@ -20,11 +20,11 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The postcards' pictures, in <see cref="SeedsHud.WorldNames"/> order (a world without one shows its frame only).</summary>
         public static readonly string[] PostcardPaths =
         {
-            "Assets/IdleRecycling/Art/UI/Postcard_Lixao.png", null, null,
+            "Assets/IdleRecycling/Art/UI/Postcard_Lixao.png", "Assets/IdleRecycling/Art/UI/Postcard_Praia.png", null,
         };
 
-        /// <summary>The postcard's picture (canvas units, 2:1) and the size its PNG is rendered at.</summary>
-        public static readonly Vector2 PictureSize = new Vector2(720f, 340f);
+        /// <summary>The postcard's picture on a world's row (canvas units, 2:1) and the size its PNG is rendered at.</summary>
+        public static readonly Vector2 PictureSize = new Vector2(380f, 180f);
         public const int PictureWidth = 1024;
         public const int PictureHeight = 484;
 
@@ -37,7 +37,9 @@ namespace JungleDegree.IdleRecycling.Editor
         public const float SwatchSize = 64f;
         public const float GalleryTop = 220f;
         public const float GalleryBottom = 250f;
-        public const float PostcardStep = 420f;
+        /// <summary>A world's row in the worlds' menu (D19): the postcard on the left; its lines and "jogar" on the right.</summary>
+        public const float PostcardStep = 300f;
+        public const float PlayWidth = 300f;
 
         // The swatch's colour in the still prefab (the game writes it per tab).
         private static Color ShopLooksColor(int slot) => slot == 0 ? ShopLooks.OwnPaintColor : ShopLooks.PaintColors[(slot - 1) % ShopLooks.PaintColors.Length];
@@ -102,15 +104,9 @@ namespace JungleDegree.IdleRecycling.Editor
                 swatches[i] = swatch;
             }
 
-            TMP_Text hatsNote = ui.Caption("HatsNote", shopCard.rectTransform, top, new Vector2(0f, FirstItemY - 120f), new Vector2(inner, 120f),
-                StageHud.LineSize, colors.Ink, true);
-            hatsNote.textWrappingMode = TMPro.TextWrappingModes.Normal;
-            hatsNote.text = "OS CHAPÉUS DOS BIBOPZIS CHEGAM EM BREVE";
-            hatsNote.gameObject.SetActive(false);
-
             (Button galleryButton, TMP_Text _) = ui.PillButton("Parks", shopCard.rectTransform, bottom,
                 new Vector2(StageHud.OfflineDoubleX, StageHud.OfflineButtonY), new Vector2(StageHud.OfflineDoubleWidth, StageHud.ButtonHeight),
-                colors.Card, "PARQUES", (int)StageHud.ButtonSize, true);
+                colors.Card, "MUNDOS", (int)StageHud.ButtonSize, true);
             (Button shopClose, TMP_Text _) = ui.PillButton("Close", shopCard.rectTransform, bottom,
                 new Vector2(StageHud.OfflineCloseX, StageHud.OfflineButtonY), new Vector2(StageHud.OfflineCloseWidth, StageHud.ButtonHeight),
                 colors.Primary, "FECHAR", (int)StageHud.ButtonSize);
@@ -124,7 +120,7 @@ namespace JungleDegree.IdleRecycling.Editor
             UiBuilder.Column(galleryCard.rectTransform);
             TMP_Text galleryTitle = ui.Caption("Title", galleryCard.rectTransform, top, new Vector2(0f, -100f), new Vector2(inner, 90f),
                 StageHud.MoneySize, colors.Ink, true);
-            galleryTitle.text = "PARQUES";
+            galleryTitle.text = "MUNDOS";
             var postcards = new SeedsHud.Postcard[count];
             for (int i = 0; i < count; i++)
             {
@@ -136,14 +132,24 @@ namespace JungleDegree.IdleRecycling.Editor
                 rect.anchoredPosition = new Vector2(0f, -GalleryTop - i * PostcardStep);
                 rect.sizeDelta = new Vector2(inner, PostcardStep);
                 Sprite sprite = PostcardPaths[i] != null ? AssetDatabase.LoadAssetAtPath<Sprite>(PostcardPaths[i]) : null;
-                Image picture = UiBuilder.Image("Picture", rect, sprite, top, new Vector2(0f, -PictureSize.y * 0.5f), PictureSize, Color.white);
+                var left = new Vector2(0f, 1f);
+                Image picture = UiBuilder.Image("Picture", rect, sprite, left, new Vector2(PictureSize.x * 0.5f, -PictureSize.y * 0.5f - 10f), PictureSize, Color.white);
                 picture.preserveAspect = false;
                 picture.raycastTarget = false;
                 ClayUi.AddInkLine(picture, colors.Ink, 5f);
-                TMP_Text caption = ui.Caption("Caption", rect, top, new Vector2(0f, -PictureSize.y - 40f), new Vector2(inner, 56f),
+                float column = inner - PictureSize.x - 30f;
+                float columnX = PictureSize.x + 30f + column * 0.5f;
+                TMP_Text caption = ui.Caption("Caption", rect, left, new Vector2(columnX, -75f), new Vector2(column, 130f),
                     StageHud.LineSize, colors.Ink, true);
+                caption.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+                caption.enableAutoSizing = true;
+                caption.fontSizeMin = StageHud.LineSize * 0.6f;
+                caption.fontSizeMax = StageHud.LineSize;
                 caption.text = SeedsHud.WorldNames[i];
-                postcards[i] = new SeedsHud.Postcard { root = postcard, picture = picture, caption = caption };
+                (Button play, TMP_Text _) = ui.PillButton("Play", rect, left, new Vector2(columnX, -PostcardStep + StageHud.ButtonHeight * 0.5f + 30f),
+                    new Vector2(PlayWidth, StageHud.ButtonHeight), colors.Primary, "JOGAR", (int)StageHud.ButtonSize);
+                play.gameObject.SetActive(false);
+                postcards[i] = new SeedsHud.Postcard { root = postcard, picture = picture, caption = caption, play = play };
             }
 
             (Button galleryClose, TMP_Text _) = ui.PillButton("Close", galleryCard.rectTransform, bottom,
@@ -181,7 +187,6 @@ namespace JungleDegree.IdleRecycling.Editor
                 tabLabelList.GetArrayElementAtIndex(i).objectReferenceValue = tabLabels[i];
             }
 
-            data.FindProperty("hatsNote").objectReferenceValue = hatsNote;
 
             data.FindProperty("galleryButton").objectReferenceValue = galleryButton;
             data.FindProperty("shopClose").objectReferenceValue = shopClose;
@@ -198,6 +203,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 entry.FindPropertyRelative("root").objectReferenceValue = postcards[i].root;
                 entry.FindPropertyRelative("picture").objectReferenceValue = postcards[i].picture;
                 entry.FindPropertyRelative("caption").objectReferenceValue = postcards[i].caption;
+                entry.FindPropertyRelative("play").objectReferenceValue = postcards[i].play;
             }
 
             data.FindProperty("unseenTint").colorValue = Color.Lerp(colors.Ink, Color.white, 0.25f);

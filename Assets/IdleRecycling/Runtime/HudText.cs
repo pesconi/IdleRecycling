@@ -102,6 +102,24 @@ namespace JungleDegree.IdleRecycling
             return this;
         }
 
+        /// <summary>Seconds of play as m:ss (h:mm:ss past an hour; past a year, a year); none (0 or less): a dash.</summary>
+        public HudText AppendTime(double seconds)
+        {
+            if (!(seconds > 0d))
+            {
+                return Append('-');
+            }
+
+            int whole = (int)System.Math.Round(System.Math.Min(seconds, 365d * 24d * 3600d));
+            int hours = whole / 3600, minutes = whole / 60 % 60, rest = whole % 60;
+            if (hours > 0)
+            {
+                Append(hours).Append(':').Append(minutes < 10 ? "0" : "");
+            }
+
+            return Append(minutes).Append(':').Append(rest < 10 ? "0" : "").Append(rest);
+        }
+
         /// <summary>The characters built so far (for labels that take a buffer).</summary>
         public char[] Buffer => buffer;
 

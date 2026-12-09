@@ -1,4 +1,4 @@
-"""The game's sounds (IR.4; the tantrum's three in IR.4c), by synthesis on the kit's blocks (studiokit Tools~/audio/synth.py): math only, fixed seeds,
+"""The game's sounds (IR.4; the tantrum's three in IR.4c; the beach's in IR.5b), by synthesis on the kit's blocks (studiokit Tools~/audio/synth.py): math only, fixed seeds,
 the same bytes every run. Tone of the art sheet (D1): a workshop groove on the dump, lighter in the park, no bells and no
 xylophone (13+). Written into Assets/IdleRecycling/Audio (registered in docs/licencas.md).
 
@@ -16,7 +16,7 @@ KIT_AUDIO = os.environ.get("STUDIOKIT_AUDIO") or os.path.normpath(
     os.path.join(HERE, "..", "..", "..", "studiokit", "com.jungledegree.studiokit", "Tools~", "audio"))
 sys.path.insert(0, KIT_AUDIO)
 import synth  # noqa: E402
-from synth import (SR, TAU, clank, driven_kick, env_ad, env_adsr, growl_bass, hiss, lowpass, midi, noise, place,  # noqa: E402
+from synth import (SR, TAU, clank, driven_kick, env_ad, env_adsr, growl_bass, hiss, lowpass, midi, noise, normalize, place,  # noqa: E402
                    saw, square, stab, swept_lowpass, sweep_phase, t_axis, tick)
 
 
@@ -162,6 +162,78 @@ def fanfare():
     return out
 
 
+# ---------------------------------------------------------------- the beach (IR.5b)
+
+def tide():
+    """The Marolão winds up its wave (D18): the sea drawing back in a deep swell, bubbles rising and its gurgling growl."""
+    seconds = 3.2
+    out = np.zeros(int(seconds * SR))
+    swell = swept_lowpass(noise(seconds, 1201), 160.0, 900.0) * np.linspace(0.15, 1.0, int(seconds * SR)) ** 1.4
+    place(out, swell, 0.0, 0.8)
+    rise = np.sin(sweep_phase(midi(29), midi(41), 2.9, 0.8)) * env_adsr(2.9, 0.4, 0.2, 0.9, 0.3)
+    place(out, synth.drive(rise, 1.8), 0.1, 0.4)
+    for i in range(9):
+        bubble = np.sin(sweep_phase(midi(64 + (i * 5) % 12), midi(76 + (i * 7) % 9), 0.07, 0.6)) * env_ad(0.07, 0.004, 30.0)
+        place(out, bubble, 0.4 + i * 0.27, 0.12 + 0.02 * (i % 3))
+    for i, start in enumerate((0.9, 1.9, 2.6)):
+        grunt = growl_bass(midi(35 + (i % 2) * 2), 0.26, 14.0) * env_ad(0.26, 0.01, 10.0)
+        place(out, synth.drive(grunt, 1.5), start, 0.32 + 0.06 * i)
+    return out
+
+
+def wave():
+    """The wave rolls in and breaks: a rushing build, the crash of the surf, the foam hissing back out."""
+    out = np.zeros(int(2.2 * SR))
+    rush = swept_lowpass(noise(0.9, 1211), 300.0, 2600.0) * env_adsr(0.9, 0.7, 0.05, 0.9, 0.1)
+    place(out, rush, 0.0, 0.55)
+    crash = lowpass(noise(0.9, 1212), 3200.0) * env_ad(0.9, 0.006, 5.0)
+    place(out, crash, 0.82, 0.9)
+    place(out, driven_kick(0.32, 120.0, 40.0), 0.82, 0.55)
+    foam = synth.highpass(noise(1.1, 1213), 2400.0) * env_adsr(1.1, 0.15, 0.2, 0.6, 0.6)
+    place(out, foam, 1.05, 0.3)
+    return out
+
+
+def gurgle():
+    """The Marolão loses heart: a wet growl sliding down, bubbling, then a small splash."""
+    out = np.zeros(int(0.95 * SR))
+    seconds = 0.65
+    growl = growl_bass(midi(36), seconds, 13.0)
+    wobble = 0.6 + 0.4 * np.sin(TAU * 15.0 * t_axis(seconds))
+    bend = np.sin(sweep_phase(midi(45), midi(33), seconds, 1.3)) * env_ad(seconds, 0.02, 3.5)
+    place(out, synth.drive((growl * 0.7 + bend * 0.5) * wobble, 1.6), 0.0, 0.7)
+    splash = lowpass(noise(0.22, 1221), 2400.0) * env_ad(0.22, 0.003, 16.0)
+    place(out, splash, 0.64, 0.5)
+    return out
+
+
+def beach_bed(seconds=16.0, overlap=1.0):
+    """
+    The beach's layer over the line's groove (D18): the surf breathing in long swells, the D minor chords of the groove
+    held long and soft (no beat, so it sits with the groove at any moment), and now and then a gull. Rendered with a
+    second's overlap and crossfaded at the seam, so it loops clean.
+    """
+    total = seconds + overlap
+    out = np.zeros(int(total * SR))
+    t = t_axis(total)
+    swells = 0.35 + 0.65 * np.sin(np.pi * t / 4.0) ** 2
+    surf = lowpass(noise(total, 1231), 900.0) * swells + synth.highpass(noise(total, 1232), 3000.0) * swells ** 3 * 0.3
+    place(out, surf, 0.0, 0.5)
+    chords = [(50, 53, 57), (46, 50, 53), (53, 57, 60), (48, 52, 55)]  # Dm, Bb, F, C: the groove's D minor
+    for i, chord in enumerate(chords + chords[:1]):
+        place(out, synth.pad([midi(n) for n in chord], 4.6, 1100.0), i * 4.0, 0.16)
+    for start in (5.2, 11.7):
+        for k in range(2):
+            call = lowpass(square(sweep_phase(midi(88), midi(81), 0.22, 1.6), 5), 3800.0) * env_ad(0.22, 0.01, 9.0)
+            place(out, call, start + k * 0.3, 0.07)
+    n = int(seconds * SR)
+    m = int(overlap * SR)
+    loop = out[:n].copy()
+    ramp = np.linspace(0.0, 1.0, m)
+    loop[:m] = loop[:m] * ramp + out[n:n + m] * (1.0 - ramp)
+    return normalize(loop, synth.MUSIC_PEAK_DB - 6.0)
+
+
 # The dump: a workshop groove in D minor at 96 bpm, metal clanks for hats, a fat square bass and a stab answer.
 DUMP = dict(
     tonic=38, bpm=96, prog=[0, 0, 8, 10, 0, 0, 5, 7],
@@ -182,8 +254,8 @@ PARK = dict(
 
 EFFECTS = {"Sold": sold, "Click": click, "Buy": buy, "NewModel": new_model, "NewHelper": new_helper,
            "Grumble": grumble, "Refused": refused, "Fanfare": fanfare, "Tantrum": tantrum, "Throw": throw, "Bonk": bonk,
-           "Bloom": bloom}
-MUSIC = {"DumpGroove": lambda: synth.pattern_loop(DUMP), "ParkLoop": lambda: synth.pattern_loop(PARK)}
+           "Bloom": bloom, "Tide": tide, "Wave": wave, "Gurgle": gurgle}
+MUSIC = {"DumpGroove": lambda: synth.pattern_loop(DUMP), "ParkLoop": lambda: synth.pattern_loop(PARK), "BeachBed": beach_bed}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:

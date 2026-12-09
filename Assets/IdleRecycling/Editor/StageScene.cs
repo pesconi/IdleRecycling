@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using JungleDegree.StudioCast;
 using JungleDegree.StudioCast.Editor;
 using JungleDegree.StudioKit.Toon;
@@ -77,23 +78,23 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         /// <summary>
-        /// The lot's still part (IR.4): the ground, the props and the press (D5: on the line's lower row; the bales go onto the truck). The machines, the villain, the
-        /// crew, the junk and the items on the line change while playing and are built by <see cref="PlayScene"/>.
+        /// The lot's still part the worlds share (IR.4, IR.5b): the press (D5: on the line's lower row; the bales go onto the
+        /// truck). Each world's ground, backdrop and apron are its own (<see cref="BuildWorldGround"/>); the machines, the
+        /// villain, the crew, the junk and the items on the line change while playing and are built by <see cref="PlayScene"/>.
         /// </summary>
         public static readonly Placement[] Lot =
         {
-            new Placement("ground_lot1", Vector3.zero, 0f),
-            new Placement(BackdropModel, Vector3.zero, 0f),
             new Placement("press_1", PlayScene.PressPlace, 0f, PlayScene.LineScale),
         };
 
-        public static readonly string[] Unshadowed = { "ground_lot1", BackdropModel };
+        /// <summary>The object holding a world's own scenery (D18): "World Lot1", "World Lot2".</summary>
+        public static string WorldRootName(LotWorld world) => "World " + world.Tag;
 
         /// <summary>The far hills and mountains under the sky (IR.4e, D10 "B+"): scenery, so their ink is a detail the
         /// adaptive quality's lowest steps leave out; they cast no projected shadow. The lot's own props (the dump's stumps
         /// and fence, the park that comes back) are pieces of the revival since IR.4b (<see cref="LotRevival"/>), drawn in
         /// batches whose ink and shadows follow the same steps (<see cref="StageDetail"/>).</summary>
-        public const string BackdropModel = "backdrop_lot1";
+        public static string BackdropModel => LotWorlds.Lixao.Backdrop;
 
         [MenuItem("Tools/IdleRecycling/Build Stage Scene")]
         public static void BuildMenu()
@@ -167,33 +168,30 @@ namespace JungleDegree.IdleRecycling.Editor
             {
                 StageModels.Model model = StageModels.Find(placement.Model);
                 (Mesh body, Mesh outline) = meshes[model.Name];
-                Material material = placement.Model == Lot[0].Model ? look.Ground : look.Bodies[model.Finish];
-                GameObject piece = Renderer(model.Name, lot, body, material);
+                GameObject piece = Renderer(model.Name, lot, body, look.Bodies[model.Finish]);
                 piece.transform.SetPositionAndRotation(placement.Position, Quaternion.Euler(0f, placement.Yaw, 0f));
                 piece.transform.localScale = Vector3.one * placement.Scale;
                 if (outline != null)
                 {
-                    GameObject ink = Renderer("Outline", piece.transform, outline, look.Outlines[model.Outline]);
-                    if (model.Name == BackdropModel)
-                    {
-                        sceneryInk.Add(ink.GetComponent<Renderer>());
-                    }
+                    Renderer("Outline", piece.transform, outline, look.Outlines[model.Outline]);
                 }
 
-                if (Array.IndexOf(Unshadowed, model.Name) < 0)
-                {
-                    casters.Add(new PlanarShadow.Caster(body, placement.Matrix));
-                }
+                casters.Add(new PlanarShadow.Caster(body, placement.Matrix));
             }
 
-            (Mesh ground, _) = meshes[Lot[0].Model];
-            Renderer(ApronName, lot, StageAssets.SaveMesh(Apron(ground), StageLook.ApronMeshPath), look.Ground);
+            var worldRoots = new Transform[LotWorlds.All.Length];
+            for (int w = 0; w < worldRoots.Length; w++)
+            {
+                worldRoots[w] = BuildWorldGround(lot, LotWorlds.All[w], meshes, look, sceneryInk);
+            }
+
             Mesh shadows = StageAssets.SaveMesh(PlanarShadow.Build(casters, StageLook.SunTravel, StageLook.ShadowHeight, "Lot1 Shadows"),
                 StageLook.ShadowMeshPath);
             Renderer("Shadows", lot, shadows, look.Shadow);
             StageQuality.Wire(boot.GetComponent<AdaptiveQuality>(), sceneryInk.ToArray(), new Renderer[0]);
 
-            PlayScene.Built play = PlayScene.Build(lot, meshes, look, cast);
+            PlayScene.Built play = PlayScene.Build(lot, worldRoots, meshes, look, cast, lookObject.GetComponent<ToonVinylLookApplier>(),
+                lookObject.GetComponent<ToonPaletteApplier>());
             var game = new SerializedObject(play.Game);
             game.FindProperty("view").objectReferenceValue = camera; // the balloon and the dig-out button stand over what it shows
             game.ApplyModifiedPropertiesWithoutUndo();
@@ -205,10 +203,13 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         /// <summary>
-        /// The order to the studio cast: the base hat's sticker and its moves sheet (K.26: one hat only, ~3,9 MB on Android),
+        /// The order to the studio cast: the base's sticker and the moves sheets of the base and the shop's hats (K.26, K.27: ~3,9 MB each on Android),
         /// written into the game's folder.
         /// </summary>
-        public static CastOrder Order => new CastOrder { Hats = new[] { Hat }, StickerFolder = CastFolder, Moves = true };
+        public static CastOrder Order => new CastOrder { Hats = Hats, StickerFolder = CastFolder, Moves = true };
+
+        /// <summary>The base and the shop's four work hats (K.27, IR.5b): one moves sheet each.</summary>
+        public static string[] Hats => new[] { Hat }.Concat(ShopLooks.HatIds).ToArray();
 
         private static Cast BuildCast()
         {
@@ -246,9 +247,9 @@ namespace JungleDegree.IdleRecycling.Editor
         /// </summary>
         public const string ApronName = "Apron";
 
-        public static Mesh Apron(Mesh ground)
+        public static Mesh Apron(Mesh ground, LotWorld world)
         {
-            Color32 dirt = StageLook.Dirt;
+            Color32 dirt = world.Dirt;
             dirt.a = 0; // no tint
             Bounds slab = ground.bounds;
             slab.Expand(new Vector3(-2f * ApronInset, 0f, -2f * ApronInset));
@@ -275,7 +276,7 @@ namespace JungleDegree.IdleRecycling.Editor
             var tints = new List<Color32>();
             var marksOut = new List<Vector4>();
             var park = new List<Vector4>();
-            Color grass = LotRevival.Grass;
+            Color grass = world.Clean;
             foreach (Vector3 _ in corners)
             {
                 ups.Add(Vector3.up);
@@ -284,7 +285,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 park.Add(new Vector4(grass.r, grass.g, grass.b, 0f)); // the park's grass (IR.4b: it greens with the world, D11)
             }
 
-            var mesh = new Mesh { name = "Lot1 Apron" };
+            var mesh = new Mesh { name = world.Tag + " Apron" };
             mesh.SetVertices(corners);
             mesh.SetNormals(ups);
             mesh.SetColors(tints);
@@ -293,6 +294,32 @@ namespace JungleDegree.IdleRecycling.Editor
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        /// <summary>
+        /// A world's own ground (D18): under its root, its slab, its far backdrop (whose ink the quality's lowest steps leave
+        /// out: added to <paramref name="sceneryInk"/>) and the apron of its earth around the slab. Only the shown world's root
+        /// is on (<see cref="WorldScenery"/>); the first world's is on in the saved scene.
+        /// </summary>
+        public static Transform BuildWorldGround(Transform lot, LotWorld world, Dictionary<string, (Mesh body, Mesh outline)> meshes,
+            StageLook.Set look, List<Renderer> sceneryInk)
+        {
+            ProjectSetup.EnsureFolder(world.Folder);
+            var root = new GameObject(WorldRootName(world)).transform;
+            root.SetParent(lot, false);
+            (Mesh ground, _) = meshes[world.Ground];
+            Renderer(world.Ground, root, ground, look.Ground);
+            StageModels.Model backdrop = StageModels.Find(world.Backdrop);
+            (Mesh hills, Mesh ink) = meshes[world.Backdrop];
+            GameObject far = Renderer(world.Backdrop, root, hills, look.Bodies[backdrop.Finish]);
+            if (ink != null)
+            {
+                sceneryInk.Add(Renderer("Outline", far.transform, ink, look.Outlines[backdrop.Outline]).GetComponent<Renderer>());
+            }
+
+            Renderer(ApronName, root, StageAssets.SaveMesh(Apron(ground, world), world.Folder + "/" + world.Tag + " Apron.asset"), look.Ground);
+            root.gameObject.SetActive(world == LotWorlds.All[0]);
+            return root;
         }
 
         internal static GameObject Renderer(string name, Transform parent, Mesh mesh, Material material)

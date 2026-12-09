@@ -12,8 +12,9 @@ namespace JungleDegree.IdleRecycling
     /// </summary>
     public sealed class FindView : MonoBehaviour
     {
-        [Tooltip("The gold junk a find can be (one is picked per find).")]
+        [Tooltip("The gold junk a find can be, per world (WorldLooks; one is picked per find).")]
         [SerializeField] private InstancedLook[] looks = Array.Empty<InstancedLook>();
+        [SerializeField, Min(1)] private int worlds = 1;
         [Tooltip("A flat disc of 1 m in the lot's shadow colour.")]
         [SerializeField] private InstancedLook shadow;
         [SerializeField] private float shadowHeight = 0.056f;
@@ -43,6 +44,7 @@ namespace JungleDegree.IdleRecycling
         private float clock;
         private float left;
         private float sparkLeft;
+        private int lookOffset;
 
         /// <summary>True while a find shows on the lot.</summary>
         public bool Showing => showing;
@@ -58,6 +60,12 @@ namespace JungleDegree.IdleRecycling
                 || areas == null || sparks == null)
             {
                 return "the find needs gold junk, spots on the belt and the lot, the lot and its sparks";
+            }
+
+            string grouped = WorldLooks.Validate(looks.Length, worlds);
+            if (grouped != null)
+            {
+                return grouped;
             }
 
             foreach (InstancedLook look in looks)
@@ -79,6 +87,12 @@ namespace JungleDegree.IdleRecycling
                 batches = new InstancedBatches(looks, 1, gameObject.layer);
                 shadows = new InstancedBatches(new[] { shadow }, 1, gameObject.layer);
             }
+        }
+
+        /// <summary>The finds are world <paramref name="world"/>'s gold junk from now on (D18).</summary>
+        public void SetWorld(int world)
+        {
+            lookOffset = WorldLooks.Offset(world, looks.Length, worlds);
         }
 
         private void Awake()
@@ -115,7 +129,7 @@ namespace JungleDegree.IdleRecycling
             if (finds.Number != shownNumber)
             {
                 shownNumber = finds.Number;
-                kind = shownNumber % looks.Length;
+                kind = shownNumber % WorldLooks.PerWorld(looks.Length, worlds);
                 clock = 0f;
                 if (finds.OnBelt)
                 {
@@ -179,7 +193,7 @@ namespace JungleDegree.IdleRecycling
                 }
 
                 Vector3 position = at + Vector3.up * (hover + bob * Mathf.Sin(clock * 3.1f));
-                batches.Add(kind, position, Quaternion.Euler(0f, clock * spinDegreesPerSecond, 12f), scale);
+                batches.Add(lookOffset + kind, position, Quaternion.Euler(0f, clock * spinDegreesPerSecond, 12f), scale);
                 shadows.Add(0, new Vector3(at.x, shadowHeight, at.z), Quaternion.identity, 0.4f * scale);
             }
 

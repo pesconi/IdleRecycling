@@ -88,7 +88,35 @@ namespace JungleDegree.IdleRecycling.EconomySim
             missed += Expect(log, "first tantrum after the first win, hooks", hooks.FirstTantrumSeconds > Math.Min(Positive(hooks.FirstAreaSeconds), Positive(hooks.FirstModelChangeSeconds)));
             missed += Range(log, "missions paid on world 1, hooks", hooks.Missions, 6d, 1e6d);
             missed += Range(log, "finds tapped on world 1, hooks", hooks.FindsTapped, 5d, 1e6d);
+            // IR.5b: the Praia's washer is bought (a machine that matters), and the worlds' menu (D19): replaying pays less than the
+            // first visit, and a record band pays once.
+            missed += Range(log, "washer levels bought on world 2, casual", casual.BoughtByUpgrade[(int)JungleDegree.IdleRecycling.Economy.LineUpgrade.WorldMachine], 20d, 1e6d);
+            missed += Range(log, "washer levels bought on world 2, reads the gains", reader.BoughtByUpgrade[(int)JungleDegree.IdleRecycling.Economy.LineUpgrade.WorldMachine], 20d, 1e6d);
+            missed += Range(log, "seeds of the Lixão played again over its first visit (×)", ReplayShare(), 0.01d, 0.99d);
+            missed += Range(log, "record bonus of the Lixão's first visit, casual (seeds)", casual.Worlds[0].RecordBonus, 1d, 1e6d);
+            missed += Range(log, "record bonus of the same band again (seeds)", RecordAgain(), 0d, 0d);
             return missed;
+        }
+
+        // The Lixão cleaned once, then played again from the menu (D19): what its park pays over the first.
+        private static double ReplayShare()
+        {
+            var loop = new JungleDegree.IdleRecycling.Economy.WorldLoop(new JungleDegree.IdleRecycling.Economy.LineTuning());
+            double first = loop.ParkSeeds;
+            loop.Finish(3);
+            loop.TryChoose(0, 3);
+            return loop.ParkSeeds / first;
+        }
+
+        // Two visits of the Lixão in the same time: the second pays no band (once per band).
+        private static double RecordAgain()
+        {
+            var loop = new JungleDegree.IdleRecycling.Economy.WorldLoop(new JungleDegree.IdleRecycling.Economy.LineTuning());
+            loop.AddPlaySeconds(600d);
+            loop.Finish(3);
+            loop.TryChoose(0, 3);
+            loop.AddPlaySeconds(600d);
+            return loop.RecordBonus;
         }
 
         /// <summary>D18: the levels a new world's first 3 minutes buy, at least this many times the previous world's.</summary>

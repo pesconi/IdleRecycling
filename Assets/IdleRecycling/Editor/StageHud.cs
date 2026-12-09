@@ -104,7 +104,7 @@ namespace JungleDegree.IdleRecycling.Editor
             var labels = new TMP_Text[upgrades.Length];
             for (int i = 0; i < upgrades.Length; i++)
             {
-                int row = 1 - i / 2;
+                int row = i == (int)LineUpgrade.WorldMachine ? 1 : 1 - i / 2; // the world's own machine joins the top row (LineHud arranges it)
                 float y = BottomMargin + ButtonHeight * 0.5f + row * (ButtonHeight + ScreenFit.Gap);
                 double price = upgrades[i].CostOfNext(0);
                 bool affordable = price <= StageMoney;
@@ -117,6 +117,14 @@ namespace JungleDegree.IdleRecycling.Editor
 
             UiBuilder.ColumnHalves(buttons[0], buttons[1]);
             UiBuilder.ColumnHalves(buttons[2], buttons[3]);
+            // The world's own machine (the Praia's washer) waits in the top row's right half, hidden; LineHud splits the row in thirds where it is sold.
+            var own = (RectTransform)buttons[(int)LineUpgrade.WorldMachine].transform;
+            var right = (RectTransform)buttons[(int)LineUpgrade.Belt].transform;
+            own.anchorMin = right.anchorMin;
+            own.anchorMax = right.anchorMax;
+            own.offsetMin = right.offsetMin;
+            own.offsetMax = right.offsetMax;
+            own.gameObject.SetActive(false);
 
             float barY = BottomMargin + 2f * ButtonHeight + 2f * ScreenFit.Gap + BarHeight * 0.5f;
             Sprite pill = EnsurePill();

@@ -20,7 +20,6 @@ namespace JungleDegree.IdleRecycling.Editor
         public const string SkyPath = Folder + "/Lot1 Sky.mat";
         public const string ShadowPath = Folder + "/Lot1 Shadow.mat";
         public const string ShadowMeshPath = Folder + "/Lot1 Shadows.asset";
-        public const string ApronMeshPath = Folder + "/Lot1 Apron.asset";
 
         // The opaque draw order (IR.4d, GPU gate): the bodies first, then what they mostly hide, so the depth test drops the
         // hidden pixels before they are shaded: the ink's inner hull, the shadow sheet, and last the ground under it all.
@@ -67,6 +66,10 @@ namespace JungleDegree.IdleRecycling.Editor
 
             /// <summary>The bursts: confetti and puffs, lit particles in the lot's light.</summary>
             public Material Particles;
+
+            /// <summary>Each world's light and palette (LotWorlds.All's order; the first are <see cref="Look"/> and <see cref="Palette"/>).</summary>
+            public ToonVinylLook[] Lights;
+            public ToonPalette[] Palettes;
         }
 
         public static Set Ensure()
@@ -123,6 +126,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
             }
 
+            set.Lights = new[] { set.Look, EnsureBeachLook() };
+            set.Palettes = new[] { set.Palette, EnsureBeachPalette() };
             AssetDatabase.SaveAssets();
             return set;
         }
@@ -199,6 +204,61 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             return look;
+        }
+
+        /// <summary>The beach's folder (IR.5b): its light, palette, ground and backdrop.</summary>
+        public static string BeachFolder => LotWorlds.Praia.Folder;
+
+        // The beach's light (IR.5b): a high clear sun, cooler blue shade, the sand's warm bounce from below.
+        private static ToonVinylLook EnsureBeachLook()
+        {
+            ProjectSetup.EnsureFolder(BeachFolder);
+            var look = StageAssets.Ensure<ToonVinylLook>(BeachFolder + "/Lot2 Light.asset");
+            var serialized = new SerializedObject(look);
+            serialized.FindProperty("softness").floatValue = 0.02f;
+            serialized.FindProperty("lambert").floatValue = 0.2f;
+            serialized.FindProperty("shadowTint").colorValue = new Color(0.55f, 0.6f, 0.78f);
+            serialized.FindProperty("keyColor").colorValue = new Color(1f, 0.97f, 0.9f);
+            serialized.FindProperty("keyIntensity").floatValue = 0.95f;
+            serialized.FindProperty("directIntensity").floatValue = 0.82f;
+            serialized.FindProperty("skyAmbient").colorValue = new Color(0.86f, 0.91f, 0.94f);
+            serialized.FindProperty("groundAmbient").colorValue = new Color(0.8f, 0.72f, 0.62f);
+            serialized.FindProperty("ambientIntensity").floatValue = 0.44f;
+            serialized.FindProperty("rimColor").colorValue = new Color(1f, 0.96f, 0.88f);
+            serialized.FindProperty("rimStrength").floatValue = 0.25f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(look);
+            string problem = look.Validate();
+            if (problem != null)
+            {
+                throw new System.InvalidOperationException("lot 2 light: " + problem);
+            }
+
+            return look;
+        }
+
+        // The beach before it is cleaned: a hazy grey sky over the grey sand; the slots as the dump's, in the beach's colours.
+        private static ToonPalette EnsureBeachPalette()
+        {
+            ProjectSetup.EnsureFolder(BeachFolder);
+            var palette = StageAssets.Ensure<ToonPalette>(BeachFolder + "/Lot2 Palette.asset");
+            LotWorld beach = LotWorlds.Praia;
+            Color[] colors =
+            {
+                beach.SkyTop, beach.SkyBottom, beach.Fog, beach.Dirt, beach.Dirt,
+                UiRoleColors.Hex(0x7d7462), UiRoleColors.Hex(0xff8a2b), UiRoleColors.Hex(0x6f6a5e), UiRoleColors.Hex(0x9a8a68),
+                UiRoleColors.Hex(0x6f6a5e), beach.Puddle, UiRoleColors.Hex(0x3dbe6b), Ink,
+                UiRoleColors.Hex(0xc2a774), UiRoleColors.Hex(0x8a7650), UiRoleColors.Hex(0x6e8a96), UiRoleColors.Hex(0x5a7480),
+            };
+            palette.EditorAssign(colors, 24f, 70f);
+            EditorUtility.SetDirty(palette);
+            string problem = palette.Validate();
+            if (problem != null)
+            {
+                throw new System.InvalidOperationException("lot 2 palette: " + problem);
+            }
+
+            return palette;
         }
 
         // Sky and haze of the sheet (a dusty blue top, IR.4e, to the dust #E9CFA3); the rest of the kit's palette slots carry the lot's colours

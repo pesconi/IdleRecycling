@@ -24,6 +24,14 @@ namespace JungleDegree.IdleRecycling
             new Color32(0x3A, 0x4B, 0x6E, 0xFF),
         };
 
+        /// <summary>
+        /// The hats in the shop's order (hat <c>k</c> of <see cref="WorldLoop.Hat"/> is entry <c>k - 1</c>): the studio cast's work
+        /// hats (K.27), in <see cref="HatIds"/>, bought in order and worn by the whole crew; hat 0 is none (the base).
+        /// </summary>
+        public static readonly string[] HatNames = { "CAPACETE", "BONÉ", "MINEIRO", "PALHA" };
+        public static readonly string[] HatIds = { "hardhat", "cap", "miner", "straw" };
+        public const string NoHatName = "SEM CHAPÉU";
+
         /// <summary>The machines' own colours (paint 0): their wood and their steel.</summary>
         public const string OwnPaintName = "CORES DA FÁBRICA";
         public static readonly Color OwnPaintColor = new Color32(0xA9, 0x82, 0x5A, 0xFF);
@@ -74,6 +82,11 @@ namespace JungleDegree.IdleRecycling
             if (PaintNames.Length != tuning.PaintCount || PaintColors.Length != tuning.PaintCount)
             {
                 return "the shop needs a name and a colour per paint of the tuning";
+            }
+
+            if (HatNames.Length != tuning.HatCount || HatIds.Length != tuning.HatCount)
+            {
+                return "the shop needs a name and a cast hat per hat of the tuning";
             }
 
             return SpecialNames.Length == LineTuning.SpecialCount && SpecialDeeds.Length == LineTuning.SpecialCount

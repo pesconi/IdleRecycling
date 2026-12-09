@@ -43,6 +43,8 @@ namespace JungleDegree.IdleRecycling
         public const string TroubleArgument = "-irTrouble";
         /// <summary>A development build that opens every world of the tuning (D18), art or not, to play the loop through.</summary>
         public const string AllWorldsArgument = "-irAllWorlds";
+        /// <summary>With <see cref="CleanedArgument"/>, a development build showing world N (0 = Lixão) instead of the save's (never saved).</summary>
+        public const string WorldArgument = "-irWorld";
         public const float ShowcasePartySeconds = 2f;
         public const float CasualLookSeconds = 20f;
         public const float TroubleCalmSeconds = 6f;
@@ -50,7 +52,6 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private LineTuning tuning = new LineTuning();
         [SerializeField] private LineFlow flow;
         [SerializeField] private LineMachines machines;
-        [SerializeField] private MontaoView villain;
         [SerializeField] private HelperCrew crew;
         [SerializeField] private TantrumView tantrum;
         [SerializeField] private BuriedView buried;
@@ -61,7 +62,8 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("The camera the lot is seen through (the balloon and the dig-out button stand over what it shows).")]
         [SerializeField] private Camera view;
         [SerializeField] private TerrainAreas areas;
-        [SerializeField] private TerrainRevival revival;
+        [Tooltip("Each world's ground, backdrop, park, villain, light and palette (D18, IR.5b).")]
+        [SerializeField] private WorldScenery scenery;
         [SerializeField] private TruckView truck;
         [SerializeField] private LineHud hud;
         [Tooltip("The seeds' button, their shop and the gallery of parks (D18).")]
@@ -96,6 +98,7 @@ namespace JungleDegree.IdleRecycling
         private float cardLeft = -1f;
         private bool autoplay;
         private float cleanedShown = -1f;
+        private int worldShown = -1;
         private bool butterfliesShown;
         private float partiesLeft;
         private float revealAt = -1f;
@@ -125,6 +128,10 @@ namespace JungleDegree.IdleRecycling
         private int shownBackpack = -1;
         private int shownShoes = -1;
         private double shownBoostFactor = 1d;
+        private MontaoView villain;
+        private TerrainRevival revival;
+        private VillainLines lines = VillainLines.Montao;
+        private int shownWorld = -1;
 
         public LineSession Session => session;
         public bool PartyRunning => party;
@@ -132,7 +139,7 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (flow == null || machines == null || villain == null || crew == null || tantrum == null || buried == null || view == null || areas == null || revival == null || truck == null
+            if (flow == null || machines == null || scenery == null || crew == null || tantrum == null || buried == null || view == null || areas == null || truck == null
                 || hud == null || seeds == null || sound == null || ads == null || confetti == null || puff == null || finds == null)
             {
                 return "a piece of the lot is missing";
@@ -143,7 +150,7 @@ namespace JungleDegree.IdleRecycling
                 return "line tuning: " + problem;
             }
 
-            return flow.Validate() ?? machines.Validate() ?? villain.Validate() ?? crew.Validate() ?? tantrum.Validate() ?? buried.Validate() ?? areas.Validate() ?? revival.Validate()
+            return flow.Validate() ?? machines.Validate() ?? scenery.Validate() ?? crew.Validate() ?? tantrum.Validate() ?? buried.Validate() ?? areas.Validate()
                 ?? truck.Validate() ?? hud.Validate() ?? seeds.Validate() ?? finds.Validate() ?? ShopLooks.Validate(tuning);
         }
 
@@ -176,8 +183,10 @@ namespace JungleDegree.IdleRecycling
             seeds.SeedsPressed += OpenShop;
             seeds.BuyPressed += BuySeedItem;
             seeds.GalleryPressed += OpenGallery;
+            seeds.WorldPressed += ChooseWorld;
             seeds.ClosePressed += CloseSeeds;
             seeds.WearPressed += Wear;
+            seeds.HatPressed += WearHat;
             seeds.TabPressed += sound.Tap;
             hud.LotTapped += TapLot;
             saveLeft = saveSeconds;
@@ -186,6 +195,7 @@ namespace JungleDegree.IdleRecycling
 
         private void Start()
         {
+            ShowWorld(); // after every applier's own first light (OnEnable)
             Refresh(false);
             ComeBack(loadedSavedAt);
         }
@@ -205,6 +215,13 @@ namespace JungleDegree.IdleRecycling
                 && fraction >= 0f && fraction <= 1f)
             {
                 cleanedShown = fraction;
+            }
+
+            int world = Array.IndexOf(arguments, WorldArgument);
+            if (world >= 0 && world + 1 < arguments.Length && int.TryParse(arguments[world + 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int index)
+                && index >= 0 && index < tuning.WorldCount)
+            {
+                worldShown = index;
             }
 
             butterfliesShown = Array.IndexOf(arguments, ButterfliesArgument) >= 0;
@@ -229,6 +246,18 @@ namespace JungleDegree.IdleRecycling
         [System.Diagnostics.Conditional("DEVELOPMENT_BUILD"), System.Diagnostics.Conditional("UNITY_EDITOR")]
         private void ShowCleaned()
         {
+            if (cleanedShown >= 0f && worldShown >= 0 && session.TryJumpTo(worldShown))
+            {
+                // The worst moment: the world's own machine at its top level (bought with money made up, never saved).
+                while (!session.IsMaxed(LineUpgrade.WorldMachine))
+                {
+                    session.Economy.Earn(LineTuning.MoneyCurrency, session.Price(LineUpgrade.WorldMachine));
+                    session.TryBuy(LineUpgrade.WorldMachine);
+                }
+
+                Debug.Log("[LineGame] world " + worldShown + " shown; the save is left as it was");
+            }
+
             if (cleanedShown >= 0f && session.Terrain.TryRestore(0, cleanedShown * session.Terrain.Goal))
             {
                 Debug.Log("[LineGame] terrain shown " + cleanedShown.ToString("0.00", CultureInfo.InvariantCulture) + " clean; the save is left as it was");
@@ -377,7 +406,7 @@ namespace JungleDegree.IdleRecycling
                 parkLineLeft -= dt;
                 if (parkLineLeft <= 0f)
                 {
-                    Say(MontaoLines.Park);
+                    Say(lines.Park);
                 }
             }
 
@@ -387,7 +416,8 @@ namespace JungleDegree.IdleRecycling
                 if (cardLeft <= 0f)
                 {
                     hud.ShowCard(WorldName(session.Loop.World), session.Terrain.Goal, session.Loop.ParkSeeds, tuning.MoneyPerSeed,
-                        ads.Status == RewardedAdStatus.Ready && !session.Loop.SeedsDoubled);
+                        ads.Status == RewardedAdStatus.Ready && !session.Loop.SeedsDoubled,
+                        session.Loop.VisitSeconds, session.Loop.Record(session.Loop.World), session.Loop.BeatsRecord, session.Loop.RecordBonus);
                 }
             }
 
@@ -551,7 +581,8 @@ namespace JungleDegree.IdleRecycling
         {
             for (int machine = 0; machine < LineMachines.Count; machine++)
             {
-                if (machines.SetTier(machine, session.Tier((LineUpgrade)machine)) && effects)
+                bool present = LineMachines.Present(machine, session.Run.Machine); // the world's own machine (the Praia's washer) only in its world
+                if (machines.SetTier(machine, present ? session.Tier(LineMachines.UpgradeOf(machine)) : 0, present) && effects)
                 {
                     sound.ModelArrived();
                     hud.ShowWord("MODELO NOVO!");
@@ -584,6 +615,11 @@ namespace JungleDegree.IdleRecycling
                 ShopLooks.Wear(shownPaint); // the machines' paint (D19): one global, on a change only
             }
 
+            if (crew.Wear(session.Loop.Hat) && effects)
+            {
+                Puff(crew.Spot(0) + Vector3.up * 0.5f, 10); // the crew's hat (K.27): its stage, on a change only
+            }
+
             float cleaned = session.Terrain.Fraction;
             areas.SetCleaned(cleaned);
             bool phaseQuiet = session.Crew.Phase == TantrumPhase.Calm; // the tantrum's own lines come first
@@ -594,7 +630,7 @@ namespace JungleDegree.IdleRecycling
             if (!party && villain.SetCleaned(cleaned) && effects)
             {
                 sound.VillainGrumbles();
-                string grumble = MontaoLines.Mood[Mathf.Clamp(villain.Mood, 0, MontaoLines.Mood.Length - 1)];
+                string grumble = lines.Mood[Mathf.Clamp(villain.Mood, 0, lines.Mood.Length - 1)];
                 if (grumble != null && phaseQuiet)
                 {
                     Say(grumble);
@@ -604,12 +640,38 @@ namespace JungleDegree.IdleRecycling
             if (effects && !party && !parkSpoken && session.IsParkReady)
             {
                 parkSpoken = true;
-                Say(MontaoLines.ParkReady);
+                Say(lines.ParkReady);
             }
 
             hud.Show(session, party);
             seeds.Show(session.Loop);
             shownRevision = session.Revision;
+        }
+
+        /// <summary>
+        /// Shows the world the session plays (D18, IR.5b), on a change only: its scenery, light and villain, its junk on the
+        /// lot, the line, in the tantrum, the heap and the finds, its tantrum's kind (the Praia's wave), its words and its music.
+        /// </summary>
+        private void ShowWorld()
+        {
+            int world = session.Loop.World;
+            if (world == shownWorld)
+            {
+                return;
+            }
+
+            shownWorld = world;
+            scenery.Show(world);
+            villain = scenery.VillainOf(world);
+            revival = scenery.RevivalOf(world);
+            lines = VillainLines.For(world);
+            areas.SetWorld(world);
+            flow.SetWorld(world);
+            tantrum.SetWorld(world, tuning.TantrumOf(world) == TantrumKind.Wave);
+            buried.SetWorld(world);
+            finds.SetWorld(world);
+            hud.SetVillain(lines);
+            sound.SetWorld(world, tuning.TantrumOf(world) == TantrumKind.Wave);
         }
 
         /// <summary>How much faster everything on the line moves with the belt's model <paramref name="beltModel"/> (0 to 3).</summary>
@@ -660,7 +722,7 @@ namespace JungleDegree.IdleRecycling
                 if (phase == TantrumPhase.Warning)
                 {
                     sound.TantrumComing();
-                    Say(MontaoLines.Pick(MontaoLines.Warning, bibopzis.Tantrums));
+                    Say(VillainLines.Pick(lines.Warning, bibopzis.Tantrums));
                 }
                 else if (phase == TantrumPhase.Throwing)
                 {
@@ -668,7 +730,7 @@ namespace JungleDegree.IdleRecycling
                 }
                 else if (hudPhase == TantrumPhase.Throwing)
                 {
-                    Say(MontaoLines.Pick(bibopzis.LastCovered ? MontaoLines.Missed : MontaoLines.Hit, bibopzis.Tantrums));
+                    Say(VillainLines.Pick(bibopzis.LastCovered ? lines.Missed : lines.Hit, bibopzis.Tantrums));
                 }
             }
 
@@ -727,9 +789,10 @@ namespace JungleDegree.IdleRecycling
             }
 
             sound.Bought();
-            if (upgrade != LineUpgrade.Helpers)
+            int machine = LineMachines.MachineOf(upgrade, session.Run.Machine);
+            if (machine >= 0)
             {
-                machines.Squash((int)upgrade);
+                machines.Squash(machine);
             }
 
             Refresh(true);
@@ -794,13 +857,52 @@ namespace JungleDegree.IdleRecycling
             sound.Tap();
             sound.Work();
             hud.HideCard();
+            EnterWorld();
+            if (Choices() > 1)
+            {
+                seeds.OpenGallery(session.Loop, OpenWorlds, session.CanChooseWorld); // D19: the worlds' menu, before anything is played
+            }
+        }
+
+        /// <summary>The worlds' menu (D19 item 2): the factory, fresh after a park, starts in <paramref name="world"/> instead.</summary>
+        public void ChooseWorld(int world)
+        {
+            if (!session.ChooseWorld(world, OpenWorlds))
+            {
+                sound.Refuse();
+                return;
+            }
+
+            sound.Tap();
+            seeds.Close();
+            flow.Clear();
+            truck.Clear();
+            EnterWorld();
+        }
+
+        // Worlds the menu may start now.
+        private int Choices()
+        {
+            int count = 0;
+            for (int i = 0; i < OpenWorlds; i++)
+            {
+                count += session.Loop.CanPlay(i, OpenWorlds) ? 1 : 0;
+            }
+
+            return count;
+        }
+
+        // A visit starts (a park done, or a world chosen): the world's scenery and villain, the lot clean of the last one's leftovers.
+        private void EnterWorld()
+        {
+            ShowWorld();
             villain.Return();
             parkSpoken = false;
             finds.Clear();
             parkLineLeft = -1f;
             buried.Clear();
             rate.Reset();
-            Say(MontaoLines.Back);
+            Say(lines.Back);
             hud.ShowWorldToast(WorldName(session.Loop.World), session.Loop.Cycle);
             Refresh(false);
             Save();
@@ -842,7 +944,7 @@ namespace JungleDegree.IdleRecycling
         private void OpenGallery()
         {
             sound.Tap();
-            seeds.OpenGallery(session.Loop, OpenWorlds);
+            seeds.OpenGallery(session.Loop, OpenWorlds, session.CanChooseWorld);
         }
 
         private void CloseSeeds()
@@ -866,6 +968,10 @@ namespace JungleDegree.IdleRecycling
             {
                 session.Loop.TryWear(paint); // a paint bought is worn at once
             }
+            else if (item == SeedItem.Hat)
+            {
+                session.Loop.TryWearHat(session.Loop.Level(SeedItem.Hat)); // a hat bought is worn at once
+            }
             else if (item >= SeedItem.Runner && item <= SeedItem.Tough)
             {
                 hud.ShowWord("BIBOPZI ESPECIAL!");
@@ -886,6 +992,20 @@ namespace JungleDegree.IdleRecycling
 
             sound.Bought();
             Refresh(false);
+            Save();
+        }
+
+        /// <summary>The hats' tab: the crew wears hat <paramref name="hat"/> (0: none, or one bought).</summary>
+        public void WearHat(int hat)
+        {
+            if (!session.Loop.TryWearHat(hat))
+            {
+                sound.Refuse();
+                return;
+            }
+
+            sound.Bought();
+            Refresh(true);
             Save();
         }
 

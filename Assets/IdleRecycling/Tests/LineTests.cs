@@ -127,7 +127,7 @@ namespace JungleDegree.IdleRecycling.Tests
             string[] bad =
             {
                 null, "", "IR3:", "IR2:", "IR1:" + good.Substring(4), "IR4:" + good.Substring(4), "IR3" + good.Substring(4), "XX:" + good,
-                good + "garbage", "IR3:" + new string('9', 5000), good.Replace(':', ';'), good.Replace('/', '|'), good.Replace("W2;", "W3;"),
+                good + "garbage", "IR3:" + new string('9', 5000), good.Replace(':', ';'), good.Replace('/', '|'), good.Replace("W3;", "W4;"),
                 "IR3:" + good.Substring(4, good.IndexOf('/') - 4) + "/", "IR3:/" + good.Substring(good.IndexOf('/') + 1),
             };
 

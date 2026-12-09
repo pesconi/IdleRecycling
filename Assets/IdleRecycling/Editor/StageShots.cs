@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using JungleDegree.IdleRecycling.Economy;
+using JungleDegree.StudioCast;
 using JungleDegree.StudioKit.Toon;
 using JungleDegree.StudioKit.UI;
 using TMPro;
@@ -73,8 +74,10 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
                 bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null, SeedsMenu menu = SeedsMenu.None,
-                SeedsHud.Tab tab = SeedsHud.Tab.Upgrades, int specials = 0, int paint = 0, bool find = false)
+                SeedsHud.Tab tab = SeedsHud.Tab.Upgrades, int specials = 0, int paint = 0, bool find = false, int world = 0, int washer = 0, int hat = 0)
             {
+                World = world;
+                Hat = hat;
                 Tab = tab;
                 Specials = specials;
                 Paint = paint;
@@ -83,7 +86,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 Menu = menu;
                 Speech = speech;
                 Name = name;
-                Levels = new[] { hopper, belt, crusher, helpers };
+                Levels = new[] { hopper, belt, crusher, helpers, washer };
                 Cleaned = cleaned;
                 Park = park;
                 Tantrum = tantrum;
@@ -117,6 +120,12 @@ namespace JungleDegree.IdleRecycling.Editor
             public int Specials { get; }
             public int Paint { get; }
             public bool Find { get; }
+
+            /// <summary>IR.5b: the world played (0 the Lixão, 1 the Praia, reached by cleaning the Lixão once).</summary>
+            public int World { get; }
+
+            /// <summary>IR.5b: the hat the crew wears (0 none; the shop's hats bought up to it).</summary>
+            public int Hat { get; }
         }
 
         /// <summary>
@@ -134,13 +143,13 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("tres-quartos", 33, 30, 26, 7, 0.75f),
             new Pose("fim", 35, 32, 28, 7, 1f),
             new Pose("parque", 35, 32, 28, 7, 1f, true),
-            new Pose("revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, MontaoLines.Park),
+            new Pose("revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Montao.Park),
             new Pose("festa", 31, 27, 24, 6, 0.5f, false, 0f, true, 3),
             new Pose("tarde", 100, 100, 100, 39, 0.3f),
-            new Pose("aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, MontaoLines.Warning[0]),
+            new Pose("aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, VillainLines.Montao.Warning[0]),
             new Pose("birra", 25, 22, 19, 4, 0.2f, false, 4.4f),
-            new Pose("dourado", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Gold, MontaoLines.Missed[0]),
-            new Pose("soterrada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, MontaoLines.Hit[0]),
+            new Pose("dourado", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Gold, VillainLines.Montao.Missed[0]),
+            new Pose("soterrada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Montao.Hit[0]),
             new Pose("conserto", 31, 27, 24, 6, 0.5f, false, 0f, true, -1, Trouble.Workshop),
             new Pose("loja", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop),
             new Pose("galeria", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Gallery),
@@ -152,6 +161,19 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("loja-pinturas", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Paints, paint: 1),
             new Pose("loja-especiais", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Specials, specials: 1),
             new Pose("loja-chapeus", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Hats),
+            // IR.5b (D18): the Praia, its washer, the Marolão and its wave, the soaked machine, the beach revived.
+            new Pose("praia-antes", 0, 0, 0, 0, 0f, world: 1),
+            new Pose("praia-meio", 31, 27, 24, 6, 0.5f, world: 1, washer: 18),
+            new Pose("praia-aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, VillainLines.Marolao.Warning[0], world: 1, washer: 2),
+            new Pose("praia-onda", 25, 22, 19, 4, 0.2f, false, 4.4f, world: 1, washer: 12),
+            new Pose("praia-encharcada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Marolao.Hit[0], world: 1, washer: 12),
+            new Pose("praia-parque", 35, 32, 28, 7, 1f, true, world: 1, washer: 24),
+            new Pose("praia-revelada", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Marolao.Park, world: 1, washer: 24),
+            new Pose("praia-tarde", 100, 100, 100, 39, 0.3f, world: 1, washer: 100),
+            // The worlds' menu after the Lixão's first park (the Praia's visit fresh: "jogar" on the Lixão), the crew in a hat.
+            new Pose("mundos", 0, 0, 0, 0, 0f, menu: SeedsMenu.Gallery, world: 1),
+            new Pose("chapeus", 31, 27, 24, 6, 0.5f, hat: 4),
+            new Pose("loja-chapeus-compra", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Hats, hat: 2),
         };
 
         /// <summary>
@@ -192,7 +214,7 @@ namespace JungleDegree.IdleRecycling.Editor
         public static readonly Rect PostcardArea = new Rect(0.04f, 0.585f, 0.92f, 0.212f);
 
         /// <summary>
-        /// Renders the Lixão's postcard from the scene itself into <see cref="SeedsHudBuilder.PostcardPaths"/>[0] and imports
+        /// Renders each world's postcard from the scene itself into <see cref="SeedsHudBuilder.PostcardPaths"/> and imports
         /// it as a sprite (the gallery's picture); run it once the scene is built, then configure again to wire it. Batchmode:
         ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.StageShots.PostcardAndQuit
         /// </summary>
@@ -200,10 +222,29 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             try
             {
-                string path = SeedsHudBuilder.PostcardPaths[0];
+                for (int world = 0; world < LotWorlds.All.Length; world++)
+                {
+                    Postcard(world);
+                }
+
+                EditorApplication.Exit(0);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                Debug.LogError("[IdleRecycling] FAIL postcard");
+                EditorApplication.Exit(1);
+            }
+        }
+
+        // A world's postcard: its park revealed without the card, rendered and imported as a sprite.
+        private static void Postcard(int world)
+        {
+            {
+                string path = SeedsHudBuilder.PostcardPaths[world];
                 using (var stage = new Stage())
                 {
-                    stage.Show(PostcardPose);
+                    stage.Show(new Pose(PostcardPose.Name, 35, 32, 28, 7, 1f, true, 0f, false, world: world, washer: world > 0 ? 24 : 0));
                     stage.Canvas.enabled = false;
                     RenderTexture big = stage.Draw(ScreenFit.Width * CropScale, ScreenFit.Heights[CropShape] * CropScale);
                     var band = RenderTexture.GetTemporary(SeedsHudBuilder.PictureWidth, SeedsHudBuilder.PictureHeight, 0,
@@ -225,13 +266,6 @@ namespace JungleDegree.IdleRecycling.Editor
                 importer.wrapMode = TextureWrapMode.Clamp;
                 importer.SaveAndReimport();
                 Debug.Log("[IdleRecycling] PASS postcard " + path);
-                EditorApplication.Exit(0);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                Debug.LogError("[IdleRecycling] FAIL postcard");
-                EditorApplication.Exit(1);
             }
         }
 
@@ -302,6 +336,12 @@ namespace JungleDegree.IdleRecycling.Editor
         public static LineSession Session(Pose pose)
         {
             var session = new LineSession(new LineTuning());
+            for (int world = 0; world < pose.World; world++)
+            {
+                session.Terrain.Add(session.Terrain.Goal); // each world before cleaned once, its park revealed, on to the next
+                session.FinishWorld(pose.World + 1);
+            }
+
             for (int upgrade = 0; upgrade < LineTuning.UpgradeCount; upgrade++)
             {
                 var which = (LineUpgrade)upgrade;
@@ -312,7 +352,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
             }
 
-            if (pose.Menu != SeedsMenu.None)
+            if (pose.Menu != SeedsMenu.None && pose.World == 0)
             {
                 // The Lixão cleaned once (its seeds, one bought), as the shop and the gallery first show them.
                 session.Loop.TryStartAt(0, 1, ShownSeeds, 1);
@@ -348,6 +388,14 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
             }
 
+            // IR.5b: the hats bought up to the pose's, with the seeds they cost, and worn.
+            for (int hat = 1; hat <= pose.Hat; hat++)
+            {
+                session.Loop.EarnSeeds(session.Loop.Price(SeedItem.Hat));
+                session.Loop.TryBuy(SeedItem.Hat);
+            }
+
+            session.Loop.TryWearHat(pose.Hat);
             session.Crew.Win(); // a capture shows the line after its first win (D19: the tantrums run)
 
             session.Terrain.Add(session.Terrain.Goal * pose.Cleaned);
@@ -404,13 +452,15 @@ namespace JungleDegree.IdleRecycling.Editor
             private readonly bool asyncShaders;
             private readonly LineFlow flow;
             private readonly LineMachines machines;
-            private readonly MontaoView villain;
+            private readonly WorldScenery scenery;
+            private readonly List<BibopziStage> enabled = new List<BibopziStage>();
+            private MontaoView villain;
             private readonly HelperCrew crew;
             private readonly TantrumView tantrum;
             private readonly BuriedView buried;
             private readonly FindView finds;
             private readonly TerrainAreas areas;
-            private readonly TerrainRevival revival;
+            private TerrainRevival revival;
             private readonly TruckView truck;
             private readonly LineGame game;
             private readonly LineHud hud;
@@ -449,15 +499,16 @@ namespace JungleDegree.IdleRecycling.Editor
                 var wiring = new SerializedObject(game);
                 flow = (LineFlow)wiring.FindProperty("flow").objectReferenceValue;
                 machines = (LineMachines)wiring.FindProperty("machines").objectReferenceValue;
-                villain = (MontaoView)wiring.FindProperty("villain").objectReferenceValue;
+                scenery = (WorldScenery)wiring.FindProperty("scenery").objectReferenceValue;
+                villain = scenery.VillainOf(0);
                 crew = (HelperCrew)wiring.FindProperty("crew").objectReferenceValue;
                 tantrum = (TantrumView)wiring.FindProperty("tantrum").objectReferenceValue;
                 buried = (BuriedView)wiring.FindProperty("buried").objectReferenceValue;
                 finds = (FindView)wiring.FindProperty("finds").objectReferenceValue;
                 // In edit mode nothing enables the cast's stage; the capture does (as the cast's own sample test does).
-                Message(crew.Figures, "OnEnable")();
+                Enable(crew.Figures);
                 areas = (TerrainAreas)wiring.FindProperty("areas").objectReferenceValue;
-                revival = (TerrainRevival)wiring.FindProperty("revival").objectReferenceValue;
+                revival = scenery.RevivalOf(0);
                 truck = (TruckView)wiring.FindProperty("truck").objectReferenceValue;
                 hud = (LineHud)wiring.FindProperty("hud").objectReferenceValue;
                 confetti = (ParticleSystem)wiring.FindProperty("confetti").objectReferenceValue;
@@ -478,9 +529,10 @@ namespace JungleDegree.IdleRecycling.Editor
                 LineSession session = Session(pose);
                 posed = session;
                 clock = Clock;
+                ShowWorld(session);
                 for (int machine = 0; machine < LineMachines.Count; machine++)
                 {
-                    machines.SetTier(machine, session.Tier((LineUpgrade)machine));
+                    machines.SetTier(machine, session.Tier(LineMachines.UpgradeOf(machine)), LineMachines.Present(machine, session.Run.Machine));
                 }
 
                 LineGame.ShowLifts(machines, flow, crew);
@@ -500,6 +552,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 crew.SetCrew(session.Rates, session.Run.Specials, session.Tuning);
                 crew.SetCount(session.Helpers);
                 ShopLooks.Wear(session.Loop.Paint);
+                crew.Wear(session.Loop.Hat);
+                Enable(crew.Figures); // the hat's stage, enabled by hand in edit mode as the base's
                 finds.Clear();
                 crew.Scatter();
                 tantrum.Clear();
@@ -592,7 +646,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
                 else if (pose.Menu == SeedsMenu.Gallery)
                 {
-                    seeds.OpenGallery(session.Loop, game.OpenWorlds);
+                    seeds.OpenGallery(session.Loop, game.OpenWorlds, session.CanChooseWorld);
                 }
                 hud.Show(session, false);
                 hud.ShowRate(session, pose.Park ? 0d : session.ItemsPerSecond * session.Rates.ValuePerItem * bibopzis.ValueFactor);
@@ -606,10 +660,36 @@ namespace JungleDegree.IdleRecycling.Editor
                 confetti.Clear();
                 if (pose.Park && pose.Card)
                 {
-                    hud.ShowCard(SeedsHud.WorldNames[session.Loop.World], session.Terrain.Goal, session.Loop.ParkSeeds, session.Tuning.MoneyPerSeed, true);
+                    hud.ShowCard(SeedsHud.WorldNames[session.Loop.World], session.Terrain.Goal, session.Loop.ParkSeeds, session.Tuning.MoneyPerSeed, true,
+                        session.Loop.VisitSeconds, session.Loop.Record(session.Loop.World), session.Loop.BeatsRecord, session.Loop.RecordBonus);
                     confetti.transform.position = confettiPoint;
                     confetti.Emit(140);
                     confetti.Simulate(0.55f, true, false, false);
+                }
+            }
+
+            // The world's scenery, looks, villain and lines, as LineGame.ShowWorld does on a load or a new world.
+            private void ShowWorld(LineSession session)
+            {
+                int world = session.Loop.World;
+                scenery.Show(world);
+                villain = scenery.VillainOf(world);
+                revival = scenery.RevivalOf(world);
+                areas.SetWorld(world);
+                flow.SetWorld(world);
+                tantrum.SetWorld(world, session.Tuning.TantrumOf(world) == TantrumKind.Wave);
+                buried.SetWorld(world);
+                finds.SetWorld(world);
+                hud.SetVillain(VillainLines.For(world));
+            }
+
+            // In edit mode nothing enables a cast's stage: the capture does, once each (the base's and each hat's shown).
+            private void Enable(BibopziStage figures)
+            {
+                if (!enabled.Contains(figures))
+                {
+                    enabled.Add(figures);
+                    Message(figures, "OnEnable")();
                 }
             }
 
@@ -695,7 +775,12 @@ namespace JungleDegree.IdleRecycling.Editor
             /// <summary>Releases the batches, puts the shader setting back and reopens the scene as saved.</summary>
             public void Dispose()
             {
-                Message(crew.Figures, "OnDisable")();
+                foreach (BibopziStage figures in enabled)
+                {
+                    Message(figures, "OnDisable")();
+                }
+
+                crew.Wear(0);
                 Message(crew, "OnDestroy")();
                 Message(tantrum, "OnDestroy")();
                 Message(buried, "OnDestroy")();

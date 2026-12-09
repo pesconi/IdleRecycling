@@ -24,7 +24,7 @@ namespace JungleDegree.IdleRecycling.Tests
         {
             EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
             var game = new SerializedObject(Object.FindAnyObjectByType<LineGame>());
-            var revival = (TerrainRevival)game.FindProperty("revival").objectReferenceValue;
+            var revival = ((WorldScenery)game.FindProperty("scenery").objectReferenceValue).RevivalOf(0); // the Lixão's
             Assert.IsNotNull(revival, "the game holds the revival");
             Assert.IsNull(revival.Validate(), "the revival");
             return revival;

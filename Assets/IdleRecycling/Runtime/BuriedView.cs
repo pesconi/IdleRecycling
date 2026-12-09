@@ -15,8 +15,9 @@ namespace JungleDegree.IdleRecycling
     {
         public const int PieceCount = 22;
 
-        [Tooltip("The junk of the heap: the line's kinds.")]
+        [Tooltip("The junk of the heap per world (WorldLooks): the line's kinds; on the Praia, what the wave left (seaweed and the beach's junk).")]
         [SerializeField] private InstancedLook[] looks = Array.Empty<InstancedLook>();
+        [SerializeField, Min(1)] private int worlds = 1;
         [SerializeField] private LineMachines machines;
         [Tooltip("Half the heap's width and depth over a machine (metres), and its height.")]
         [SerializeField] private Vector3 heapSize = new Vector3(0.62f, 0.6f, 0.42f);
@@ -34,6 +35,7 @@ namespace JungleDegree.IdleRecycling
         private Vector3 top;
         private float clock;
         private bool leaving;
+        private int lookOffset;
 
         /// <summary>The machine the heap is on (or flying off), <see cref="LineCrew.NoMachine"/> when none.</summary>
         public int Machine => machine;
@@ -48,6 +50,12 @@ namespace JungleDegree.IdleRecycling
             if (looks == null || looks.Length == 0 || machines == null)
             {
                 return "the buried heap needs junk looks and the machines";
+            }
+
+            string grouped = WorldLooks.Validate(looks.Length, worlds);
+            if (grouped != null)
+            {
+                return grouped;
             }
 
             foreach (InstancedLook look in looks)
@@ -84,7 +92,7 @@ namespace JungleDegree.IdleRecycling
                 float y = (1f - ring * ring) * heapSize.y;
                 offsets[i] = new Vector3(x, y, z);
                 tumbles[i] = new Vector3((hash >> 3) % 360u, (hash >> 11) % 360u, (hash >> 19) % 360u);
-                kinds[i] = (int)((hash >> 7) % (uint)looks.Length);
+                kinds[i] = (int)((hash >> 7) % (uint)WorldLooks.PerWorld(looks.Length, worlds));
             }
         }
 
@@ -142,6 +150,12 @@ namespace JungleDegree.IdleRecycling
             }
         }
 
+        /// <summary>Heaps world <paramref name="world"/>'s junk from now on (D18).</summary>
+        public void SetWorld(int world)
+        {
+            lookOffset = WorldLooks.Offset(world, looks.Length, worlds);
+        }
+
         private void LateUpdate()
         {
             Frame(null);
@@ -180,7 +194,7 @@ namespace JungleDegree.IdleRecycling
                     }
 
                     Quaternion turn = Quaternion.Euler(tumbles[i] + (leaving ? Vector3.one * (clock * 600f) : Vector3.zero));
-                    batches.Add(kinds[i], at, turn, scale);
+                    batches.Add(lookOffset + kinds[i], at, turn, scale);
                 }
             }
 

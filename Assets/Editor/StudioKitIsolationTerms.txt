@@ -37,6 +37,8 @@ term aterro
 term triturad
 term \bfardos?\b
 term \bprensa
+term ferro-?velho
+term marol(a|ã)o
 
 # Store competitors with the same theme (never copy their names).
 term tycoon

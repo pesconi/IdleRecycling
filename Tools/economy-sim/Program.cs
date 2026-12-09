@@ -130,9 +130,9 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     result.FirstHelperSeconds / Minute, result.LongestWaitFirstWorld, result.LongestWait, result.AdsWatched,
                     result.TimedOut ? " | ESGOTOU O TEMPO" : string.Empty));
                 line.Append(string.Format(Invariant,
-                    " | niveis M1-M3 F/E/T/B {0}/{1}/{2}/{3} (triturador {4:0}%) | dourado {5:0}s, conserto {6:0} robo-s, soterrada {7:0}s, desentupiu {8}",
+                    " | niveis M1-M3 F/E/T/B/L {0}/{1}/{2}/{3}/{9} (triturador {4:0}%) | dourado {5:0}s, conserto {6:0} robo-s, soterrada {7:0}s, desentupiu {8}",
                     result.BoughtByUpgrade[0], result.BoughtByUpgrade[1], result.BoughtByUpgrade[2], result.BoughtByUpgrade[3],
-                    Targets.CrusherShare(result), result.GoldSeconds, result.RepairHelperSeconds, result.BuriedSeconds, result.DugOut));
+                    Targets.CrusherShare(result), result.GoldSeconds, result.RepairHelperSeconds, result.BuriedSeconds, result.DugOut, result.BoughtByUpgrade[4]));
                 Console.WriteLine(line.ToString());
             }
         }
@@ -297,6 +297,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 case LineUpgrade.Hopper: return "Funil";
                 case LineUpgrade.Belt: return "Esteira";
                 case LineUpgrade.Crusher: return "Triturador";
+                case LineUpgrade.WorldMachine: return "Lavadora (Praia)";
                 default: return "Bibopzis";
             }
         }

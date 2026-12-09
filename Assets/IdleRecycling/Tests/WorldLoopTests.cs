@@ -146,7 +146,7 @@ namespace JungleDegree.IdleRecycling.Tests
             session.Deliver(1234d);
             session.TryBuy(LineUpgrade.Crusher);
             string text = session.Save(99L);
-            StringAssert.StartsWith("IR3:W2;", text);
+            StringAssert.StartsWith("IR3:W3;", text);
 
             var loaded = new LineSession(tuning);
             Assert.IsTrue(loaded.TryLoad(text, out long savedAt));
@@ -170,7 +170,7 @@ namespace JungleDegree.IdleRecycling.Tests
             string good = loop.Write();
             string[] bad =
             {
-                null, "", "W1", "W2", "W3" + good.Substring(2), good.Replace(";40;40;0;0;0;", ";40;40;0;1;0;"),
+                null, "", "W1", "W2", "W4" + good.Substring(2), good.Replace(";40;40;0;0;0;", ";40;40;0;1;0;"),
                 good.Replace(";40;40;0;0;0;", ";40;40;0;0;-1;"), good.Replace(";40;40;0;0;0;0;", ";40;40;0;0;0;NaN;"), good + ";1;1;1;1;1;1;1;1;1", good.Replace(";1;2;", ";9;2;"),
                 good.Replace(";1;2;", ";-1;2;"), good.Replace(";1;2;", ";1;99999;"), good.Replace(";40;40;", ";50;40;"),
                 good.Replace(";40;40;", ";NaN;40;"), good.Replace(";40;40;", ";40;Infinity;"), good.Replace(";40;40;0;", ";40;40;2;"),

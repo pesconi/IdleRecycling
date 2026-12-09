@@ -20,7 +20,10 @@ namespace JungleDegree.IdleRecycling
     /// </summary>
     public sealed class LineHud : MonoBehaviour
     {
-        public static readonly string[] UpgradeNames = { "FUNIL", "ESTEIRA", "TRITURADOR", "BIBOPZIS" };
+        public static readonly string[] UpgradeNames = { "FUNIL", "ESTEIRA", "TRITURADOR", "BIBOPZIS", "MÁQUINA" };
+
+        /// <summary>The worlds' own machines by kind (D18): none, the Praia's washer (IR.5b).</summary>
+        public static readonly string[] WorldMachineNames = { "", "LAVADORA" };
 
         /// <summary>The machines as the banner and the dig-out button name them (the funnel, the belt, the crusher).</summary>
         public static readonly string[] MachineNames = { "O FUNIL", "A ESTEIRA", "O TRITURADOR" };
@@ -115,11 +118,11 @@ namespace JungleDegree.IdleRecycling
 
         private readonly HudText moneyText = new HudText(64);
         private readonly HudText barText = new HudText();
-        private readonly HudText[] upgradeTexts = { new HudText(), new HudText(), new HudText(), new HudText() };
+        private readonly HudText[] upgradeTexts = { new HudText(), new HudText(), new HudText(), new HudText(), new HudText() };
         private readonly HudText cardText = new HudText();
         private readonly HudText cardLineText = new HudText();
         private readonly HudText cardSeedsText = new HudText(48);
-        private readonly HudText cardNoteText = new HudText(96);
+        private readonly HudText cardNoteText = new HudText(192);
         private readonly HudText gainText = new HudText(24);
         private readonly HudText toastText = new HudText(48);
         private readonly HudText bannerText = new HudText(48);
@@ -130,7 +133,7 @@ namespace JungleDegree.IdleRecycling
         private readonly HudText missionText = new HudText(96);
         private int missionShown = int.MinValue;
         private bool stripAllowed = true;
-        private readonly int[] faceState = { -1, -1, -1, -1 };
+        private readonly int[] faceState = { -1, -1, -1, -1, -1 };
         private readonly Color[] faceColor = new Color[LineTuning.UpgradeCount];
         private FloatingLabelPool gainPool;
         private float toastLeft;
@@ -147,6 +150,12 @@ namespace JungleDegree.IdleRecycling
         private int boostSecond = -1;
         private bool boostWanted;
         private double boostFactor = 1d;
+        private VillainLines villain = VillainLines.Montao;
+        private TMP_Text unburyLabel;
+        private int ownShown = -1;
+        private float rowLeft;
+        private float rowRight;
+        private float rowGap;
 
         public event Action<LineUpgrade> BuyPressed;
         public event Action ParkPressed;
@@ -186,7 +195,7 @@ namespace JungleDegree.IdleRecycling
 
             if (upgrades == null || upgrades.Length != LineTuning.UpgradeCount)
             {
-                return "the HUD needs the four upgrades";
+                return "the HUD needs a button per upgrade";
             }
 
             foreach (UpgradeButton upgrade in upgrades)
@@ -215,6 +224,15 @@ namespace JungleDegree.IdleRecycling
                 var upgrade = (LineUpgrade)i;
                 upgrades[i].button.onClick.AddListener(() => BuyPressed?.Invoke(upgrade));
             }
+
+            // The top row's span (the funnel's and the belt's halves): the world's own machine takes a third of it (IR.5b).
+            var funnel = (RectTransform)upgrades[(int)LineUpgrade.Hopper].button.transform;
+            var belt = (RectTransform)upgrades[(int)LineUpgrade.Belt].button.transform;
+            rowLeft = funnel.anchorMin.x;
+            rowRight = belt.anchorMax.x;
+            rowGap = belt.anchorMin.x - funnel.anchorMax.x;
+            unburyLabel = unburyButton.GetComponentInChildren<TMP_Text>(true);
+            ArrangeTopRow(false);
 
             parkButton.onClick.AddListener(() => ParkPressed?.Invoke());
             nextButton.onClick.AddListener(() => NextPressed?.Invoke());
@@ -250,12 +268,12 @@ namespace JungleDegree.IdleRecycling
             if (phase != TantrumPhase.Calm)
             {
                 kind = 0;
-                bannerText.Append(covering ? "BIBOPZIS PROTEGIDOS!" : phase == TantrumPhase.Warning ? "O MONTÃO VAI TER UMA BIRRA!" : "BIRRA!");
+                bannerText.Append(covering ? "BIBOPZIS PROTEGIDOS!" : phase == TantrumPhase.Warning ? villain.Coming : villain.Tantrum);
             }
             else if (unbury)
             {
                 kind = 0;
-                bannerText.Append(MachineNames[Mathf.Clamp(buried, 0, MachineNames.Length - 1)]).Append(" FOI SOTERRAD")
+                bannerText.Append(MachineNames[Mathf.Clamp(buried, 0, MachineNames.Length - 1)]).Append(" FOI ").Append(villain.Struck)
                     .Append(buried == (int)LineUpgrade.Belt ? 'A' : 'O').Append('!');
             }
             else if (gold)
@@ -307,6 +325,53 @@ namespace JungleDegree.IdleRecycling
             {
                 // The bar's line also gives way to the park's button; the park never comes during a tantrum.
                 piece.SetActive(!thumb && !(parkButton.gameObject.activeSelf && Array.IndexOf(hiddenByPark, piece) >= 0));
+            }
+        }
+
+        /// <summary>
+        /// The world's villain (D18): how the banner names its tantrum and what it leaves, and the button that puts the machine
+        /// back ("desentupir!" on the dump, "secar!" on the beach).
+        /// </summary>
+        public void SetVillain(VillainLines lines)
+        {
+            villain = lines ?? VillainLines.Montao;
+            if (unburyLabel != null)
+            {
+                unburyLabel.text = villain.Fix.ToUpperInvariant();
+            }
+        }
+
+        /// <summary>
+        /// The top row with the world's own machine (IR.5b: funnel, belt and washer in thirds) or without it (funnel and belt
+        /// in halves, the machine's button gone).
+        /// </summary>
+        private void ArrangeTopRow(bool own)
+        {
+            int shown = own ? 1 : 0;
+            if (shown == ownShown)
+            {
+                return;
+            }
+
+            ownShown = shown;
+            int parts = own ? 3 : 2;
+            float width = (rowRight - rowLeft - (parts - 1) * rowGap) / parts;
+            int[] order = { (int)LineUpgrade.Hopper, (int)LineUpgrade.Belt, (int)LineUpgrade.WorldMachine };
+            for (int k = 0; k < order.Length; k++)
+            {
+                var rect = (RectTransform)upgrades[order[k]].button.transform;
+                bool on = k < parts;
+                rect.gameObject.SetActive(on);
+                if (!on)
+                {
+                    continue;
+                }
+
+                float left = rowLeft + k * (width + rowGap);
+                rect.anchorMin = new Vector2(left, rect.anchorMin.y);
+                rect.anchorMax = new Vector2(left + width, rect.anchorMax.y);
+                rect.sizeDelta = new Vector2(0f, rect.sizeDelta.y);
+                rect.anchoredPosition = new Vector2(0f, rect.anchoredPosition.y);
             }
         }
 
@@ -446,15 +511,25 @@ namespace JungleDegree.IdleRecycling
             barText.Clear().Append("TERRENO LIMPO ").Append(Mathf.FloorToInt(cleaned * 100f)).Append('%').WriteTo(barLine);
 
             LineRates rates = session.Rates;
+            ArrangeTopRow(session.Run.HasMachine);
             for (int i = 0; i < upgrades.Length; i++)
             {
                 var upgrade = (LineUpgrade)i;
+                if (!session.Sells(upgrade))
+                {
+                    continue; // the world's own machine outside its world: its button is gone
+                }
+
                 bool maxed = session.IsMaxed(upgrade);
                 double gain = maxed ? 0d : session.Gain(upgrade);
                 bool helps = !maxed && !LineModel.HelpsNothing(gain, rates.MoneyPerSecond);
                 bool affordable = !maxed && session.CanBuy(upgrade);
                 HudText text = upgradeTexts[i].Clear();
-                if (upgrade != LineUpgrade.Helpers)
+                if (upgrade == LineUpgrade.WorldMachine)
+                {
+                    text.Append(WorldMachineNames[Mathf.Clamp((int)session.Run.Machine, 0, WorldMachineNames.Length - 1)]).Append(" NV ").Append(session.Level(upgrade));
+                }
+                else if (upgrade != LineUpgrade.Helpers)
                 {
                     text.Append(UpgradeNames[i]).Append(" NV ").Append(session.Level(upgrade));
                 }
@@ -608,16 +683,33 @@ namespace JungleDegree.IdleRecycling
         /// <summary>
         /// The park's card (D18): <paramref name="world"/> became a park after <paramref name="items"/> items, its
         /// <paramref name="seeds"/> with what every seed adds (<paramref name="moneyPerSeed"/>), the factory starting anew, and
-        /// the ad that doubles the seeds when <paramref name="canDouble"/>.
+        /// the ad that doubles the seeds when <paramref name="canDouble"/>. D19: the visit's active play time
+        /// (<paramref name="seconds"/>) and the world's record (<paramref name="record"/>); when <paramref name="beaten"/>, the new
+        /// record and its bonus seeds (<paramref name="bonus"/>, once per time band).
         /// </summary>
-        public void ShowCard(string world, double items, double seeds, double moneyPerSeed, bool canDouble)
+        public void ShowCard(string world, double items, double seeds, double moneyPerSeed, bool canDouble, double seconds, double record,
+            bool beaten, double bonus)
         {
             card.SetActive(true);
             SetParkButton(false);
             cardText.Clear().Append(world).Append(" VIROU PARQUE!").WriteTo(cardTitle);
-            cardLineText.Clear().AppendShort(items).Append(" ITENS RECICLADOS").WriteTo(cardLine);
-            cardNoteText.Clear().Append("A FÁBRICA RECOMEÇA DO ZERO.\nCADA SEMENTE: +").AppendDecimal(moneyPerSeed * 100d)
-                .Append("% DE DINHEIRO PARA SEMPRE").WriteTo(cardNote);
+            HudText line = cardLineText.Clear().AppendShort(items);
+            (seconds > 0d ? line.Append(" ITENS EM ").AppendTime(seconds) : line.Append(" ITENS RECICLADOS")).WriteTo(cardLine); // untimed: no time
+            HudText note = cardNoteText.Clear();
+            if (beaten)
+            {
+                note.Append("NOVO RECORDE!");
+                if (bonus > 0d)
+                {
+                    note.Append(" +").Append(seedTag).Append(' ').AppendShort(bonus).Append(" DE BÔNUS");
+                }
+            }
+            else
+            {
+                note.Append("RECORDE: ").AppendTime(record);
+            }
+
+            note.Append("\nCADA SEMENTE: +").AppendDecimal(moneyPerSeed * 100d).Append("% DE DINHEIRO PARA SEMPRE").WriteTo(cardNote);
             ShowCardSeeds(seeds);
             SetSeedsDouble(canDouble);
         }

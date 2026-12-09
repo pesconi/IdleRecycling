@@ -44,6 +44,8 @@ namespace JungleDegree.IdleRecycling
             public GameObject root;
             public Image picture;
             public TMP_Text caption;
+            [Tooltip("The worlds' menu (D19): plays this world, while the visit is fresh.")]
+            public Button play;
         }
 
         [SerializeField] private Button seedsButton;
@@ -56,8 +58,6 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private LineHud.UpgradeButton[] items = new LineHud.UpgradeButton[Slots];
         [Tooltip("A round swatch on each item's left: a paint's colour, a special's body.")]
         [SerializeField] private Image[] swatches = new Image[Slots];
-        [Tooltip("The hats' tab before the kit's hats (K.27).")]
-        [SerializeField] private TMP_Text hatsNote;
         [SerializeField] private Button galleryButton;
         [SerializeField] private Button shopClose;
         [SerializeField] private GameObject galleryPage;
@@ -69,6 +69,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Postcard[] postcards = Array.Empty<Postcard>();
         [Tooltip("A postcard of a world not cleaned yet: its picture darkened by this.")]
         [SerializeField] private Color unseenTint = new Color(0.22f, 0.2f, 0.26f, 1f);
+        [Tooltip("A world without its art yet: its frame filled with this (a covered postcard), never an empty hole.")]
+        [SerializeField] private Color closedFill = new Color(0.82f, 0.76f, 0.7f, 1f);
         [SerializeField] private Button galleryClose;
         [SerializeField] private Color available = Color.green;
         [SerializeField] private Color unavailable = Color.gray;
@@ -79,7 +81,7 @@ namespace JungleDegree.IdleRecycling
         private readonly HudText seedsText = new HudText(32);
         private readonly HudText lineText = new HudText(64);
         private readonly HudText[] itemTexts = { new HudText(), new HudText(), new HudText(), new HudText(), new HudText() };
-        private readonly HudText[] postcardTexts = { new HudText(48), new HudText(48), new HudText(48) };
+        private readonly HudText[] postcardTexts = { new HudText(160), new HudText(160), new HudText(160) };
         private readonly int[] faceState = { -1, -1, -1, -1, -1 };
         private readonly int[] tabState = { -1, -1, -1, -1 };
         private Tab tab;
@@ -90,7 +92,13 @@ namespace JungleDegree.IdleRecycling
         public event Action<SeedItem> BuyPressed;
         /// <summary>The machines are to wear paint <c>k</c> (0 their own; an owned paint of the shop).</summary>
         public event Action<int> WearPressed;
+
+        /// <summary>A hat owned was tapped: the crew wears it (0: none).</summary>
+        public event Action<int> HatPressed;
         public event Action GalleryPressed;
+
+        /// <summary>A world's "jogar" in the worlds' menu (D19): the factory, fresh, starts there.</summary>
+        public event Action<int> WorldPressed;
         public event Action ClosePressed;
 
         /// <summary>True while the shop or the gallery is up.</summary>
@@ -106,7 +114,7 @@ namespace JungleDegree.IdleRecycling
                 return "a piece of the seeds' HUD is missing";
             }
 
-            if (items == null || items.Length != Slots || swatches == null || swatches.Length != Slots || hatsNote == null
+            if (items == null || items.Length != Slots || swatches == null || swatches.Length != Slots
                 || tabs == null || tabs.Length != TabNames.Length || tabLabels == null || tabLabels.Length != TabNames.Length)
             {
                 return "the seed shop needs its tabs, items and swatches";
@@ -143,7 +151,7 @@ namespace JungleDegree.IdleRecycling
 
             foreach (Postcard postcard in postcards)
             {
-                if (postcard.root == null || postcard.picture == null || postcard.caption == null)
+                if (postcard.root == null || postcard.picture == null || postcard.caption == null || postcard.play == null)
                 {
                     return "a postcard is missing a piece";
                 }
@@ -178,6 +186,11 @@ namespace JungleDegree.IdleRecycling
             galleryButton.onClick.AddListener(() => GalleryPressed?.Invoke());
             shopClose.onClick.AddListener(() => ClosePressed?.Invoke());
             galleryClose.onClick.AddListener(() => ClosePressed?.Invoke());
+            for (int i = 0; i < postcards.Length; i++)
+            {
+                int world = i;
+                postcards[i].play.onClick.AddListener(() => WorldPressed?.Invoke(world));
+            }
             shopPage.SetActive(false);
             galleryPage.SetActive(false);
         }
@@ -200,7 +213,6 @@ namespace JungleDegree.IdleRecycling
             }
 
             int count = SlotCount(tab, tuning);
-            hatsNote.gameObject.SetActive(tab == Tab.Hats);
             for (int i = 0; i < Slots; i++)
             {
                 bool used = i < count;
@@ -212,7 +224,7 @@ namespace JungleDegree.IdleRecycling
             }
         }
 
-        /// <summary>Items the tab shows: the upgrades two, the paints the machines' own and the shop's, the hats none yet (K.27), the specials three.</summary>
+        /// <summary>Items the tab shows: the upgrades two, the paints the machines' own and the shop's, the hats none and the cast's four (K.27), the specials three.</summary>
         public static int SlotCount(Tab tab, LineTuning tuning)
         {
             switch (tab)
@@ -223,6 +235,8 @@ namespace JungleDegree.IdleRecycling
                     return Math.Min(Slots, 1 + tuning.PaintCount);
                 case Tab.Specials:
                     return LineTuning.SpecialCount;
+                case Tab.Hats:
+                    return Math.Min(Slots, 1 + tuning.HatCount);
                 default:
                     return 0;
             }
@@ -276,6 +290,33 @@ namespace JungleDegree.IdleRecycling
                 swatch.gameObject.SetActive(true);
                 swatch.color = own ? ShopLooks.OwnPaintColor : ShopLooks.PaintColors[slot - 1];
             }
+            else if (tab == Tab.Hats)
+            {
+                // Bought in order (one price, the next hat): the next one shows its price, the later ones wait for it.
+                bool owned = loop.OwnsHat(slot);
+                bool worn = loop.Hat == slot;
+                bool next = slot == loop.Level(SeedItem.Hat) + 1;
+                text.Append(slot == 0 ? ShopLooks.NoHatName : ShopLooks.HatNames[slot - 1]).Append('\n');
+                if (worn)
+                {
+                    text.Append("EM USO");
+                }
+                else if (owned)
+                {
+                    text.Append("USAR");
+                }
+                else if (next)
+                {
+                    Price(text, loop, SeedItem.Hat, null);
+                }
+                else
+                {
+                    text.Append("<size=70%>DEPOIS DO ").Append(ShopLooks.HatNames[slot - 2]).Append("</size>");
+                }
+
+                active = !worn && (owned || (next && loop.CanBuy(SeedItem.Hat)));
+                swatch.gameObject.SetActive(false);
+            }
             else
             {
                 var item = (SeedItem)((int)SeedItem.Runner + slot);
@@ -328,6 +369,17 @@ namespace JungleDegree.IdleRecycling
                     BuyPressed?.Invoke(PaintItem(slot));
                 }
             }
+            else if (tab == Tab.Hats)
+            {
+                if (shownLoop.OwnsHat(slot))
+                {
+                    HatPressed?.Invoke(slot);
+                }
+                else if (slot == shownLoop.Level(SeedItem.Hat) + 1)
+                {
+                    BuyPressed?.Invoke(SeedItem.Hat);
+                }
+            }
             else if (tab == Tab.Specials)
             {
                 BuyPressed?.Invoke((SeedItem)((int)SeedItem.Runner + slot));
@@ -359,29 +411,41 @@ namespace JungleDegree.IdleRecycling
             Show(loop);
         }
 
-        /// <summary>The gallery: a postcard per world the game shows (<paramref name="openWorlds"/>), its picture once cleaned.</summary>
-        public void OpenGallery(WorldLoop loop, int openWorlds)
+        /// <summary>
+        /// The worlds' menu and gallery (D19 item 2): a card per world, its park's postcard once cleaned, how many times it was
+        /// cleaned, its record in active play time and the seeds a park of it pays played again; the worlds past
+        /// <paramref name="openWorlds"/> closed. While <paramref name="choosing"/> (the visit fresh, nothing played yet), each world
+        /// that can be played shows "jogar".
+        /// </summary>
+        public void OpenGallery(WorldLoop loop, int openWorlds, bool choosing)
         {
             shopPage.SetActive(false);
             seedsButton.gameObject.SetActive(false);
-            int shown = Mathf.Clamp(openWorlds, 1, postcards.Length);
             for (int i = 0; i < postcards.Length; i++)
             {
                 Postcard postcard = postcards[i];
-                bool open = i < shown;
-                postcard.root.SetActive(open);
-                if (!open)
+                bool open = i < Math.Min(openWorlds, loop.WorldCount);
+                int parks = i < loop.WorldCount ? loop.Parks(i) : 0;
+                bool here = open && i == loop.World;
+                postcard.picture.color = postcard.picture.sprite == null ? closedFill : parks > 0 ? Color.white : unseenTint;
+                HudText text = postcardTexts[i].Clear().Append(WorldNames[i]);
+                if (here)
                 {
-                    continue;
+                    text.Append("  <size=70%>VOCÊ ESTÁ AQUI</size>");
                 }
 
-                int parks = i < loop.WorldCount ? loop.Parks(i) : 0;
-                postcard.picture.enabled = postcard.picture.sprite != null;
-                postcard.picture.color = parks > 0 ? Color.white : unseenTint;
-                HudText text = postcardTexts[i].Clear().Append(WorldNames[i]).Append("  <size=70%>");
-                if (parks > 0)
+                text.Append("\n<size=70%>");
+                if (!open)
                 {
-                    text.Append("VIROU PARQUE ").Append(parks).Append(parks == 1 ? " VEZ" : " VEZES");
+                    text.Append("FECHADO: EM BREVE");
+                }
+                else if (parks > 0)
+                {
+                    text.Append("LIMPO ").Append(parks).Append(parks == 1 ? " VEZ" : " VEZES").Append("   RECORDE ");
+                    text.AppendTime(loop.Record(i));
+                    int cycle = loop.CycleOf(i);
+                    bool replay = !(i == loop.FrontierWorld && cycle == loop.FrontierCycle);
+                    text.Append("\nDE NOVO ").Append(seedTag).Append(' ').AppendShort(Math.Floor(loop.VisitSeeds(i, Math.Max(0, cycle), replay)));
                 }
                 else
                 {
@@ -389,9 +453,10 @@ namespace JungleDegree.IdleRecycling
                 }
 
                 text.Append("</size>").WriteTo(postcard.caption);
+                postcard.play.gameObject.SetActive(choosing && open && !here && loop.CanPlay(i, openWorlds));
             }
 
-            galleryCard.sizeDelta = new Vector2(galleryCard.sizeDelta.x, galleryCardTop + shown * postcardStep + galleryCardBottom);
+            galleryCard.sizeDelta = new Vector2(galleryCard.sizeDelta.x, galleryCardTop + postcards.Length * postcardStep + galleryCardBottom);
             galleryPage.SetActive(true);
         }
 

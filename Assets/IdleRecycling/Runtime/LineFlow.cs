@@ -35,8 +35,9 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("Most items a second the screen shows; above it each item stands for several.")]
         [SerializeField, Min(0.5f)] private float visualRate = 5f;
         [SerializeField, Min(0.1f)] private float gravity = 9.81f;
-        [Tooltip("Bottle, can, box, bag, crushed block, bale.")]
+        [Tooltip("Per world (WorldLooks): four kinds of junk (the dump's bottle, can, box, bag), the crushed block, the bale.")]
         [SerializeField] private InstancedLook[] looks = new InstancedLook[LookCount];
+        [SerializeField, Min(1)] private int worlds = 1;
         [Tooltip("Sideways scatter of the junk before the crusher (metres).")]
         [SerializeField, Min(0f)] private float scatter = 0.05f;
         [Tooltip("Degrees a falling or tossed item turns per metre.")]
@@ -55,6 +56,7 @@ namespace JungleDegree.IdleRecycling
         private int pressStation = -1;
         private long pastFunnel;
         private long pastOffset;
+        private int lookOffset;
 
         /// <summary>Real items each item on the screen stands for (set by <see cref="Run"/>).</summary>
         public int Batch { get; private set; } = 1;
@@ -118,9 +120,9 @@ namespace JungleDegree.IdleRecycling
         /// <summary>Null when the line can run, otherwise what is wrong.</summary>
         public string Validate()
         {
-            if (looks == null || looks.Length != LookCount)
+            if (looks == null || worlds < 1 || looks.Length != LookCount * worlds)
             {
-                return "the line needs " + LookCount + " looks";
+                return "the line needs " + LookCount + " looks a world";
             }
 
             foreach (InstancedLook look in looks)
@@ -139,6 +141,12 @@ namespace JungleDegree.IdleRecycling
 
             string error = ItemPath.Validate(segments);
             return error ?? ItemFlowSimulation.Validate(new ItemPath(segments), Settings(capacity, gravity));
+        }
+
+        /// <summary>The line carries world <paramref name="world"/>'s junk from now on (D18).</summary>
+        public void SetWorld(int world)
+        {
+            lookOffset = WorldLooks.Offset(world, looks.Length, worlds);
         }
 
         private static ItemFlowSettings Settings(int capacity, float gravity) => new ItemFlowSettings(capacity, 0f, 1d, gravity);
@@ -338,7 +346,7 @@ namespace JungleDegree.IdleRecycling
                     position.x += ((hash >> 20) % 5u - 2f) * 0.5f * scatter;
                 }
 
-                batches.Add(look, position, rotation, 1f);
+                batches.Add(lookOffset + look, position, rotation, 1f);
             }
 
             batches.Draw(camera);

@@ -22,9 +22,18 @@ namespace JungleDegree.IdleRecycling
         public const string Throw = "Throw";
         public const string Bonk = "Bonk";
         public const string Bloom = "Bloom";
-        public static readonly string[] Extras = { Buy, NewModel, NewHelper, Grumble, Refused, Tantrum, Throw, Bonk, Bloom };
+        /// <summary>The beach's (IR.5b): the Marolão's warning, its wave and its grumble.</summary>
+        public const string Tide = "Tide";
+        public const string Wave = "Wave";
+        public const string Gurgle = "Gurgle";
+        public static readonly string[] Extras = { Buy, NewModel, NewHelper, Grumble, Refused, Tantrum, Throw, Bonk, Bloom, Tide, Wave, Gurgle };
 
         [SerializeField] private ThemeAudio theme = new ThemeAudio();
+        [Tooltip("Per world (D18), a layer looped over the line's groove while it works (none: the groove alone). The kit's theme has one run music; the beach's tone is this layer.")]
+        [SerializeField] private AudioClip[] worldLayers = System.Array.Empty<AudioClip>();
+        [SerializeField, Range(0f, 1f)] private float layerVolume = 0.5f;
+        [Tooltip("The source the layer plays from (looped; the kit's switch for music and its pauses apply).")]
+        [SerializeField] private AudioSource layer;
 
         private RunPhase phase = RunPhase.Playing;
         private int buy = -1;
@@ -36,6 +45,12 @@ namespace JungleDegree.IdleRecycling
         private int toss = -1;
         private int bonk = -1;
         private int bloom = -1;
+        private int tide = -1;
+        private int wave = -1;
+        private int gurgle = -1;
+        private int world;
+
+        private bool Wet { get; set; }
 
         public override RunPhase CurrentPhase => phase;
 
@@ -59,16 +74,20 @@ namespace JungleDegree.IdleRecycling
             toss = theme.FindExtraSound(Throw);
             bonk = theme.FindExtraSound(Bonk);
             bloom = theme.FindExtraSound(Bloom);
+            tide = theme.FindExtraSound(Tide);
+            wave = theme.FindExtraSound(Wave);
+            gurgle = theme.FindExtraSound(Gurgle);
+            GameAudio.SettingsChanged += ShowLayer;
         }
 
         public void Sold() => GameAudio.Play(GameSound.Coin);
         public void Bought() => GameAudio.PlayExtra(buy);
         public void ModelArrived() => GameAudio.PlayExtra(newModel);
         public void HelperArrived() => GameAudio.PlayExtra(newHelper);
-        public void VillainGrumbles() => GameAudio.PlayExtra(grumble);
+        public void VillainGrumbles() => GameAudio.PlayExtra(Wet ? gurgle : grumble);
         public void Refuse() => GameAudio.PlayExtra(refused);
-        public void TantrumComing() => GameAudio.PlayExtra(tantrum);
-        public void VillainThrows() => GameAudio.PlayExtra(toss);
+        public void TantrumComing() => GameAudio.PlayExtra(Wet ? tide : tantrum);
+        public void VillainThrows() => GameAudio.PlayExtra(Wet ? wave : toss);
         public void BibopziHit() => GameAudio.PlayExtra(bonk);
         public void AreaBloomed() => GameAudio.PlayExtra(bloom);
         public void Tap() => GameAudio.Play(GameSound.ButtonClick);
@@ -79,6 +98,51 @@ namespace JungleDegree.IdleRecycling
         {
             SetPhase(RunPhase.Won);
             SetPhase(RunPhase.Menu);
+        }
+
+        /// <summary>
+        /// The world played now (D18): its layer over the groove while the line works, and its villain's sounds (<paramref name="wet"/>:
+        /// the beach's Marolão, whose tantrum is a wave).
+        /// </summary>
+        public void SetWorld(int next, bool wet)
+        {
+            world = next;
+            Wet = wet;
+            ShowLayer();
+        }
+
+        private void OnDestroy()
+        {
+            GameAudio.SettingsChanged -= ShowLayer;
+        }
+
+        // The world's layer plays with the groove (the line working), never over the park's loop, and not with music off.
+        private void ShowLayer()
+        {
+            if (layer == null)
+            {
+                return;
+            }
+
+            AudioClip clip = world >= 0 && world < worldLayers.Length ? worldLayers[world] : null;
+            bool on = clip != null && phase == RunPhase.Playing && !GameAudio.MusicMuted;
+            if (!on)
+            {
+                layer.Stop();
+                return;
+            }
+
+            layer.volume = layerVolume;
+            if (layer.clip != clip)
+            {
+                layer.Stop();
+                layer.clip = clip;
+            }
+
+            if (!layer.isPlaying)
+            {
+                layer.Play();
+            }
         }
 
         /// <summary>Back to work on a new terrain: the workshop groove.</summary>
@@ -93,6 +157,7 @@ namespace JungleDegree.IdleRecycling
 
             phase = next;
             RaisePhaseChanged(next);
+            ShowLayer();
         }
     }
 }
