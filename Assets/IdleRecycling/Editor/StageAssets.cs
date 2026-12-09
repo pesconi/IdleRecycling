@@ -7,19 +7,29 @@ namespace JungleDegree.IdleRecycling.Editor
     /// <summary>Writes generated assets in place, so every reference to them (scenes, materials) keeps its GUID.</summary>
     public static class StageAssets
     {
-        /// <summary>Saves <paramref name="mesh"/> at <paramref name="path"/>, or copies it over the mesh already there.</summary>
-        public static Mesh SaveMesh(Mesh mesh, string path)
+        /// <summary>
+        /// Saves <paramref name="mesh"/> at <paramref name="path"/>, or copies it over the mesh already there. Only a mesh the
+        /// game repaints at runtime is <paramref name="readable"/>: the others are kept on the GPU alone in the player, not
+        /// twice (decision T27, the PSS limit).
+        /// </summary>
+        public static Mesh SaveMesh(Mesh mesh, string path, bool readable = false)
         {
             var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (existing == null)
             {
                 AssetDatabase.CreateAsset(mesh, path);
-                return mesh;
+                existing = mesh;
+            }
+            else
+            {
+                existing.Clear();
+                EditorUtility.CopySerialized(mesh, existing);
+                UnityEngine.Object.DestroyImmediate(mesh);
             }
 
-            existing.Clear();
-            EditorUtility.CopySerialized(mesh, existing);
-            UnityEngine.Object.DestroyImmediate(mesh);
+            var saved = new SerializedObject(existing);
+            saved.FindProperty("m_IsReadable").boolValue = readable;
+            saved.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(existing);
             return existing;
         }

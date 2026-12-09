@@ -361,7 +361,7 @@ namespace JungleDegree.IdleRecycling.Editor
             var holder = new GameObject("Revival", typeof(TerrainRevival));
             holder.transform.SetParent(root, false);
             Ground ground = BuildGround(world);
-            Mesh top = StageAssets.SaveMesh(ground.Mesh, GroundTopPathOf(world));
+            Mesh top = StageAssets.SaveMesh(ground.Mesh, GroundTopPathOf(world), readable: true);
             GameObject topObject = StageScene.Renderer(GroundTopName, root, top, look.Ground);
 
             var revival = new SerializedObject(holder.GetComponent<TerrainRevival>());
@@ -453,7 +453,7 @@ namespace JungleDegree.IdleRecycling.Editor
             // The beach's backdrop is modelled clean: its before is the same seen through the dirt (LotWorlds.Murk).
             MeshFilter hills = root.Find(world.Backdrop).GetComponent<MeshFilter>();
             hills.sharedMesh = StageAssets.SaveMesh(world.BackdropPark != null ? WithParkColours(hills.sharedMesh, world.BackdropPark)
-                : WithMurk(hills.sharedMesh), BackdropPathOf(world));
+                : WithMurk(hills.sharedMesh), BackdropPathOf(world), readable: true);
             SerializedProperty scenery = revival.FindProperty("scenery");
             scenery.arraySize = 2;
             scenery.GetArrayElementAtIndex(0).objectReferenceValue = hills;

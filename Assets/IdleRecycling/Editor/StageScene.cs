@@ -321,7 +321,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 sceneryInk.Add(Renderer("Outline", far.transform, ink, look.Outlines[backdrop.Outline]).GetComponent<Renderer>());
             }
 
-            Renderer(ApronName, root, StageAssets.SaveMesh(Apron(ground, world), world.Folder + "/" + world.Tag + " Apron.asset"), look.Ground);
+            Renderer(ApronName, root, StageAssets.SaveMesh(Apron(ground, world), world.Folder + "/" + world.Tag + " Apron.asset", readable: true), look.Ground);
             root.gameObject.SetActive(world == LotWorlds.All[0]);
             return root;
         }
