@@ -30,9 +30,9 @@ HOW IT PLAYS
 - The line keeps working while you are away, and the earnings wait for you when you come back.
 
 THREE WORLDS TO CLEAN UP
-- The Dump: the first mountain of junk, guarded by a grumpy pile that throws tantrums.
-- The Beach: a washer joins the line, and a stubborn wave soaks your machines.
-- The Scrapyard: a magnet joins the line, and rolling scrap dents a machine.
+- The Dump: the first mountain of junk, guarded by Big Heap, a grumpy pile that throws tantrums.
+- The Beach: a washer joins the line, and Big Swell, a stubborn wave, soaks your machines.
+- The Scrapyard: a magnet joins the line, and Big Rust rolls scrap that dents a machine.
 
 Each world turns into its own park: palm trees and beach umbrellas, colorful fences and sunflowers. Clean a world,
 earn Seeds and play it again faster, with a permanent bonus that grows every time.

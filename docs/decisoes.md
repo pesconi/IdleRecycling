@@ -398,6 +398,30 @@ na Google Play nem na App Store (busca web e API do iTunes), a página da Play c
 Park" na busca web (no Justia só marcas de remoção de entulho sem relação), junktopark.com não resolve. **Limitação:**
 não deu para conferir as bases oficiais do USPTO, EUIPO, WIPO e INPI. Pela condição do usuário, conta como aprovada.
 
+### 2026-12-09 — T30 — Os textos do jogo em inglês e português (IR.8) — técnica — decidida pelo maestro
+
+- **Onde ficam:** `Assets/IdleRecycling/Resources/Texts/en.txt` (a volta e a referência) e `pt.txt`, no formato `TextTable`
+  da K.30, carregados uma vez num `TextSet` por `GameTexts` (`Runtime/GameTexts.cs`). O código lê cada texto pela chave
+  literal (`GameTexts.Get("hud.cleaned")`, uma busca no dicionário, sem alocar); as listas de nomes (melhorias, mundos,
+  abas, pinturas, chapéus, especiais) e as falas dos vilões (`VillainLines`) guardam chaves, não textos.
+- **Números no meio da frase:** `HudText.Arg(k)` + `HudText.Format(modelo)` preenchem `{0}`..`{3}` num buffer fixo (a
+  ordem das palavras muda de um idioma para o outro); a vírgula decimal vem do idioma (`format.decimal`). Plural só com
+  `.one`/`.other` escolhidos no código (português e inglês usam a mesma regra para 1). A frase "O FUNIL FOI SOTERRADO!",
+  que antes juntava pedaços com o gênero, virou uma frase inteira por vilão e por máquina (`villain.<nome>.buried.<n>`).
+- **Rótulos fixos** (botões e títulos sem ícone): `TextBinding` do kit no HUD e na loja, montado pelo Editor com rótulos e
+  chaves; os botões com o ícone do anúncio são escritos pelo `LineHud` quando o idioma muda.
+- **Idioma:** o do celular (`TextBinding.DeviceChoice`, inglês quando não é português). Um APK de desenvolvimento aceita
+  `-e unity "-irLanguage en"` para conferir o outro idioma no aparelho. **Sem escolha de idioma dentro do jogo na v1**: o
+  jogo segue o celular, como a ficha da loja; nenhuma chave de save nova.
+- **Conferências:** a configuração do projeto falha com chave faltando/sobrando, marcador diferente ou caractere que a
+  fonte não desenha (`TextTableCheck` do kit); um teste EditMode confere que toda chave citada no código está nos arquivos
+  e que toda chave dos arquivos é citada (nada sobrando); o encaixe dos 4 formatos roda em cada idioma
+  (`ScreenFit.CheckEveryLanguage`) no teste e nas capturas, que saem uma pasta por idioma; a fonte do palco é assada com
+  `SdfFontFactory.CharactersOf(set)`.
+- **Nomes em inglês** (conferidos contra a ficha da loja `docs/loja/`): os mundos THE DUMP, THE BEACH e THE SCRAPYARD; os
+  vilões Big Heap (Montão), Big Swell (Marolão) e Big Rust (Ferrugão) — o "-ão" do português vira "Big"; a ficha en-US
+  passou a nomeá-los como a pt-BR. Os Bibopzis mantêm o nome.
+
 ### 2026-12-09 — T29 — Caminho dos dois idiomas (D3) — técnica — decidida pelo maestro
 
 - **O que existe** (lido no código): nem o jogo nem o kit têm textos por idioma; os textos do HUD, das falas do vilão

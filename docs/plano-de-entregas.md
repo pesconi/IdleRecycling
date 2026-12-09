@@ -9,6 +9,16 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.8 feita (2026-12-09), aceite pendente: o jogo em português e inglês** (T30). Todos os textos (HUD, falas dos 3
+  vilões, cartões, loja, mundos) saem de `Resources/Texts/en.txt` e `pt.txt` pelo sistema da K.30; o jogo segue o idioma
+  do celular (inglês para quem não usa português). Nomes em inglês: THE DUMP, THE BEACH, THE SCRAPYARD; vilões Big Heap,
+  Big Swell e Big Rust (a ficha en-US da loja passou a nomeá-los). Configure (com `TextTableCheck`), EditMode 121/121
+  (encaixe dos 4 formatos em cada idioma), isolamento e capturas PASS; gráficos da loja nos dois idiomas em
+  `C:\temp\idlerecycling\store8\{en,pt}`. OPPO no pior momento, máxima: pt 9,0 / 17,5 ms e en 8,5 / 17,4 (CPU / GPU p95,
+  IR.7: 8,6 / 16,3), 30,3 qps, PSS 540–564 MB com anúncios: sem piora. **Aceite pendente do usuário:** olhar as telas
+  nos dois idiomas em <https://claude.ai/artifact/RVBa6RHu5JBvo5GU3C4CS3> e responder "Aprovo a IR.8" (ou o que trocar).
+  **Próximo: IR.9 — fecho da loja** (prompt no fim deste arquivo; a assinatura e o envio são do usuário).
+
 - **K.30 feita no kit (2026-12-09): textos por idioma, `studiokit` 0.37.0** (commit `5a5e896`, tag `v0.37.0`; T77 do
   kit). Um arquivo de texto por idioma (`@language xx` e `chave=valor`), o conjunto recusa chave faltando, idioma do
   celular com volta ao inglês, troca sem alocar, `TextBinding` por tela, `ScreenFit.CheckEveryLanguage` e a fonte
@@ -657,7 +667,7 @@ escreva no mesmo repositório.
   `TextTableCheck` no Editor; `dotnet` 551/551, EditMode 814 (810 + 4 saltados), isolamento PASS. Modo de usar na
   seção K.30 do plano do kit.
 
-### IR.8 — O jogo em português e inglês (D3, T29)
+### IR.8 — O jogo em português e inglês (D3, T29; feita em 2026-12-09, aceite pendente)
 
 - **O quê:** todos os textos do jogo na tabela da K.30 (HUD, falas dos vilões, cartões, loja, mundos), a tradução
   para o inglês (com os nomes dos vilões e dos mundos em inglês, conferidos contra a ficha da loja), as capturas nos 4
@@ -666,9 +676,35 @@ escreva no mesmo repositório.
 - **Exige o usuário:** o aceite da tradução (página de aceite com as telas nos dois idiomas).
 - **Depois:** o fecho da loja (AAB com `com.jungledegree.junktopark` da D2, migração do save de `.idlerecycling.dev`
   em T nova, assinatura e envio pelo usuário; teste fechado de 12 testadores por 14 dias se a conta da Play exigir).
+- **Resultado (2026-12-09, T30):** textos em `Assets/IdleRecycling/Resources/Texts/en.txt` (referência) e `pt.txt`,
+  lidos por `GameTexts` (chave literal, sem alocar); frases com número por `HudText.Arg`/`Format`, vírgula decimal do
+  idioma; rótulos fixos por `TextBinding`; idioma do celular (APK de desenvolvimento: `-irLanguage en`); sem escolha de
+  idioma dentro do jogo na v1 e nenhuma chave de save nova. A fonte do palco é assada com `CharactersOf(set)`; a
+  configuração falha com chave/marcador/glifo errado (`TextTableCheck`) e um teste confere as chaves citadas no código
+  contra os arquivos nos dois sentidos. Configure PASS, EditMode 121/121 (encaixe dos 4 formatos em todas as poses nos
+  dois idiomas), isolamento PASS; capturas PASS em `C:\temp\idlerecycling\shots8\{en,pt}`; gráficos da loja por idioma
+  (`store_graphics.py` agora gera `en/` e `pt/`) em `C:\temp\idlerecycling\store8`; `listing_check` PASS (a ficha en-US
+  nomeia Big Heap, Big Swell e Big Rust). OPPO, APK instalado por cima (save do usuário preservado), pior momento do
+  Lixão em máxima, 80 s (`marco/oppo/ir8-*-max2/3`): pt 9,0 / 17,5 ms, en 8,5 / 17,4 (CPU / GPU p95), uma rodada pt
+  aquecida 11,9 / 19,4 (núcleos lentos, D21: abaixo de 13), 30,3 qps, 0% > 50 ms, alocação 5–9 quadros por janela só
+  no momento da revelação, PSS 540–564 MB (com anúncios, D20). Página de aceite:
+  <https://claude.ai/artifact/RVBa6RHu5JBvo5GU3C4CS3>.
+
+### IR.9 — Fecho da loja (D2, D3)
+
+- **O quê:** o AAB de lançamento com `com.jungledegree.junktopark` (D2), o build de desenvolvimento passando a
+  `com.jungledegree.junktopark.dev` só com a migração do save de `com.jungledegree.idlerecycling.dev` (T nova; o save do
+  usuário no OPPO não pode se perder), os IDs reais de anúncio entrando só por arquivo local fora do repositório, a página
+  de privacidade e o formulário de segurança de dados preparados pelas ferramentas do kit (`Tools~/store`:
+  `privacy_page.py`, `page_size_check.py`, `signed-aab.ps1`), o gate oficial do AAB no OPPO e o pacote da loja (ficha
+  `docs/loja/`, gráficos de `store_graphics.py` nos dois idiomas) pronto para o usuário enviar.
+- **Exige o usuário:** keystore e assinatura, contas e envio ao Play Console e ao AdMob (sempre dele); o teste fechado
+  de 12 testadores por 14 dias se a conta da Play exigir (ele ainda não tem testadores).
 
 ## Histórico
 
+- 2026-12-09 — IR.8 feita (T30): o jogo em português e inglês pelo idioma do celular, capturas e gráficos da loja nos
+  dois idiomas, OPPO sem piora; aceite da tradução pendente. Próximo: IR.9 (fecho da loja).
 - 2026-12-09 — K.30 feita no kit (0.37.0, `5a5e896`): textos por idioma. Próximo: IR.8 → fecho da loja.
 - 2026-12-09 — IR.7 feita sem AAB (T28): som que faltava, ícone com os Bibopzis (quadro próprio do jogo), gráficos da
   loja por script e a ficha "Junk to Park" em inglês e português. Próximo: K.30 (textos por idioma no kit) → IR.8 →
@@ -739,25 +775,25 @@ escreva no mesmo repositório.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.8 (o jogo em português e inglês)
+### Prompt da IR.9 (fecho da loja)
 
 ```text
-IR.8 — O jogo em português e inglês (D3, T29), no IdleRecycling, sobre o studiokit 0.37.0 (K.30).
+IR.9 — Fecho da loja (D2, D3), no IdleRecycling ("Junk to Park"), sobre o studiokit 0.37.0.
 
 Repositório: C:\projects\games\IdleRecycling (siga AGENTS.md/CLAUDE.md e o perfil .claude/sessao.md de lá).
-LEIA PRIMEIRO: docs/decisoes.md D3 e T29; a seção "IR.8" deste plano; no studiokit, a seção "K.30" de
-docs/plano-de-entregas.md (modo de usar) e a T77 de docs/decisoes.md.
+LEIA PRIMEIRO: docs/decisoes.md D2, D3, D20, D21, T28, T30; a seção "IR.9" deste plano; no studiokit,
+Tools~/store/README.md (AAB assinado, página de privacidade, tamanho da página).
 
-O QUÊ: todos os textos do jogo (HUD, falas dos vilões, cartões, loja, mundos) em arquivos de texto do kit, um por
-idioma (en é a volta e a referência; pt), carregados num TextSet; idioma do celular na abertura
-(TextBinding.DeviceChoice) e, se fizer sentido, escolha do jogador salva sem mudar as chaves de save existentes;
-rótulos fixos por TextBinding, legendas com número por SetText(set.Get(id), número) sem alocar; a fonte do palco
-(Assets/IdleRecycling/Editor/StageFonts.cs) assada com SdfFontFactory.CharactersOf(set) mais os símbolos próprios; TextTableCheck no
-validador do jogo (falha com chave faltando ou glifo que a fonte não desenha); ScreenFit.CheckEveryLanguage nas
-capturas dos 4 formatos; tradução para o inglês com os nomes dos vilões e dos mundos conferidos contra a ficha da
-loja (docs/loja/); gráficos finais da loja nos dois idiomas (Tools/store/store_graphics.py) e a ficha conferida
-pelo listing_check.py do kit.
+O QUÊ: AAB de lançamento com com.jungledegree.junktopark (D2); o APK de desenvolvimento passa a
+com.jungledegree.junktopark.dev só com a migração do save de com.jungledegree.idlerecycling.dev, registrada numa T nova e
+conferida no OPPO pelo ícone (o save do usuário não pode se perder); IDs reais de anúncio só por arquivo local fora do
+repositório (nunca versionados); página de privacidade e respostas do formulário de segurança de dados pelas
+ferramentas do kit; gate oficial do AAB no OPPO (perfil); pacote da loja pronto: ficha docs/loja/ (listing_check PASS),
+gráficos de Tools/store/store_graphics.py nos dois idiomas (StageShots.CaptureAndQuit + IconAndQuit na mesma pasta).
 
-ACEITE: validação do perfil verde nos dois idiomas, sem problema de encaixe; desempenho sem piora (gate do perfil se
-o laço quente mudar); página de aceite com as telas nos dois idiomas para o usuário aprovar a tradução.
+NUNCA: enviar nada ao Play Console nem ao AdMob, aceitar termos, ler ou versionar keystore/senhas. A assinatura e o
+envio são do usuário: deixe o passo exato para ele (comando do signed-aab.ps1 e a lista do que subir).
+
+ACEITE: validação do perfil verde; AAB gerado e conferido (tamanho, id, versão); migração do save conferida no OPPO;
+gate PASS; página de aceite com o que o usuário precisa fazer na Play, passo a passo.
 ```
