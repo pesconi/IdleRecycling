@@ -1,3 +1,4 @@
+using JungleDegree.IdleRecycling.Economy;
 using JungleDegree.StudioKit.Core;
 using UnityEngine;
 
@@ -26,11 +27,15 @@ namespace JungleDegree.IdleRecycling
         public const string Tide = "Tide";
         public const string Wave = "Wave";
         public const string Gurgle = "Gurgle";
-        public static readonly string[] Extras = { Buy, NewModel, NewHelper, Grumble, Refused, Tantrum, Throw, Bonk, Bloom, Tide, Wave, Gurgle };
+        /// <summary>The scrapyard's (IR.5c): the Ferrugão's warning, its rolling scrap and its grumble.</summary>
+        public const string ScrapRumble = "ScrapRumble";
+        public const string ScrapRoll = "ScrapRoll";
+        public const string ScrapGrumble = "ScrapGrumble";
+        public static readonly string[] Extras =
+            { Buy, NewModel, NewHelper, Grumble, Refused, Tantrum, Throw, Bonk, Bloom, Tide, Wave, Gurgle, ScrapRumble, ScrapRoll, ScrapGrumble };
 
         [SerializeField] private ThemeAudio theme = new ThemeAudio();
-        [Tooltip("Per world (D18), a layer looped over the line's groove while it works (none: the groove alone). The kit's theme has one run music; the beach's tone is this layer.")]
-        [SerializeField] private AudioClip[] worldLayers = System.Array.Empty<AudioClip>();
+        [Tooltip("The layer over the groove comes with each world (WorldSet, IR.5c: only the shown world's sound is loaded); its volume.")]
         [SerializeField, Range(0f, 1f)] private float layerVolume = 0.5f;
         [Tooltip("The source the layer plays from (looped; the kit's switch for music and its pauses apply).")]
         [SerializeField] private AudioSource layer;
@@ -48,9 +53,11 @@ namespace JungleDegree.IdleRecycling
         private int tide = -1;
         private int wave = -1;
         private int gurgle = -1;
-        private int world;
-
-        private bool Wet { get; set; }
+        private int rumble = -1;
+        private int roll = -1;
+        private int creak = -1;
+        private TantrumKind kind;
+        private AudioClip worldLayer;
 
         public override RunPhase CurrentPhase => phase;
 
@@ -77,6 +84,9 @@ namespace JungleDegree.IdleRecycling
             tide = theme.FindExtraSound(Tide);
             wave = theme.FindExtraSound(Wave);
             gurgle = theme.FindExtraSound(Gurgle);
+            rumble = theme.FindExtraSound(ScrapRumble);
+            roll = theme.FindExtraSound(ScrapRoll);
+            creak = theme.FindExtraSound(ScrapGrumble);
             GameAudio.SettingsChanged += ShowLayer;
         }
 
@@ -84,10 +94,10 @@ namespace JungleDegree.IdleRecycling
         public void Bought() => GameAudio.PlayExtra(buy);
         public void ModelArrived() => GameAudio.PlayExtra(newModel);
         public void HelperArrived() => GameAudio.PlayExtra(newHelper);
-        public void VillainGrumbles() => GameAudio.PlayExtra(Wet ? gurgle : grumble);
+        public void VillainGrumbles() => GameAudio.PlayExtra(ByKind(grumble, gurgle, creak));
         public void Refuse() => GameAudio.PlayExtra(refused);
-        public void TantrumComing() => GameAudio.PlayExtra(Wet ? tide : tantrum);
-        public void VillainThrows() => GameAudio.PlayExtra(Wet ? wave : toss);
+        public void TantrumComing() => GameAudio.PlayExtra(ByKind(tantrum, tide, rumble));
+        public void VillainThrows() => GameAudio.PlayExtra(ByKind(toss, wave, roll));
         public void BibopziHit() => GameAudio.PlayExtra(bonk);
         public void AreaBloomed() => GameAudio.PlayExtra(bloom);
         public void Tap() => GameAudio.Play(GameSound.ButtonClick);
@@ -101,15 +111,19 @@ namespace JungleDegree.IdleRecycling
         }
 
         /// <summary>
-        /// The world played now (D18): its layer over the groove while the line works, and its villain's sounds (<paramref name="wet"/>:
-        /// the beach's Marolão, whose tantrum is a wave).
+        /// The world played now (D18): its <paramref name="layer"/> over the groove while the line works (from the world's own
+        /// objects, so it leaves memory with them), and its villain's sounds by the kind of its tantrum.
         /// </summary>
-        public void SetWorld(int next, bool wet)
+        public void SetWorld(TantrumKind tantrumKind, AudioClip layer)
         {
-            world = next;
-            Wet = wet;
+            kind = tantrumKind;
+            worldLayer = layer;
             ShowLayer();
         }
+
+        // The villain's sound of the world's kind: the Montão's, the Marolão's (wave), the Ferrugão's (rolling scrap).
+        private int ByKind(int dump, int beach, int scrapyard) =>
+            kind == TantrumKind.Wave ? beach : kind == TantrumKind.Roll ? scrapyard : dump;
 
         private void OnDestroy()
         {
@@ -124,11 +138,12 @@ namespace JungleDegree.IdleRecycling
                 return;
             }
 
-            AudioClip clip = world >= 0 && world < worldLayers.Length ? worldLayers[world] : null;
+            AudioClip clip = worldLayer;
             bool on = clip != null && phase == RunPhase.Playing && !GameAudio.MusicMuted;
             if (!on)
             {
                 layer.Stop();
+                layer.clip = clip; // never keeps the world shown before's sound (it leaves memory with the world)
                 return;
             }
 

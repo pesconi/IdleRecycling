@@ -22,8 +22,8 @@ namespace JungleDegree.IdleRecycling
     {
         public static readonly string[] UpgradeNames = { "FUNIL", "ESTEIRA", "TRITURADOR", "BIBOPZIS", "MÁQUINA" };
 
-        /// <summary>The worlds' own machines by kind (D18): none, the Praia's washer (IR.5b).</summary>
-        public static readonly string[] WorldMachineNames = { "", "LAVADORA" };
+        /// <summary>The worlds' own machines by kind (D18): none, the Praia's washer (IR.5b), the Ferro-velho's magnet (IR.5c).</summary>
+        public static readonly string[] WorldMachineNames = { "", "LAVADORA", "ÍMÃ" };
 
         /// <summary>The machines as the banner and the dig-out button name them (the funnel, the belt, the crusher).</summary>
         public static readonly string[] MachineNames = { "O FUNIL", "A ESTEIRA", "O TRITURADOR" };

@@ -16,9 +16,9 @@ namespace JungleDegree.IdleRecycling.Economy
         /// <summary>Studio helper robots (Bibopzis): one more per level carries junk from the ground to the funnel (D4).</summary>
         Helpers = 3,
         /// <summary>
-        /// The world's own machine (D18: the Praia's washer; the Ferro-velho's magnet comes with IR.5c): each level makes every
-        /// item worth more and its model changes at the tier levels; a world without one (<see cref="WorldMachineKind.None"/>)
-        /// does not sell it.
+        /// The world's own machine (D18: the Praia's washer, the Ferro-velho's magnet): each level makes every item worth more
+        /// (the magnet also lets the line take more, IR.5c) and its model changes at the tier levels; a world without one
+        /// (<see cref="WorldMachineKind.None"/>) does not sell it.
         /// </summary>
         WorldMachine = 4,
     }
@@ -29,6 +29,9 @@ namespace JungleDegree.IdleRecycling.Economy
         None = 0,
         /// <summary>The Praia's washer: the washed item is worth more (IR.5b).</summary>
         Washer = 1,
+        /// <summary>The Ferro-velho's magnet separator (IR.5c): it takes the metal out before the crusher, so the machines take
+        /// more (<see cref="LineTuning.MagnetLiftStep"/>) and the metal sold apart pays a bonus (<see cref="LineTuning.MagnetValueStep"/>).</summary>
+        Magnet = 2,
     }
 
     /// <summary>How a world's villain throws its tantrum (D14, D18): the same rule and reward, its own look.</summary>
@@ -38,6 +41,8 @@ namespace JungleDegree.IdleRecycling.Economy
         Throw = 0,
         /// <summary>The Praia's boss sends a wave of junk across the sand and soaks a machine (IR.5b).</summary>
         Wave = 1,
+        /// <summary>The Ferro-velho's boss sends big scrap rolling across the field and dents a machine (IR.5c).</summary>
+        Roll = 2,
     }
 
     /// <summary>
@@ -129,17 +134,17 @@ namespace JungleDegree.IdleRecycling.Economy
 
         [Header("Worlds (D18): each one starts the factory anew; items to clean, value, trips and seeds of each, in order")]
         [Tooltip("Items to clean in each world on its first visit (Lixão, Praia, Ferro-velho).")]
-        [SerializeField] private double[] worldGoals = { 24000d, 900000d, 2500000d };
+        [SerializeField] private double[] worldGoals = { 24000d, 900000d, 5500000d };
         [Tooltip("Each world's items are worth this many times a Lixão item (before the cycle, the seeds and the shop).")]
         [SerializeField] private double[] worldValues = { 1d, 3d, 9d };
         [Tooltip("Each world's trips take this many times the Lixão's (its own map sets it; 1 while it reuses the Lixão's).")]
         [SerializeField] private double[] worldTripScales = { 1d, 1d, 1d };
         [Tooltip("Seeds the player takes from each world when it becomes a park, on its first visit.")]
         [SerializeField] private double[] worldSeeds = { 10d, 30d, 80d };
-        [Tooltip("Each world's own machine (D18): the Praia's washer; none in the Lixão (the Ferro-velho's comes with IR.5c).")]
-        [SerializeField] private WorldMachineKind[] worldMachines = { WorldMachineKind.None, WorldMachineKind.Washer, WorldMachineKind.None };
-        [Tooltip("How each world's villain throws its tantrum (D14): the Montão throws, the Praia's boss sends a wave.")]
-        [SerializeField] private TantrumKind[] worldTantrums = { TantrumKind.Throw, TantrumKind.Wave, TantrumKind.Throw };
+        [Tooltip("Each world's own machine (D18): none in the Lixão, the Praia's washer, the Ferro-velho's magnet (IR.5c).")]
+        [SerializeField] private WorldMachineKind[] worldMachines = { WorldMachineKind.None, WorldMachineKind.Washer, WorldMachineKind.Magnet };
+        [Tooltip("How each world's villain throws its tantrum (D14): the Montão throws, the Praia's boss sends a wave, the Ferro-velho's rolls scrap.")]
+        [SerializeField] private TantrumKind[] worldTantrums = { TantrumKind.Throw, TantrumKind.Wave, TantrumKind.Roll };
         [Tooltip("Minutes of active play each world is made for (D18: ~15, ~45, ~2 h): the record's bands are shares of it.")]
         [SerializeField] private double[] worldTargetMinutes = { 15d, 45d, 120d };
 
@@ -148,6 +153,12 @@ namespace JungleDegree.IdleRecycling.Economy
         [SerializeField] private double worldMachineCostGrowth = 1.3d;
         [Tooltip("Added to the item value multiplier per level of the world's machine (1 + this × level), times the tiers' value step.")]
         [SerializeField] private double worldMachineValueStep = 0.08d;
+        [Tooltip("The magnet (IR.5c): added to the item value multiplier per level instead of the washer's step (the metal sold apart).")]
+        [SerializeField] private double magnetValueStep = 0.04d;
+        [Tooltip("The magnet (IR.5c): the machines take 1 + this × (level - magnetLiftFrom) times more items (no tier step), for the wall of levels 50-100 (T23).")]
+        [SerializeField] private double magnetLiftStep = 0.06d;
+        [Tooltip("The magnet's level from which it lifts the machines: a big magnet catches the metal, a small one only sorts it (so the world's start stays the cycle's).")]
+        [SerializeField, Min(0)] private int magnetLiftFrom = 25;
 
         [Header("The worlds' menu (D19 item 2): replaying a world, records")]
         [Tooltip("A world played again (not the next one of the loop) pays this share of its seeds.")]
@@ -323,6 +334,18 @@ namespace JungleDegree.IdleRecycling.Economy
             worldTantrums != null && world >= 0 && world < worldTantrums.Length ? worldTantrums[world] : TantrumKind.Throw;
 
         public double WorldMachineValueStep => worldMachineValueStep;
+        public double MagnetValueStep => magnetValueStep;
+        public double MagnetLiftStep => magnetLiftStep;
+        public int MagnetLiftFrom => magnetLiftFrom;
+
+        /// <summary>The value step of the machine of <paramref name="kind"/> (the washer's, or the magnet's).</summary>
+        public double MachineValueStep(WorldMachineKind kind) => kind == WorldMachineKind.Magnet ? magnetValueStep : worldMachineValueStep;
+
+        /// <summary>The share more items the machines take per level of the machine of <paramref name="kind"/> (only the magnet's).</summary>
+        public double MachineLiftStep(WorldMachineKind kind) => kind == WorldMachineKind.Magnet ? magnetLiftStep : 0d;
+
+        /// <summary>The level of the machine of <paramref name="kind"/> from which it lifts the machines.</summary>
+        public int MachineLiftFrom(WorldMachineKind kind) => kind == WorldMachineKind.Magnet ? magnetLiftFrom : 0;
         public double ReplaySeedShare => replaySeedShare;
         public int RecordBandCount => recordBands?.Length ?? 0;
 
@@ -534,7 +557,8 @@ namespace JungleDegree.IdleRecycling.Economy
                 || !IsPositive(worldTargetMinutes) || worldTargetMinutes.Length != worldGoals.Length
                 || !IsPositive(recordBands) || recordBands.Length > WorldLoop.MostBands
                 || !(replaySeedShare >= 0d && replaySeedShare <= 1d) || !IsFiniteAtLeast(recordBandSeedShare, 0d)
-                || !IsFiniteAtLeast(worldMachineValueStep, 0d))
+                || !IsFiniteAtLeast(worldMachineValueStep, 0d) || !IsFiniteAtLeast(magnetValueStep, 0d)
+                || !IsFiniteAtLeast(magnetLiftStep, 0d) || magnetLiftFrom < 0)
             {
                 return false;
             }

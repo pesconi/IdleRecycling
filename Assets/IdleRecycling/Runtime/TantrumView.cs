@@ -44,13 +44,13 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Vector3 deflectTravel = new Vector3(2.6f, 1.6f, 1.2f);
         [SerializeField, Min(0.1f)] private float deflectSeconds = 0.6f;
 
-        [Header("The beach's wave (IR.5b)")]
-        [Tooltip("The breaking wave that carries the junk in a wave world (its model, hidden the rest of the time); none on a lot without one.")]
-        [SerializeField] private Transform wave;
-        [Tooltip("Depth (z) where the wave breaks, on the field's edge by the line (D5: the machines are out of its reach).")]
+        [Header("The sweep across the field: the beach's wave (IR.5b), the scrapyard's rolling scrap (IR.5c)")]
+        [Tooltip("Depth (z) where the sweep stops, on the field's edge by the line (D5: the machines are out of its reach).")]
         [SerializeField] private float waveReach = 0.2f;
-        [Tooltip("How high the surf tosses the junk it carries (lower than a throw).")]
+        [Tooltip("How high the sweep tosses the junk it carries (lower than a throw).")]
         [SerializeField, Min(0f)] private float waveArc = 0.9f;
+        [Tooltip("How high a rolling piece hops on the field's bumps, in metres.")]
+        [SerializeField, Min(0f)] private float rollHop = 0.06f;
 
         private InstancedBatches batches;
         private InstancedBatches shadows;
@@ -65,9 +65,15 @@ namespace JungleDegree.IdleRecycling
         private float nearLeft;
         private int thuds;
         private int lookOffset;
-        private bool waveWorld;
+        // The world's sweep (its objects come with its world, WorldSet): the wave or the rolling scrap, none on the Lixão.
+        private TantrumKind sweepKind;
+        private Transform sweep;
+        private Vector3 sweepSize;
+        private Transform[] rollers = Array.Empty<Transform>();
+        private float[] radii = Array.Empty<float>();
+        private Quaternion[] rollerTurns = Array.Empty<Quaternion>();
+        private Vector3[] rollerPlaces = Array.Empty<Vector3>();
         private float waveAt = -1f;
-        private Vector3 waveSize = Vector3.zero;
 
         /// <summary>Grows each time a piece lands on a Bibopzi (the game plays the bonk).</summary>
         public int Thuds => thuds;
@@ -93,7 +99,7 @@ namespace JungleDegree.IdleRecycling
 
         public int DrawCalls => (batches?.DrawCalls ?? 0) + (shadows?.DrawCalls ?? 0);
 
-        /// <summary>How far the wave has rolled (0 at the villain, 1 broken by the line), or -1 when none rolls.</summary>
+        /// <summary>How far the sweep has gone (0 at the villain, 1 by the line), or -1 when none goes.</summary>
         public float WaveAt => waveAt;
 
         public string Validate()
@@ -162,32 +168,48 @@ namespace JungleDegree.IdleRecycling
         }
 
         /// <summary>
-        /// Throws world <paramref name="world"/>'s junk from now on (D18); <paramref name="waves"/> when its villain's tantrum is a
-        /// wave (the Praia, IR.5b): the surf rolls in from the villain while the junk flies, lower, and breaks by the line.
+        /// Throws world <paramref name="world"/>'s junk from now on (D18) in its villain's <paramref name="kind"/> of tantrum: on
+        /// the Praia the surf rolls in from the villain while the junk flies, lower, and breaks by the line (IR.5b); on the
+        /// Ferro-velho big scrap rolls in the same way, turning as it goes (IR.5c). The sweep's objects are the world's own
+        /// (<paramref name="set"/>; none on the Lixão). On a world change only.
         /// </summary>
-        public void SetWorld(int world, bool waves)
+        public void SetWorld(int world, TantrumKind kind, WorldSet set)
         {
             lookOffset = WorldLooks.Offset(world, looks.Length, worlds);
-            waveWorld = waves && wave != null;
+            sweep = set != null && kind != TantrumKind.Throw ? set.Sweep : null;
+            sweepKind = sweep != null ? kind : TantrumKind.Throw;
+            sweepSize = sweep != null ? sweep.localScale : Vector3.one;
+            bool rolls = sweepKind == TantrumKind.Roll;
+            rollers = rolls ? set.Rollers : Array.Empty<Transform>();
+            radii = rolls ? set.RollerRadii : Array.Empty<float>();
+            rollerTurns = new Quaternion[rollers.Length];
+            rollerPlaces = new Vector3[rollers.Length];
+            for (int i = 0; i < rollers.Length; i++)
+            {
+                rollerTurns[i] = rollers[i].localRotation;
+                rollerPlaces[i] = rollers[i].localPosition;
+            }
+
             ShowWave(-1f);
         }
 
         /// <summary>
-        /// The wave at <paramref name="at"/> of its roll (0 to 1; below 0 hidden): from the villain's place to the field's edge,
-        /// swelling up as it comes and spreading flat as it breaks. Moves one transform; nothing allocated.
+        /// The sweep at <paramref name="at"/> of its way (0 to 1; below 0 hidden): from the villain's place to the field's edge.
+        /// A wave swells up as it comes and spreads flat as it breaks; rolling scrap turns by the way it went over its radius
+        /// and hops on the field's bumps. Moves a few transforms; nothing allocated.
         /// </summary>
         public void ShowWave(float at)
         {
-            waveAt = waveWorld && at >= 0f ? Mathf.Min(1f, at) : -1f;
-            if (wave == null)
+            waveAt = sweep != null && at >= 0f ? Mathf.Min(1f, at) : -1f;
+            if (sweep == null)
             {
                 return;
             }
 
             bool shown = waveAt >= 0f;
-            if (wave.gameObject.activeSelf != shown)
+            if (sweep.gameObject.activeSelf != shown)
             {
-                wave.gameObject.SetActive(shown);
+                sweep.gameObject.SetActive(shown);
             }
 
             if (!shown)
@@ -195,15 +217,25 @@ namespace JungleDegree.IdleRecycling
                 return;
             }
 
-            float roll = waveAt * waveAt * (3f - 2f * waveAt);
-            wave.localPosition = new Vector3(0f, 0f, Mathf.Lerp(throwFrom.z, waveReach, roll));
-            float swell = Mathf.Sin(Mathf.PI * Mathf.Min(1f, 0.15f + waveAt * 0.95f));
-            if (waveSize == Vector3.zero)
+            float eased = sweepKind == TantrumKind.Roll ? waveAt : waveAt * waveAt * (3f - 2f * waveAt);
+            float z = Mathf.Lerp(throwFrom.z, waveReach, eased);
+            sweep.localPosition = new Vector3(0f, 0f, z);
+            if (sweepKind == TantrumKind.Wave)
             {
-                waveSize = wave.localScale; // the model's own size on the lot, taken before the first roll changes it
+                float swell = Mathf.Sin(Mathf.PI * Mathf.Min(1f, 0.15f + waveAt * 0.95f));
+                sweep.localScale = Vector3.Scale(sweepSize, new Vector3(1f, Mathf.Max(0.05f, swell), 0.8f + 0.4f * waveAt));
+                return;
             }
 
-            wave.localScale = Vector3.Scale(waveSize, new Vector3(1f, Mathf.Max(0.05f, swell), 0.8f + 0.4f * waveAt));
+            float travelled = z - throwFrom.z;
+            for (int i = 0; i < rollers.Length; i++)
+            {
+                float radius = Mathf.Max(0.05f, radii[i]);
+                float turn = travelled / radius * Mathf.Rad2Deg;
+                float hop = rollHop * Mathf.Abs(Mathf.Sin(travelled * (2.1f + 0.7f * i) + i));
+                rollers[i].localPosition = rollerPlaces[i] + Vector3.up * hop;
+                rollers[i].localRotation = rollerTurns[i] * Quaternion.AngleAxis(turn, Vector3.right);
+            }
         }
 
         /// <summary>Every piece gone (a new terrain, a load).</summary>
@@ -228,7 +260,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             seenPhase = crew.Phase;
-            ShowWave(waveWorld && crew.Phase == TantrumPhase.Throwing ? 1f - (float)(crew.PhaseLeft / Mathf.Max(0.01f, throwSeconds)) : -1f);
+            ShowWave(sweep != null && crew.Phase == TantrumPhase.Throwing ? 1f - (float)(crew.PhaseLeft / Mathf.Max(0.01f, throwSeconds)) : -1f);
             nearLeft = crew.Phase == TantrumPhase.Calm ? (float)crew.NearLeft : float.MaxValue;
             for (int i = 0; i < states.Length; i++)
             {
@@ -353,7 +385,7 @@ namespace JungleDegree.IdleRecycling
         private Vector3 FlightPoint(int piece)
         {
             float t = clock[piece] / flightSeconds;
-            return Vector3.Lerp(from[piece], to[piece], t) + Vector3.up * (4f * (waveWorld ? waveArc : arcHeight) * t * (1f - t));
+            return Vector3.Lerp(from[piece], to[piece], t) + Vector3.up * (4f * (sweep != null ? waveArc : arcHeight) * t * (1f - t));
         }
 
         /// <summary>

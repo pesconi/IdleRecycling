@@ -126,8 +126,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
             }
 
-            set.Lights = new[] { set.Look, EnsureBeachLook() };
-            set.Palettes = new[] { set.Palette, EnsureBeachPalette() };
+            set.Lights = new[] { set.Look, EnsureBeachLook(), EnsureScrapLook() };
+            set.Palettes = new[] { set.Palette, EnsureBeachPalette(), EnsureScrapPalette() };
             AssetDatabase.SaveAssets();
             return set;
         }
@@ -256,6 +256,61 @@ namespace JungleDegree.IdleRecycling.Editor
             if (problem != null)
             {
                 throw new System.InvalidOperationException("lot 2 palette: " + problem);
+            }
+
+            return palette;
+        }
+
+        /// <summary>The scrapyard's folder (IR.5c): its light, palette, ground and backdrop.</summary>
+        public static string ScrapFolder => LotWorlds.FerroVelho.Folder;
+
+        // The scrapyard's light (IR.5c): a low warm afternoon sun, violet-blue shade on the steel, a rusty bounce from below.
+        private static ToonVinylLook EnsureScrapLook()
+        {
+            ProjectSetup.EnsureFolder(ScrapFolder);
+            var look = StageAssets.Ensure<ToonVinylLook>(ScrapFolder + "/Lot3 Light.asset");
+            var serialized = new SerializedObject(look);
+            serialized.FindProperty("softness").floatValue = 0.02f;
+            serialized.FindProperty("lambert").floatValue = 0.22f;
+            serialized.FindProperty("shadowTint").colorValue = new Color(0.56f, 0.55f, 0.76f);
+            serialized.FindProperty("keyColor").colorValue = new Color(1f, 0.93f, 0.82f);
+            serialized.FindProperty("keyIntensity").floatValue = 0.95f;
+            serialized.FindProperty("directIntensity").floatValue = 0.8f;
+            serialized.FindProperty("skyAmbient").colorValue = new Color(0.84f, 0.87f, 0.94f);
+            serialized.FindProperty("groundAmbient").colorValue = new Color(0.78f, 0.66f, 0.56f);
+            serialized.FindProperty("ambientIntensity").floatValue = 0.44f;
+            serialized.FindProperty("rimColor").colorValue = new Color(1f, 0.92f, 0.82f);
+            serialized.FindProperty("rimStrength").floatValue = 0.25f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(look);
+            string problem = look.Validate();
+            if (problem != null)
+            {
+                throw new System.InvalidOperationException("lot 3 light: " + problem);
+            }
+
+            return look;
+        }
+
+        // The scrapyard before it is cleaned: a smoggy ochre sky over oily earth; the slots as the dump's, in rust and steel.
+        private static ToonPalette EnsureScrapPalette()
+        {
+            ProjectSetup.EnsureFolder(ScrapFolder);
+            var palette = StageAssets.Ensure<ToonPalette>(ScrapFolder + "/Lot3 Palette.asset");
+            LotWorld yard = LotWorlds.FerroVelho;
+            Color[] colors =
+            {
+                yard.SkyTop, yard.SkyBottom, yard.Fog, yard.Dirt, yard.Dirt,
+                UiRoleColors.Hex(0x6a5546), UiRoleColors.Hex(0xff8a2b), UiRoleColors.Hex(0x5e5a5c), UiRoleColors.Hex(0x8a5a3a),
+                UiRoleColors.Hex(0x5e5a5c), yard.Puddle, UiRoleColors.Hex(0x3dbe6b), Ink,
+                UiRoleColors.Hex(0xb0703e), UiRoleColors.Hex(0x7a4a2c), UiRoleColors.Hex(0x6a7a8c), UiRoleColors.Hex(0x546474),
+            };
+            palette.EditorAssign(colors, 24f, 70f);
+            EditorUtility.SetDirty(palette);
+            string problem = palette.Validate();
+            if (problem != null)
+            {
+                throw new System.InvalidOperationException("lot 3 palette: " + problem);
             }
 
             return palette;

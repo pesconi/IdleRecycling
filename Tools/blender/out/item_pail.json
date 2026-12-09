@@ -2,7 +2,7 @@
   "format": "jungledegree.simple-mesh/1",
   "name": "item_pail",
   "level": "stage",
-  "generator": {"scripts":["stage_models.py","beach_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"d81bfe25288ce4e4fee534d5f91808083b20442c5482e0c9e9192fe9ec844d90","blender":"5.3.0"},
+  "generator": {"scripts":["stage_models.py","beach_models.py","scrap_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"1bed7be6757eff1d8a5a1438991fa43dfbee7019bbb081fc690b07aa082e5b4b","blender":"5.3.0"},
   "frame": "unity: meters, +Y up, +Z front, +X the character's right; clockwise front faces",
   "colorSpace": "linear",
   "palette": [{"name":"plastic.flipflop","srgb":"#3FA9D9","linear":[0.049707,0.396755,0.693872],"tint":false,"accent":false},{"name":"plastic.flipfloptop","srgb":"#F7E36A","linear":[0.930111,0.768151,0.144128],"tint":false,"accent":false},{"name":"plastic.flipflopstrap","srgb":"#E8483F","linear":[0.806952,0.064803,0.049707],"tint":false,"accent":false},{"name":"plastic.buoy","srgb":"#E8483F","linear":[0.806952,0.064803,0.049707],"tint":false,"accent":false},{"name":"plastic.buoywhite","srgb":"#F7F3EA","linear":[0.930111,0.896269,0.822786],"tint":false,"accent":false},{"name":"paper.rope","srgb":"#D8C08A","linear":[0.686685,0.527115,0.254152],"tint":false,"accent":false},{"name":"plastic.pailblue","srgb":"#4A8FD8","linear":[0.068478,0.274677,0.686685],"tint":false,"accent":false},{"name":"plastic.pailrimwhite","srgb":"#F7F3EA","linear":[0.930111,0.896269,0.822786],"tint":false,"accent":false},{"name":"plastic.pailstar","srgb":"#FFD45A","linear":[1.0,0.658375,0.102242],"tint":false,"accent":false},{"name":"ink.inner","srgb":"#221C2B","linear":[0.015996,0.011612,0.024158],"tint":false,"accent":false}],

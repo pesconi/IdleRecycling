@@ -2,7 +2,7 @@
   "format": "jungledegree.simple-mesh/1",
   "name": "soak_seaweed",
   "level": "stage",
-  "generator": {"scripts":["stage_models.py","beach_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"d81bfe25288ce4e4fee534d5f91808083b20442c5482e0c9e9192fe9ec844d90","blender":"5.3.0"},
+  "generator": {"scripts":["stage_models.py","beach_models.py","scrap_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"1bed7be6757eff1d8a5a1438991fa43dfbee7019bbb081fc690b07aa082e5b4b","blender":"5.3.0"},
   "frame": "unity: meters, +Y up, +Z front, +X the character's right; clockwise front faces",
   "colorSpace": "linear",
   "palette": [{"name":"paper.seaweed","srgb":"#3E8E5A","linear":[0.048172,0.270498,0.102242],"tint":false,"accent":false},{"name":"paper.seaweeddark","srgb":"#2D6E48","linear":[0.026241,0.155926,0.064803],"tint":false,"accent":false},{"name":"paper.seaweedlight","srgb":"#6FB06A","linear":[0.158961,0.434154,0.144128],"tint":false,"accent":false},{"name":"glow.waterlight","srgb":"#9AD6EE","linear":[0.323143,0.672443,0.854993],"tint":false,"accent":false},{"name":"paper.starwarm","srgb":"#F0845A","linear":[0.871367,0.23074,0.102242],"tint":false,"accent":false},{"name":"paper.stardotwarm","srgb":"#FFE3B0","linear":[1.0,0.768151,0.434154],"tint":false,"accent":false}],

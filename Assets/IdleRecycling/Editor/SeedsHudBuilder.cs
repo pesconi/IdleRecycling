@@ -20,7 +20,8 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The postcards' pictures, in <see cref="SeedsHud.WorldNames"/> order (a world without one shows its frame only).</summary>
         public static readonly string[] PostcardPaths =
         {
-            "Assets/IdleRecycling/Art/UI/Postcard_Lixao.png", "Assets/IdleRecycling/Art/UI/Postcard_Praia.png", null,
+            "Assets/IdleRecycling/Art/UI/Postcard_Lixao.png", "Assets/IdleRecycling/Art/UI/Postcard_Praia.png",
+            "Assets/IdleRecycling/Art/UI/Postcard_FerroVelho.png",
         };
 
         /// <summary>The postcard's picture on a world's row (canvas units, 2:1) and the size its PNG is rendered at.</summary>

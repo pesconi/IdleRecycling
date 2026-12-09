@@ -74,7 +74,7 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
                 bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null, SeedsMenu menu = SeedsMenu.None,
-                SeedsHud.Tab tab = SeedsHud.Tab.Upgrades, int specials = 0, int paint = 0, bool find = false, int world = 0, int washer = 0, int hat = 0)
+                SeedsHud.Tab tab = SeedsHud.Tab.Upgrades, int specials = 0, int paint = 0, bool find = false, int world = 0, int machine = 0, int hat = 0)
             {
                 World = world;
                 Hat = hat;
@@ -86,7 +86,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 Menu = menu;
                 Speech = speech;
                 Name = name;
-                Levels = new[] { hopper, belt, crusher, helpers, washer };
+                Levels = new[] { hopper, belt, crusher, helpers, machine };
                 Cleaned = cleaned;
                 Park = park;
                 Tantrum = tantrum;
@@ -163,15 +163,25 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("loja-chapeus", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Hats),
             // IR.5b (D18): the Praia, its washer, the Marolão and its wave, the soaked machine, the beach revived.
             new Pose("praia-antes", 0, 0, 0, 0, 0f, world: 1),
-            new Pose("praia-meio", 31, 27, 24, 6, 0.5f, world: 1, washer: 18),
-            new Pose("praia-aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, VillainLines.Marolao.Warning[0], world: 1, washer: 2),
-            new Pose("praia-onda", 25, 22, 19, 4, 0.2f, false, 4.4f, world: 1, washer: 12),
-            new Pose("praia-encharcada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Marolao.Hit[0], world: 1, washer: 12),
-            new Pose("praia-parque", 35, 32, 28, 7, 1f, true, world: 1, washer: 24),
-            new Pose("praia-revelada", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Marolao.Park, world: 1, washer: 24),
-            new Pose("praia-tarde", 100, 100, 100, 39, 0.3f, world: 1, washer: 100),
+            new Pose("praia-meio", 31, 27, 24, 6, 0.5f, world: 1, machine: 18),
+            new Pose("praia-aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, VillainLines.Marolao.Warning[0], world: 1, machine: 2),
+            new Pose("praia-onda", 25, 22, 19, 4, 0.2f, false, 4.4f, world: 1, machine: 12),
+            new Pose("praia-encharcada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Marolao.Hit[0], world: 1, machine: 12),
+            new Pose("praia-parque", 35, 32, 28, 7, 1f, true, world: 1, machine: 24),
+            new Pose("praia-revelada", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Marolao.Park, world: 1, machine: 24),
+            new Pose("praia-tarde", 100, 100, 100, 39, 0.3f, world: 1, machine: 100),
+            // IR.5c (D18): the Ferro-velho, its magnet, the Ferrugão and his rolling scrap, the dented machine, the yard revived.
+            new Pose("ferro-antes", 0, 0, 0, 0, 0f, world: 2),
+            new Pose("ferro-meio", 31, 27, 24, 6, 0.5f, world: 2, machine: 18),
+            new Pose("ferro-aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, VillainLines.Ferrugao.Warning[0], world: 2, machine: 2),
+            new Pose("ferro-sucata", 25, 22, 19, 4, 0.2f, false, 4.4f, world: 2, machine: 12),
+            new Pose("ferro-amassada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Ferrugao.Hit[0], world: 2, machine: 12),
+            new Pose("ferro-parque", 35, 32, 28, 7, 1f, true, world: 2, machine: 30),
+            new Pose("ferro-revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Ferrugao.Park, world: 2, machine: 30),
+            new Pose("ferro-tarde", 100, 100, 100, 39, 0.3f, world: 2, machine: 100),
             // The worlds' menu after the Lixão's first park (the Praia's visit fresh: "jogar" on the Lixão), the crew in a hat.
             new Pose("mundos", 0, 0, 0, 0, 0f, menu: SeedsMenu.Gallery, world: 1),
+            new Pose("mundos-ferro", 0, 0, 0, 0, 0f, menu: SeedsMenu.Gallery, world: 2),
             new Pose("chapeus", 31, 27, 24, 6, 0.5f, hat: 4),
             new Pose("loja-chapeus-compra", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Hats, hat: 2),
         };
@@ -244,7 +254,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 string path = SeedsHudBuilder.PostcardPaths[world];
                 using (var stage = new Stage())
                 {
-                    stage.Show(new Pose(PostcardPose.Name, 35, 32, 28, 7, 1f, true, 0f, false, world: world, washer: world > 0 ? 24 : 0));
+                    stage.Show(new Pose(PostcardPose.Name, 35, 32, 28, 7, 1f, true, 0f, false, world: world, machine: world > 0 ? 24 : 0));
                     stage.Canvas.enabled = false;
                     RenderTexture big = stage.Draw(ScreenFit.Width * CropScale, ScreenFit.Heights[CropShape] * CropScale);
                     var band = RenderTexture.GetTemporary(SeedsHudBuilder.PictureWidth, SeedsHudBuilder.PictureHeight, 0,
@@ -500,7 +510,9 @@ namespace JungleDegree.IdleRecycling.Editor
                 flow = (LineFlow)wiring.FindProperty("flow").objectReferenceValue;
                 machines = (LineMachines)wiring.FindProperty("machines").objectReferenceValue;
                 scenery = (WorldScenery)wiring.FindProperty("scenery").objectReferenceValue;
-                villain = scenery.VillainOf(0);
+                scenery.Show(0); // the worlds are prefabs loaded one at a time (IR.5c); the capture's own copy is never saved
+                villain = scenery.Set.Villain;
+                machines.AttachWorld(scenery.Set);
                 crew = (HelperCrew)wiring.FindProperty("crew").objectReferenceValue;
                 tantrum = (TantrumView)wiring.FindProperty("tantrum").objectReferenceValue;
                 buried = (BuriedView)wiring.FindProperty("buried").objectReferenceValue;
@@ -508,7 +520,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 // In edit mode nothing enables the cast's stage; the capture does (as the cast's own sample test does).
                 Enable(crew.Figures);
                 areas = (TerrainAreas)wiring.FindProperty("areas").objectReferenceValue;
-                revival = scenery.RevivalOf(0);
+                revival = scenery.Set.Revival;
                 truck = (TruckView)wiring.FindProperty("truck").objectReferenceValue;
                 hud = (LineHud)wiring.FindProperty("hud").objectReferenceValue;
                 confetti = (ParticleSystem)wiring.FindProperty("confetti").objectReferenceValue;
@@ -673,11 +685,13 @@ namespace JungleDegree.IdleRecycling.Editor
             {
                 int world = session.Loop.World;
                 scenery.Show(world);
-                villain = scenery.VillainOf(world);
-                revival = scenery.RevivalOf(world);
+                WorldSet set = scenery.Set;
+                villain = set.Villain;
+                revival = set.Revival;
+                machines.AttachWorld(set);
                 areas.SetWorld(world);
                 flow.SetWorld(world);
-                tantrum.SetWorld(world, session.Tuning.TantrumOf(world) == TantrumKind.Wave);
+                tantrum.SetWorld(world, session.Tuning.TantrumOf(world), set);
                 buried.SetWorld(world);
                 finds.SetWorld(world);
                 hud.SetVillain(VillainLines.For(world));

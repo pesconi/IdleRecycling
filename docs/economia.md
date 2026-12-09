@@ -6,7 +6,8 @@ re-simulada na IR.4d (linha em U, D5), na IR.4e (campo maior, D10) e na IR.4h (b
 Sementes que dão dinheiro para sempre, a loja de Sementes e o ciclo mais difícil depois do mundo 3. **Na IR.5d (D19)**:
 no máximo 8 Bibopzis, depois mochila e tênis; Bibopzis especiais e pinturas na loja; missões, achados e lixo desviado no
 ar, com o ritmo dos 10 primeiros minutos conferido pelo simulador (seção 2a). **Na IR.5b**: a Praia com a máquina dela, a
-**Lavadora** (seção 2b), o menu de mundos com recorde em tempo ativo e jogar de novo, e os quatro chapéus da loja.
+**Lavadora** (seção 2b), o menu de mundos com recorde em tempo ativo e jogar de novo, e os quatro chapéus da loja. **Na
+IR.5c**: o Ferro-velho aberto, com a máquina dele, o **Ímã** (seção 2c), que alivia a parede dos níveis 50–100.
 Decisões técnicas T4 a T7, T12 e T23 em [`decisoes.md`](decisoes.md). Os números moram num lugar só,
 [`LineTuning.cs`](../Assets/IdleRecycling/Economy/LineTuning.cs), e as contas em
 [`LineModel.cs`](../Assets/IdleRecycling/Economy/LineModel.cs) (a linha), [`LineCrew.cs`](../Assets/IdleRecycling/Economy/LineCrew.cs)
@@ -107,10 +108,10 @@ arte de cada mundo dizer a distância.
 |---|---|---|---|
 | 1 Lixão | 24.000 | × 1 | 10 |
 | 2 Praia | 900.000 | × 3 | 30 |
-| 3 Ferro-velho | 2.500.000 | × 9 | 80 |
+| 3 Ferro-velho | 5.500.000 (2,5 milhões até a IR.5b) | × 9 | 80 |
 | **Ciclo** (depois do mundo 3, volta ao 1) | × 20 por ciclo | × 15 por ciclo | × 2,5 por ciclo (arredondado) |
 
-Ciclo 1: Lixão 480 mil itens, valor × 15, 25 Sementes; Praia 18 milhões; Ferro-velho 50 milhões (`loja-de-sementes.csv`).
+Ciclo 1: Lixão 480 mil itens, valor × 15, 25 Sementes; Praia 18 milhões; Ferro-velho 110 milhões (`loja-de-sementes.csv`).
 
 **Sementes e loja.** Cada Semente **ganha** (não a gasta) dá **+2% de dinheiro para sempre**: gastar na loja não tira o
 bônus. O anúncio no cartão do parque **dobra as Sementes daquele parque** (fica salvo: fechar o app no cartão não perde).
@@ -160,6 +161,21 @@ Uma visita começada antes do relógio existir (um save da IR.5d ou mais velho, 
 recorde nem paga faixa; a próxima já conta. Resultado (`dotnet run --project Tools/economy-sim`): Praia em 49,0 min ativos
 no casual (alvo 35–60), 52,7 no eficiente; 40 níveis de Lavadora comprados na Praia pelo casual.
 
+### 2c. Ferro-velho e Ímã (IR.5c, D18 e T23)
+
+| Peça | Valor |
+|---|---|
+| Ferro-velho: meta, alvo | 5,5 milhões de itens (eram 2,5 milhões: com o Ímã o mundo caía para ~59 min), ~2 h ativas (D18) |
+| Ímã: preço | o da máquina do mundo (600, × 1,3 por nível); só é vendido no Ferro-velho (`worldMachines`); o nível da Lavadora não passa para cá (cada visita recomeça a fábrica) |
+| Ímã: valor | cada nível + 4% no valor do item (`magnetValueStep`; o metal separado vende melhor), vezes o degrau dos modelos |
+| Ímã: ritmo | do nível 25 em diante (`magnetLiftFrom`), cada nível + 6% no funil, na esteira e no triturador (`magnetLiftStep`; sem o metal a linha corre): é o que alivia a parede dos níveis 50–100 |
+| Birra do Ferro-velho | a mesma conta da birra (aviso, proteger, dourado, conserto, máquina amassada = soterrada), em forma de sucata rolando pelo pátio (`worldTantrums` = `Roll`) |
+
+O simulador não conta os níveis da máquina do mundo no "recomeço ganho na hora" (é novidade do mundo, não começo mais
+rápido). Resultado (`dotnet run -c Release --project Tools/economy-sim -- check`, 2026-12-09): Ferro-velho em 117,2 min
+ativos no casual (alvo 90–150), 121,8 no eficiente, 117,8 em quem lê o ganho; 54 níveis de Ímã comprados pelo casual e
+por quem lê o ganho; maior espera no mundo 3 em 380 s (era 6 min antes do Ímã; o alvo apertou de 8 para 7 min).
+
 | Offline e anúncio | Valor |
 |---|---|
 | Offline: teto, eficiência, mínimo | 2 h, 25%, 60 s |
@@ -180,26 +196,27 @@ economy targets`).
 | Alvo (conferido por `Tools/economy-sim check`) | Faixa | Resultado |
 |---|---|---|
 | Mundo 1, casual | 10–18 min | 10,6 min |
-| Mundo 2, casual (minutos no mundo) | 35–60 min | 42,3 min |
-| Mundo 3, casual (minutos no mundo) | 90–150 min | 105,7 min |
+| Mundo 2, casual (minutos no mundo) | 35–60 min | 49,0 min |
+| Mundo 3, casual (minutos no mundo) | 90–150 min | 117,2 min |
 | Mundo 1, eficiente | 6–18 min | 8,1 min |
-| Mundo 3, eficiente | 60–150 min | 123,7 min |
-| Mundo 1 / 3, quem lê o ganho | 6–18 / 60–150 min | 8,6 / 114,1 min |
-| **O recomeço é ganho na hora**: níveis comprados nos 3 primeiros min, visita nova ÷ anterior (casual) | ≥ 1,15× | 2,3× (M2÷M1), 1,4× (M3÷M2), 1,2× (Lixão ciclo 1 ÷ M3) |
-| Lixão ciclo 1 ÷ Lixão ciclo 0, casual | 1–4× | 1,9× (20,7 min) |
-| Versão da loja (só o Lixão aberto): 2ª visita ao Lixão | 10–60 min | 28,0 min |
-| Idem, níveis nos 3 primeiros min, 2ª ÷ 1ª | ≥ 1,15× | 3,1× |
-| Anúncio a cada 5 min encurta o mundo 3 (casual / eficiente) | 10–40% / 5–40% | 13,3% / 6,2% |
+| Mundo 3, eficiente | 60–150 min | 121,8 min |
+| Mundo 1 / 3, quem lê o ganho | 6–18 / 60–150 min | 8,6 / 117,8 min |
+| **O recomeço é ganho na hora**: níveis comprados nos 3 primeiros min, visita nova ÷ anterior (casual) | ≥ 1,15× | 2,4× (M2÷M1), 1,5× (M3÷M2), 1,2× (Lixão ciclo 1 ÷ M3) |
+| Lixão ciclo 1 ÷ Lixão ciclo 0, casual | 1–4× | 1,8× (19,2 min) |
+| Versão da loja (só o Lixão aberto): 2ª visita ao Lixão | 10–60 min | 27,4 min |
+| Idem, níveis nos 3 primeiros min, 2ª ÷ 1ª | ≥ 1,15× | 3,2× |
+| Anúncio a cada 5 min encurta o mundo 3 (casual / eficiente) | 10–40% / 5–40% | 24,6% / 21,3% |
 | Proteger em toda birra encurta o mundo 1 (casual / lê o ganho) | 15–45% | 25,5% / 25,5% |
-| Triturador nas compras de quem lê o ganho | ≤ 55% | 30,0% |
+| Triturador nas compras de quem lê o ganho | ≤ 55% | 25,6% |
 | Primeira melhoria ao alcance | ≤ 10 s | 3 s |
 | Primeira troca de modelo / primeiro Bibopzi, casual | ≤ 6 / ≤ 12 min | 1,0 / 1,0 min |
-| Maior espera entre compras, casual: mundo 1 / 2 / 3 | ≤ 60 s / 6 min / 8 min | 40 s / 100 s / 6 min |
+| Maior espera entre compras, casual: mundo 1 / 2 / 3 | ≤ 60 s / 6 min / 7 min | 40 s / 120 s / 380 s |
 | Mundo 1 dentro da primeira sessão | ≤ 0,3 h de relógio | 0,2 h |
-| Mundo 3 em sessões (15 min na 1ª, depois 10 min a cada 3 h) | 18–72 h | 38,2 h |
+| Mundo 3 em sessões (15 min na 1ª, depois 10 min a cada 3 h) | 18–72 h | 41,3 h |
 | Idem, com anúncios | 12–60 h | 35,0 h |
 | Volta depois de 2 h ou mais vale (mediana) | 20–45 min de jogo | 30 min |
-| Idem, em melhorias mais baratas | ≥ 2 | 7,1 |
+| Idem, em melhorias mais baratas | ≥ 2 | 8,5 |
+| Níveis de Lavadora no mundo 2 / de Ímã no mundo 3 (casual e quem lê o ganho) | ≥ 20 | 40 e 42 / 54 e 54 |
 | **Ganchos (D19), primeiros 10 min** do jogador que toca missões, achados e o lixo no ar: maior intervalo entre marcos | ≤ 60 s | 20 s |
 | Idem: primeira troca de modelo / primeira área limpa | ≤ 3 / ≤ 4 min | 1,0 / 3,0 min |
 | Idem: primeira birra só depois da primeira vitória | sim | sim |
@@ -210,26 +227,27 @@ o Lixão no ciclo 1):
 
 | Cenário | Mundo 1 | Mundo 2 | Mundo 3 | Lixão, ciclo 1 |
 |---|---|---|---|---|
-| eficiente | 8,1 | 39,3 | 123,7 | 23,9 |
-| eficiente com anúncio | 6,6 | 33,8 | 116,1 | 22,2 |
-| casual | 10,6 | 42,3 | 105,7 | 20,7 |
-| casual com anúncio | 8,8 | 35,1 | 91,6 | 18,3 |
-| casual que protege | 7,9 | 32,3 | 87,3 | 17,8 |
-| lê o ganho | 8,6 | 38,5 | 114,1 | 22,4 |
-| lê o ganho e protege | 6,4 | 27,1 | 82,4 | 16,8 |
-| sessões, casual | 10,6 (0,2 h) | 27,3 (9,6 h) | 92,2 (38,2 h) | 18,3 (44,5 h) |
-| sessões, casual com anúncio | 8,8 (0,1 h) | 26,1 (9,6 h) | 83,1 (35,0 h) | 17,2 (41,3 h) |
-| só o Lixão aberto (versão da loja), casual | 10,6 | — | — | 28,0 (2ª visita); 3ª visita 275,8 |
+| eficiente | 8,1 | 52,7 | 121,8 | 22,8 |
+| eficiente com anúncio | 6,6 | 48,5 | 95,8 | 21,4 |
+| casual | 10,6 | 49,0 | 117,2 | 19,2 |
+| casual com anúncio | 8,8 | 43,7 | 88,4 | 17,9 |
+| casual que protege | 7,9 | 38,4 | 80,4 | 17,0 |
+| lê o ganho | 8,6 | 49,9 | 117,8 | 21,4 |
+| lê o ganho e protege | 6,4 | 36,0 | 76,5 | 16,2 |
+| sessões, casual | 10,6 (0,2 h) | 39,7 (12,8 h) | 90,0 (41,3 h) | 17,7 (47,6 h) |
+| sessões, casual com anúncio | 8,8 (0,1 h) | 37,8 (12,8 h) | 70,4 (35,0 h) | 17,1 (38,2 h) |
+| só o Lixão aberto (versão da loja), casual | 10,6 | — | — | 27,4 (2ª visita); 3ª visita 278,5 |
 | casual com ganchos (missões, achados, lixo no ar; D19) | 7,1 | — | — | — |
 
 Ritmo: o primeiro parque sai na primeira sessão (~11 min, 10 Sementes = +20% de dinheiro para sempre); quem toca os
-ganchos o limpa em ~7 min. O segundo mundo leva ~42 min ativos; o terceiro, ~1 h 45. Os números caíram ~10% desde a
+ganchos o limpa em ~7 min. O segundo mundo leva ~49 min ativos; o terceiro, ~2 h. Os números caíram ~10% desde a
 IR.5a porque as missões pagam a todos (elas se cumprem jogando) e os especiais entram na loja (D19).
 
 **Por que o mundo 3 tem a espera mais longa (8 min).** De zero, o Ferro-velho em ~2 h passa por uma parede entre os
 níveis 50 e 100 das máquinas (o modelo seguinte custa muito mais que o anterior). Meta 2,5 milhões e valor × 9 dão 115
 min ao casual com a maior espera em 7,3 min (6 min desde a D19); o alvo do mundo 3 subiu para 8 min (o dos mundos 1 e 2 ficou em 60 s e 6
-min). A máquina nova do Ferro-velho (Ímã, IR.5c) é o lugar de aliviar essa parede.
+min). **Na IR.5c o Ímã alivia essa parede**: do nível 25 dele em diante a linha toda corre mais, a maior espera caiu
+para 380 s e o alvo do mundo 3 apertou para 7 min; a meta subiu para 5,5 milhões para o mundo seguir em ~2 h.
 
 ## 4. Anúncios e offline
 
@@ -246,6 +264,9 @@ min). A máquina nova do Ferro-velho (Ímã, IR.5c) é o lugar de aliviar essa p
 - **IR.5b**: o laço passa a `W3` (acrescenta a fronteira do caminho em frente, o chapéu, o tempo da visita e, por mundo,
   recorde e faixas pagas; `-1` = visita sem tempo). O `W2` da IR.5d e o `W1` da IR.5a carregam com tudo o que tinham, a
   visita em curso sem tempo e a Lavadora no nível 0 (o save do kit com 4 melhorias carrega com a 5ª em zero).
+- **IR.5c**: o formato não muda. O Ímã usa o mesmo nível da máquina do mundo (a 5ª melhoria do save do kit, que recomeça
+  em zero a cada visita), e o Ferro-velho já existia no laço desde a IR.5a: um save `W3` parado no mundo 3 carrega como
+  estava, agora com a arte e o Ímã do Ferro-velho.
 - Save **IR3**: `IR3:` + o laço (`W1;mundo;ciclo;sementes;ganhas;dobrou;loja×3;parques×3`) + `/` + o save do kit
   (`I1|...`, sempre na etapa 0: o terreno de um mundo é um só). Tudo validado ao carregar (versão, faixas, tamanho);
   um save recusado não muda nada.
@@ -257,8 +278,8 @@ min). A máquina nova do Ferro-velho (Ímã, IR.5c) é o lugar de aliviar essa p
 
 ## 6. O que fica em aberto
 
-- **Versão da loja com Lixão e Praia** (IR.5b): o Ferro-velho fica fechado até a IR.5c; depois da Praia o laço volta ao
-  Lixão no ciclo seguinte. Com os três mundos abertos o ciclo 1 volta a ~20 min por mundo.
+- **Os três mundos abertos** (IR.5c): depois do Ferro-velho o laço volta ao Lixão no ciclo seguinte (D18), ~19 min no
+  casual.
 - **Viagem por mundo** (`worldTripScales`) fica × 1 até a arte de cada mundo; a máquina nova de cada mundo entra como
   melhoria nova (o save do kit carrega um save com menos melhorias).
 - **A birra (D13)** e o **"+X/s"**: sem mudança (calma, atingidos, conserto e dourado nos mesmos campos).

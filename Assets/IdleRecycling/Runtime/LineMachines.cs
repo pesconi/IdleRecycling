@@ -18,13 +18,15 @@ namespace JungleDegree.IdleRecycling
     /// </summary>
     public sealed class LineMachines : MonoBehaviour
     {
-        public const int Count = 4;
+        public const int Count = 5;
         public const int Funnel = 0;
         public const int Belt = 1;
         public const int Crusher = 2;
 
-        /// <summary>The worlds' own machines (D18) after the line's three, one per kind: the Praia's washer (IR.5b).</summary>
+        /// <summary>The worlds' own machines (D18) after the line's three, one per kind: the Praia's washer (IR.5b), the
+        /// Ferro-velho's magnet (IR.5c). Their models come with their world (<see cref="AttachWorld"/>), never all at once.</summary>
         public const int Washer = 3;
+        public const int Magnet = 4;
         /// <summary>The index of each machine's last model (four models: <see cref="LineModel.Tier"/> 0 to 3).</summary>
         public const int LastModel = 3;
 
@@ -118,6 +120,10 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("Metres at a belt's ends over which a cleat shrinks away round the roller.")]
         [SerializeField, Min(0.01f)] private float cleatTurn = 0.06f;
 
+        private int worldMachine = -1;
+        private Transform[] spinners = Array.Empty<Transform>();
+        private Quaternion[] spinnerTurns = Array.Empty<Quaternion>();
+        private Vector3 spinAxis = Vector3.forward;
         private int[] shown;
         private float[] squashLeft;
         private float[] squashStrength;
@@ -155,11 +161,16 @@ namespace JungleDegree.IdleRecycling
                 return "the line has " + Count + " machines";
             }
 
-            foreach (Machine machine in machines)
+            for (int m = 0; m < Count; m++)
             {
-                if (machine.models == null || machine.models.Length == 0 || machine.lifts == null || machine.lifts.Length != machine.models.Length)
+                Machine machine = machines[m];
+                // The line's three have their models here; a world's own machine has its lifts here and its models in its
+                // world (attached when the world is shown).
+                bool own = m <= Crusher;
+                if (machine.lifts == null || machine.lifts.Length != LastModel + 1 || machine.models == null
+                    || (own && machine.models.Length != machine.lifts.Length) || (!own && machine.models.Length != 0))
                 {
-                    return "every machine needs its models and a lift per model";
+                    return "every machine needs a lift per model, and the line's three their models";
                 }
 
                 foreach (GameObject model in machine.models)
@@ -286,6 +297,43 @@ namespace JungleDegree.IdleRecycling
             return Quaternion.LookRotation(Vector3.Cross(forward, up), up);
         }
 
+        /// <summary>
+        /// Puts world <paramref name="set"/>'s own machine on the line (its models and spinning pieces, from the world's prefab)
+        /// in place of the world shown before's, whose models leave with it. On a world change only.
+        /// </summary>
+        public void AttachWorld(WorldSet set)
+        {
+            Prepare();
+            for (int m = Crusher + 1; m < Count; m++)
+            {
+                machines[m].models = Array.Empty<GameObject>();
+                shown[m] = -1;
+                squashLeft[m] = 0f;
+            }
+
+            worldMachine = set != null && set.Machine > Crusher && set.Machine < Count ? set.Machine : -1;
+            spinners = worldMachine >= 0 ? set.Spinners : Array.Empty<Transform>();
+            spinnerTurns = new Quaternion[spinners.Length];
+            for (int i = 0; i < spinners.Length; i++)
+            {
+                spinnerTurns[i] = spinners[i].localRotation;
+            }
+
+            if (worldMachine < 0)
+            {
+                return;
+            }
+
+            spinAxis = set.SpinAxis;
+            machines[worldMachine].models = set.MachineModels;
+            foreach (GameObject model in set.MachineModels)
+            {
+                model.SetActive(false);
+            }
+
+            Place();
+        }
+
         /// <summary>The model index a tier shows for <paramref name="machine"/>.</summary>
         public int ModelFor(int machine, int tier) => Mathf.Clamp(tier, 0, machines[machine].models.Length - 1);
 
@@ -309,7 +357,7 @@ namespace JungleDegree.IdleRecycling
         public bool SetTier(int machine, int tier, bool present = true)
         {
             Prepare();
-            if (!present)
+            if (!present || machines[machine].models.Length == 0)
             {
                 if (shown[machine] >= 0)
                 {
@@ -404,7 +452,7 @@ namespace JungleDegree.IdleRecycling
             rollAngle = Mathf.Repeat(rollAngle + rollRate * deltaTime, 360f * 64f);
             if (flow.Count > 0)
             {
-                spinAngle = Mathf.Repeat(spinAngle + rollSpeed * speed * deltaTime, 360f * 64f); // the washer's brush, while junk runs under it
+                spinAngle = Mathf.Repeat(spinAngle + rollSpeed * speed * deltaTime, 360f * 64f); // the world machine's spinner, while junk runs under it
             }
 
             // The press's plate rests on the highest block in it and goes back up when the block is out (a block that comes
@@ -452,6 +500,12 @@ namespace JungleDegree.IdleRecycling
                 }
 
                 part.piece.localRotation = partTurns[i] * Quaternion.AngleAxis(degrees, part.axis);
+            }
+
+            Quaternion spin = Quaternion.AngleAxis(spinAngle, spinAxis);
+            for (int i = 0; i < spinners.Length; i++)
+            {
+                spinners[i].localRotation = spinnerTurns[i] * spin;
             }
         }
 

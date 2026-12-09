@@ -163,7 +163,6 @@ namespace JungleDegree.IdleRecycling.Editor
 
             var lot = new GameObject("Lot").transform;
             var casters = new List<PlanarShadow.Caster>();
-            var sceneryInk = new List<Renderer>();
             foreach (Placement placement in Lot)
             {
                 StageModels.Model model = StageModels.Find(placement.Model);
@@ -180,23 +179,28 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             var worldRoots = new Transform[LotWorlds.All.Length];
+            var worldInk = new Renderer[worldRoots.Length][];
             for (int w = 0; w < worldRoots.Length; w++)
             {
-                worldRoots[w] = BuildWorldGround(lot, LotWorlds.All[w], meshes, look, sceneryInk);
+                var ink = new List<Renderer>();
+                worldRoots[w] = BuildWorldGround(lot, LotWorlds.All[w], meshes, look, ink);
+                worldInk[w] = ink.ToArray();
             }
 
             Mesh shadows = StageAssets.SaveMesh(PlanarShadow.Build(casters, StageLook.SunTravel, StageLook.ShadowHeight, "Lot1 Shadows"),
                 StageLook.ShadowMeshPath);
             Renderer("Shadows", lot, shadows, look.Shadow);
-            StageQuality.Wire(boot.GetComponent<AdaptiveQuality>(), sceneryInk.ToArray(), new Renderer[0]);
+            // The scenery's ink is each world's own now (WorldSet follows the quality's step); nothing of a world is wired here.
+            StageQuality.Wire(boot.GetComponent<AdaptiveQuality>(), new Renderer[0], new Renderer[0]);
 
-            PlayScene.Built play = PlayScene.Build(lot, worldRoots, meshes, look, cast, lookObject.GetComponent<ToonVinylLookApplier>(),
+            PlayScene.Built play = PlayScene.Build(lot, worldRoots, worldInk, meshes, look, cast, lookObject.GetComponent<ToonVinylLookApplier>(),
                 lookObject.GetComponent<ToonPaletteApplier>());
             var game = new SerializedObject(play.Game);
             game.FindProperty("view").objectReferenceValue = camera; // the balloon and the dig-out button stand over what it shows
             game.ApplyModifiedPropertiesWithoutUndo();
             Canvas hud = StageHud.Build(fonts, play.Game);
             StageQuality.WireVeils(boot.GetComponent<AdaptiveQuality>(), new Behaviour[] { StageHud.ParkCardVeil(hud) });
+            PlayScene.SaveWorlds(worldRoots); // the worlds leave the scene as prefabs, loaded one at a time (IR.5c)
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, ProjectSetup.ScenePath);
             return ProjectSetup.ScenePath;

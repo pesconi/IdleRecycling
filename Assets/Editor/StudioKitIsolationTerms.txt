@@ -39,6 +39,7 @@ term \bfardos?\b
 term \bprensa
 term ferro-?velho
 term marol(a|ã)o
+term ferrug(a|ã)o
 
 # Store competitors with the same theme (never copy their names).
 term tycoon

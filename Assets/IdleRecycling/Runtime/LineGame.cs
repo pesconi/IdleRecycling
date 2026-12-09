@@ -45,6 +45,8 @@ namespace JungleDegree.IdleRecycling
         public const string AllWorldsArgument = "-irAllWorlds";
         /// <summary>With <see cref="CleanedArgument"/>, a development build showing world N (0 = Lixão) instead of the save's (never saved).</summary>
         public const string WorldArgument = "-irWorld";
+        /// <summary>A development build that never starts the ads' SDK, to measure the game's memory without it (IR.5c).</summary>
+        public const string NoAdsArgument = "-irNoAds";
         public const float ShowcasePartySeconds = 2f;
         public const float CasualLookSeconds = 20f;
         public const float TroubleCalmSeconds = 6f;
@@ -234,6 +236,12 @@ namespace JungleDegree.IdleRecycling
                 && seconds >= 0f && seconds <= 3600f)
             {
                 revealAt = seconds;
+            }
+
+            if (Debug.isDebugBuild && Array.IndexOf(arguments, NoAdsArgument) >= 0)
+            {
+                ads.enabled = false; // before its Start: the SDK is never initialised, so its share of memory stays out
+                Debug.Log("[Ads] off for this run");
             }
 
             autoplay = Array.IndexOf(arguments, AutoplayArgument) >= 0;
@@ -664,17 +672,23 @@ namespace JungleDegree.IdleRecycling
             }
 
             shownWorld = world;
-            scenery.Show(world);
-            villain = scenery.VillainOf(world);
-            revival = scenery.RevivalOf(world);
+            if (scenery.Show(world) && Debug.isDebugBuild)
+            {
+                Debug.Log($"[World] shown {world} in {scenery.LastChangeMs:0} ms");
+            }
+
+            WorldSet set = scenery.Set;
+            villain = set.Villain;
+            revival = set.Revival;
+            machines.AttachWorld(set);
             lines = VillainLines.For(world);
             areas.SetWorld(world);
             flow.SetWorld(world);
-            tantrum.SetWorld(world, tuning.TantrumOf(world) == TantrumKind.Wave);
+            tantrum.SetWorld(world, tuning.TantrumOf(world), set);
             buried.SetWorld(world);
             finds.SetWorld(world);
             hud.SetVillain(lines);
-            sound.SetWorld(world, tuning.TantrumOf(world) == TantrumKind.Wave);
+            sound.SetWorld(tuning.TantrumOf(world), set.Layer);
         }
 
         /// <summary>How much faster everything on the line moves with the belt's model <paramref name="beltModel"/> (0 to 3).</summary>

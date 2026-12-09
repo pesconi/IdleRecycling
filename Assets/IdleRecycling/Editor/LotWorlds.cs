@@ -10,7 +10,9 @@ namespace JungleDegree.IdleRecycling.Editor
     /// colours of its ground before and after, its sky after, its villain, and its junk on the lot, on the line, in the
     /// tantrum and on a machine. The Lixão's are the IR.4 values; the Praia's (IR.5b) turn the dump into a beach: the oily
     /// grey sand turns golden, the murky sea turquoise, the stumps are driftwood, the trees palms, the bushes umbrellas, the
-    /// pond a tide pool, the butterflies gulls; the Marolão throws its junk in a wave.
+    /// pond a tide pool, the butterflies gulls; the Marolão throws its junk in a wave. The Ferro-velho's (IR.5c) turn a
+    /// scrapyard into a garden: the oily earth turns to clover, the drums and chain-link go, flowering trees, sunflowers, tyre
+    /// planters, a brick pond, a scrap bench and wind spinners come, dragonflies fly; the Ferrugão rolls big scrap.
     /// </summary>
     public sealed class LotWorld
     {
@@ -59,6 +61,13 @@ namespace JungleDegree.IdleRecycling.Editor
 
         /// <summary>What a tantrum heaps on the machine it struck (six kinds).</summary>
         public (string model, float scale)[] Buried;
+
+        /// <summary>The world's own machine's piece that spins over the junk (its model and pivot on the sheet's scale), if it has one.</summary>
+        public (string model, Vector3 pivot) Spinner;
+
+        /// <summary>The villain's sweep: a wave (its model) or big scrap rolling (model, radius on the sheet, lane x, scale); none: it only throws.</summary>
+        public string Wave;
+        public (string model, float radius, float x, float scale)[] Rubble;
 
         public string Folder => "Assets/IdleRecycling/Art/" + Tag;
     }
@@ -119,6 +128,8 @@ namespace JungleDegree.IdleRecycling.Editor
             ParkFog = UiRoleColors.Hex(0xcfeaec),
             Villain = new[] { "marolao_angry", "marolao_worried", "marolao_defeated" },
             Bed = "marolao_bed",
+            Spinner = (StageModels.BrushModel, StageModels.BrushPivot),
+            Wave = StageModels.WaveModel,
             Junk = new[]
             {
                 ("item_bottle", new Vector3(0f, 0f, 90f), 0.11f, 0.4f),
@@ -137,8 +148,63 @@ namespace JungleDegree.IdleRecycling.Editor
             },
         };
 
+        public static readonly LotWorld FerroVelho = new LotWorld
+        {
+            Tag = "Lot3",
+            Ground = "ground_lot3",
+            Backdrop = "backdrop_lot3",
+            Revival = new[]
+            {
+                ("lot3_drum", true), ("lot3_post", true), ("lot3_post_chain", true), ("yard_tree_round", true),
+                ("yard_tree_tall", true), ("yard_sunflowers", true), ("yard_tire_planter", true), ("yard_clover", false),
+                ("yard_flowers_warm", false), ("yard_flowers_cool", false), ("yard_pond", false), ("yard_bench", true),
+                ("yard_windmill", true), ("yard_fence", true), ("yard_plate", false),
+            },
+            Fliers = new[] { "yard_dragonfly_a", "yard_dragonfly_b" },
+            TuftsPerArea = 4,
+            FlowersPerArea = 1,
+            // The scrapyard before: dark earth soaked with oil, black slicks; after: a clover lawn in three greens.
+            Dirt = UiRoleColors.Hex(0x7a6a5c),
+            Puddle = UiRoleColors.Hex(0x3e3c42),
+            Clean = UiRoleColors.Hex(0x8fc46a),
+            CleanLight = UiRoleColors.Hex(0xa7d47e),
+            CleanDark = UiRoleColors.Hex(0x76ad58),
+            BackdropPark = null,
+            SkyTop = UiRoleColors.Hex(0xa9a08e),
+            SkyBottom = UiRoleColors.Hex(0xd8c29c),
+            Fog = UiRoleColors.Hex(0xcdb894),
+            ParkSkyTop = UiRoleColors.Hex(0x5aa9e8),
+            ParkSkyBottom = UiRoleColors.Hex(0xf2e6c8),
+            ParkFog = UiRoleColors.Hex(0xe8dfc6),
+            Villain = new[] { "ferrugao_angry", "ferrugao_worried", "ferrugao_defeated" },
+            Bed = "ferrugao_bed",
+            Spinner = (StageModels.DrumModel, StageModels.DrumPivot),
+            Rubble = new[]
+            {
+                ("rubble_tire", StageModels.RubbleRadii[0], -2.3f, 1.2f),
+                ("rubble_barrel", StageModels.RubbleRadii[1], 0.2f, 1.2f),
+                ("rubble_wheel", StageModels.RubbleRadii[2], 2.5f, 1.2f),
+            },
+            Junk = new[]
+            {
+                ("item_can", new Vector3(0f, 0f, 90f), 0.09f, 0.36f),
+                ("item_gear", Vector3.zero, 0.02f, 0.42f),
+                ("item_hubcap", Vector3.zero, 0.01f, 0.44f),
+                ("item_pipe", Vector3.zero, 0.05f, 0.42f),
+                ("item_tire", Vector3.zero, 0.04f, 0.62f),
+                ("scrap_sheet", Vector3.zero, 0.02f, 0.5f),
+            },
+            Flow = new[] { ("item_can", 0.66f), ("item_gear", 0.62f), ("item_pipe", 0.6f), ("item_hubcap", 0.6f) },
+            Thrown = new[] { ("item_gear", 0.85f), ("item_can", 0.8f), ("item_hubcap", 0.8f), ("item_pipe", 0.8f) },
+            Buried = new[]
+            {
+                ("scrap_sheet", 1.1f), ("item_gear", 1.1f), ("scrap_sheet", 1.0f), ("item_can", 1.05f), ("item_hubcap", 0.95f),
+                ("item_pipe", 1.0f),
+            },
+        };
+
         /// <summary>Every world with its own art, in the tuning's order.</summary>
-        public static readonly LotWorld[] All = { Lixao, Praia };
+        public static readonly LotWorld[] All = { Lixao, Praia, FerroVelho };
 
         /// <summary>
         /// A colour seen through the dirt of a world before it is cleaned: greyer, a little darker and towards the dust (the

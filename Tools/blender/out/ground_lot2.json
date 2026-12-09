@@ -2,7 +2,7 @@
   "format": "jungledegree.simple-mesh/1",
   "name": "ground_lot2",
   "level": "stage",
-  "generator": {"scripts":["stage_models.py","beach_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"d81bfe25288ce4e4fee534d5f91808083b20442c5482e0c9e9192fe9ec844d90","blender":"5.3.0"},
+  "generator": {"scripts":["stage_models.py","beach_models.py","scrap_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"1bed7be6757eff1d8a5a1438991fa43dfbee7019bbb081fc690b07aa082e5b4b","blender":"5.3.0"},
   "frame": "unity: meters, +Y up, +Z front, +X the character's right; clockwise front faces",
   "colorSpace": "linear",
   "palette": [{"name":"paper.sandside","srgb":"#8E7A5C","linear":[0.270498,0.194618,0.107023],"tint":false,"accent":false}],

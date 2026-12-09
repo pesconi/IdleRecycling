@@ -2,7 +2,7 @@
   "format": "jungledegree.simple-mesh/1",
   "name": "beach_umbrella_blue",
   "level": "stage",
-  "generator": {"scripts":["stage_models.py","beach_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"d81bfe25288ce4e4fee534d5f91808083b20442c5482e0c9e9192fe9ec844d90","blender":"5.3.0"},
+  "generator": {"scripts":["stage_models.py","beach_models.py","scrap_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"1bed7be6757eff1d8a5a1438991fa43dfbee7019bbb081fc690b07aa082e5b4b","blender":"5.3.0"},
   "frame": "unity: meters, +Y up, +Z front, +X the character's right; clockwise front faces",
   "colorSpace": "linear",
   "palette": [{"name":"paper.parasol1","srgb":"#3F7CC4","linear":[0.049707,0.201556,0.552011],"tint":false,"accent":false},{"name":"paper.parasolstripe","srgb":"#F7F3EA","linear":[0.930111,0.896269,0.822786],"tint":false,"accent":false},{"name":"metal.pole","srgb":"#E8EEF2","linear":[0.806952,0.854993,0.887923],"tint":false,"accent":false},{"name":"paper.towel1","srgb":"#7FE0C4","linear":[0.212231,0.745404,0.552011],"tint":false,"accent":false},{"name":"paper.towelstripe1","srgb":"#3F7CC4","linear":[0.049707,0.201556,0.552011],"tint":false,"accent":false}],

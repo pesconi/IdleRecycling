@@ -2,7 +2,7 @@
   "format": "jungledegree.simple-mesh/1",
   "name": "lot2_post_rope",
   "level": "stage",
-  "generator": {"scripts":["stage_models.py","beach_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"d81bfe25288ce4e4fee534d5f91808083b20442c5482e0c9e9192fe9ec844d90","blender":"5.3.0"},
+  "generator": {"scripts":["stage_models.py","beach_models.py","scrap_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"1bed7be6757eff1d8a5a1438991fa43dfbee7019bbb081fc690b07aa082e5b4b","blender":"5.3.0"},
   "frame": "unity: meters, +Y up, +Z front, +X the character's right; clockwise front faces",
   "colorSpace": "linear",
   "palette": [{"name":"wood.postbeach","srgb":"#9A8468","linear":[0.323143,0.23074,0.138432],"tint":false,"accent":false},{"name":"wood.postbeachdark","srgb":"#76634C","linear":[0.181164,0.124772,0.072272],"tint":false,"accent":false},{"name":"paper.rope","srgb":"#D8C08A","linear":[0.686685,0.527115,0.254152],"tint":false,"accent":false}],

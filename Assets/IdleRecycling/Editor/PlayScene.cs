@@ -46,6 +46,7 @@ namespace JungleDegree.IdleRecycling.Editor
             (new Vector3(0.5f, 0f, UpperRow), 0f),
             (new Vector3(-0.94f, 0f, UpperRow), 0f),
             (new Vector3(0.5f, 0f, UpperRow), 0f), // the Praia's washer straddles the straight belt at its middle (IR.5b)
+            (new Vector3(0.5f, 0f, UpperRow), 0f), // the Ferro-velho's magnet, in the same place on its own line (IR.5c)
         };
 
         /// <summary>Where the U belt starts (beside the crusher): it is a part of the belt's model of the same tier.</summary>
@@ -68,6 +69,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new[] { 0f, 0.059f, 0.126f, 0.196f },
             new[] { 0f, 0.052f, 0.208f, 0.4f },
             new[] { 0f, 0f, 0f, 0f }, // the washer: the junk passes under it on the belt
+            new[] { 0f, 0f, 0f, 0f }, // the magnet: the same
         };
 
         /// <summary>The villain at the top of the lot. Its moods are drawn at this scale (until IR.4c they were scaled twice,
@@ -343,14 +345,15 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         /// <summary>Builds the lot's playable pieces under <paramref name="lot"/>; the HUD is bound afterwards.</summary>
-        public static Built Build(Transform lot, Transform[] worldRoots, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look,
-            Cast cast, ToonVinylLookApplier lightApplier, ToonPaletteApplier paletteApplier)
+        public static Built Build(Transform lot, Transform[] worldRoots, Renderer[][] worldInk, Dictionary<string, (Mesh body, Mesh outline)> meshes,
+            StageLook.Set look, Cast cast, ToonVinylLookApplier lightApplier, ToonPaletteApplier paletteApplier)
         {
             InstancedLook disc = ShadowDisc(look);
             LotWorld[] worlds = LotWorlds.All;
+            var worldMachines = new (GameObject[] models, Transform[] spinners)[worlds.Length];
             var built = new Built
             {
-                Machines = BuildMachines(lot, meshes, look),
+                Machines = BuildMachines(lot, worldRoots, worldMachines, meshes, look),
                 Villains = new MontaoView[worlds.Length],
                 Revivals = new TerrainRevival[worlds.Length],
                 Areas = BuildAreas(lot, meshes, look, disc),
@@ -358,13 +361,15 @@ namespace JungleDegree.IdleRecycling.Editor
                 Tantrum = BuildTantrum(lot, meshes, look, disc),
                 Truck = BuildTruck(lot, meshes, look),
             };
+            var sweeps = new (Transform sweep, Transform[] rollers, float[] radii)[worlds.Length];
             for (int w = 0; w < worlds.Length; w++)
             {
                 built.Villains[w] = BuildVillain(worldRoots[w], meshes, look, worlds[w]);
                 built.Revivals[w] = LotRevival.Build(worldRoots[w], meshes, look, model => Look(model, 1f, meshes, look), worlds[w], look.Palettes[w]);
+                sweeps[w] = BuildSweep(worldRoots[w], worlds[w], meshes, look);
             }
 
-            built.Scenery = BuildScenery(lot, worldRoots, built, look, lightApplier, paletteApplier);
+            built.Scenery = BuildScenery(lot, worldRoots, built, look, lightApplier, paletteApplier, worldInk, worldMachines, sweeps);
             built.Crew = BuildCrew(lot, cast, meshes, look, disc, built.Areas, built.Tantrum);
             built.Buried = BuildBuried(lot, meshes, look, built.Machines);
             built.Finds = BuildFinds(lot, meshes, look, disc, built.Areas);
@@ -406,29 +411,154 @@ namespace JungleDegree.IdleRecycling.Editor
             return built;
         }
 
-        /// <summary>The worlds' own scenery (D18): each world's objects, villain, revival, light and palette, and the scene's appliers.</summary>
+        /// <summary>
+        /// The worlds' own scenery (D18; one world in memory at a time, IR.5c): each world's root gets its <see cref="WorldSet"/>
+        /// (villain, revival, light, palette, the backdrop's ink, its layer of sound, its machine and its sweep), and the
+        /// scene's <see cref="WorldScenery"/> names each world's prefab (the roots become prefabs at the end of the build,
+        /// <see cref="SaveWorlds"/>) with the lot and the scene's appliers.
+        /// </summary>
         private static WorldScenery BuildScenery(Transform lot, Transform[] worldRoots, Built built, StageLook.Set look,
-            ToonVinylLookApplier lightApplier, ToonPaletteApplier paletteApplier)
+            ToonVinylLookApplier lightApplier, ToonPaletteApplier paletteApplier, Renderer[][] worldInk,
+            (GameObject[] models, Transform[] spinners)[] worldMachines, (Transform sweep, Transform[] rollers, float[] radii)[] sweeps)
         {
             var holder = new GameObject("Worlds", typeof(WorldScenery));
             holder.transform.SetParent(lot, false);
             var scenery = new SerializedObject(holder.GetComponent<WorldScenery>());
             SerializedProperty list = scenery.FindProperty("worlds");
             list.arraySize = worldRoots.Length;
+            var tuning = new LineTuning();
             for (int w = 0; w < worldRoots.Length; w++)
             {
-                SerializedProperty world = list.GetArrayElementAtIndex(w);
-                world.FindPropertyRelative("root").objectReferenceValue = worldRoots[w].gameObject;
-                world.FindPropertyRelative("villain").objectReferenceValue = built.Villains[w];
-                world.FindPropertyRelative("revival").objectReferenceValue = built.Revivals[w];
-                world.FindPropertyRelative("light").objectReferenceValue = look.Lights[w];
-                world.FindPropertyRelative("palette").objectReferenceValue = look.Palettes[w];
+                list.GetArrayElementAtIndex(w).stringValue = worldRoots[w].name;
+                var set = new SerializedObject(worldRoots[w].gameObject.AddComponent<WorldSet>());
+                set.FindProperty("villain").objectReferenceValue = built.Villains[w];
+                set.FindProperty("revival").objectReferenceValue = built.Revivals[w];
+                set.FindProperty("light").objectReferenceValue = look.Lights[w];
+                set.FindProperty("palette").objectReferenceValue = look.Palettes[w];
+                SetObjects(set.FindProperty("ink"), worldInk[w]);
+                set.FindProperty("layer").objectReferenceValue = StageAudio.WorldLayer(w);
+                set.FindProperty("machine").intValue = LineMachines.MachineOf(tuning.WorldMachineOf(w));
+                SetObjects(set.FindProperty("machineModels"), worldMachines[w].models ?? new GameObject[0]);
+                SetObjects(set.FindProperty("spinners"), worldMachines[w].spinners ?? new Transform[0]);
+                set.FindProperty("spinAxis").vector3Value = Vector3.forward;
+                set.FindProperty("sweep").objectReferenceValue = sweeps[w].sweep;
+                SetObjects(set.FindProperty("rollers"), sweeps[w].rollers ?? new Transform[0]);
+                SerializedProperty radii = set.FindProperty("rollerRadii");
+                float[] r = sweeps[w].radii ?? new float[0];
+                radii.arraySize = r.Length;
+                for (int i = 0; i < r.Length; i++)
+                {
+                    radii.GetArrayElementAtIndex(i).floatValue = r[i];
+                }
+
+                set.ApplyModifiedPropertiesWithoutUndo();
             }
 
+            scenery.FindProperty("parent").objectReferenceValue = lot;
             scenery.FindProperty("lightApplier").objectReferenceValue = lightApplier;
             scenery.FindProperty("paletteApplier").objectReferenceValue = paletteApplier;
             scenery.ApplyModifiedPropertiesWithoutUndo();
             return holder.GetComponent<WorldScenery>();
+        }
+
+        /// <summary>Where the worlds' prefabs are written (Resources, so the game loads one world at a time by name).</summary>
+        public const string WorldsFolder = "Assets/IdleRecycling/Resources/" + WorldScenery.Folder;
+
+        /// <summary>
+        /// Turns each world's root into its prefab (<see cref="WorldsFolder"/>) and takes it out of the scene (IR.5c: one world
+        /// in memory at a time). Before that, checks that nothing outside a world points into it and that nothing in a world
+        /// points at another object of the scene (such a link would be lost in the prefab, or keep the world loaded).
+        /// </summary>
+        public static void SaveWorlds(Transform[] worldRoots)
+        {
+            string problem = WorldLinkProblem(worldRoots);
+            if (problem != null)
+            {
+                throw new InvalidOperationException("worlds as prefabs: " + problem);
+            }
+
+            ProjectSetup.EnsureFolder(WorldsFolder);
+            foreach (Transform root in worldRoots)
+            {
+                root.gameObject.SetActive(true);
+                string path = WorldsFolder + "/" + root.name + ".prefab";
+                PrefabUtility.SaveAsPrefabAsset(root.gameObject, path, out bool saved);
+                if (!saved)
+                {
+                    throw new InvalidOperationException("could not save " + path);
+                }
+
+                UnityEngine.Object.DestroyImmediate(root.gameObject);
+            }
+        }
+
+        /// <summary>The first link across a world's edge in the open scene (null: none).</summary>
+        public static string WorldLinkProblem(Transform[] worldRoots)
+        {
+            foreach (GameObject top in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+            {
+                foreach (Component component in top.GetComponentsInChildren<Component>(true))
+                {
+                    if (component == null || component is Transform)
+                    {
+                        continue;
+                    }
+
+                    int home = WorldOf(component.transform, worldRoots);
+                    var serialized = new SerializedObject(component);
+                    SerializedProperty property = serialized.GetIterator();
+                    while (property.Next(true))
+                    {
+                        if (property.propertyType != SerializedPropertyType.ObjectReference || property.objectReferenceValue == null
+                            || EditorUtility.IsPersistent(property.objectReferenceValue))
+                        {
+                            continue;
+                        }
+
+                        Transform target = property.objectReferenceValue is Component c ? c.transform
+                            : property.objectReferenceValue is GameObject g ? g.transform : null;
+                        if (target == null)
+                        {
+                            continue;
+                        }
+
+                        int there = WorldOf(target, worldRoots);
+                        if (there >= 0 && there != home)
+                        {
+                            return $"{component.GetType().Name} on {component.name} ({property.propertyPath}) points into {worldRoots[there].name}";
+                        }
+
+                        if (home >= 0 && there != home)
+                        {
+                            return $"{component.GetType().Name} on {component.name} in {worldRoots[home].name} ({property.propertyPath}) points out of it";
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static int WorldOf(Transform piece, Transform[] worldRoots)
+        {
+            for (int w = 0; w < worldRoots.Length; w++)
+            {
+                if (piece == worldRoots[w] || piece.IsChildOf(worldRoots[w]))
+                {
+                    return w;
+                }
+            }
+
+            return -1;
+        }
+
+        private static void SetObjects(SerializedProperty list, UnityEngine.Object[] objects)
+        {
+            list.arraySize = objects.Length;
+            for (int i = 0; i < objects.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = objects[i];
+            }
         }
 
         /// <summary>The game's ad units (IR.6): an asset with the units empty, so every build loads Google's test units.</summary>
@@ -489,8 +619,15 @@ namespace JungleDegree.IdleRecycling.Editor
             return piece;
         }
 
-        private static LineMachines BuildMachines(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
+        /// <summary>
+        /// The line's machines: the funnel, belt and crusher in the scene; a world's own machine (the washer, the magnet) in its
+        /// world's root, its models and spinners handed back in <paramref name="worldMachines"/> for the world's
+        /// <see cref="WorldSet"/> (IR.5c: they load and unload with their world).
+        /// </summary>
+        private static LineMachines BuildMachines(Transform lot, Transform[] worldRoots, (GameObject[] models, Transform[] spinners)[] worldMachines,
+            Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
         {
+            var tuning = new LineTuning();
             var root = new GameObject("Machines", typeof(LineMachines));
             root.transform.SetParent(lot, false);
             var machines = new SerializedObject(root.GetComponent<LineMachines>());
@@ -503,8 +640,24 @@ namespace JungleDegree.IdleRecycling.Editor
                 SerializedProperty models = entry.FindPropertyRelative("models");
                 SerializedProperty lifts = entry.FindPropertyRelative("lifts");
                 string[] names = StageModels.MachineModels[m];
-                models.arraySize = names.Length;
+                int world = -1;
+                for (int w = 0; w < worldRoots.Length && m > LineMachines.Crusher; w++)
+                {
+                    world = LineMachines.MachineOf(tuning.WorldMachineOf(w)) == m ? w : world;
+                }
+
+                if (m > LineMachines.Crusher && world < 0)
+                {
+                    throw new InvalidOperationException("machine " + m + " belongs to no world with art");
+                }
+
+                Transform holder = world >= 0 ? worldRoots[world] : root.transform;
+                models.arraySize = world >= 0 ? 0 : names.Length;
                 lifts.arraySize = names.Length;
+                if (world >= 0)
+                {
+                    worldMachines[world] = (new GameObject[names.Length], new Transform[names.Length]);
+                }
                 // A model shown is a group at the machine's place (its pop squashes it there): the sheet's model at the
                 // line's scale and, for the belt, the U belt of the same tier from the crusher round to the press.
                 Quaternion yaw = Quaternion.Euler(0f, MachinePlaces[m].yaw, 0f);
@@ -513,7 +666,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 for (int t = 0; t < names.Length; t++)
                 {
                     var group = new GameObject(names[t]);
-                    group.transform.SetParent(root.transform, false);
+                    group.transform.SetParent(holder, false);
                     group.transform.SetLocalPositionAndRotation(MachinePlaces[m].position, yaw);
                     Model(names[t], group.transform, meshes, look, scaled, $"{StageModels.MeshFolder}/{names[t]} Shadow.asset");
                     if (m == 1)
@@ -526,15 +679,22 @@ namespace JungleDegree.IdleRecycling.Editor
                     {
                         CrusherParts(t, group.transform, meshes, look, parts);
                     }
-                    else if (m == LineMachines.Washer)
+                    else if (world >= 0)
                     {
-                        // The washer's brush over the junk, the same place in every model, turning while the line runs.
-                        Matrix4x4 brush = Matrix4x4.TRS(StageModels.BrushPivot * LineScale, Quaternion.identity, Vector3.one * LineScale);
-                        parts.Add((Model(StageModels.BrushModel, group.transform, meshes, look, brush, null).transform, LineMachines.Motion.Spin, Vector3.forward, 1f));
+                        // The world machine's spinner (the washer's brush, the magnet's drum) over the junk, the same place in
+                        // every model, turning while the line runs (LineMachines.AttachWorld).
+                        (string spinner, Vector3 pivot) = LotWorlds.All[world].Spinner;
+                        Matrix4x4 at = Matrix4x4.TRS(pivot * LineScale, Quaternion.identity, Vector3.one * LineScale);
+                        worldMachines[world].spinners[t] = Model(spinner, group.transform, meshes, look, at, null).transform;
+                        worldMachines[world].models[t] = group;
                     }
 
-                    group.SetActive(t == 0);
-                    models.GetArrayElementAtIndex(t).objectReferenceValue = group;
+                    group.SetActive(world < 0 && t == 0);
+                    if (world < 0)
+                    {
+                        models.GetArrayElementAtIndex(t).objectReferenceValue = group;
+                    }
+
                     lifts.GetArrayElementAtIndex(t).floatValue = MachineLifts[m][t];
                 }
             }
@@ -804,10 +964,7 @@ namespace JungleDegree.IdleRecycling.Editor
             SetWorldLooks(tantrum.FindProperty("looks"), world => world.Thrown, model => model, meshes, look);
             SetWorldLooks(tantrum.FindProperty("goldLooks"), world => world.Thrown, GoldModel, meshes, look);
             tantrum.FindProperty("worlds").intValue = LotWorlds.All.Length;
-            // The Marolão's wave (IR.5b): its model rolls from the villain to the field's edge while the junk flies; hidden otherwise.
-            GameObject wave = Model(StageModels.WaveModel, root.transform, meshes, look, Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one * WaveScale), null);
-            wave.SetActive(false);
-            tantrum.FindProperty("wave").objectReferenceValue = wave.transform;
+            // The sweep (the Marolão's wave, the Ferrugão's rolling scrap) is its world's own (BuildSweep); where it stops is here.
             tantrum.FindProperty("waveReach").floatValue = FieldEdge - 0.1f;
 
             SetLook(tantrum.FindProperty("shadow"), disc);
@@ -906,6 +1063,42 @@ namespace JungleDegree.IdleRecycling.Editor
             Mesh disc = StageAssets.SaveMesh(new LowPolyMeshBuilder().AddDisc(LowPolyMeshBuilder.Place(Vector3.zero, new Vector3(0.5f, 1f, 0.35f)), 18,
                 new Color32(255, 255, 255, 255)).ToMesh("Junk Shadow"), StageLook.Folder + "/Junk Shadow.asset");
             return new InstancedLook { body = disc, bodyMaterial = look.InstancedShadow, scale = 1f };
+        }
+
+        /// <summary>
+        /// A world's sweep across the field (its tantrum's look, in its root, hidden until a tantrum moves it from the villain to
+        /// the field's edge, TantrumView): the Praia's wave as wide as the field (IR.5b); the Ferro-velho's big scrap side by
+        /// side, each standing on its tread with its axle along x so it rolls towards the line (IR.5c). None on the Lixão.
+        /// </summary>
+        private static (Transform sweep, Transform[] rollers, float[] radii) BuildSweep(Transform worldRoot, LotWorld world,
+            Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
+        {
+            if (world.Wave != null)
+            {
+                GameObject wave = Model(world.Wave, worldRoot, meshes, look, Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one * WaveScale), null);
+                wave.SetActive(false);
+                return (wave.transform, new Transform[0], new float[0]);
+            }
+
+            if (world.Rubble == null || world.Rubble.Length == 0)
+            {
+                return (null, new Transform[0], new float[0]);
+            }
+
+            var sweep = new GameObject("Rubble").transform;
+            sweep.SetParent(worldRoot, false);
+            var rollers = new Transform[world.Rubble.Length];
+            var radii = new float[world.Rubble.Length];
+            for (int i = 0; i < rollers.Length; i++)
+            {
+                (string model, float radius, float x, float scale) = world.Rubble[i];
+                radii[i] = radius * scale;
+                Matrix4x4 at = Matrix4x4.TRS(new Vector3(x, radii[i], 0f), Quaternion.identity, Vector3.one * scale);
+                rollers[i] = Model(model, sweep, meshes, look, at, null).transform;
+            }
+
+            sweep.gameObject.SetActive(false);
+            return (sweep, rollers, radii);
         }
 
         /// <summary>The wave's size on the lot: as wide as the field (wave_crest is 3.28 m across at size 1).</summary>

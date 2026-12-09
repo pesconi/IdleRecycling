@@ -21,6 +21,7 @@ sys.path.insert(0, HERE)
 import simple_mesh  # noqa: E402
 import ficha_models as f  # noqa: E402
 import beach_models as b  # noqa: E402
+import scrap_models as sm  # noqa: E402
 import ir_geometry as g  # noqa: E402
 from ir_geometry import Shape, xform, rbox, blob, sphere, tube, cylinder, lathe  # noqa: E402
 
@@ -822,7 +823,8 @@ MODELS["montao_bed"] = montao_bed
 MODELS["crew_backpack"] = crew_backpack
 MODELS["crew_shoes"] = crew_shoes
 MODELS.update(b.MODELS)
-for _name in [k for k in MODELS if k.startswith(("funnel_", "belt_", "crusher_", "washer_")) and k[-1].isdigit()] + ["press_1"]:
+MODELS.update(sm.MODELS)
+for _name in [k for k in MODELS if k.startswith(("funnel_", "belt_", "crusher_", "washer_", "magnet_")) and k[-1].isdigit()] + ["press_1"]:
     MODELS[_name] = painted(MODELS[_name])
 
 
@@ -830,7 +832,7 @@ def main():
     if not bpy.app.version_string.startswith(BLENDER):
         raise SystemExit(f"Blender {BLENDER} is pinned; this is {bpy.app.version_string}")
     os.makedirs(OUT, exist_ok=True)
-    scripts = [os.path.join(HERE, name) for name in ("stage_models.py", "beach_models.py", "ficha_models.py", "ir_geometry.py")]
+    scripts = [os.path.join(HERE, name) for name in ("stage_models.py", "beach_models.py", "scrap_models.py", "ficha_models.py", "ir_geometry.py")]
     scripts.append(os.path.join(KIT, "simple_mesh.py"))
     total = 0
     for name, build in MODELS.items():

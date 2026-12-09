@@ -93,10 +93,15 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.IsNull(game.Validate());
 
             // Every machine in its four models (one shown, a group at its place), each with its ink and its own shadow, the
-            // belt's with the U belt of its tier (D5); the heaviest ones count (a world's own machine only in its world, IR.5b).
+            // belt's with the U belt of its tier (D5); the heaviest ones count. A world's own machine lives in its world's prefab
+            // (IR.5c), never in the scene.
             Transform machines = lot.Find("Machines");
-            var worldMachine = new int[StageModels.MachineModels.Length];
-            for (int machine = 0; machine < StageModels.MachineModels.Length; machine++)
+            for (int machine = LineMachines.Crusher + 1; machine < StageModels.MachineModels.Length; machine++)
+            {
+                Assert.IsNull(machines.Find(StageModels.MachineModels[machine][0]), "the world machine " + machine + " stays out of the scene");
+            }
+
+            for (int machine = 0; machine <= LineMachines.Crusher; machine++)
             {
                 string[] models = StageModels.MachineModels[machine];
                 int heaviest = 0;
@@ -131,14 +136,7 @@ namespace JungleDegree.IdleRecycling.Tests
                     heaviest = Mathf.Max(heaviest, weight);
                 }
 
-                if (machine > LineMachines.Crusher)
-                {
-                    worldMachine[machine] = heaviest;
-                }
-                else
-                {
-                    triangles += heaviest;
-                }
+                triangles += heaviest;
             }
 
             // The truck that takes the bales (D5): one model, its shadow riding along.
@@ -157,26 +155,42 @@ namespace JungleDegree.IdleRecycling.Tests
             triangles += Triangles(machines.Find(StageModels.PlateModel), StageModels.PlateModel);
             triangles += Triangles(machines.Find(StageModels.ScrewModel), StageModels.ScrewModel);
 
-            // Each world's own (IR.5b): its ground and backdrop, its villain's heaviest mood, and (IR.4b, D11) the lot revived, every
-            // piece of its park at once with its ink and one area's party in the air; the heaviest world counts.
+            // Each world's own (IR.5b), a prefab loaded on a world change (IR.5c): its ground and backdrop, its machine's heaviest
+            // model, its villain's heaviest mood, and (IR.4b, D11) the lot revived, every piece of its park at once with its ink
+            // and one area's party in the air; the heaviest world counts. The scene holds none of them.
             WorldScenery scenery = lot.GetComponentInChildren<WorldScenery>(true);
             Assert.IsNotNull(scenery, "the worlds' scenery");
             Assert.IsNull(scenery.Validate(), "the worlds' scenery");
             Assert.AreEqual(LotWorlds.All.Length, scenery.Count, "one scenery per world with art");
+            Assert.IsNull(scenery.Set, "no world is in the saved scene");
             int heaviestWorld = 0, park = 0;
             string perWorld = "";
             for (int w = 0; w < LotWorlds.All.Length; w++)
             {
                 LotWorld world = LotWorlds.All[w];
-                Transform root = lot.Find(StageScene.WorldRootName(world));
-                Assert.IsNotNull(root, world.Tag);
-                Assert.AreEqual(w == 0, root.gameObject.activeSelf, world.Tag + ": the first world is shown in the saved scene");
+                Assert.IsNull(lot.Find(StageScene.WorldRootName(world)), world.Tag + " stays out of the scene");
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayScene.WorldsFolder + "/" + StageScene.WorldRootName(world) + ".prefab");
+                Assert.IsNotNull(prefab, world.Tag + " prefab");
+                Assert.AreEqual("Assets/IdleRecycling/Resources/" + scenery.PathOf(w) + ".prefab", AssetDatabase.GetAssetPath(prefab), world.Tag + " path");
+                Transform root = prefab.transform;
+                var set = prefab.GetComponent<WorldSet>();
+                Assert.IsNotNull(set, world.Tag + " set");
+                Assert.IsNull(set.Validate(), world.Tag + " set");
                 Assert.IsNotNull(root.Find(StageScene.ApronName), world.Tag + " apron");
-                int machine = LineMachines.MachineOf(new LineTuning().WorldMachineOf(w));
-                int own = Triangles(root.Find(world.Ground), world.Ground) + Triangles(root.Find(world.Backdrop), world.Backdrop)
-                    + (machine >= 0 ? worldMachine[machine] : 0);
+                Assert.AreEqual(LineMachines.MachineOf(new LineTuning().WorldMachineOf(w)), set.Machine, world.Tag + " machine");
+                int machineWeight = 0;
+                for (int t = 0; t < (set.MachineModels?.Length ?? 0); t++)
+                {
+                    GameObject model = set.MachineModels[t];
+                    Assert.IsFalse(model.activeSelf, model.name + " hidden until bought");
+                    Assert.IsNotNull(model.transform.Find(model.name).Find("Shadow"), model.name + " shadow");
+                    int weight = Triangles(model.transform.Find(model.name), model.name) + Triangles(set.Spinners[t], set.Spinners[t].name);
+                    machineWeight = Mathf.Max(machineWeight, weight);
+                }
+
+                int own = Triangles(root.Find(world.Ground), world.Ground) + Triangles(root.Find(world.Backdrop), world.Backdrop) + machineWeight;
                 Transform villain = root.Find(PlayScene.VillainName(world));
-                Assert.AreSame(scenery.VillainOf(w), villain.GetComponent<MontaoView>(), world.Tag + " villain");
+                Assert.AreSame(set.Villain, villain.GetComponent<MontaoView>(), world.Tag + " villain");
                 int heaviestMood = 0;
                 foreach (string mood in world.Villain)
                 {
@@ -185,7 +199,7 @@ namespace JungleDegree.IdleRecycling.Tests
                     heaviestMood = Mathf.Max(heaviestMood, Triangles(model, mood));
                 }
 
-                TerrainRevival revival = scenery.RevivalOf(w);
+                TerrainRevival revival = set.Revival;
                 Assert.IsNotNull(revival, world.Tag + " revival");
                 Assert.IsNull(revival.Validate(), world.Tag + " revival");
                 int worldPark = ParkTriangles(revival);
@@ -320,10 +334,22 @@ namespace JungleDegree.IdleRecycling.Tests
             int body = Queue("Lot/press_1");
             Assert.Less(body, Queue("Lot/press_1/Outline"));
             Assert.Less(Queue("Lot/press_1/Outline"), Queue("Lot/Shadows"));
-            string world = "Lot/" + StageScene.WorldRootName(LotWorlds.Lixao) + "/"; // the shown world's (the others share the materials)
-            Assert.Less(Queue("Lot/Shadows"), Queue(world + "ground_lot1"));
-            Assert.AreEqual(Queue(world + "ground_lot1"), Queue(world + StageScene.ApronName));
-            Assert.AreEqual(Queue(world + "ground_lot1"), Queue(world + LotRevival.GroundTopName));
+            // Every world's prefab (IR.5c) shares the ground's materials.
+            foreach (LotWorld lotWorld in LotWorlds.All)
+            {
+                Transform world = World(lotWorld).transform;
+                int WorldQueue(string path) => world.Find(path).GetComponent<Renderer>().sharedMaterial.renderQueue;
+                Assert.Less(Queue("Lot/Shadows"), WorldQueue(lotWorld.Ground), lotWorld.Tag);
+                Assert.AreEqual(WorldQueue(lotWorld.Ground), WorldQueue(StageScene.ApronName), lotWorld.Tag);
+                Assert.AreEqual(WorldQueue(lotWorld.Ground), WorldQueue(LotRevival.GroundTopName), lotWorld.Tag);
+            }
+        }
+
+        private static GameObject World(LotWorld world)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayScene.WorldsFolder + "/" + StageScene.WorldRootName(world) + ".prefab");
+            Assert.IsNotNull(prefab, world.Tag + " prefab");
+            return prefab;
         }
 
         [Test]
@@ -338,17 +364,19 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.IsNull(QualityLadder.Problem(quality.Tiers, quality.Steering));
             Assert.AreEqual(StageQuality.Tiers, quality.Tiers);
             Assert.AreEqual(StageQuality.Steering, quality.Steering);
-            // Every world's far backdrop (IR.5b), its root off when not shown.
-            var backdropInks = new Renderer[LotWorlds.All.Length];
-            for (int w = 0; w < backdropInks.Length; w++)
+            // Every world's far backdrop's ink (IR.5b) rides in its prefab (IR.5c): the world's set follows the quality's step.
+            CollectionAssert.IsEmpty(quality.DetailOutlines);
+            CollectionAssert.IsEmpty(quality.DetailShadows);
+            Renderer backdropInk = null;
+            foreach (LotWorld lotWorld in LotWorlds.All)
             {
-                Transform root = GameObject.Find("Lot").transform.Find(StageScene.WorldRootName(LotWorlds.All[w]));
-                backdropInks[w] = root.Find(LotWorlds.All[w].Backdrop + "/Outline").GetComponent<Renderer>();
+                GameObject world = World(lotWorld);
+                Renderer ink = world.transform.Find(lotWorld.Backdrop + "/Outline").GetComponent<Renderer>();
+                CollectionAssert.AreEquivalent(new[] { ink }, world.GetComponent<WorldSet>().Ink, lotWorld.Tag);
+                Assert.IsTrue(ink.enabled, lotWorld.Tag + ": the prefab is saved at the best step");
+                backdropInk = backdropInk != null ? backdropInk : ink;
             }
 
-            Renderer backdropInk = backdropInks[0];
-            CollectionAssert.AreEquivalent(backdropInks, quality.DetailOutlines);
-            CollectionAssert.IsEmpty(quality.DetailShadows);
             Assert.AreEqual(1, quality.DetailVeils.Length, "the park card's veil");
             Assert.IsNotNull(quality.DetailVeils[0], "the park card's veil");
             Assert.IsTrue(quality.DetailVeils[0].enabled, "the veil is saved at the best step");

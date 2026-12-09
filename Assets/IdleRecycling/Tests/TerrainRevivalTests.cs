@@ -24,7 +24,9 @@ namespace JungleDegree.IdleRecycling.Tests
         {
             EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
             var game = new SerializedObject(Object.FindAnyObjectByType<LineGame>());
-            var revival = ((WorldScenery)game.FindProperty("scenery").objectReferenceValue).RevivalOf(0); // the Lixão's
+            var scenery = (WorldScenery)game.FindProperty("scenery").objectReferenceValue;
+            Assert.IsTrue(scenery.Show(0), "the Lixão's prefab loads"); // IR.5c: a world is a prefab, loaded on demand
+            TerrainRevival revival = scenery.Set.Revival;
             Assert.IsNotNull(revival, "the game holds the revival");
             Assert.IsNull(revival.Validate(), "the revival");
             return revival;

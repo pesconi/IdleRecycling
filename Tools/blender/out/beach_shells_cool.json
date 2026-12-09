@@ -2,7 +2,7 @@
   "format": "jungledegree.simple-mesh/1",
   "name": "beach_shells_cool",
   "level": "stage",
-  "generator": {"scripts":["stage_models.py","beach_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"d81bfe25288ce4e4fee534d5f91808083b20442c5482e0c9e9192fe9ec844d90","blender":"5.3.0"},
+  "generator": {"scripts":["stage_models.py","beach_models.py","scrap_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"1bed7be6757eff1d8a5a1438991fa43dfbee7019bbb081fc690b07aa082e5b4b","blender":"5.3.0"},
   "frame": "unity: meters, +Y up, +Z front, +X the character's right; clockwise front faces",
   "colorSpace": "linear",
   "palette": [{"name":"paper.starcool","srgb":"#9C7BD0","linear":[0.332452,0.198069,0.630757],"tint":false,"accent":false},{"name":"paper.stardotcool","srgb":"#E6E0F0","linear":[0.791298,0.745404,0.871367],"tint":false,"accent":false},{"name":"paper.shellcool","srgb":"#EEF2F6","linear":[0.854993,0.887923,0.921582],"tint":false,"accent":false},{"name":"paper.shellribcool","srgb":"#8FB7E0","linear":[0.274677,0.473531,0.745404],"tint":false,"accent":false}],

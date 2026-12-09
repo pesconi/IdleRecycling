@@ -2,7 +2,7 @@
   "format": "jungledegree.simple-mesh/1",
   "name": "beach_fence",
   "level": "stage",
-  "generator": {"scripts":["stage_models.py","beach_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"d81bfe25288ce4e4fee534d5f91808083b20442c5482e0c9e9192fe9ec844d90","blender":"5.3.0"},
+  "generator": {"scripts":["stage_models.py","beach_models.py","scrap_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"1bed7be6757eff1d8a5a1438991fa43dfbee7019bbb081fc690b07aa082e5b4b","blender":"5.3.0"},
   "frame": "unity: meters, +Y up, +Z front, +X the character's right; clockwise front faces",
   "colorSpace": "linear",
   "palette": [{"name":"wood.fencebeach","srgb":"#C9A574","linear":[0.584078,0.376262,0.174647],"tint":false,"accent":false},{"name":"wood.fencebeachdark","srgb":"#9E7E55","linear":[0.341914,0.208637,0.090842],"tint":false,"accent":false},{"name":"paper.rope","srgb":"#D8C08A","linear":[0.686685,0.527115,0.254152],"tint":false,"accent":false}],

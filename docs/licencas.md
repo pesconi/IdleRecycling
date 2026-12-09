@@ -64,7 +64,12 @@ amostras, sem áudio de terceiros, sem serviço de fora, sementes fixas. Duas ex
   Da IR.5b (Praia, D18): `Tide.wav` (o Marolão puxa a maré: ressaca funda, bolhas e o rosnado molhado), `Wave.wav` (a
   onda vem e quebra: arrancada, estouro da arrebentação e a espuma voltando) e `Gurgle.wav` (o Marolão perde o ânimo,
   rosnado borbulhante e um respingo); gerados em 2026-12-09, os anteriores saíram com os mesmos bytes (`cmp` igual).
+  Da IR.5c (Ferro-velho, D18): `ScrapRumble.wav` (o Ferrugão arma a birra: ronco metálico subindo, sucata se mexendo,
+  correntes), `ScrapRoll.wav` (a sucata rola e bate: rolar pesado acelerando até o estouro) e `ScrapGrumble.wav` (o
+  Ferrugão perde o ânimo: dobradiça enferrujada rangendo sobre um rosnado, uma lata que assenta); gerados em
+  2026-12-09, os anteriores saíram com os mesmos bytes (md5 igual em duas rodadas).
 - Músicas: `DumpGroove.wav` (groove de oficina no lixão, ré menor, 96 bpm) e `ParkLoop.wav` (parque, sol maior,
   108 bpm), em laço sem emenda. Da IR.5b: `BeachBed.wav` (camada da Praia sobre o groove: o mar respirando em ondas
   longas, os acordes de ré menor do groove longos e macios, sem batida, e de vez em quando uma gaivota; 16 s em laço com
-  emenda cruzada).
+  emenda cruzada). Da IR.5c: `ScrapBed.wav` (camada do Ferro-velho: vento na sucata, um zumbido grave em ré e lá, batidas
+  e correntes ao longe, sem batida; 16 s em laço com emenda cruzada).

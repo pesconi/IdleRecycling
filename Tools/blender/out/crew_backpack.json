@@ -2,7 +2,7 @@
   "format": "jungledegree.simple-mesh/1",
   "name": "crew_backpack",
   "level": "stage",
-  "generator": {"scripts":["stage_models.py","beach_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"d81bfe25288ce4e4fee534d5f91808083b20442c5482e0c9e9192fe9ec844d90","blender":"5.3.0"},
+  "generator": {"scripts":["stage_models.py","beach_models.py","scrap_models.py","ficha_models.py","ir_geometry.py","simple_mesh.py"],"sourceSha256":"1bed7be6757eff1d8a5a1438991fa43dfbee7019bbb081fc690b07aa082e5b4b","blender":"5.3.0"},
   "frame": "unity: meters, +Y up, +Z front, +X the character's right; clockwise front faces",
   "colorSpace": "linear",
   "palette": [{"name":"plastic.pack","srgb":"#2F9C8F","linear":[0.028426,0.332452,0.274677],"tint":false,"accent":false},{"name":"plastic.packdark","srgb":"#226F67","linear":[0.015996,0.158961,0.135633],"tint":false,"accent":false},{"name":"plastic.packflap","srgb":"#F2B33D","linear":[0.887923,0.450786,0.046665],"tint":false,"accent":false},{"name":"plastic.strap","srgb":"#2B2C33","linear":[0.024158,0.025187,0.033105],"tint":false,"accent":false},{"name":"metal.buckle","srgb":"#C9D3DA","linear":[0.584078,0.651406,0.701102],"tint":false,"accent":false}],

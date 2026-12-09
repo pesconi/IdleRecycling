@@ -184,15 +184,56 @@ namespace JungleDegree.IdleRecycling.Editor
             new Model("wave_crest", 8000, Finish.Plastic, 0.03f),
             new Model("soak_puddle", 900, Finish.Plastic, 0f),
             new Model("soak_seaweed", 1400, Finish.Matte, 0.012f),
+            // The Ferro-velho (IR.5c, D18): the magnet in its four models and its drum, the Ferrugão (the Montão's frame, his own
+            // silhouette and colours) and his bed, the yard that comes back, its junk (with gold) and the scrap he rolls.
+            new Model("magnet_1", 6000, Finish.Metal, 0.02f),
+            new Model("magnet_2", 6000, Finish.Metal, 0.02f),
+            new Model("magnet_3", 9000, Finish.Metal, 0.02f),
+            new Model("magnet_4", 12000, Finish.Metal, 0.02f),
+            new Model("magnet_drum", 1800, Finish.Metal, 0.016f),
+            new Model("ferrugao_angry", 16500, Finish.Plastic, 0.03f),
+            new Model("ferrugao_worried", 16500, Finish.Plastic, 0.03f),
+            new Model("ferrugao_defeated", 16500, Finish.Plastic, 0.03f),
+            new Model("ferrugao_bed", 8500, Finish.Plastic, 0.025f),
+            new Model("ground_lot3", 2000, Finish.Matte, 0f),
+            new Model("backdrop_lot3", 8500, Finish.Matte, 0.05f),
+            new Model("lot3_drum", 700, Finish.Matte, 0.02f),
+            new Model("lot3_post", 400, Finish.Matte, 0.025f),
+            new Model("lot3_post_chain", 500, Finish.Matte, 0.025f),
+            new Model("yard_tree_round", 1150, Finish.Matte, 0.02f),
+            new Model("yard_tree_tall", 1150, Finish.Matte, 0.02f),
+            new Model("yard_sunflowers", 700, Finish.Matte, 0.02f),
+            new Model("yard_tire_planter", 700, Finish.Plastic, 0.02f),
+            new Model("yard_clover", 160, Finish.Matte, 0f),
+            new Model("yard_flowers_warm", 550, Finish.Matte, 0f),
+            new Model("yard_flowers_cool", 550, Finish.Matte, 0f),
+            new Model("yard_pond", 2000, Finish.Matte, 0.025f),
+            new Model("yard_bench", 1000, Finish.Matte, 0.02f),
+            new Model("yard_windmill", 600, Finish.Metal, 0.02f),
+            new Model("yard_fence", 450, Finish.Metal, 0.02f),
+            new Model("yard_plate", 120, Finish.Metal, 0f),
+            new Model("yard_dragonfly_a", 500, Finish.Matte, 0f),
+            new Model("yard_dragonfly_b", 500, Finish.Matte, 0f),
+            new Model("item_gear", 650, Finish.Plastic, 0.012f),
+            new Model("item_hubcap", 800, Finish.Plastic, 0.012f),
+            new Model("item_pipe", 900, Finish.Plastic, 0.012f),
+            new Model("scrap_sheet", 400, Finish.Plastic, 0.012f),
+            new Model("item_gear_gold", 700, Finish.Metal, 0.012f),
+            new Model("item_hubcap_gold", 850, Finish.Metal, 0.012f),
+            new Model("item_pipe_gold", 950, Finish.Metal, 0.012f),
+            new Model("rubble_tire", 1200, Finish.Plastic, 0.02f),
+            new Model("rubble_barrel", 1200, Finish.Metal, 0.02f),
+            new Model("rubble_wheel", 1300, Finish.Metal, 0.02f),
         };
 
-        /// <summary>The machines' models in order (funnel, belt, crusher, then the worlds' own: the washer; tiers 0 to 3 of the sheet).</summary>
+        /// <summary>The machines' models in order (funnel, belt, crusher, then the worlds' own: the washer, the magnet; tiers 0 to 3 of the sheet).</summary>
         public static readonly string[][] MachineModels =
         {
             new[] { "funnel_1", "funnel_2", "funnel_3", "funnel_4" },
             new[] { "belt_1", "belt_2", "belt_3", "belt_4" },
             new[] { "crusher_1", "crusher_2", "crusher_3", "crusher_4" },
             new[] { "washer_1", "washer_2", "washer_3", "washer_4" },
+            new[] { "magnet_1", "magnet_2", "magnet_3", "magnet_4" },
         };
 
         /// <summary>
@@ -225,6 +266,13 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The washer's brush, turning over the junk in every model at the same place (IR.5b).</summary>
         public const string BrushModel = "washer_brush";
         public static readonly Vector3 BrushPivot = new Vector3(0f, 1.1f, 0f);
+
+        /// <summary>The magnet's drum, turning over the junk in every model at the same place (IR.5c, <c>scrap_models.py</c> DRUM_AT).</summary>
+        public const string DrumModel = "magnet_drum";
+        public static readonly Vector3 DrumPivot = new Vector3(0f, 1.16f, 0f);
+
+        /// <summary>The scrap the Ferrugão rolls (tyre, barrel, wheel): each one's rolling radius, its origin on the axle along x.</summary>
+        public static readonly float[] RubbleRadii = { 0.40f, 0.31f, 0.34f };
 
         /// <summary>The beach's wave (the Marolão's tantrum) and its villain's bed.</summary>
         public const string WaveModel = "wave_crest";

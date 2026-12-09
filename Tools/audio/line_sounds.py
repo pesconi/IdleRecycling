@@ -1,4 +1,4 @@
-"""The game's sounds (IR.4; the tantrum's three in IR.4c; the beach's in IR.5b), by synthesis on the kit's blocks (studiokit Tools~/audio/synth.py): math only, fixed seeds,
+"""The game's sounds (IR.4; the tantrum's three in IR.4c; the beach's in IR.5b; the scrapyard's in IR.5c), by synthesis on the kit's blocks (studiokit Tools~/audio/synth.py): math only, fixed seeds,
 the same bytes every run. Tone of the art sheet (D1): a workshop groove on the dump, lighter in the park, no bells and no
 xylophone (13+). Written into Assets/IdleRecycling/Audio (registered in docs/licencas.md).
 
@@ -234,6 +234,109 @@ def beach_bed(seconds=16.0, overlap=1.0):
     return normalize(loop, synth.MUSIC_PEAK_DB - 6.0)
 
 
+# ---------------------------------------------------------------- the scrapyard
+
+def creak(seconds, seed, f0, f1, rate0, rate1):
+    """A rusty hinge: a reedy tone gliding in pitch, chopped by stick-slip pulses (a cartoon squeak, never a ring)."""
+    tone = saw(sweep_phase(f0, f1, seconds, 1.0), 14) + lowpass(noise(seconds, seed), 3000.0) * 0.35
+    pulses = (0.5 + 0.5 * np.cos(sweep_phase(rate0, rate1, seconds, 1.0))) ** 6
+    return synth.bandpass(tone, 500.0, 3200.0) * pulses
+
+
+def rattle(seed, seconds=0.5, hits=9, freq=1400.0):
+    """A chain rattling: small tin links knocking at uneven gaps, fading out."""
+    out = np.zeros(int(seconds * SR))
+    gaps = np.random.default_rng(seed).uniform(0.6, 1.4, hits)
+    times = np.cumsum(gaps) / np.sum(gaps) * seconds * 0.8
+    for k, start in enumerate(times):
+        link = clank(freq * (0.85 + 0.3 * gaps[k] / 1.4), 0.05, seed + 1 + k, 90.0, 0.8)
+        place(out, link, start, 1.0 - 0.7 * k / hits)
+    return out
+
+
+def scrap_grumble():
+    """The Ferrugão loses heart: a rusty hinge creaking down over a low growl, then the heap settles with a clunk."""
+    out = np.zeros(int(1.05 * SR))
+    seconds = 0.7
+    growl = growl_bass(midi(33), seconds, 7.0) * np.linspace(1.0, 0.5, int(seconds * SR))
+    bend = np.sin(sweep_phase(midi(40), midi(28), seconds, 1.4)) * env_ad(seconds, 0.02, 4.0)
+    place(out, synth.drive(growl * 0.75 + bend * 0.5, 1.7), 0.0, 0.65)
+    hinge = creak(0.62, 1301, 820.0, 520.0, 34.0, 14.0) * env_adsr(0.62, 0.05, 0.1, 0.8, 0.2)
+    place(out, hinge, 0.04, 0.4)
+    place(out, clank(230.0, 0.22, 1302, 26.0, 0.5), 0.7, 0.5)
+    place(out, bale_thump(1303, 0.16), 0.7, 0.5)
+    return out
+
+
+def scrap_rumble():
+    """The Ferrugão winds up its tantrum: a deep metallic rumble rising, piles of scrap shifting, chains rattling."""
+    seconds = 3.2
+    out = np.zeros(int(seconds * SR))
+    rumble = lowpass(noise(seconds, 1311), 200.0) * np.linspace(0.2, 1.0, int(seconds * SR)) ** 1.5
+    place(out, rumble, 0.0, 0.85)
+    rise = np.sin(sweep_phase(midi(30), midi(42), 2.9, 0.7)) * env_adsr(2.9, 0.3, 0.2, 0.9, 0.25)
+    place(out, synth.drive(rise, 2.2), 0.1, 0.42)
+    for i, start in enumerate((0.35, 0.8, 1.3, 1.7, 2.05, 2.35, 2.6, 2.85)):
+        place(out, lowpass(clank(150.0 + 37.0 * (i % 3), 0.25, 1320 + i, 20.0, 0.7), 2200.0), start, 0.2 + 0.025 * i)
+    for i, start in enumerate((0.55, 1.5, 2.2, 2.7)):
+        place(out, rattle(1340 + 20 * i, 0.45, 8), start, 0.14 + 0.03 * i)
+    place(out, creak(0.9, 1331, 600.0, 900.0, 12.0, 30.0) * env_adsr(0.9, 0.2, 0.1, 0.8, 0.3), 1.9, 0.18)
+    for i, start in enumerate((1.0, 2.5)):
+        grunt = growl_bass(midi(33 + i * 3), 0.24, 9.0) * env_ad(0.24, 0.01, 12.0)
+        place(out, synth.drive(grunt, 1.6), start, 0.35 + 0.1 * i)
+    return out
+
+
+def scrap_roll():
+    """The debris rolls in and crashes: a heavy rolling rumble thumping faster, clanks building, a crash and a bounce."""
+    out = np.zeros(int(2.0 * SR))
+    seconds = 1.0
+    turns = (0.5 + 0.5 * np.cos(sweep_phase(4.0, 11.0, seconds, 1.0))) ** 2
+    roll = lowpass(noise(seconds, 1351), 320.0) * (0.35 + 0.65 * turns) * env_adsr(seconds, 0.5, 0.05, 1.0, 0.02)
+    place(out, roll, 0.0, 0.9)
+    for i, start in enumerate((0.25, 0.46, 0.62, 0.74, 0.83, 0.9, 0.95)):
+        place(out, clank(300.0 + 45.0 * (i % 3), 0.1, 1360 + i, 40.0, 0.6), start, 0.15 + 0.06 * i)
+    place(out, driven_kick(0.34, 130.0, 40.0), 1.0, 0.75)
+    place(out, lowpass(noise(0.6, 1371), 2600.0) * env_ad(0.6, 0.004, 9.0), 1.0, 0.6)
+    for i, f in enumerate((240.0, 410.0, 620.0)):
+        place(out, clank(f, 0.3, 1372 + i, 18.0, 0.7), 1.0 + 0.012 * i, 0.5)
+    place(out, rattle(1380, 0.5, 10, 1200.0), 1.05, 0.3)
+    place(out, clank(280.0, 0.18, 1395, 30.0, 0.5), 1.42, 0.3)
+    place(out, bale_thump(1396, 0.14), 1.42, 0.35)
+    return out
+
+
+def scrap_bed(seconds=16.0, overlap=1.0):
+    """
+    The scrapyard's layer over the line's groove: wind whistling through the scrap in long gusts, a slow low hum on the
+    groove's D and A (no beat, tuned to repeat whole every 16 s), and now and then a distant clank or a chain rattling.
+    Rendered with a second's overlap and crossfaded at the seam, like the beach's, so it loops clean.
+    """
+    total = seconds + overlap
+    out = np.zeros(int(total * SR))
+    t = t_axis(total)
+    gusts = 0.3 + 0.7 * np.sin(np.pi * t / 4.0) ** 2 * (0.6 + 0.4 * np.sin(np.pi * t / 8.0) ** 2)
+    wind = synth.bandpass(noise(total, 1401), 250.0, 1400.0) * gusts + synth.bandpass(noise(total, 1402), 1800.0, 3200.0) * gusts ** 3 * 0.25
+    place(out, wind, 0.0, 0.55)
+    swell = 0.7 + 0.3 * np.sin(TAU * t / 8.0)
+    hum = lowpass(saw(TAU * (1175.0 / 16.0) * t, 10) * 0.6 + saw(TAU * (1760.0 / 16.0) * t, 8) * 0.3, 420.0) * swell
+    place(out, hum, 0.0, 0.16)
+    rng = np.random.default_rng(1410)
+    for k, start in enumerate((1.6, 3.9, 6.3, 8.2, 10.7, 12.4, 14.6)):
+        if k % 2 == 0:
+            far = lowpass(clank(rng.uniform(220.0, 520.0), 0.25, 1420 + k, 22.0, 0.6), 1600.0)
+            place(out, far, start + rng.uniform(-0.2, 0.2), 0.1)
+        else:
+            far = lowpass(rattle(1440 + 20 * k, 0.55, 8, rng.uniform(900.0, 1500.0)), 2400.0)
+            place(out, far, start + rng.uniform(-0.2, 0.2), 0.08)
+    n = int(seconds * SR)
+    m = int(overlap * SR)
+    loop = out[:n].copy()
+    ramp = np.linspace(0.0, 1.0, m)
+    loop[:m] = loop[:m] * ramp + out[n:n + m] * (1.0 - ramp)
+    return normalize(loop, synth.MUSIC_PEAK_DB - 6.0)
+
+
 # The dump: a workshop groove in D minor at 96 bpm, metal clanks for hats, a fat square bass and a stab answer.
 DUMP = dict(
     tonic=38, bpm=96, prog=[0, 0, 8, 10, 0, 0, 5, 7],
@@ -254,8 +357,10 @@ PARK = dict(
 
 EFFECTS = {"Sold": sold, "Click": click, "Buy": buy, "NewModel": new_model, "NewHelper": new_helper,
            "Grumble": grumble, "Refused": refused, "Fanfare": fanfare, "Tantrum": tantrum, "Throw": throw, "Bonk": bonk,
-           "Bloom": bloom, "Tide": tide, "Wave": wave, "Gurgle": gurgle}
-MUSIC = {"DumpGroove": lambda: synth.pattern_loop(DUMP), "ParkLoop": lambda: synth.pattern_loop(PARK), "BeachBed": beach_bed}
+           "Bloom": bloom, "Tide": tide, "Wave": wave, "Gurgle": gurgle,
+           "ScrapGrumble": scrap_grumble, "ScrapRumble": scrap_rumble, "ScrapRoll": scrap_roll}
+MUSIC = {"DumpGroove": lambda: synth.pattern_loop(DUMP), "ParkLoop": lambda: synth.pattern_loop(PARK), "BeachBed": beach_bed,
+         "ScrapBed": scrap_bed}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:

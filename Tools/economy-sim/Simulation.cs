@@ -121,6 +121,8 @@ namespace JungleDegree.IdleRecycling.EconomySim
         public int Purchases;
         /// <summary>Levels bought of each upgrade on the visits the targets cover (D12: the crusher must not take them all).</summary>
         public readonly int[] BoughtByUpgrade = new int[LineTuning.UpgradeCount];
+        /// <summary>Levels of the world's own machine bought on each visit the targets cover (the washer, the magnet).</summary>
+        public readonly int[] MachineBoughtOfVisit = new int[Simulation.TargetWorlds];
         /// <summary>Seconds the junk was gold, Bibopzi-seconds away being repaired, seconds a machine was buried (D13).</summary>
         public double GoldSeconds;
         public double RepairHelperSeconds;
@@ -330,6 +332,8 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     {
                         result.BoughtByUpgrade[i] += economy.Level(i) - levelsBefore[i];
                     }
+
+                    result.MachineBoughtOfVisit[visit] += economy.Level((int)LineUpgrade.WorldMachine) - levelsBefore[(int)LineUpgrade.WorldMachine];
                 }
 
                 if (bought > 0)
@@ -399,12 +403,14 @@ namespace JungleDegree.IdleRecycling.EconomySim
 
         private static readonly SeedItem[] GameChangers = { SeedItem.ExtraHelper, SeedItem.Runner, SeedItem.Carrier, SeedItem.Tough };
 
+        // The levels of the four upgrades every world has (IR.5c): a world's own machine (the washer, the magnet) is a novelty
+        // of that world, cheap at first, so counting it would read as a faster start what is only one more thing to buy.
         private static int TotalLevels(IncrementalEconomy economy)
         {
             int levels = 0;
             for (int i = 0; i < economy.UpgradeCount; i++)
             {
-                levels += economy.Level(i);
+                levels += i == (int)LineUpgrade.WorldMachine ? 0 : economy.Level(i);
             }
 
             return levels;

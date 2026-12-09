@@ -74,7 +74,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
             missed += Range(log, "longest wait on world 2, casual (s)", casual.LongestWaitOfVisit[1], 0d, 360d);
             // A 2-hour world from scratch meets one longer wall near its end (machines between models 50 and 100); the
             // Ímã of IR.5c is its own upgrade there.
-            missed += Range(log, "longest wait on world 3, casual (s)", casual.LongestWaitOfVisit[2], 0d, 480d);
+            missed += Range(log, "longest wait on world 3, casual (s)", casual.LongestWaitOfVisit[2], 0d, 420d);
             missed += Range(log, "world 1 in the first session (h of clock)", Hours(sessions, 0), 0d, 0.3d);
             missed += Range(log, "world 3 in sessions (h of clock)", Hours(sessions, 2), 18d, 72d);
             missed += Range(log, "world 3 in sessions with ads (h of clock)", Hours(sessionsAds, 2), 12d, 60d);
@@ -90,8 +90,12 @@ namespace JungleDegree.IdleRecycling.EconomySim
             missed += Range(log, "finds tapped on world 1, hooks", hooks.FindsTapped, 5d, 1e6d);
             // IR.5b: the Praia's washer is bought (a machine that matters), and the worlds' menu (D19): replaying pays less than the
             // first visit, and a record band pays once.
-            missed += Range(log, "washer levels bought on world 2, casual", casual.BoughtByUpgrade[(int)JungleDegree.IdleRecycling.Economy.LineUpgrade.WorldMachine], 20d, 1e6d);
-            missed += Range(log, "washer levels bought on world 2, reads the gains", reader.BoughtByUpgrade[(int)JungleDegree.IdleRecycling.Economy.LineUpgrade.WorldMachine], 20d, 1e6d);
+            missed += Range(log, "washer levels bought on world 2, casual", casual.MachineBoughtOfVisit[1], 20d, 1e6d);
+            missed += Range(log, "washer levels bought on world 2, reads the gains", reader.MachineBoughtOfVisit[1], 20d, 1e6d);
+            // IR.5c: the Ferro-velho's magnet is bought too, and it eases the wall of levels 50-100 (T23): world 3's longest wait
+            // is held to 7 min (it was relaxed to 8 min without it).
+            missed += Range(log, "magnet levels bought on world 3, casual", casual.MachineBoughtOfVisit[2], 20d, 1e6d);
+            missed += Range(log, "magnet levels bought on world 3, reads the gains", reader.MachineBoughtOfVisit[2], 20d, 1e6d);
             missed += Range(log, "seeds of the Lixão played again over its first visit (×)", ReplayShare(), 0.01d, 0.99d);
             missed += Range(log, "record bonus of the Lixão's first visit, casual (seeds)", casual.Worlds[0].RecordBonus, 1d, 1e6d);
             missed += Range(log, "record bonus of the same band again (seeds)", RecordAgain(), 0d, 0d);

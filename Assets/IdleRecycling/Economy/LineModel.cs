@@ -69,11 +69,12 @@ namespace JungleDegree.IdleRecycling.Economy
         public static LineRates Compute(LineTuning tuning, IncrementalEconomy economy,
             int hopperLevel, int beltLevel, int crusherLevel, int helperLevel, int machineLevel, in WorldRun run, double cleaned = 0d)
         {
+            double lift = run.HasMachine ? MachineLift(tuning, run.Machine, machineLevel) : 1d;
             var rates = new LineRates
             {
-                HopperRate = MachineRate(tuning, economy.Upgrade((int)LineUpgrade.Hopper), hopperLevel),
-                BeltRate = MachineRate(tuning, economy.Upgrade((int)LineUpgrade.Belt), beltLevel),
-                CrusherRate = MachineRate(tuning, economy.Upgrade((int)LineUpgrade.Crusher), crusherLevel),
+                HopperRate = Clamp(MachineRate(tuning, economy.Upgrade((int)LineUpgrade.Hopper), hopperLevel) * lift),
+                BeltRate = Clamp(MachineRate(tuning, economy.Upgrade((int)LineUpgrade.Belt), beltLevel) * lift),
+                CrusherRate = Clamp(MachineRate(tuning, economy.Upgrade((int)LineUpgrade.Crusher), crusherLevel) * lift),
                 Load = Load(tuning, hopperLevel, beltLevel, crusherLevel),
             };
             CrewShape(tuning, helperLevel, run, out rates.Helpers, out rates.Backpack, out rates.Shoes, out rates.Crew);
@@ -100,7 +101,7 @@ namespace JungleDegree.IdleRecycling.Economy
 
             rates.ItemsPerSecond = Flow(rates, 1d);
             rates.ValuePerItem = ItemValue(tuning, crusherLevel, run.ValueMultiplier)
-                * (run.HasMachine ? MachineValue(tuning, machineLevel) : 1d);
+                * (run.HasMachine ? MachineValue(tuning, run.Machine, machineLevel) : 1d);
             rates.MoneyPerSecond = Clamp(rates.ItemsPerSecond * rates.ValuePerItem);
             return rates;
         }
@@ -254,13 +255,24 @@ namespace JungleDegree.IdleRecycling.Economy
         }
 
         /// <summary>
-        /// How many times an item is worth with the world's machine at <paramref name="level"/> (D18: the washed item): 1 + step
-        /// × level, times the tiers' value step at each model change, as the crusher's value grows.
+        /// How many times an item is worth with the world's machine of <paramref name="kind"/> at <paramref name="level"/> (D18:
+        /// the washed item, the metal sold apart): 1 + its step × level, times the tiers' value step at each model change, as
+        /// the crusher's value grows.
         /// </summary>
-        public static double MachineValue(LineTuning tuning, int level)
+        public static double MachineValue(LineTuning tuning, WorldMachineKind kind, int level)
         {
             level = Math.Max(0, level);
-            return Clamp((1d + tuning.WorldMachineValueStep * level) * Math.Pow(tuning.TierValueMultiplier, Tier(tuning, level)));
+            return Clamp((1d + tuning.MachineValueStep(kind) * level) * Math.Pow(tuning.TierValueMultiplier, Tier(tuning, level)));
+        }
+
+        /// <summary>
+        /// How many times more items the machines take with the world's machine of <paramref name="kind"/> at
+        /// <paramref name="level"/> (IR.5c: the magnet takes the metal out before the crusher): 1 + its step × the levels past
+        /// <see cref="LineTuning.MachineLiftFrom"/>, no tier step; 1 for a machine that only adds value (the washer).
+        /// </summary>
+        public static double MachineLift(LineTuning tuning, WorldMachineKind kind, int level)
+        {
+            return Clamp(1d + tuning.MachineLiftStep(kind) * Math.Max(0, level - tuning.MachineLiftFrom(kind)));
         }
 
         private static double Clamp(double value)

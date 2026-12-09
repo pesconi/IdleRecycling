@@ -5,7 +5,7 @@ namespace JungleDegree.IdleRecycling
     /// HUD names its tantrum and what the tantrum leaves on a machine. Each moment has a few lines, taken in turn by a count
     /// the game keeps (the tantrums so far), so the same moment does not repeat itself back to back. The dump's Montão throws
     /// its junk; the beach's Marolão (IR.5b, made from the Montão: the same frame, its own shape and colours) sends a wave that
-    /// soaks a machine.
+    /// soaks a machine; the scrapyard's Ferrugão (IR.5c, the same frame again) rolls big scrap across the field and dents one.
     /// </summary>
     public sealed class VillainLines
     {
@@ -77,8 +77,29 @@ namespace JungleDegree.IdleRecycling
             Fix = "secar!",
         };
 
-        /// <summary>The villains in the worlds' order (D18); the Ferro-velho's comes with its art (IR.5c).</summary>
-        private static readonly VillainLines[] Worlds = { Montao, Marolao };
+        public static readonly VillainLines Ferrugao = new VillainLines
+        {
+            Warning = new[]
+            {
+                "Larga essa lata! É peça de coleção!",
+                "Isso aqui não é lixo. É estoque.",
+                "Vou rolar umas peças. Sem pressa.",
+                "Robô novo, peça velha. Vamos ver quem ganha.",
+            },
+            Missed = new[] { "Ferrugem no rolamento. Só isso.", "Hunf. Robô que desvia.", "Fica com essa. Já tenho outra igual." },
+            Hit = new[] { "Amassou! Bem na lataria.", "Agora tem que desamassar.", "Opa. Escorregou da pilha. Ou não." },
+            Mood = new[] { null, "Ei! Esse para-choque era de estimação!", "Tá bom... tá bom... pode levar o metal." },
+            ParkReady = "Pronto. Pátio limpo. Contentes?",
+            Park = "Até que esse jardim tem estilo. Não espalha.",
+            Back = "Achou que eu ia pro ferro-velho? Eu SOU o ferro-velho.",
+            Coming = "O FERRUGÃO VAI ROLAR SUCATA!",
+            Tantrum = "SUCATA!",
+            Struck = "AMASSAD",
+            Fix = "desamassar!",
+        };
+
+        /// <summary>The villains in the worlds' order (D18).</summary>
+        private static readonly VillainLines[] Worlds = { Montao, Marolao, Ferrugao };
 
         /// <summary>World <paramref name="world"/>'s villain (a world without its own yet has the last one's).</summary>
         public static VillainLines For(int world) => Worlds[world < 0 ? 0 : world < Worlds.Length ? world : Worlds.Length - 1];
