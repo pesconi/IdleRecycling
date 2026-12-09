@@ -99,7 +99,7 @@ escreva no mesmo repositório.
   ~~IR.4b~~ ampliada: o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
   birra (D12, D13, D14: ganho de cada melhoria; lixo dourado, conserto e máquina soterrada; falas do Montão) →
   ~~marco~~ gate do lote de arte no OPPO (D16, T21: folga para celular fraco) → **pela D17 (lançar rápido):**
-  ~~IR.6~~ anúncios premiados e offline → **pela D18:** ~~IR.5a~~ o laço (recomeço, Sementes, loja, galeria, ciclo) → **IR.5b** mundo 2 Praia (Lavadora) → **IR.5c** mundo 3 Ferro-velho (Ímã) → gate no OPPO → IR.7 loja
+  ~~IR.6~~ anúncios premiados e offline → **pela D18:** ~~IR.5a~~ o laço (recomeço, Sementes, loja, galeria, ciclo) → **IR.5d** equipe, loja e ganchos (D19: Mochila/Tênis, skins e especiais, missões, achados, birra ativa, ritmo) → **IR.5b** mundo 2 Praia (Lavadora) e menu de mundos (D19) → **IR.5c** mundo 3 Ferro-velho (Ímã) → gate no OPPO → IR.7 loja
   (gate oficial só antes dela). Temas e chefes próprios (D14) em atualizações depois do lançamento.
 
 ---

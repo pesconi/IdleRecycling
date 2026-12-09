@@ -273,6 +273,31 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
   anúncio]. Na IR.7: medir com e sem o anúncio carregado e decidir com o usuário se o limite de PSS vale para a memória
   do SDK de anúncios ou se o jogo corta memória.
 
+### 2026-12-09 — D19 — Equipe, mapas, loja e o que segura o jogador — A — usuário
+
+Origem: o usuário jogou a IR.5a e pediu: (1) comprar Bibopzi depois do máximo da tela não parece fazer nada; (2) menu
+para escolher o mapa, com o tempo de conclusão e o que ganha ao voltar; (3) loja de skins de máquinas e Bibopzis por
+Sementes, com Bibopzis especiais com poder; (4) "como que manteremos o usuário jogando por mais de 5 minutos? sinto
+falta de um atrativo forte". Ficha no chat do maestro, com segunda opinião (fable). Texto aprovado (opção A):
+1. **Equipe:** no máximo 8 Bibopzis por mapa, todos na tela. Depois do 8º, o botão vende equipamento visível no
+   Bibopzi: **Mochila** (carga maior; a mochila cresce) e **Tênis** (velocidade). A economia passa a vazão dos
+   Bibopzis 9–40 para esses níveis.
+2. **Menu de mundos** (entra com a Praia): cartão por mundo com recorde em tempo ativo de jogo, vezes limpo e Sementes
+   de jogar de novo; repetir rende menos que a primeira vez; bater o recorde dá bônus uma vez por faixa de tempo.
+3. **Loja de Sementes:** o +2% conta as Sementes ganhas na vida (gastar não tira poder). Skins: pinturas das máquinas e
+   chapéus dos Bibopzis. Bibopzis especiais: Corredor (+30% velocidade), Carregador (carga ×2), Resistente (volta do
+   conserto na metade do tempo); ocupam vagas dos 8, com visual próprio; sem sorteio nem caixa.
+4. **Ganchos:** ritmo dos primeiros 10 min medido no simulador (um marco a cada 30–60 s; 1ª troca de modelo antes do
+   minuto 3; 1ª área limpa antes do minuto 4; 1ª birra só depois de uma vitória); missões numa faixa fina, 1 por vez,
+   encadeadas; achados raros a cada 45–90 s (dinheiro ou 2× curto, nunca Sementes); birra ativa (tocar no lixo no ar
+   desvia e rende moedas).
+Resposta do usuário: "D19 - A".
+
+**Técnica — decidida pelo maestro:** 1, 3 e 4 viram a entrega **IR.5d**, antes da Praia; o 2 entra na IR.5b. Os
+chapéus vêm da K.27 do kit quando ela fechar; a IR.5d deixa a aba de chapéus pronta como dado e entrega pinturas e
+especiais com o que o kit já tem. Save: só acrescentar, com migração (Bibopzis acima de 8 do save viram níveis de
+Mochila/Tênis equivalentes, sem perda).
+
 ### 2026-12-08 — D18 — Primeira versão com 3 mundos, recomeço da fábrica e novidade por mundo — A — usuário
 
 Origem: ao aprovar a IR.6, o usuário recusou lançar só com o mapa 1: "o legal do idle é ser algo que posso jogar pra
