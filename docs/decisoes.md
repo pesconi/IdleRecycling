@@ -12,13 +12,62 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
 | D1 | Ficha de arte do jogo (vilão/alvo com rosto, paleta e luz do primeiro terreno, fonte, tom do som, público), com imagens | **decidida em 2026-12-06: A (vilão Montão)** | — (a IR.3 foi feita sobre ela em 2026-12-06) |
-| D2 | Nome na loja (sugestões do usuário: "Scrap Bots", "Trash to Park"; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação |
-| D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
+| D2 | Nome na loja e application ID definitivo | **nome decidido em 2026-12-09: "Junk to Park"** (títulos "Junk to Park: Idle Recycling" / "Junk to Park: Reciclagem"); o maestro trata com o usuário se o Bibopzi entra no nome; **application ID ainda aberto** (`com.jungledegree.idlerecycling` ou `com.jungledegree.junktopark`) | o AAB e o primeiro envio (o ID nunca mais muda) |
+| D3 | Mercado e idioma do lançamento | **decidida em 2026-12-09: mundo todo, português e inglês** (jogo e página da loja nos dois, pelo idioma do celular) | — (pede o sistema de textos por idioma: T29) |
 | D7 | Folga da placa de vídeo: nitidez cheia agora e 92% como reserva para a IR.4e/4f/4b (a IR.4d passou sem folga) | **superada em 2026-12-07 pela D8 (A, qualidade adaptável)** | — |
 | D11 | O que o terreno limpo vira no mapa 1: o que cada área traz, a festa da área, a troca se a placa de vídeo pedir (IR.4b) | **decidida em 2026-12-07: A+** | — (a IR.4b foi fechada sobre ela) |
 | D14 | Por que limpar, o Montão e os mapas | **decidida em 2026-12-08: A** | — (falas na IR.4h; temas e chefes na IR.5) |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
+
+A ficha D3 de rascunho desta sessão (A/B/C/D) não foi ao usuário: o maestro levou a própria ficha, e a resposta está
+em "Decididas" (D3, 2026-12-09). A ficha D2 abaixo ficou como histórico da busca de nomes; o nome escolhido foi outro.
+
+### Ficha D2 (2026-12-09, entrega IR.7, rascunho desta sessão) — superada: nome "Junk to Park" (2026-12-09), ID aberto
+
+```text
+DECISÃO D2 — Nome do jogo na loja e o identificador do app
+
+O que você está aprovando: "O jogo se chama 'Scrap Bots' na Google Play, e o identificador do app (application ID) é
+com.jungledegree.scrapbots."
+
+Por que agora: o pacote final da loja (AAB) leva o identificador gravado; sem ele não há AAB nem ficha. O identificador
+é PERMANENTE: depois do primeiro envio ao Play Console nunca mais muda (trocar = app novo, sem as instalações e notas).
+O nome mostrado pode mudar depois, o identificador não.
+
+Contexto que você precisa saber:
+- Suas sugestões: "Scrap Bots" e "Trash to Park". Nome provisório interno: IdleRecycling; identificador de
+  desenvolvimento hoje: com.jungledegree.idlerecycling.dev (fato: GameIdentity.cs). Os robôs do jogo são os Bibopzis,
+  que limpam o lixão até virar parque.
+- Busca rápida na web em 2026-12-09: nenhum app chamado exatamente "Scrap Bots"; existe "Trashcan: Clean the Park", um
+  jogo incremental de limpar um parque com lixo, de tema muito parecido com "Trash to Park" (fato: busca; não é busca de
+  marca registrada, que não fizemos).
+- Título na Google Play: até 30 caracteres (fato: regra da loja, conferida pela ferramenta do kit).
+- Depende da D3: se o jogo sair só em português, um nome em inglês ainda funciona como marca (inferência nossa).
+- O identificador trava já no primeiro envio, mesmo de teste interno ou fechado (não verificado; regra conhecida da loja).
+
+Opções:
+A) "Scrap Bots: Idle Recycling" (26 caracteres) na loja, "Scrap Bots" no ícone, com.jungledegree.scrapbots —
+   nome curto dos robôs, e o subtítulo traz as palavras que as pessoas buscam.
+   + Sem concorrente com o mesmo nome achado; marca fácil de lembrar.
+   - Riscos: "scrap" (sucata) não diz "limpar/parque" (chance média; impacto baixo) — a descrição curta explica;
+     alguém ter a marca registrada (chance baixa; impacto alto) — você confere no INPI (Brasil), na base
+     mundial da OMPI (WIPO Global Brand Database) e na busca da Play por "Scrap Bot" e "ScrapBots" antes do envio.
+   Custo: zero. Dá para voltar atrás? O nome sim; o identificador não, depois do envio.
+B) "Trash to Park", com.jungledegree.trashtopark — diz a meta do jogo.
+   + Explica o jogo no próprio nome.
+   - Riscos: confusão com "Trashcan: Clean the Park" (chance média; impacto médio: busca e reclamação de cópia).
+   Custo: zero. Dá para voltar atrás? Idem.
+C) Outro nome seu — você diz o nome; a gente checa o limite e monta o identificador do mesmo jeito.
+
+Recomendação: A — nome sem choque achado, curto, e o identificador neutro (sem "idle", sem língua) serve para o mundo
+todo se a D3 abrir o inglês depois.
+Segunda opinião (fable): "Concordo com A: nome curto, sem choque achado e identificador neutro"; pediu o subtítulo com
+palavra de busca e a busca de marca além do INPI antes do primeiro envio (já incorporados).
+Se você não responder: o AAB não é gerado; o resto da IR.7 (som, ícone, rascunho dos gráficos) fica pronto.
+
+Responda: A, B ou C + nome.
+```
 
 ### Ficha D20 (2026-12-09, entrega IR.5e) — decidida em 2026-12-09 (A), fica como histórico
 
@@ -328,6 +377,34 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-09 — D3 — Mundo todo, em português e inglês — C — usuário (pelo maestro)
+
+Opção C da ficha do maestro: lançamento global já, com o jogo e a página da loja em português e inglês, escolhidos
+pelo idioma do celular. Resposta do usuário: "D3 - C, não temos testers, somos uma empresa que de apenas 1 funcionario
+e que ninguém conhece, então lançamos com a maior qualidade possível porem dentro dessa realidade e por isso
+precisamos de ingles e portugues pra ver se conseguimos alavancar um dos jogos." Consequência: sistema de textos por
+idioma no kit e a tradução do jogo (T29). O usuário não tem testadores: se a conta da Play exigir o teste fechado
+(12 testadores por 14 dias), isso vira pendência dele (anotado no Painel).
+
+### 2026-12-09 — D2 (nome) — "Junk to Park" — A — usuário (pelo maestro)
+
+Títulos na loja: "Junk to Park: Idle Recycling" (inglês) e "Junk to Park: Reciclagem" (pt-BR). Em aberto com o
+maestro: se o Bibopzi entra no nome. **O application ID continua aberto** (`com.jungledegree.idlerecycling` ou
+`com.jungledegree.junktopark`); nada definitivo é gerado com ele até a resposta.
+
+### 2026-12-09 — T29 — Caminho dos dois idiomas (D3) — técnica — decidida pelo maestro
+
+- **O que existe** (lido no código): nem o jogo nem o kit têm textos por idioma; os textos do HUD, das falas do vilão
+  e dos cartões estão no código e nos dados do jogo, em português.
+- **Caminho:** (1) entrega **K.30** no `studiokit`: sistema de textos por idioma, genérico e sem citar nenhum jogo —
+  tabela de textos por chave em dados (um arquivo por idioma), idioma escolhido pelo do celular com volta ao inglês,
+  troca sem alocação por quadro, fonte do kit com os glifos dos dois idiomas, conferência que falha com chave
+  faltando, e a conferência de encaixe (`ScreenFit`) rodando em cada idioma; aceite no kit. (2) entrega **IR.8** aqui:
+  todos os textos do jogo passam para a tabela (HUD, falas, cartões, loja, mundos), tradução para o inglês, capturas
+  nos 4 formatos nos dois idiomas, e a ficha da loja nos dois idiomas conferida pelo `listing_check.py` do kit.
+  (3) depois, o fecho da loja (AAB com o application ID da D2, gráficos finais nos dois idiomas).
+- **Por que nessa ordem:** reuso só pelo pacote (regra 6); o sistema serve aos próximos jogos.
+
 ### 2026-12-09 — D20 — Limite de memória com o sistema de anúncios — A — usuário ("A e A", pelo maestro)
 
 Aprovado: "No IdleRecycling, o limite de memória do estúdio (450 MB no aparelho de referência) vale para o jogo sem o
@@ -343,6 +420,25 @@ Aprovado: "No OPPO, a CPU principal do IdleRecycling é aprovada pela folga de c
 relógio alto, sem carga extra) e pelos quadros (30 qps, p95 ≤ 33,3 ms, menos de 5% acima de 50 ms). Os 11 ms ficam como
 alarme: uma janela acima de 13 ms reprova e manda investigar." (A opção A da ficha dizia "12 reprova"; o texto aprovado,
 ajustado pela segunda opinião, vale: 13 ms.) Com isso, o gate oficial da IR.5e (T27) fica aprovado.
+
+### 2026-12-09 — T28 — Som que faltava, ícone e gráficos da loja (IR.7) — técnica — decidida pelo maestro
+
+- **O que faltava no som** (lido no código): o conserto da máquina soterrada ("desentupir!") tocava só o clique, e o
+  prêmio de anúncio e de achado reaproveitava o som de modelo novo. Entraram 4 efeitos por síntese em
+  `Tools/audio/line_sounds.py` (sem IA externa, sementes fixas): `DigOut` (Lixão: pazadas e estalo), `ShakeDry` (Praia:
+  a máquina sacode a água), `HammerOut` (Ferro-velho: marteladas na chapa) e `Reward` (arpejo maior, sem sino). O
+  conserto toca o do mundo mostrado (`LineAudio.MachineFreed`, mesma escolha por tipo de birra dos outros sons do
+  vilão); `Reward` é o papel `AdReward` do tema do kit. Os 22 sons anteriores saíram com os mesmos bytes (md5).
+  A música de cada mundo continua como na T25/T26 (groove da oficina + a camada do mundo); música própria por mundo
+  fica para depois do lançamento, com os temas da D14 (D17).
+- **Ícone:** quadrado de um quadro que o jogo desenhou (o Montão bravo, `aviso-crop-lot` da captura), pelo
+  `store_art.icon` do kit; o 1024 vira o ícone do aparelho (`Assets/IdleRecycling/Store/LauncherIcon.png`, posto pelo
+  `ProjectSetup`; falta o arquivo = a configuração falha), o 512 vai para a loja. Não depende do nome (D2) nem da língua.
+- **Gráficos da loja:** `Tools/store/store_graphics.py` escolhe os quadros (7 capturas 1080×1920, destaque 1024×500 do
+  parque da Praia) sobre o `store_art` do kit; a captura (`StageShots`) passou a salvar também o formato 16:9 de cada
+  pose. As capturas mostram os textos em português: até a D3 ficam só em `C:\temp\idlerecycling\store`, fora do repositório.
+- **AAB:** não gerado. O identificador definitivo é a D2 e a assinatura é só do usuário (`signed-aab.ps1` do kit).
+- **Medida:** ver o fecho da IR.7 no plano (alarme max/min e PSS dos 3 mundos no OPPO, com o som novo carregado).
 
 ### 2026-12-09 — T27 — Gate oficial dos 3 mundos no OPPO e dois cortes de memória (IR.5e, D16, T21) — técnica — decidida pelo maestro
 
