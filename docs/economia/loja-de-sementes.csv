@@ -17,13 +17,11 @@ Multiplicador,9,412.3,677.2,3.25
 Multiplicador,10,659.7,1090,3.5
 Multiplicador,11,1056,1749,3.75
 Multiplicador,12,1689,2805,4
-Chapeu,0,5,0,0
-Chapeu,1,7.5,5,1
-Chapeu,2,11.25,12.5,2
-Chapeu,3,16.88,23.75,3
-Chapeu,4,25.31,40.62,4
-Chapeu,5,37.97,65.94,5
-Chapeu,6,max,103.9,6
+Chapeu,0,6,0,0
+Chapeu,1,9,6,1
+Chapeu,2,13.5,15,2
+Chapeu,3,20.25,28.5,3
+Chapeu,4,max,48.75,4
 Bibopzi Corredor,0,12,0,0
 Bibopzi Corredor,1,max,12,1
 Bibopzi Carregador,0,20,0,0
@@ -41,11 +39,11 @@ Pintura 4,1,max,25,1
 
 mundo,ciclo,meta_itens,valor_do_item_x,sementes_do_parque
 1,0,24000,1,10
-2,0,450000,3,30
+2,0,900000,3,30
 3,0,2500000,9,80
 1,1,480000,15,25
-2,1,9000000,45,75
+2,1,18000000,45,75
 3,1,50000000,135,200
 1,2,9600000,225,62
-2,2,180000000,675,188
+2,2,360000000,675,188
 3,2,1000000000,2025,500

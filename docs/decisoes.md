@@ -187,6 +187,56 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-09 — T25 — Praia, Lavadora, Marolão, menu de mundos e chapéus (IR.5b, D18 e D19) — técnica — decidida pelo maestro
+
+- **Mundos como dado na cena.** Cada mundo com arte é um `LotWorld` (`Editor/LotWorlds.cs`): chão e fundo, os 15
+  papéis do terreno que revive (os mesmos lugares e papéis do Lixão: toco → madeira de deriva, árvore → coqueiro,
+  arbusto → guarda-sol, lago → poça de maré, banco → espreguiçadeira, poste → bandeira de salva-vidas, pedras → tábuas,
+  borboletas → gaivotas), as cores do chão antes e depois, o céu do parque, o chefe e a cama dele, e o lixo do terreno,
+  da linha, da birra e da máquina atingida. Na cena, cada mundo tem um objeto próprio (`World Lot1`, `World Lot2`: chão,
+  fundo, borda, chefe, terreno que revive) e o `WorldScenery` liga só o mundo mostrado e aplica a luz e a paleta dele
+  pelo kit (`ToonVinylLookApplier.Apply`, `ToonPaletteApplier.Apply`). As vistas em lote (lixo do terreno, linha, birra,
+  achados, máquina atingida) têm os visuais de todos os mundos num só lote e trocam por deslocamento (`WorldLooks`):
+  trocar de mundo não cria nem destrói nada. O fundo da praia é modelado limpo; o "antes" é ele mesmo visto pela sujeira
+  (`LotWorlds.Murk`).
+- **Lavadora** = máquina 3 da linha (`LineMachines.Washer`), no meio da esteira reta de cima, só no mundo que a tem
+  (`LineMachines.Present`); quatro modelos como as outras, escova girando enquanto passa lixo (`Motion.Spin`). Botão
+  "LAVADORA" na fileira de cima, que se divide em terços só onde ela é vendida (o retrato não aperta: os rótulos encolhem
+  até 55%).
+- **Marolão** (chefe da Praia, D14): o esqueleto do Montão com silhueta e cores novas; falas próprias em
+  `VillainLines.Marolao` (o Montão em `VillainLines.Montao`; `For(mundo)`). A birra é a mesma conta (`LineCrew`, D13:
+  aviso, proteger, dourado, conserto) com a forma de **onda** (`TantrumKind.Wave`): a crista rola do chefe até a beira do
+  campo enquanto o lixo voa; a máquina atingida fica **encharcada** (algas e lixo de praia, botão "SECAR!").
+- **Som da Praia:** maré, onda e gorgolejo por `Tools/audio/line_sounds.py`; a música da corrida do kit é uma só
+  (`GameAudio.Configure` uma vez), então a praia ganha uma **camada** sem batida por cima (`BeachBed`, fonte própria que
+  respeita o mudo da música). Lacuna do kit para depois: música por mundo.
+- **Orçamento de triângulos por mundo** (`StageTests`, tela mais pesada ≤ 140 mil): a primeira praia deu 182 mil (parque
+  93 mil). O teste passou a contar a máquina de cada mundo só no mundo dela (a Lavadora não aparece no Lixão). Cortes no
+  `beach_models.py`: guarda-sol 1.536 → 592, palmeiras ~1.400 → 944/1.088, conchas 950 → 510, cerca 576 → 356, tábua
+  360 → 108 (uma peça), poça 2.278 → 1.950, cadeira 1.244 → 972, fundo 9.664 → 8.056, Marolão 17.476 → 16.200,
+  Lavadora (último modelo) 12.724 → 11.556, escova 2.480 → 1.740; e a praia com menos capim e conchas espalhados (3 e 1
+  por área; o Lixão segue 7 e 2). Resultado no teste: ver a verificação abaixo.
+- **Medir a Praia sem tocar no save:** `-irWorld N` (build de desenvolvimento, só junto de `-irCleaned`, que nunca grava)
+  mostra o mundo N com a máquina dele no nível máximo (dinheiro inventado, nunca salvo).
+- **Menu de mundos** (D19 item 2): a galeria virou "MUNDOS": um cartão por mundo com o postal, vezes limpo, recorde em
+  tempo ativo e as Sementes de jogar de novo; "JOGAR" só com a visita intacta (logo depois de um parque); abre sozinho
+  depois do parque quando há escolha. O Ferro-velho aparece fechado ("EM BREVE"). O cartão do parque mostra o tempo da
+  visita e o recorde, ou "NOVO RECORDE!" com o bônus. A versão normal abre a Praia depois do Lixão (`worldsWithArt` = 2).
+- **Recorde sem trapaça na migração:** uma visita começada antes do relógio (save `W2`/`W1`, ou migrado do `IR2`) fica
+  **sem tempo** (`WorldLoop.Untimed`, gravado `-1`): não bate recorde nem paga faixa; a próxima visita já conta.
+- **Chapéus** (K.27): a loja vende os 4 chapéus de obra do `studiocast` 0.5.0 em ordem (capacete, boné, mineiro, palha);
+  a equipe toda usa o escolhido. O elenco pede as folhas de movimento dos 4 chapéus e a equipe tem um palco por chapéu
+  (`HelperCrew.Wear` liga um e desliga o outro, só na troca). Custo: ~3,9 MB por folha no Android [I], 4 folhas.
+- **Save `W3`** (mesma chave `IR3`): fronteira do caminho em frente, chapéu, tempo da visita e, por mundo, recorde e
+  faixas pagas. `W2` e `W1` carregam sem perda (teste com um save no formato da IR.5d).
+- **Menu sem buraco:** o mundo ainda sem arte mostra a moldura do postal coberta (`SeedsHud.closedFill`), nunca um vazio.
+- **Verificação (2026-12-09):** EditMode 111/111 (`-runTests -testPlatform EditMode`), isolamento PASS, `check` PASS
+  (`dotnet run -c Release --project Tools/economy-sim -- check`), capturas nos 4 formatos PASS (`StageShots.CaptureAndQuit`,
+  poses `praia-*`, `mundos`, `chapeus`, `loja-chapeus-compra`), conferidas contra a lista low-cost. Tela mais pesada no
+  teste: a Praia abaixo de 140 mil (o teste falhava com 141.036 antes do último corte, de −2.376). Build de
+  desenvolvimento: 66,4 MB. **OPPO:** pendente (aparelho desconectado do adb nesta sessão); a conferência do save, o
+  alarme na Praia (`marco/gate-praia.sh max-a min-a`) e o ícone ficam para quando ele voltar.
+
 ### 2026-12-09 — T24 — Equipe de 8, mochila e tênis, loja nova e ganchos (IR.5d, D19) — técnica — decidida pelo maestro
 
 - **Equipe (D19 item 1).** `LineTuning.maxCrew` = 8: a compra "Bibopzis" continua com 40 níveis e o mesmo preço; até o

@@ -5,7 +5,8 @@ re-simulada na IR.4d (linha em U, D5), na IR.4e (campo maior, D10) e na IR.4h (b
 **refeita na IR.5a para a D18**: três mundos (Lixão, Praia, Ferro-velho) com a fábrica recomeçando do zero entre eles,
 Sementes que dão dinheiro para sempre, a loja de Sementes e o ciclo mais difícil depois do mundo 3. **Na IR.5d (D19)**:
 no máximo 8 Bibopzis, depois mochila e tênis; Bibopzis especiais e pinturas na loja; missões, achados e lixo desviado no
-ar, com o ritmo dos 10 primeiros minutos conferido pelo simulador (seção 2a).
+ar, com o ritmo dos 10 primeiros minutos conferido pelo simulador (seção 2a). **Na IR.5b**: a Praia com a máquina dela, a
+**Lavadora** (seção 2b), o menu de mundos com recorde em tempo ativo e jogar de novo, e os quatro chapéus da loja.
 Decisões técnicas T4 a T7, T12 e T23 em [`decisoes.md`](decisoes.md). Os números moram num lugar só,
 [`LineTuning.cs`](../Assets/IdleRecycling/Economy/LineTuning.cs), e as contas em
 [`LineModel.cs`](../Assets/IdleRecycling/Economy/LineModel.cs) (a linha), [`LineCrew.cs`](../Assets/IdleRecycling/Economy/LineCrew.cs)
@@ -105,11 +106,11 @@ arte de cada mundo dizer a distância.
 | Mundo | Meta (itens) | Valor do item | Sementes do parque |
 |---|---|---|---|
 | 1 Lixão | 24.000 | × 1 | 10 |
-| 2 Praia | 450.000 | × 3 | 30 |
+| 2 Praia | 900.000 | × 3 | 30 |
 | 3 Ferro-velho | 2.500.000 | × 9 | 80 |
 | **Ciclo** (depois do mundo 3, volta ao 1) | × 20 por ciclo | × 15 por ciclo | × 2,5 por ciclo (arredondado) |
 
-Ciclo 1: Lixão 480 mil itens, valor × 15, 25 Sementes; Praia 9 milhões; Ferro-velho 50 milhões (`loja-de-sementes.csv`).
+Ciclo 1: Lixão 480 mil itens, valor × 15, 25 Sementes; Praia 18 milhões; Ferro-velho 50 milhões (`loja-de-sementes.csv`).
 
 **Sementes e loja.** Cada Semente **ganha** (não a gasta) dá **+2% de dinheiro para sempre**: gastar na loja não tira o
 bônus. O anúncio no cartão do parque **dobra as Sementes daquele parque** (fica salvo: fechar o app no cartão não perde).
@@ -140,6 +141,24 @@ O dinheiro de um mundo é `renda da linha × (1 + 0,02 × Sementes ganhas) × mu
 | Primeira birra | só 25 s depois da primeira vitória (primeira troca de modelo ou área limpa) |
 
 O cenário "casual com ganchos" do simulador toca tudo isso e confere o ritmo dos 10 primeiros minutos (seção 3).
+
+### 2b. Praia, Lavadora, menu de mundos e chapéus (IR.5b, D18 e D19)
+
+| Peça | Valor |
+|---|---|
+| Praia: meta, alvo | 900 mil itens (eram 450 mil na IR.5a: com a Lavadora a Praia ficava curta), ~45 min ativos (D18) |
+| Lavadora: preço | 600, × 1,3 por nível; só é vendida no mundo que a tem (`worldMachines`) |
+| Lavadora: efeito | cada nível + 8% no valor do item (`1 + 0,08 × nível`, vezes o degrau dos modelos); modelo novo nos mesmos níveis das outras máquinas |
+| Birra da Praia | a mesma conta da birra do Lixão (aviso, proteger, dourado, conserto, máquina encharcada = soterrada), em forma de onda (`worldTantrums`) |
+| Jogar de novo um mundo já limpo | rende 50% das Sementes daquele parque (`replaySeedShare`, mínimo 1); depois o laço volta ao caminho em frente |
+| Recorde | tempo **ativo** da visita (não conta o cartão do parque nem o tempo fora); faixas de 150%, 100%, 75% e 50% do alvo do mundo (15, 45 e 120 min) |
+| Bônus de recorde | cada faixa nova alcançada paga 25% das Sementes da 1ª visita do mundo (mínimo 1), **uma vez por faixa** |
+| Menu de mundos | escolhe o mundo só com a visita ainda intacta (logo depois de um parque, antes da primeira compra); abre sozinho depois do parque |
+| Chapéus | 4 (capacete, boné, mineiro, palha), em ordem: 6 Sementes, × 1,5 por chapéu; só aparência, a equipe toda usa o escolhido |
+
+Uma visita começada antes do relógio existir (um save da IR.5d ou mais velho, migrado) fica **sem tempo**: não bate
+recorde nem paga faixa; a próxima já conta. Resultado (`dotnet run --project Tools/economy-sim`): Praia em 49,0 min ativos
+no casual (alvo 35–60), 52,7 no eficiente; 40 níveis de Lavadora comprados na Praia pelo casual.
 
 | Offline e anúncio | Valor |
 |---|---|
@@ -224,6 +243,9 @@ min). A máquina nova do Ferro-velho (Ímã, IR.5c) é o lugar de aliviar essa p
 
 ## 5. Save e migração (T23)
 
+- **IR.5b**: o laço passa a `W3` (acrescenta a fronteira do caminho em frente, o chapéu, o tempo da visita e, por mundo,
+  recorde e faixas pagas; `-1` = visita sem tempo). O `W2` da IR.5d e o `W1` da IR.5a carregam com tudo o que tinham, a
+  visita em curso sem tempo e a Lavadora no nível 0 (o save do kit com 4 melhorias carrega com a 5ª em zero).
 - Save **IR3**: `IR3:` + o laço (`W1;mundo;ciclo;sementes;ganhas;dobrou;loja×3;parques×3`) + `/` + o save do kit
   (`I1|...`, sempre na etapa 0: o terreno de um mundo é um só). Tudo validado ao carregar (versão, faixas, tamanho);
   um save recusado não muda nada.
@@ -235,8 +257,8 @@ min). A máquina nova do Ferro-velho (Ímã, IR.5c) é o lugar de aliviar essa p
 
 ## 6. O que fica em aberto
 
-- **Versão da loja com só o Lixão**: enquanto a Praia e o Ferro-velho não têm arte (IR.5b, IR.5c), a versão da loja
-  cicla o Lixão: a 3ª visita leva ~5 h ativas (ciclo 2). Com os três mundos abertos o ciclo 1 volta a ~20 min por mundo.
+- **Versão da loja com Lixão e Praia** (IR.5b): o Ferro-velho fica fechado até a IR.5c; depois da Praia o laço volta ao
+  Lixão no ciclo seguinte. Com os três mundos abertos o ciclo 1 volta a ~20 min por mundo.
 - **Viagem por mundo** (`worldTripScales`) fica × 1 até a arte de cada mundo; a máquina nova de cada mundo entra como
   melhoria nova (o save do kit carrega um save com menos melhorias).
 - **A birra (D13)** e o **"+X/s"**: sem mudança (calma, atingidos, conserto e dourado nos mesmos campos).

@@ -9,6 +9,16 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.5b feita no código (2026-12-09), falta o OPPO: Praia, Lavadora, Marolão, menu de mundos e chapéus** (T25).
+  A Praia é o mundo 2 com chão, céu, luz, lixo e música próprios, revivendo área por área (coqueiros, guarda-sóis,
+  espreguiçadeiras, poça de maré, gaivotas); a **Lavadora** entra na linha só ali (o item lavado vale mais); o
+  **Marolão** (do esqueleto do Montão) faz a birra da **onda**, que encharca uma máquina ("SECAR!"). Galeria virou
+  **MUNDOS**: postal, vezes limpo, recorde em tempo ativo, Sementes de jogar de novo e "JOGAR"; recorde novo paga bônus
+  uma vez por faixa. A versão da loja vai Lixão → Praia; o Ferro-velho aparece fechado. Loja: os 4 chapéus da K.27 em
+  ordem, a equipe usa o escolhido. Economia: Praia 49,0 min no casual, `check` PASS. Save IR3 `W3` (W2/W1 carregam).
+  EditMode 111/111, isolamento PASS, capturas nos 4 formatos. **Falta:** instalar no OPPO por cima, conferir o save do
+  usuário, alarme no pior momento da Praia e ícone (o aparelho não estava no adb).
+
 - **IR.5a feita (2026-12-08): o laço da D18** (T23). Fim de mundo → cartão do parque com as Sementes, "2× com anúncio"
   e "recomeçar"; a fábrica recomeça do zero no próximo mundo aberto. Sementes dão +2% de dinheiro para sempre; loja
   (+1 Bibopzi no começo, dinheiro +25%) e galeria de parques (postal renderizado da própria cena) no botão à esquerda do
@@ -101,7 +111,7 @@ escreva no mesmo repositório.
   ~~IR.4b~~ ampliada: o terreno revive e céu com montanhas, só visual (D6; festa discreta, D15) → ~~IR.4h~~ clareza e
   birra (D12, D13, D14: ganho de cada melhoria; lixo dourado, conserto e máquina soterrada; falas do Montão) →
   ~~marco~~ gate do lote de arte no OPPO (D16, T21: folga para celular fraco) → **pela D17 (lançar rápido):**
-  ~~IR.6~~ anúncios premiados e offline → **pela D18:** ~~IR.5a~~ o laço (recomeço, Sementes, loja, galeria, ciclo) → ~~IR.5d~~ equipe, loja e ganchos (D19: Mochila/Tênis, pinturas e especiais, missões, achados, birra ativa, ritmo) → **IR.5b** mundo 2 Praia (Lavadora) e menu de mundos (D19) → **IR.5c** mundo 3 Ferro-velho (Ímã) → gate no OPPO → IR.7 loja
+  ~~IR.6~~ anúncios premiados e offline → **pela D18:** ~~IR.5a~~ o laço (recomeço, Sementes, loja, galeria, ciclo) → ~~IR.5d~~ equipe, loja e ganchos (D19: Mochila/Tênis, pinturas e especiais, missões, achados, birra ativa, ritmo) → ~~IR.5b~~ mundo 2 Praia (Lavadora) e menu de mundos (D19; falta o OPPO) → **IR.5c** mundo 3 Ferro-velho (Ímã) → gate no OPPO → IR.7 loja
   (gate oficial só antes dela). Temas e chefes próprios (D14) em atualizações depois do lançamento.
 
 ---

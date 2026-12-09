@@ -61,5 +61,10 @@ amostras, sem áudio de terceiros, sem serviço de fora, sementes fixas. Duas ex
   em 2026-12-06 (os oito anteriores e as músicas saíram com os mesmos bytes).
   Da IR.4b (festa da área, D11): `Bloom.wav` (farfalhar de folhas e duas notas suaves subindo uma quinta, sem sino);
   gerado em 2026-12-07, os outros saíram com os mesmos bytes.
+  Da IR.5b (Praia, D18): `Tide.wav` (o Marolão puxa a maré: ressaca funda, bolhas e o rosnado molhado), `Wave.wav` (a
+  onda vem e quebra: arrancada, estouro da arrebentação e a espuma voltando) e `Gurgle.wav` (o Marolão perde o ânimo,
+  rosnado borbulhante e um respingo); gerados em 2026-12-09, os anteriores saíram com os mesmos bytes (`cmp` igual).
 - Músicas: `DumpGroove.wav` (groove de oficina no lixão, ré menor, 96 bpm) e `ParkLoop.wav` (parque, sol maior,
-  108 bpm), em laço sem emenda.
+  108 bpm), em laço sem emenda. Da IR.5b: `BeachBed.wav` (camada da Praia sobre o groove: o mar respirando em ondas
+  longas, os acordes de ré menor do groove longos e macios, sem batida, e de vez em quando uma gaivota; 16 s em laço com
+  emenda cruzada).
