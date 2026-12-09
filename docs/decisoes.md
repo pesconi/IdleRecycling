@@ -17,6 +17,147 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D7 | Folga da placa de vídeo: nitidez cheia agora e 92% como reserva para a IR.4e/4f/4b (a IR.4d passou sem folga) | **superada em 2026-12-07 pela D8 (A, qualidade adaptável)** | — |
 | D11 | O que o terreno limpo vira no mapa 1: o que cada área traz, a festa da área, a troca se a placa de vídeo pedir (IR.4b) | **decidida em 2026-12-07: A+** | — (a IR.4b foi fechada sobre ela) |
 | D14 | Por que limpar, o Montão e os mapas | **decidida em 2026-12-08: A** | — (falas na IR.4h; temas e chefes na IR.5) |
+| D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **aberta em 2026-12-09 (IR.5e)** | o aceite do gate antes da loja (não bloqueia código nem a IR.7) |
+| D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **aberta em 2026-12-09 (IR.5e)** | o aceite do gate antes da loja (não bloqueia código nem a IR.7) |
+
+### Ficha D20 (2026-12-09, entrega IR.5e) — aberta
+
+```text
+DECISÃO D20 — O limite de memória de 450 MB vale com ou sem o sistema de anúncios?
+
+O que você está aprovando (se A): "No IdleRecycling, o limite de memória do estúdio (450 MB
+no aparelho de referência) vale para o jogo sem o sistema de anúncios do Google. Com o
+sistema de anúncios, o total fora do anúncio (inclusive depois de assistir) fica em no
+máximo 650 MB no OPPO; o pico enquanto o anúncio está na tela é só registrado. É exceção
+deste jogo, como a D8; a regra do estúdio não muda para os outros."
+
+Por que agora: é um dos dois limites do gate oficial antes da loja (o "gate" é a bateria
+de medidas no celular de referência que aprova o desempenho). O código e a IR.7 (som,
+ícone, loja) seguem sem a resposta; só o "gate aprovado" e o envio à loja esperam.
+
+Contexto que você precisa saber:
+- Memória do app = PSS, o que o Android conta para ele. A regra 3 do estúdio põe o teto
+  em 450 MB no aparelho de referência, o OPPO CPH2791. Só você muda a regra.
+- O jogo tem anúncios premiados (o jogador escolhe assistir para ganhar 2×). Eles vêm do
+  kit de programação de anúncios do Google (AdMob), que o jogo liga ao abrir.
+- Medidas no OPPO, em MB de 1024 KB (fato; APK de desenvolvimento; "sem anúncios" = o
+  mesmo APK aberto com a opção `-irNoAds`, que só existe nesse APK: no APK da loja só se
+  mede o total; qualidade máxima; comando `marco/mem-worlds.sh 40`). Entre rodadas a mesma
+  medida varia ~5–10 MB:
+    momento                                  Lixão  Praia  Ferro-velho
+    antes de "um mundo por vez" (com anúnc.)  590    607    —
+    um mundo por vez, com anúncios           582    588    585
+    um mundo por vez, sem anúncios           473    472    468
+    + 2 cortes de memória, sem anúncios      426    435    435
+    + 2 cortes de memória, com anúncios      545    550    548
+  Os 2 cortes desta entrega (malhas só na placa de vídeo; chapéus só quando vestidos)
+  tiraram ~40 MB. Sem anúncios, o jogo cabe nos 450 MB nos 3 mundos.
+- O sistema de anúncios parado ocupa ~110–120 MB. Com um anúncio de teste na tela o
+  total foi a 702 MB; depois de fechá-lo, 568–572 MB (fato, Praia, 2026-12-09, um anúncio).
+  Na IR.6, depois de dois anúncios, 601 MB (fato, versão mais antiga).
+- Não foi medido depois de vários anúncios seguidos nem com anúncio real (vídeo de outro
+  app), que pode pesar mais que o de teste (inferência).
+- Para caber nos 450 com anúncios seria preciso tirar ~100–140 MB do jogo. A imagem de
+  tela e os gráficos do Unity ocupam ~110 MB juntos; a D8 permite baixar a resolução até
+  70%, o que pouparia algo como ~30–50 MB (inferência) e não chega lá.
+- Um celular fraco (3–4 GB) pode fechar o jogo enquanto ele está em segundo plano, ou
+  durante o anúncio (inferência; não há celular fraco para medir).
+
+Opções:
+A) 450 MB sem o sistema de anúncios; total com ele ≤ 650 MB fora do anúncio
+   + o gate fecha hoje sem mexer na arte; o que é nosso continua vigiado à parte.
+   - Riscos: celular fraco fecha o jogo durante o anúncio e o jogador perde a recompensa
+     (chance: baixa–média; impacto: médio). O teto de 650 se apoia em 1–2 anúncios de
+     teste; vários anúncios seguidos ou um anúncio real podem passar dele (chance: média;
+     impacto: médio: o gate reprova e pede outra decisão). Mitigação técnica (entrega no
+     kit, ~1 sessão): ligar o sistema de anúncios só quando a oferta "2×" estiver
+     disponível e soltá-lo depois; pode virar condição antes da loja, se você quiser.
+   Custo: nenhum. Dá para voltar atrás? Sim, fácil.
+B) Um limite só, 650 MB com tudo
+   + regra simples.
+   - Riscos: o jogo pode crescer ~100 MB sem ninguém notar, escondido atrás do sistema
+     de anúncios (chance: média; impacto: médio). Mesmo risco de celular fraco de A.
+   Custo: nenhum. Dá para voltar atrás? Sim, fácil.
+C) Manter 450 com tudo: baixar a resolução e cortar arte até caber
+   + mais folga em celular fraco.
+   - Riscos: a imagem fica visivelmente menos nítida e ainda assim pode não caber
+     (chance: alta; impacto: alto). Contraria o padrão de arte.
+   Custo: 1–2 entregas. Dá para voltar atrás? Com custo.
+D) Manter 450 com tudo: tirar os anúncios premiados
+   + memória folgada.
+   - Riscos: o jogo grátis fica sem receita (chance: certa; impacto: alto).
+   Custo: refazer a IR.6. Dá para voltar atrás? Com custo.
+
+Recomendação: A — o jogo já cabe nos 450 MB; o que passa é o sistema de anúncios do
+Google, igual em todo jogo que usa AdMob, e A continua vigiando o que é nosso.
+Segunda opinião (fable, duas rodadas): concorda com A. Pediu, e entrou: medir depois de
+assistir anúncio (feito), dizer qual APK foi medido, separar C e D, o risco do anúncio real
+e de vários anúncios. Sugere ligar o sistema de anúncios só na oferta "2×" já antes da loja
+(A + essa condição), por ser a única mitigação do risco de celular fraco.
+Se você não responder: a IR.7 segue; o gate fica "aprovado menos a memória com anúncios"
+e o envio à loja espera a sua resposta.
+
+Responda: A, B, C, D, ou a letra + ajuste, ou "explica melhor".
+```
+
+### Ficha D21 (2026-12-09, entrega IR.5e) — aberta
+
+```text
+DECISÃO D21 — Como contar a CPU quando o celular põe o jogo nos núcleos lentos
+
+O que você está aprovando (se A): "No OPPO, a CPU principal do IdleRecycling é aprovada
+pela folga de celular fraco da T21 (≤ 3,7 ms com o relógio alto, sem carga extra) e pelos
+quadros (30 qps, p95 ≤ 33,3 ms, menos de 5% acima de 50 ms). Os 11 ms ficam como alarme:
+uma janela acima de 13 ms reprova e manda investigar."
+
+Por que agora: é o outro limite do gate oficial antes da loja. Nada de código espera.
+
+Contexto que você precisa saber:
+- A regra 3 do estúdio: tempo da CPU principal (a parte do processador que roda o jogo a
+  cada quadro), p95 ≤ 11 ms. É um terço dos 33,3 ms de um quadro a 30 qps.
+- No gate (18 rodadas de 80 s nas duas pontas de qualidade, 3 mundos), em 3 das 9
+  rodadas de qualidade máxima a pior janela de 5 s deu 11,2 / 11,3 / 11,4 ms (Ferro-velho
+  a, Praia a e c). As outras 15 passaram (8,1–9,8 ms). Em todas: 30,3 qps, 0% de quadros
+  acima de 50 ms (fato). As 9 rodadas de carga extra não contam aqui: nelas a CPU também
+  prepara as 31 passadas artificiais da medida.
+- Causa medida (T21, T23 e agora): uns 30 s depois de abrir, o Android passa o jogo para
+  os núcleos econômicos, porque 30 qps sobram ali; o tempo típico sobe ~3,9× (2,2 → 8,6
+  ms). No relógio alto o mesmo trabalho leva 2,3–3,4 ms (fato, janelas 2–5 da qualidade
+  mínima, 5–25 s, antes da revelação do parque aos 50 s). O Android escolhe o núcleo; o
+  jogo poderia pedir núcleos rápidos (dica de desempenho), ao custo de bateria e calor.
+- A folga para celular fraco é medida à parte (T21): ≤ 3,7 ms no relógio alto, número
+  tirado de placares públicos (inferência da T21). Passou nas 9 rodadas de mínima
+  (2,3–3,4 ms), com folga curta.
+- Repetir com o celular frio já foi tentado no marco (T21) e passou por pouco; agora
+  falhou com 26–31 °C, então repetir não é confiável.
+
+Opções:
+A) Aprovar pela folga de celular fraco e pelos quadros; 11 ms vira alarme (12 reprova)
+   + o gate fecha hoje; mede o que importa (o jogo roda liso e cabe no celular fraco).
+   - Riscos: a folga é curta nos dois números (3,4 contra 3,7; 11,4 contra 13), então
+     qualquer trabalho novo na CPU pode reprovar logo (chance: média; impacto: baixo:
+     vira otimização). A medida no relógio alto não vê o pior momento (a revelação).
+   Custo: nenhum. Dá para voltar atrás? Sim, fácil.
+B) Manter 11 ms e otimizar a thread principal antes da loja (ou pedir núcleos rápidos)
+   + mais folga de verdade.
+   - Riscos: gastar 1–2 sessões e o Android baixar ainda mais o relógio (chance: média;
+     impacto: médio: atrasa a loja).
+   Custo: 1–2 sessões. Dá para voltar atrás? Sim.
+C) Lançar com a exceção registrada e otimizar depois do lançamento
+   + não atrasa; o trabalho vira tarefa.
+   - Riscos: a tarefa fica para trás (chance: média; impacto: baixo).
+   Custo: 1–2 sessões depois. Dá para voltar atrás? Sim.
+
+Recomendação: A — o jogo roda a 30 qps sem engasgos e a folga para celular fraco
+passou; os 11 ms estourados vêm da escolha de núcleo do Android, não do jogo.
+Segunda opinião (fable): concorda com A; pediu o alarme mais folgado (12 ms ficava a 5%
+do medido e daria falso alarme: subiu para 13), contar 3 de 18 rodadas e dizer que a
+medida no relógio alto não cobre a revelação e que os 3,7 ms são inferência.
+Se você não responder: o gate fica "aprovado menos a CPU principal na máxima" e o envio
+à loja espera; a IR.7 segue.
+
+Responda: A, B, C, ou a letra + ajuste, ou "explica melhor".
+```
 
 ### Ficha D11 (2026-12-07, entrega IR.4b) — decidida em 2026-12-07 (A+), fica como histórico
 
@@ -186,6 +327,60 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-09 — T27 — Gate oficial dos 3 mundos no OPPO e dois cortes de memória (IR.5e, D16, T21) — técnica — decidida pelo maestro
+
+**Cortes de memória (técnicos).**
+- Corte 1 (`dbc082a`): malhas geradas salvas sem cópia na CPU (`StageAssets.SaveMesh(..., readable)`; só chão, fundo e
+  avental do terreno ficam legíveis, pelo `TerrainRevival`). Unity Mesh 31 → 14,6 MB (Lixão), 40 → 18,6 MB (Ferro-velho).
+- Corte 2 (`af9af9a`): cada chapéu da loja (K.27) é um prefab em `Resources/Hats/<id>` (`HelperCrew.HatFolder`), carregado
+  por `HelperCrew.Wear` só quando vestido; o anterior é destruído e `Resources.UnloadUnusedAssets` solta a folha dele (só
+  na troca de chapéu, como a troca de mundo da T26). Unity Texture 32,1 → 17,0 MB. Teste no `StageTests` (só o palco
+  base na cena; cada chapéu veste e sai).
+- Validação: `PASS configure`, EditMode 117/117, `PASS engine isolation`, `PASS android build`.
+
+**PSS (MB), OPPO, `C:\temp\idlerecycling\marco\mem-worlds.sh 40`** (`-irWorld N -irCleaned 1 -irQuality max`, com e sem
+`-irNoAds`, `dumpsys meminfo` aos 40 s; APK de desenvolvimento):
+
+| Momento | Lixão | Praia | Ferro-velho |
+|---|---|---|---|
+| IR.5c (um mundo por vez), com anúncios | 582 | 588 | 585 |
+| IR.5c, sem anúncios | 473 | 472 | 468 |
+| + corte 1, sem anúncios | 442 | — | 453 |
+| + cortes 1 e 2, sem anúncios | **426** | **435** | **435** |
+| + cortes 1 e 2, com anúncios | 545 | 550 | 548 |
+
+- Anúncio de teste (Praia, 2026-12-09, `dumpsys meminfo` à mão): 541 MB aos 40 s → **702 MB com o anúncio na tela**
+  → 568–572 MB depois de fechá-lo (o 2× ativo). O SDK parado vale ~110–120 MB. Limite de 450: ficha D20.
+- MB aqui = 1024 KB (`TOTAL PSS` ÷ 1024, como o kit). A mesma medida varia ~5–10 MB entre rodadas (uma repetição às
+  18:47–18:50 deu sem anúncios 437/446/446 e com anúncios 558/563/562 em MB decimais, ou seja 427/436/436 e
+  545/550/549 MiB).
+- Troca de mundo: `[World] shown 0 in 17–18 ms`, `1 in 26–27 ms`, `2 in 26–28 ms`.
+
+**Gate oficial (2026-12-09).** Pior momento de cada mundo (`-irWorld N -irCleaned 1 -irButterflies -irTrouble
+-irRevealAt 50`), 80 s, 17 janelas de 5 s, app fechado antes de cada abertura, save nunca gravado, bateria 25,6–31 °C.
+Scripts em `C:\temp\idlerecycling\marco\`: `gate.sh` (agora com `-irWorld 0`), `gate-praia.sh`, `gate-ferro.sh`, as
+séries por `gate-all.sh`/`gate-rest.sh`; tabela por `table.sh`.
+
+| Mundo | Máxima GPU p95 (a/b/c) | Mínima GPU p95 | Carga N = 32, por passada | CPU principal p95, pior janela | CPU no relógio alto (mínima, janelas 2–5) | PSS na rodada |
+|---|---|---|---|---|---|---|
+| Lixão | 17,4 / 16,3 / 16,2 | 7,1 / 7,0 / 6,6 | 0,57 / 0,53 / 0,57 | máx. 8,1–9,2; mín. 8,3–8,8 | 3,0–3,4 | 530–544 |
+| Praia | 16,4 / 16,5 / 16,5 | 6,9 / 6,9 / 7,0 | 0,52 / 0,54 / 0,55 | máx. **11,3** / 9,8 / **11,4**; mín. 8,3–9,3 | 2,3–3,1 | 532–546 |
+| Ferro-velho | 16,4 / 16,4 / 16,4 | 7,0 / 6,9 / 6,9 | 0,54 / 0,50 / 0,53 | máx. **11,2** / 8,8 / 8,8; mín. 8,5–8,8 | 3,0–3,3 | 515–541 |
+| Limite | ≤ 22 | ≤ 11 | ≤ 1,3 | ≤ 11 | ≤ 3,7 | ≤ 450 (D20) |
+
+- Todas as rodadas: 30,3 qps (61,8–62,0 nas de carga), p95 do quadro 33 ms, 0% de quadros > 50 ms, alocação de 5
+  quadros por janela (igual ao marco), qualidade fixa no degrau pedido.
+- **CPU da folga de celular fraco: medida na mínima sem carga, janelas 2–5.** Na rodada de carga a thread principal
+  também prepara as 31 passadas extras da câmera (p50 ~11,5 ms, a mesma em qualquer mundo), então ela mede o artifício,
+  não o jogo; no marco (T21) a cena era mais leve e essa conta dava 2,2–3,0. A partir daqui, a folga de CPU da T21 se
+  lê nas janelas 2–5 da mínima (relógio alto, antes de o Android trocar de núcleo).
+- **CPU principal da máxima acima dos 11 ms em 3 de 9 rodadas de máxima (11,2–11,4, uma ou duas janelas):** o efeito dos núcleos
+  econômicos da T21/T23 (no começo da rodada 3,1–3,2 ms; depois de ~30 s, p50 ~8 ms). Ficha D21.
+- PSS na rodada (com anúncios, sem assistir): 515–546 MB, dentro do medido por mundo.
+- Conferência pelo ícone (APK com os 2 cortes, instalado por cima, preferências iguais antes e depois): o save do
+  usuário abriu como estava (Praia, 98 Sementes, níveis 26–27, cartão "Enquanto você estava fora..."); o menu MUNDOS
+  mostra Lixão (limpo 3 vezes), Praia (você está aqui) e Ferro-velho aberto; save `IR3:W3`.
 
 ### 2026-12-09 — T26 — Ferro-velho, Ímã, Ferrugão e um mundo por vez na memória (IR.5c, D18) — técnica — decidida pelo maestro
 
