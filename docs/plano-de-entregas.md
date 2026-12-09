@@ -83,7 +83,7 @@ escreva no mesmo repositório.
   os limites da T21 (a folga do celular fraco é medida no relógio cheio com `-irGpuLoad`). O Xiaomi saiu.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; D2 e D3 antes da loja.
-- **Aceites pendentes:** **IR.5d** (<https://claude.ai/artifact/Wi8y8CQGLjdQgqzgHgzxxc>; "Aprovo a IR.5d" no OPPO). IR.5a aceita em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** nenhum. IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -507,7 +507,7 @@ escreva no mesmo repositório.
   (medida de carga) e `MemoryReport` (contadores de memória do Unity); EditMode 80/80, isolamento PASS. Pendência:
   achar no Profiler as rajadas de ~1 KB/quadro (sem coleta) vistas desde a IR.4h.
 
-### IR.5 — Os 3 mundos (D18: IR.5a laço — feita em 2026-12-08, aceita em 2026-12-09; IR.5d equipe, loja e ganchos — feita em 2026-12-09, aceite pendente; IR.5b Praia; IR.5c Ferro-velho)
+### IR.5 — Os 3 mundos (D18: IR.5a laço — feita em 2026-12-08, aceita em 2026-12-09; IR.5d equipe, loja e ganchos — feita e aceita em 2026-12-09; IR.5b Praia; IR.5c Ferro-velho)
 
 - **D18 (2026-12-08) substitui a versão enxuta abaixo:** detalhes e texto aprovado em [`decisoes.md`](decisoes.md) (D18). IR.5a: recomeço da fábrica, Sementes e a loja delas, galeria de parques, ciclo depois do mundo 3, save com versão nova e migração, economia dos 3 mundos no simulador. IR.5b: mundo 2 Praia com a Lavadora e o chefe da onda. IR.5c: mundo 3 Ferro-velho com o Ímã e o chefe do entulho. Chapéus pela K.27 do kit.
 
@@ -559,6 +559,7 @@ escreva no mesmo repositório.
 ## Histórico
 
 - 2026-12-09 — IR.5a aceita pelo usuário ("Aprovo").
+- 2026-12-09 — IR.5d aceita ("Aprovo", no OPPO). K.27 aberta no kit (chapéus e, se couber, acessórios de costas e pés).
 - 2026-12-09 — IR.5d feita (T24): equipe de 8 com mochila e tênis, loja com pinturas e especiais, missões, achados e
   birra ativa (D19); save `W2` com o save do usuário preservado; aceite pendente.
 - 2026-12-08 — IR.5a feita (T23): laço da D18 (recomeço da fábrica, Sementes, loja, galeria, ciclo), save IR3 com a
