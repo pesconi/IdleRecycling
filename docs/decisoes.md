@@ -12,7 +12,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
 | D1 | Ficha de arte do jogo (vilão/alvo com rosto, paleta e luz do primeiro terreno, fonte, tom do som, público), com imagens | **decidida em 2026-12-06: A (vilão Montão)** | — (a IR.3 foi feita sobre ela em 2026-12-06) |
-| D2 | Nome na loja e application ID definitivo | **nome decidido em 2026-12-09: "Junk to Park"** (títulos "Junk to Park: Idle Recycling" / "Junk to Park: Reciclagem"); o maestro trata com o usuário se o Bibopzi entra no nome; **application ID ainda aberto** (`com.jungledegree.idlerecycling` ou `com.jungledegree.junktopark`) | o AAB e o primeiro envio (o ID nunca mais muda) |
+| D2 | Nome na loja e application ID definitivo | **decidida em 2026-12-09: "Junk to Park", `com.jungledegree.junktopark`** (A; checagem de marca rápida sem nada online) | — (o AAB sai na entrega da loja) |
 | D3 | Mercado e idioma do lançamento | **decidida em 2026-12-09: mundo todo, português e inglês** (jogo e página da loja nos dois, pelo idioma do celular) | — (pede o sistema de textos por idioma: T29) |
 | D7 | Folga da placa de vídeo: nitidez cheia agora e 92% como reserva para a IR.4e/4f/4b (a IR.4d passou sem folga) | **superada em 2026-12-07 pela D8 (A, qualidade adaptável)** | — |
 | D11 | O que o terreno limpo vira no mapa 1: o que cada área traz, a festa da área, a troca se a placa de vídeo pedir (IR.4b) | **decidida em 2026-12-07: A+** | — (a IR.4b foi fechada sobre ela) |
@@ -386,11 +386,17 @@ precisamos de ingles e portugues pra ver se conseguimos alavancar um dos jogos."
 idioma no kit e a tradução do jogo (T29). O usuário não tem testadores: se a conta da Play exigir o teste fechado
 (12 testadores por 14 dias), isso vira pendência dele (anotado no Painel).
 
-### 2026-12-09 — D2 (nome) — "Junk to Park" — A — usuário (pelo maestro)
+### 2026-12-09 — D2 — "Junk to Park" e com.jungledegree.junktopark — A — usuário (pelo maestro)
 
-Títulos na loja: "Junk to Park: Idle Recycling" (inglês) e "Junk to Park: Reciclagem" (pt-BR). Em aberto com o
-maestro: se o Bibopzi entra no nome. **O application ID continua aberto** (`com.jungledegree.idlerecycling` ou
-`com.jungledegree.junktopark`); nada definitivo é gerado com ele até a resposta.
+Resposta do usuário: "A + junktopark (antes de bater o martelo nisso faça uma checagem de marca rápida, se não tiver
+nada online considere aprovado)". Títulos: "Junk to Park: Idle Recycling" (inglês) e "Junk to Park: Reciclagem" (pt-BR).
+O Bibopzi fica fora do nome (A): aparece no ícone, nas primeiras imagens da loja e na primeira frase da descrição.
+Application ID da loja: `com.jungledegree.junktopark`; o de desenvolvimento passará a `com.jungledegree.junktopark.dev`
+só com a migração do save planejada (o save do usuário no OPPO está em `com.jungledegree.idlerecycling.dev`): fica para
+a entrega da loja, registrada como T lá. **Checagem de marca (maestro, 2026-12-09): nada online** — nenhum app com o nome
+na Google Play nem na App Store (busca web e API do iTunes), a página da Play com o id dá 404, nenhuma marca "Junk to
+Park" na busca web (no Justia só marcas de remoção de entulho sem relação), junktopark.com não resolve. **Limitação:**
+não deu para conferir as bases oficiais do USPTO, EUIPO, WIPO e INPI. Pela condição do usuário, conta como aprovada.
 
 ### 2026-12-09 — T29 — Caminho dos dois idiomas (D3) — técnica — decidida pelo maestro
 
