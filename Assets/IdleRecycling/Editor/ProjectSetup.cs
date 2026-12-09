@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using JungleDegree.StudioKit.Editor;
 using UnityEditor;
 using UnityEditor.Android;
 using UnityEditor.Build;
@@ -50,8 +51,24 @@ namespace JungleDegree.IdleRecycling.Editor
             ConfigurePlayer();
             AndroidSetup.Configure();
             StageScene.Build();
+            CheckTexts();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// The language files (D3, T30) checked by the kit's <see cref="TextTableCheck"/>: each file valid, every language with
+        /// the English keys and placeholders, every character drawn by the game's font. Any problem fails the configuration.
+        /// </summary>
+        public static void CheckTexts()
+        {
+            TextAsset[] files = Resources.LoadAll<TextAsset>(GameTexts.Folder);
+            var font = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(StageFonts.SdfPath);
+            System.Collections.Generic.List<string> problems = TextTableCheck.Problems(files, GameTexts.Fallback, font, out _);
+            if (problems.Count > 0)
+            {
+                throw new InvalidOperationException("texts: " + string.Join("; ", problems));
+            }
         }
 
         private static Texture2D LoadIcon(string path)

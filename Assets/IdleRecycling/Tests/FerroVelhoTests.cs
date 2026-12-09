@@ -113,12 +113,13 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.IsNotEmpty(lines.Missed);
             Assert.IsNotEmpty(lines.Hit);
             Assert.AreEqual(VillainLines.Montao.Mood.Length, lines.Mood.Length, "a line per mood");
-            foreach (string line in new[] { lines.ParkReady, lines.Park, lines.Back, lines.Coming, lines.Tantrum, lines.Struck, lines.Fix })
+            Assert.AreEqual(3, lines.Buried.Length, "a line per machine it can dent");
+            foreach (string line in new[] { lines.ParkReady, lines.Park, lines.Back, lines.Coming, lines.Tantrum, lines.Fix })
             {
-                Assert.IsFalse(string.IsNullOrEmpty(line));
+                Assert.IsFalse(string.IsNullOrEmpty(GameTexts.Get(line)));
             }
 
-            StringAssert.Contains("FERRUGÃO", lines.Coming);
+            StringAssert.Contains("FERRUGÃO", GameTexts.Set.Get(GameTexts.Set.Id(lines.Coming), "pt"));
         }
     }
 }

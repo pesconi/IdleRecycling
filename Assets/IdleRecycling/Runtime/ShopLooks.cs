@@ -10,11 +10,12 @@ namespace JungleDegree.IdleRecycling
     /// vinyl accent) and the special Bibopzis (a name, what they do, and their body paint from the studio cast's set). Prices
     /// and effects are the economy's (<see cref="LineTuning"/>); these are only how they look. No gold among the paints: gold is
     /// the prizes' colour (the gold junk, the rewards).
+    /// The names are text keys (<see cref="GameTexts"/>, D3).
     /// </summary>
     public static class ShopLooks
     {
         /// <summary>The paints in the shop's order (paint <c>k</c> of <see cref="WorldLoop.Paint"/> is entry <c>k - 1</c>).</summary>
-        public static readonly string[] PaintNames = { "MENTA", "TELHA", "UVA", "NOITE" };
+        public static readonly string[] PaintNames = { "paint.mint", "paint.tile", "paint.grape", "paint.night" };
 
         public static readonly Color[] PaintColors =
         {
@@ -28,17 +29,17 @@ namespace JungleDegree.IdleRecycling
         /// The hats in the shop's order (hat <c>k</c> of <see cref="WorldLoop.Hat"/> is entry <c>k - 1</c>): the studio cast's work
         /// hats (K.27), in <see cref="HatIds"/>, bought in order and worn by the whole crew; hat 0 is none (the base).
         /// </summary>
-        public static readonly string[] HatNames = { "CAPACETE", "BONÉ", "MINEIRO", "PALHA" };
+        public static readonly string[] HatNames = { "hat.hardhat", "hat.cap", "hat.miner", "hat.straw" };
         public static readonly string[] HatIds = { "hardhat", "cap", "miner", "straw" };
-        public const string NoHatName = "SEM CHAPÉU";
+        public const string NoHatName = "hat.none";
 
         /// <summary>The machines' own colours (paint 0): their wood and their steel.</summary>
-        public const string OwnPaintName = "CORES DA FÁBRICA";
+        public const string OwnPaintName = "paint.own";
         public static readonly Color OwnPaintColor = new Color32(0xA9, 0x82, 0x5A, 0xFF);
 
         /// <summary>The specials in the shop's order (<see cref="SeedItem.Runner"/>, carrier, tough).</summary>
-        public static readonly string[] SpecialNames = { "CORREDOR", "CARREGADOR", "RESISTENTE" };
-        public static readonly string[] SpecialDeeds = { "+30% VELOCIDADE", "CARGA ×2", "CONSERTO NA METADE" };
+        public static readonly string[] SpecialNames = { "special.runner", "special.carrier", "special.tough" };
+        public static readonly string[] SpecialDeeds = { "special.runner.deed", "special.carrier.deed", "special.tough.deed" };
 
         /// <summary>The studio cast's body paints of the specials (their own look among the orange crew).</summary>
         public static readonly string[] SpecialPaintIds = { "blueprint", "banana", "mint-chip" };

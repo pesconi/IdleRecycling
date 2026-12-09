@@ -546,7 +546,7 @@ namespace JungleDegree.IdleRecycling
                 SaveAds();
                 Debug.Log("[Ads] boost earned: 2x for " + session.Boost.RemainingSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
                 sound.Rewarded();
-                hud.ShowWord("2× GANHO!");
+                hud.ShowWord("word.boost");
                 adCheckLeft = 0f;
             });
         }
@@ -596,7 +596,7 @@ namespace JungleDegree.IdleRecycling
                 if (machines.SetTier(machine, present ? session.Tier(LineMachines.UpgradeOf(machine)) : 0, present) && effects)
                 {
                     sound.ModelArrived();
-                    hud.ShowWord("MODELO NOVO!");
+                    hud.ShowWord("word.model");
                     Puff(machines.Top(machine), 16);
                 }
             }
@@ -607,14 +607,14 @@ namespace JungleDegree.IdleRecycling
             if (crew.SetCount(session.Helpers) && effects)
             {
                 sound.HelperArrived();
-                hud.ShowWord("+1 BIBOPZI");
+                hud.ShowWord("word.bibopzi");
                 Puff(crew.Spot(crew.Shown - 1) + Vector3.up * 0.5f, 14);
             }
             else if (effects && (rates.Backpack > shownBackpack || rates.Shoes > shownShoes))
             {
                 // Past the 8th (D19): the crew's gear grows, the backpack and the shoes in turn.
                 sound.HelperArrived();
-                hud.ShowWord(rates.Backpack > shownBackpack ? "MOCHILA MAIOR!" : "TÊNIS NOVO!");
+                hud.ShowWord(rates.Backpack > shownBackpack ? "word.backpack" : "word.shoes");
                 Puff(crew.Spot(0) + Vector3.up * 0.5f, 10);
             }
 
@@ -764,11 +764,11 @@ namespace JungleDegree.IdleRecycling
             hud.ShowTrouble(phase, bibopzis.Covering, buriedShown, goldLeft, session.Tuning.GoldValue, repairing);
         }
 
-        /// <summary>The villain says <paramref name="line"/> in its balloon (over its head, or its flower bed's in the park).</summary>
-        private void Say(string line)
+        /// <summary>The villain says the line of text key <paramref name="key"/> in its balloon (over its head, or its flower bed's in the park).</summary>
+        private void Say(string key)
         {
             Vector3 from = villain.Gone ? villain.BedHead : villain.Head;
-            hud.ShowSpeech(line, view.WorldToScreenPoint(from), null, speechSeconds);
+            hud.ShowSpeech(GameTexts.Get(key), view.WorldToScreenPoint(from), null, speechSeconds);
         }
 
         /// <summary>The HUD's "desentupir!": the buried machine is dug out at once (D13).</summary>
@@ -847,7 +847,7 @@ namespace JungleDegree.IdleRecycling
         public int OpenWorlds => allWorlds ? tuning.WorldCount : Mathf.Clamp(worldsWithArt, 1, tuning.WorldCount);
 
         /// <summary>The world's name as the player reads it.</summary>
-        public static string WorldName(int world) => SeedsHud.WorldNames[Mathf.Clamp(world, 0, SeedsHud.WorldNames.Length - 1)];
+        public static string WorldName(int world) => GameTexts.Get(SeedsHud.WorldNames[Mathf.Clamp(world, 0, SeedsHud.WorldNames.Length - 1)]);
 
         /// <summary>
         /// From the park's card, "recomeçar" (D18): the park's seeds are earned, its postcard goes to the gallery and the factory
@@ -991,7 +991,7 @@ namespace JungleDegree.IdleRecycling
             }
             else if (item >= SeedItem.Runner && item <= SeedItem.Tough)
             {
-                hud.ShowWord("BIBOPZI ESPECIAL!");
+                hud.ShowWord("word.special");
             }
 
             Refresh(true);
@@ -1068,12 +1068,12 @@ namespace JungleDegree.IdleRecycling
             sound.Rewarded();
             if (kind == FindKind.Boost)
             {
-                hud.ShowWord("ACHADO! 2× GANHO");
+                hud.ShowWord("word.find_boost");
                 adCheckLeft = 0f;
             }
             else
             {
-                hud.ShowWord("ACHADO!");
+                hud.ShowWord("word.find");
                 hud.ShowGain(money);
             }
         }
@@ -1088,7 +1088,7 @@ namespace JungleDegree.IdleRecycling
 
             shownMissionsPaid = session.MissionsPaid;
             sound.Rewarded();
-            hud.ShowWord("MISSÃO CUMPRIDA!");
+            hud.ShowWord("word.mission");
             if (session.LastMissionSeeds > 0d)
             {
                 hud.ShowSeedGain(session.LastMissionSeeds);

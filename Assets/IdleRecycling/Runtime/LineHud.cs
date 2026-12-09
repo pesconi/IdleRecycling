@@ -15,21 +15,19 @@ namespace JungleDegree.IdleRecycling
     /// (gold while the junk is gold), the "ver o parque" button at 100%, the park's card, a short toast, the villain's speech
     /// balloon (D14) and, at the top, the banner of the tantrum and what it left (D4, D13: the warning, the throw, a buried
     /// machine, the gold junk, the Bibopzis at the workshop), with the "proteger" button under the thumb and "desentupir!" over the buried machine.
-    /// Texts are written from fixed buffers and only when they change (<see cref="HudText"/>). Player texts are in
-    /// Portuguese until the launch language is decided (D3).
+    /// Texts are written from fixed buffers and only when they change (<see cref="HudText"/>); every word comes from the
+    /// language files by its key (<see cref="GameTexts"/>, D3).
     /// </summary>
     public sealed class LineHud : MonoBehaviour
     {
-        public static readonly string[] UpgradeNames = { "FUNIL", "ESTEIRA", "TRITURADOR", "BIBOPZIS", "MÁQUINA" };
+        /// <summary>The upgrades' names (text keys), in <see cref="LineUpgrade"/> order.</summary>
+        public static readonly string[] UpgradeNames = { "upgrade.funnel", "upgrade.belt", "upgrade.crusher", "upgrade.bibopzis", "upgrade.machine" };
 
         /// <summary>The worlds' own machines by kind (D18): none, the Praia's washer (IR.5b), the Ferro-velho's magnet (IR.5c).</summary>
-        public static readonly string[] WorldMachineNames = { "", "LAVADORA", "ÍMÃ" };
+        public static readonly string[] WorldMachineNames = { null, "machine.washer", "machine.magnet" };
 
-        /// <summary>The machines as the banner and the dig-out button name them (the funnel, the belt, the crusher).</summary>
-        public static readonly string[] MachineNames = { "O FUNIL", "A ESTEIRA", "O TRITURADOR" };
-
-        /// <summary>What a button that adds nothing now says instead of its gain (D12).</summary>
-        public const string HelpsNothing = "NÃO AJUDA AGORA";
+        /// <summary>What a button that adds nothing now says instead of its gain (D12; a text key).</summary>
+        public const string HelpsNothing = "hud.helps_nothing";
 
         [Serializable]
         public struct UpgradeButton
@@ -107,6 +105,9 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private TMP_Text offlineLine;
         [SerializeField] private Button offlineDouble;
         [SerializeField] private Button offlineClose;
+
+        [Tooltip("The labels that only change with the language (buttons and titles without an icon), with their text keys.")]
+        [SerializeField] private TextBinding fixedTexts;
         [Tooltip("Where OK stands beside the ad's button, and alone when there is no ad.")]
         [SerializeField] private Vector2 closeBeside = new Vector2(282f, 110f);
         [Header("D19: the mission strip and the taps on the lot")]
@@ -152,6 +153,9 @@ namespace JungleDegree.IdleRecycling
         private double boostFactor = 1d;
         private VillainLines villain = VillainLines.Montao;
         private TMP_Text unburyLabel;
+        private TMP_Text cardDoubleLabel;
+        private TMP_Text offlineDoubleLabel;
+        private int textsVersion = -1;
         private int ownShown = -1;
         private float rowLeft;
         private float rowRight;
@@ -188,7 +192,7 @@ namespace JungleDegree.IdleRecycling
                 || speech == null || speechLine == null
                 || boostButton == null || boostLabel == null || offlineCard == null || offlineAmount == null || offlineLine == null
                 || offlineDouble == null || offlineClose == null || cardSeeds == null || cardNote == null || cardDouble == null
-                || missionStrip == null || missionLine == null || taps == null)
+                || missionStrip == null || missionLine == null || taps == null || fixedTexts == null)
             {
                 return "a HUD piece is missing";
             }
@@ -232,6 +236,10 @@ namespace JungleDegree.IdleRecycling
             rowRight = belt.anchorMax.x;
             rowGap = belt.anchorMin.x - funnel.anchorMax.x;
             unburyLabel = unburyButton.GetComponentInChildren<TMP_Text>(true);
+            cardDoubleLabel = cardDouble.GetComponentInChildren<TMP_Text>(true);
+            offlineDoubleLabel = offlineDouble.GetComponentInChildren<TMP_Text>(true);
+            fixedTexts.Bind(GameTexts.Set);
+            WriteLanguage();
             ArrangeTopRow(false);
 
             parkButton.onClick.AddListener(() => ParkPressed?.Invoke());
@@ -268,23 +276,25 @@ namespace JungleDegree.IdleRecycling
             if (phase != TantrumPhase.Calm)
             {
                 kind = 0;
-                bannerText.Append(covering ? "BIBOPZIS PROTEGIDOS!" : phase == TantrumPhase.Warning ? villain.Coming : villain.Tantrum);
+                bannerText.Append(GameTexts.Get(covering ? "banner.covered" : phase == TantrumPhase.Warning ? villain.Coming : villain.Tantrum));
             }
             else if (unbury)
             {
                 kind = 0;
-                bannerText.Append(MachineNames[Mathf.Clamp(buried, 0, MachineNames.Length - 1)]).Append(" FOI ").Append(villain.Struck)
-                    .Append(buried == (int)LineUpgrade.Belt ? 'A' : 'O').Append('!');
+                bannerText.Append(GameTexts.Get(villain.Buried[Mathf.Clamp(buried, 0, villain.Buried.Length - 1)]));
             }
             else if (gold)
             {
                 kind = 1;
-                bannerText.Append("LIXO DOURADO! ×").AppendDecimal(goldValue).Append(" · ").Append(Mathf.CeilToInt((float)goldLeft)).Append(" s");
+                bannerText.Arg(0).Clear().AppendDecimal(goldValue);
+                bannerText.Arg(1).Clear().Append(Mathf.CeilToInt((float)goldLeft));
+                bannerText.Format(GameTexts.Get("banner.gold"));
             }
             else if (repairing > 0)
             {
                 kind = 2;
-                bannerText.Append(repairing).Append(repairing == 1 ? " BIBOPZI NO CONSERTO" : " BIBOPZIS NO CONSERTO");
+                bannerText.Arg(0).Clear().Append(repairing);
+                bannerText.Format(GameTexts.Get(repairing == 1 ? "banner.repair.one" : "banner.repair.other"));
             }
             else
             {
@@ -329,6 +339,20 @@ namespace JungleDegree.IdleRecycling
         }
 
         /// <summary>
+        /// The texts that only change with the language (the labels without an icon follow by themselves, <see cref="fixedTexts"/>):
+        /// the ad's buttons with their icon, the dig-out button, and the mission written again.
+        /// </summary>
+        private void WriteLanguage()
+        {
+            textsVersion = GameTexts.Set.Version;
+            missionShown = int.MinValue;
+            string twice = GameTexts.Get("ad.double");
+            cardDoubleLabel.SetText(adTag + " " + twice);
+            offlineDoubleLabel.SetText(adTag + " " + twice);
+            SetVillain(villain);
+        }
+
+        /// <summary>
         /// The world's villain (D18): how the banner names its tantrum and what it leaves, and the button that puts the machine
         /// back ("desentupir!" on the dump, "secar!" on the beach).
         /// </summary>
@@ -337,7 +361,7 @@ namespace JungleDegree.IdleRecycling
             villain = lines ?? VillainLines.Montao;
             if (unburyLabel != null)
             {
-                unburyLabel.text = villain.Fix.ToUpperInvariant();
+                unburyLabel.text = GameTexts.Get(villain.Fix);
             }
         }
 
@@ -440,21 +464,11 @@ namespace JungleDegree.IdleRecycling
         {
             WriteOfflineAmount(amount);
             int minutes = Mathf.Max(1, Mathf.FloorToInt((float)(seconds / 60d)));
-            offlineLineText.Clear().Append("OS BIBOPZIS TRABALHARAM ");
-            if (minutes >= 60)
-            {
-                offlineLineText.Append(minutes / 60).Append(" H");
-                if (minutes % 60 > 0)
-                {
-                    offlineLineText.Append(' ').Append(minutes % 60).Append(" MIN");
-                }
-            }
-            else
-            {
-                offlineLineText.Append(minutes).Append(" MIN");
-            }
-
-            offlineLineText.WriteTo(offlineLine);
+            HudText time = offlineLineText.Arg(0).Clear();
+            time.Arg(0).Clear().Append(minutes >= 60 ? minutes / 60 : minutes);
+            time.Arg(1).Clear().Append(minutes % 60);
+            time.Format(GameTexts.Get(minutes < 60 ? "time.minutes" : minutes % 60 > 0 ? "time.hours_minutes" : "time.hours"));
+            offlineLineText.Clear().Format(GameTexts.Get("offline.worked")).WriteTo(offlineLine);
             SetOfflineDouble(canDouble);
             offlineCard.SetActive(true);
         }
@@ -494,6 +508,11 @@ namespace JungleDegree.IdleRecycling
         /// <summary>Writes everything that depends on the line's state (the game calls it when the state changed).</summary>
         public void Show(LineSession session, bool partyRunning)
         {
+            if (GameTexts.Set.Version != textsVersion)
+            {
+                WriteLanguage();
+            }
+
             boostFactor = session.BoostFactor;
             WriteMoney(session);
             stripAllowed = !partyRunning;
@@ -508,7 +527,8 @@ namespace JungleDegree.IdleRecycling
                 barFill.offsetMax = new Vector2(Mathf.Lerp(barDot, 0f, cleaned) - 8f, barFill.offsetMax.y);
             }
 
-            barText.Clear().Append("TERRENO LIMPO ").Append(Mathf.FloorToInt(cleaned * 100f)).Append('%').WriteTo(barLine);
+            barText.Arg(0).Clear().Append(Mathf.FloorToInt(cleaned * 100f));
+            barText.Clear().Format(GameTexts.Get("hud.cleaned")).WriteTo(barLine);
 
             LineRates rates = session.Rates;
             ArrangeTopRow(session.Run.HasMachine);
@@ -527,29 +547,36 @@ namespace JungleDegree.IdleRecycling
                 HudText text = upgradeTexts[i].Clear();
                 if (upgrade == LineUpgrade.WorldMachine)
                 {
-                    text.Append(WorldMachineNames[Mathf.Clamp((int)session.Run.Machine, 0, WorldMachineNames.Length - 1)]).Append(" NV ").Append(session.Level(upgrade));
+                    string machine = WorldMachineNames[Mathf.Clamp((int)session.Run.Machine, 0, WorldMachineNames.Length - 1)];
+                    text.Arg(0).Clear().Append(GameTexts.GetOrNull(machine) ?? "");
+                    text.Arg(1).Clear().Append(session.Level(upgrade));
+                    text.Format(GameTexts.Get("hud.level"));
                 }
                 else if (upgrade != LineUpgrade.Helpers)
                 {
-                    text.Append(UpgradeNames[i]).Append(" NV ").Append(session.Level(upgrade));
+                    text.Arg(0).Clear().Append(GameTexts.Get(UpgradeNames[i]));
+                    text.Arg(1).Clear().Append(session.Level(upgrade));
+                    text.Format(GameTexts.Get("hud.level"));
                 }
                 else if (rates.Helpers < session.Tuning.MaxCrew)
                 {
-                    text.Append(UpgradeNames[i]).Append(' ').Append(rates.Helpers); // the crew on the lot, up to 8 (D19)
+                    text.Append(GameTexts.Get(UpgradeNames[i])).Append(' ').Append(rates.Helpers); // the crew on the lot, up to 8 (D19)
                 }
                 else if (rates.Backpack == rates.Shoes)
                 {
-                    text.Append("MOCHILA NV ").Append(rates.Backpack); // past the 8th the crew's gear, the backpack next...
+                    text.Arg(0).Clear().Append(rates.Backpack);
+                    text.Format(GameTexts.Get("hud.backpack")); // past the 8th the crew's gear, the backpack next...
                 }
                 else
                 {
-                    text.Append("TÊNIS NV ").Append(rates.Shoes); // ...or the shoes
+                    text.Arg(0).Clear().Append(rates.Shoes);
+                    text.Format(GameTexts.Get("hud.shoes")); // ...or the shoes
                 }
 
                 text.Append('\n');
                 if (maxed)
                 {
-                    text.Append("MÁX");
+                    text.Append(GameTexts.Get("hud.max"));
                 }
                 else
                 {
@@ -560,7 +587,7 @@ namespace JungleDegree.IdleRecycling
                     }
                     else
                     {
-                        text.Append(HelpsNothing);
+                        text.Append(GameTexts.Get(HelpsNothing));
                     }
 
                     text.Append("</size>");
@@ -648,10 +675,10 @@ namespace JungleDegree.IdleRecycling
             gainPool.Show(gainText.Buffer, gainText.Length, goldGainColor);
         }
 
-        /// <summary>A word jumps off the pile (a new model, a new Bibopzi).</summary>
-        public void ShowWord(string word)
+        /// <summary>A word jumps off the pile (a new model, a new Bibopzi): <paramref name="key"/> is its text key.</summary>
+        public void ShowWord(string key)
         {
-            gainText.Clear().Append(word);
+            gainText.Clear().Append(GameTexts.Get(key));
             gainPool.Show(gainText.Buffer, gainText.Length, gainColor);
         }
 
@@ -692,24 +719,31 @@ namespace JungleDegree.IdleRecycling
         {
             card.SetActive(true);
             SetParkButton(false);
-            cardText.Clear().Append(world).Append(" VIROU PARQUE!").WriteTo(cardTitle);
-            HudText line = cardLineText.Clear().AppendShort(items);
-            (seconds > 0d ? line.Append(" ITENS EM ").AppendTime(seconds) : line.Append(" ITENS RECICLADOS")).WriteTo(cardLine); // untimed: no time
+            cardText.Arg(0).Clear().Append(world);
+            cardText.Clear().Format(GameTexts.Get("card.park")).WriteTo(cardTitle);
+            HudText line = cardLineText.Clear();
+            line.Arg(0).Clear().AppendShort(items);
+            line.Arg(1).Clear().AppendTime(seconds);
+            line.Format(GameTexts.Get(seconds > 0d ? "card.items_time" : "card.items")).WriteTo(cardLine); // untimed: no time
             HudText note = cardNoteText.Clear();
             if (beaten)
             {
-                note.Append("NOVO RECORDE!");
+                note.Append(GameTexts.Get("card.record_new"));
                 if (bonus > 0d)
                 {
-                    note.Append(" +").Append(seedTag).Append(' ').AppendShort(bonus).Append(" DE BÔNUS");
+                    note.Arg(0).Clear().Append(seedTag);
+                    note.Arg(1).Clear().AppendShort(bonus);
+                    note.Append(' ').Format(GameTexts.Get("card.bonus"));
                 }
             }
             else
             {
-                note.Append("RECORDE: ").AppendTime(record);
+                note.Arg(0).Clear().AppendTime(record);
+                note.Format(GameTexts.Get("card.record"));
             }
 
-            note.Append("\nCADA SEMENTE: +").AppendDecimal(moneyPerSeed * 100d).Append("% DE DINHEIRO PARA SEMPRE").WriteTo(cardNote);
+            note.Arg(0).Clear().AppendDecimal(moneyPerSeed * 100d);
+            note.Append('\n').Format(GameTexts.Get("card.per_seed")).WriteTo(cardNote);
             ShowCardSeeds(seeds);
             SetSeedsDouble(canDouble);
         }
@@ -717,7 +751,9 @@ namespace JungleDegree.IdleRecycling
         /// <summary>The card's seeds (after the ad doubled them, the ad's button goes).</summary>
         public void ShowCardSeeds(double seeds)
         {
-            cardSeedsText.Clear().Append('+').Append(seedTag).Append(' ').AppendShort(seeds).Append(" SEMENTES").WriteTo(cardSeeds);
+            cardSeedsText.Arg(0).Clear().Append(seedTag);
+            cardSeedsText.Arg(1).Clear().AppendShort(seeds);
+            cardSeedsText.Clear().Format(GameTexts.Get("card.seeds")).WriteTo(cardSeeds);
         }
 
         /// <summary>The card's ad button, while its seeds were not doubled yet: shown once an ad is loaded.</summary>
@@ -753,39 +789,41 @@ namespace JungleDegree.IdleRecycling
 
             missionShown = missions.Revision;
             int target = (int)Math.Round(missions.Target);
-            missionText.Clear().Append("MISSÃO: ");
+            HudText what = missionText.Arg(0).Clear();
+            what.Arg(0).Clear().Append(target);
+            bool one = target == 1;
             switch (missions.Kind)
             {
                 case MissionKind.Buy:
-                    missionText.Append("COMPRE ").Append(target).Append(' ');
                     if (missions.Arg >= 0)
                     {
-                        missionText.Append(target == 1 ? "NÍVEL DE " : "NÍVEIS DE ").Append(UpgradeNames[Mathf.Clamp(missions.Arg, 0, UpgradeNames.Length - 1)]);
+                        what.Arg(1).Clear().Append(GameTexts.Get(UpgradeNames[Mathf.Clamp(missions.Arg, 0, UpgradeNames.Length - 1)]));
+                        what.Format(GameTexts.Get(one ? "mission.buy_level.one" : "mission.buy_level.other"));
                     }
                     else
                     {
-                        missionText.Append(target == 1 ? "MELHORIA DE MÁQUINA" : "MELHORIAS DE MÁQUINA");
+                        what.Format(GameTexts.Get(one ? "mission.buy_any.one" : "mission.buy_any.other"));
                     }
 
                     break;
                 case MissionKind.ModelChange:
-                    missionText.Append("TROQUE ").Append(target).Append(target == 1 ? " MÁQUINA DE MODELO" : " MÁQUINAS DE MODELO");
-
+                    what.Format(GameTexts.Get(one ? "mission.model.one" : "mission.model.other"));
                     break;
                 case MissionKind.CleanArea:
-                    missionText.Append("LIMPE ").Append(target).Append(target == 1 ? " ÁREA DO TERRENO" : " ÁREAS DO TERRENO");
+                    what.Format(GameTexts.Get(one ? "mission.area.one" : "mission.area.other"));
                     break;
                 case MissionKind.Protect:
-                    missionText.Append("PROTEJA OS BIBOPZIS DE ").Append(target).Append(target == 1 ? " BIRRA" : " BIRRAS");
+                    what.Format(GameTexts.Get(one ? "mission.protect.one" : "mission.protect.other"));
                     break;
                 case MissionKind.Find:
-                    missionText.Append("PEGUE ").Append(target).Append(target == 1 ? " ACHADO BRILHANTE" : " ACHADOS BRILHANTES");
+                    what.Format(GameTexts.Get(one ? "mission.find.one" : "mission.find.other"));
                     break;
                 default:
-                    missionText.Append("REBATA ").Append(target).Append(target == 1 ? " LIXO NO AR" : " LIXOS NO AR");
+                    what.Format(GameTexts.Get(one ? "mission.swat.one" : "mission.swat.other"));
                     break;
             }
 
+            missionText.Clear().Format(GameTexts.Get("mission.line"));
             missionText.Append("  <size=80%>").Append((int)Math.Floor(missions.Count)).Append('/').Append(target);
             missionText.Append("  +").Append(missions.PaysSeeds ? seedTag : coinTag).Append("</size>");
             missionText.WriteTo(missionLine);
@@ -801,13 +839,19 @@ namespace JungleDegree.IdleRecycling
             }
         }
 
-        /// <summary>The toast at the top: the world the factory starts in ("PRAIA"; "LIXÃO · CICLO 2" when it comes back, D18).</summary>
+        /// <summary>The toast at the top: the world the factory starts in (its name; with its round when it comes back, D18).</summary>
         public void ShowWorldToast(string world, int cycle)
         {
-            toastText.Clear().Append(world);
+            toastText.Clear();
             if (cycle > 0)
             {
-                toastText.Append(" · CICLO ").Append(cycle + 1);
+                toastText.Arg(0).Clear().Append(world);
+                toastText.Arg(1).Clear().Append(cycle + 1);
+                toastText.Format(GameTexts.Get("toast.cycle"));
+            }
+            else
+            {
+                toastText.Append(world);
             }
 
             toastText.WriteTo(toastLine);

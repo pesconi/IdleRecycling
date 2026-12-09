@@ -330,11 +330,20 @@ namespace JungleDegree.IdleRecycling.Editor
             stage.Release(icon);
         }
 
-        /// <summary>Writes every capture into <paramref name="folder"/>; returns the fit problems (none passes).</summary>
+        /// <summary>
+        /// Writes every capture into <paramref name="folder"/>, one folder per language (<c>en</c>, <c>pt</c>: D3), with the fit
+        /// checked in each (<see cref="ScreenFit.CheckEveryLanguage"/>); returns the fit problems (none passes).
+        /// </summary>
         public static List<string> Capture(string folder)
         {
-            Directory.CreateDirectory(folder);
             var problems = new List<string>();
+            ScreenFit.CheckEveryLanguage(GameTexts.Set, (language, found) => CaptureLanguage(Path.Combine(folder, language), found), problems);
+            return problems;
+        }
+
+        private static void CaptureLanguage(string folder, List<string> problems)
+        {
+            Directory.CreateDirectory(folder);
             using (var stage = new Stage())
             {
                 foreach (Pose pose in Poses)
@@ -393,8 +402,6 @@ namespace JungleDegree.IdleRecycling.Editor
                     stage.Advance(MotionStep);
                 }
             }
-
-            return problems;
         }
 
         /// <summary>
@@ -719,6 +726,11 @@ namespace JungleDegree.IdleRecycling.Editor
                     seeds.OpenGallery(session.Loop, game.OpenWorlds, session.CanChooseWorld);
                 }
                 hud.Show(session, false);
+                foreach (TextBinding binding in Canvas.GetComponentsInChildren<TextBinding>(true))
+                {
+                    binding.Refresh(); // what LateUpdate does in play
+                }
+
                 hud.ShowRate(session, pose.Park ? 0d : session.ItemsPerSecond * session.Rates.ValuePerItem * bibopzis.ValueFactor);
                 hud.HideSpeech();
                 speech = pose.Speech;
@@ -730,7 +742,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 confetti.Clear();
                 if (pose.Park && pose.Card)
                 {
-                    hud.ShowCard(SeedsHud.WorldNames[session.Loop.World], session.Terrain.Goal, session.Loop.ParkSeeds, session.Tuning.MoneyPerSeed, true,
+                    hud.ShowCard(LineGame.WorldName(session.Loop.World), session.Terrain.Goal, session.Loop.ParkSeeds, session.Tuning.MoneyPerSeed, true,
                         session.Loop.VisitSeconds, session.Loop.Record(session.Loop.World), session.Loop.BeatsRecord, session.Loop.RecordBonus);
                     confetti.transform.position = confettiPoint;
                     confetti.Emit(140);
@@ -808,7 +820,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 if (speech != null)
                 {
                     Vector3 from = villain.Gone ? villain.BedHead : villain.Head;
-                    hud.ShowSpeech(speech, Camera.WorldToScreenPoint(from), Camera, 10f);
+                    hud.ShowSpeech(GameTexts.Get(speech), Camera.WorldToScreenPoint(from), Camera, 10f);
                 }
 
                 if (unburyAt.HasValue)

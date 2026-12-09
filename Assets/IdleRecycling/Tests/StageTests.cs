@@ -280,24 +280,27 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
-        public void TheHudFitsTheFourPortraitShapesInEveryPose()
+        public void TheHudFitsTheFourPortraitShapesInEveryPoseAndLanguage()
         {
             var problems = new List<string>();
             using (var stage = new StageShots.Stage())
             {
-                foreach (StageShots.Pose pose in StageShots.Poses)
+                ScreenFit.CheckEveryLanguage(GameTexts.Set, (language, found) =>
                 {
-                    stage.Show(pose);
-                    for (int shape = 0; shape < ScreenFit.Heights.Length; shape++)
+                    foreach (StageShots.Pose pose in StageShots.Poses)
                     {
-                        RenderTexture target = stage.Draw(ScreenFit.Width, ScreenFit.Heights[shape]);
-                        string where = pose.Name + ", " + ScreenFit.ShapeNames[shape];
-                        ScreenFit.CheckButtons(stage.CanvasRect, where, problems);
-                        ScreenFit.CheckGrid(stage.CanvasRect, where, problems);
-                        ScreenFit.CheckTexts(stage.CanvasRect, where, problems);
-                        stage.Release(target);
+                        stage.Show(pose);
+                        for (int shape = 0; shape < ScreenFit.Heights.Length; shape++)
+                        {
+                            RenderTexture target = stage.Draw(ScreenFit.Width, ScreenFit.Heights[shape]);
+                            string where = pose.Name + ", " + ScreenFit.ShapeNames[shape];
+                            ScreenFit.CheckButtons(stage.CanvasRect, where, found);
+                            ScreenFit.CheckGrid(stage.CanvasRect, where, found);
+                            ScreenFit.CheckTexts(stage.CanvasRect, where, found);
+                            stage.Release(target);
+                        }
                     }
-                }
+                }, problems);
             }
 
             Assert.IsEmpty(problems, string.Join("\n", problems));

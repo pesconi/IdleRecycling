@@ -1,0 +1,191 @@
+# Junk to Park - the game's texts in English (the fallback and the reference: every other language has these keys).
+# Format: the kit's TextTable (K.30). {0}..{9} are filled by the game; keep them in every language.
+@language en
+
+format.decimal=.
+
+# The lot's bar, the money and the upgrades
+hud.cleaned=LOT CLEANED {0}%
+hud.view_park=SEE THE PARK
+hud.protect=PROTECT!
+hud.max=MAX
+hud.helps_nothing=NO HELP NOW
+hud.level={0} LV {1}
+hud.backpack=BACKPACK LV {0}
+hud.shoes=SNEAKERS LV {0}
+upgrade.funnel=FUNNEL
+upgrade.belt=BELT
+upgrade.crusher=CRUSHER
+upgrade.bibopzis=BIBOPZIS
+upgrade.machine=MACHINE
+machine.washer=WASHER
+machine.magnet=MAGNET
+
+# The banner at the top
+banner.covered=BIBOPZIS SAFE!
+banner.gold=GOLD JUNK! ×{0} · {1} s
+banner.repair.one={0} BIBOPZI IN REPAIR
+banner.repair.other={0} BIBOPZIS IN REPAIR
+
+# The ad and coming back
+ad.double=2× WITH AD
+offline.title=WHILE YOU WERE AWAY...
+offline.worked=THE BIBOPZIS WORKED {0}
+time.hours={0} H
+time.hours_minutes={0} H {1} MIN
+time.minutes={0} MIN
+common.ok=OK
+common.close=CLOSE
+common.play=PLAY
+common.restart=START OVER
+
+# The park's card
+card.park={0} IS NOW A PARK!
+card.items_time={0} ITEMS IN {1}
+card.items={0} ITEMS RECYCLED
+card.record_new=NEW RECORD!
+card.bonus=+{0} {1} BONUS
+card.record=RECORD: {0}
+card.per_seed=EACH SEED: +{0}% MONEY FOREVER
+card.seeds=+{0} {1} SEEDS
+
+# Missions
+mission.line=MISSION: {0}
+mission.buy_level.one=BUY {0} {1} LEVEL
+mission.buy_level.other=BUY {0} {1} LEVELS
+mission.buy_any.one=BUY {0} MACHINE UPGRADE
+mission.buy_any.other=BUY {0} MACHINE UPGRADES
+mission.model.one=GET {0} NEW MACHINE MODEL
+mission.model.other=GET {0} NEW MACHINE MODELS
+mission.area.one=CLEAN {0} AREA OF THE LOT
+mission.area.other=CLEAN {0} AREAS OF THE LOT
+mission.protect.one=SHIELD THE BIBOPZIS FROM {0} TANTRUM
+mission.protect.other=SHIELD THE BIBOPZIS FROM {0} TANTRUMS
+mission.find.one=GRAB {0} SHINY FIND
+mission.find.other=GRAB {0} SHINY FINDS
+mission.swat.one=HIT BACK {0} FLYING JUNK
+mission.swat.other=HIT BACK {0} FLYING JUNK
+
+# Words that pop up
+word.boost=2× EARNINGS!
+word.model=NEW MODEL!
+word.bibopzi=+1 BIBOPZI
+word.backpack=BIGGER BACKPACK!
+word.shoes=NEW SNEAKERS!
+word.special=SPECIAL BIBOPZI!
+word.find_boost=FIND! 2× EARNINGS
+word.find=FIND!
+word.mission=MISSION DONE!
+
+# Worlds
+world.dump=THE DUMP
+world.beach=THE BEACH
+world.scrapyard=THE SCRAPYARD
+toast.cycle={0} · ROUND {1}
+worlds.title=WORLDS
+worlds.here=YOU ARE HERE
+worlds.closed=CLOSED: COMING SOON
+worlds.cleaned.one=CLEANED {0} TIME   RECORD {1}
+worlds.cleaned.other=CLEANED {0} TIMES   RECORD {1}
+worlds.again=AGAIN {0} {1}
+worlds.not_yet=NOT CLEANED YET
+
+# The seed shop
+seeds.title=SEEDS
+seeds.line={0} {1}   MONEY +{2}% FOREVER
+seeds.start_bibopzi=+1 BIBOPZI AT START
+seeds.money=MONEY +{0}%
+seeds.level=LV {0}
+seeds.worn=IN USE
+seeds.use=USE
+seeds.after=AFTER {0}
+seeds.in_crew=IN THE CREW
+tab.upgrades=UPGRADES
+tab.paints=PAINTS
+tab.hats=HATS
+tab.specials=SPECIALS
+paint.own=FACTORY COLORS
+paint.mint=MINT
+paint.tile=TERRACOTTA
+paint.grape=GRAPE
+paint.night=NIGHT
+hat.none=NO HAT
+hat.hardhat=HARD HAT
+hat.cap=CAP
+hat.miner=MINER
+hat.straw=STRAW HAT
+special.runner=RUNNER
+special.carrier=CARRIER
+special.tough=TOUGH
+special.runner.deed=+30% SPEED
+special.carrier.deed=LOAD ×2
+special.tough.deed=HALF REPAIR TIME
+
+# The Dump's villain: Big Heap (Montão) throws its junk and buries a machine
+villain.montao.warning.0=Enough! This is MY junk!
+villain.montao.warning.1=Who said you could touch my pile?
+villain.montao.warning.2=I'll give it all back. With interest.
+villain.montao.warning.3=Squeaky-clean robots bug me.
+villain.montao.missed.0=Missed on purpose.
+villain.montao.missed.1=Hmph. Smart robot.
+villain.montao.missed.2=Keep it. Didn't want it anyway.
+villain.montao.hit.0=Bullseye!
+villain.montao.hit.1=That'll teach you.
+villain.montao.hit.2=Oops. Didn't mean it. Kidding.
+villain.montao.mood.1=Hey, easy on my collection!
+villain.montao.mood.2=Fine, fine... I get it.
+villain.montao.park_ready=There. You win. Happy now?
+villain.montao.park=Kinda pretty, actually. Don't tell anyone.
+villain.montao.back=Thought I'd just disappear?
+villain.montao.coming=BIG HEAP IS ABOUT TO THROW A TANTRUM!
+villain.montao.tantrum=TANTRUM!
+villain.montao.fix=UNCLOG!
+villain.montao.buried.0=THE FUNNEL GOT BURIED!
+villain.montao.buried.1=THE BELT GOT BURIED!
+villain.montao.buried.2=THE CRUSHER GOT BURIED!
+
+# The Beach's villain: Big Swell (Marolão) sends a wave that soaks a machine
+villain.marolao.warning.0=Nobody touches MY sand!
+villain.marolao.warning.1=Here comes the tide. My tide.
+villain.marolao.warning.2=Want a clean beach? Have a wave!
+villain.marolao.warning.3=Robots on the sand make me itch.
+villain.marolao.missed.0=The wave slipped. That's all.
+villain.marolao.missed.1=Hmph. A robot that can swim.
+villain.marolao.missed.2=Keep it. It's a freebie.
+villain.marolao.hit.0=Soaked! Serves you right.
+villain.marolao.hit.1=Dry that off, if you can.
+villain.marolao.hit.2=High tide. Happens. To me.
+villain.marolao.mood.1=Hey! That's my flip-flop collection!
+villain.marolao.mood.2=Okay, okay... the tide turned.
+villain.marolao.park_ready=There. Clean beach. Happy now?
+villain.marolao.park=Not a bad spot to catch some sun. Keep it quiet.
+villain.marolao.back=Thought the tide wouldn't come back?
+villain.marolao.coming=BIG SWELL IS SENDING A WAVE!
+villain.marolao.tantrum=WAVE!
+villain.marolao.fix=DRY IT!
+villain.marolao.buried.0=THE FUNNEL GOT SOAKED!
+villain.marolao.buried.1=THE BELT GOT SOAKED!
+villain.marolao.buried.2=THE CRUSHER GOT SOAKED!
+
+# The Scrapyard's villain: Big Rust (Ferrugão) rolls scrap that dents a machine
+villain.ferrugao.warning.0=Drop that can! It's a collector's item!
+villain.ferrugao.warning.1=This isn't junk. It's inventory.
+villain.ferrugao.warning.2=I'll roll a few parts. No rush.
+villain.ferrugao.warning.3=New robot, old parts. Let's see who wins.
+villain.ferrugao.missed.0=Rust in the bearing. That's all.
+villain.ferrugao.missed.1=Hmph. A robot that dodges.
+villain.ferrugao.missed.2=Keep that one. I've got another just like it.
+villain.ferrugao.hit.0=Dented! Right in the bodywork.
+villain.ferrugao.hit.1=Now you'll have to bang it out.
+villain.ferrugao.hit.2=Oops. Slipped off the pile. Or not.
+villain.ferrugao.mood.1=Hey! That bumper was a pet!
+villain.ferrugao.mood.2=Fine... fine... take the metal.
+villain.ferrugao.park_ready=There. Yard's clean. Satisfied?
+villain.ferrugao.park=This garden's got style. Keep it quiet.
+villain.ferrugao.back=Thought I'd end up in the scrapyard? I AM the scrapyard.
+villain.ferrugao.coming=BIG RUST IS ROLLING SCRAP!
+villain.ferrugao.tantrum=SCRAP!
+villain.ferrugao.fix=UNDENT!
+villain.ferrugao.buried.0=THE FUNNEL GOT DENTED!
+villain.ferrugao.buried.1=THE BELT GOT DENTED!
+villain.ferrugao.buried.2=THE CRUSHER GOT DENTED!

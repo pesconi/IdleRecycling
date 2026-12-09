@@ -10,6 +10,8 @@
         "JungleDegree.StudioKit.ItemFlow",
         "JungleDegree.StudioKit.Toon",
         "JungleDegree.StudioKit.UI",
+        "JungleDegree.StudioKit.Texts",
+        "JungleDegree.StudioKit.Editor",
         "JungleDegree.StudioCast",
         "Unity.TextMeshPro",
         "JungleDegree.StudioKit.Ads",

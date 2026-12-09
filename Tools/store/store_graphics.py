@@ -1,13 +1,15 @@
-"""The Play graphics of the game (IR.7), only from frames the game drew (StageShots' capture), through the kit's
-store_art (studiokit Tools~/store): the phone screenshots, the feature graphic and the icon. Needs Pillow.
+"""The Play graphics of the game (IR.7, IR.8), only from frames the game drew (StageShots' capture), through the kit's
+store_art (studiokit Tools~/store): the phone screenshots and the feature graphic in each language, and the icon. Needs
+Pillow.
 
     py -3.13 -I Tools/store/store_graphics.py <shots folder> <output folder> [<launcher icon png>]
 
-<shots folder> is StageShots' output (-idleRecyclingShots, default C:\\temp\\idlerecycling\\shots). The screenshots show
-the HUD's words, so they follow the launch language (decision D3): until it is decided they are written outside the
-repository only. The launcher icon source (1024x1024) is written where the third argument says (the project's is
-Assets/IdleRecycling/Store/LauncherIcon.png, read by ProjectSetup), with the two layers of Android's adaptive icon
-beside it (LauncherIconBack.png, LauncherIconFront.png).
+<shots folder> is StageShots' output (-idleRecyclingShots, default C:\\temp\\idlerecycling\\shots): one folder per
+language (en, pt: decision D3), each with the HUD's words in its language, and the icon's frame (IconAndQuit, no words) at
+its top. The output gets a folder per language with its screenshots and feature graphic (for the store's en-US and pt-BR
+pages) and the icon at its top; it stays outside the repository. The launcher icon source (1024x1024) is written where the
+third argument says (the project's is Assets/IdleRecycling/Store/LauncherIcon.png, read by ProjectSetup), with the two
+layers of Android's adaptive icon beside it (LauncherIconBack.png, LauncherIconFront.png).
 
 The studiokit folder sits beside this repository (or STUDIOKIT_STORE names its Tools~/store folder).
 """
@@ -21,6 +23,9 @@ KIT_STORE = os.environ.get("STUDIOKIT_STORE") or str(
 sys.path.insert(0, KIT_STORE)
 import store_art  # noqa: E402
 from PIL import Image, ImageFilter  # noqa: E402
+
+# The languages of the game and of its store pages (D3).
+LANGUAGES = ("en", "pt")
 
 # The store's order (D2: the Bibopzis first): the crew in straw hats at work on the dump's line, a tantrum, the beach and the scrapyard, a park revealed, the worlds
 # menu and the hats. Frames are StageShots' poses at the store's 16:9 shape.
@@ -67,8 +72,11 @@ def main(argv):
     shots, out = Path(argv[1]), Path(argv[2])
     if not shots.is_dir():
         raise SystemExit(f"no shots folder {shots}")
-    store_art.screenshots(shots, out / "screenshots", SCREENSHOTS)
-    store_art.feature(shots, FEATURE, out / "feature-1024x500.png")
+    for language in LANGUAGES:
+        if not (shots / language).is_dir():
+            raise SystemExit(f"no {language} shots in {shots}")
+        store_art.screenshots(shots / language, out / language / "screenshots", SCREENSHOTS)
+        store_art.feature(shots / language, FEATURE, out / language / "feature-1024x500.png")
     launcher = Path(argv[3]) if len(argv) == 4 else out / "launcher-icon-1024.png"
     store_art.icon(shots, ICON_FRAME, ICON_CROP, launcher, out / "icon-512.png")
     adaptive(launcher)

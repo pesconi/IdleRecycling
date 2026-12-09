@@ -17,7 +17,7 @@ namespace JungleDegree.IdleRecycling.Editor
     /// The stage's HUD (P2: money and the "terreno limpo" bar at the bottom, under the line), built from the kit's pieces
     /// (<see cref="UiBuilder"/>) in the game's font, on the screen's column: the money capsule, the bar with its line on an
     /// ink plate, and the four upgrades (Funil, Esteira, Triturador, Bibopzis) two by two, the one the money pays for in the
-    /// main action's green, the others unavailable; over them the numbers off the pile, the "ver o parque" button (in the
+    /// main action's green, the others unavailable; over them the numbers off the pile, the park's button (in the
     /// bar's place at 100%), the park's card, a toast, and at the top the villain's tantrum: its banner and the "proteger"
     /// button in the danger colour (D4, IR.4c). The game writes them through <see cref="LineHud"/> (IR.4). Three text sizes only.
     /// </summary>
@@ -45,8 +45,46 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The game's colours by role: the studio's, with the sheet's green for the main action.</summary>
         public static UiRoleColors Colors => new UiRoleColors { Primary = UiRoleColors.Hex(0x3dbe6b), Ink = StageLook.Ink };
 
-        /// <summary>The player's names of the upgrades (T2), in <see cref="LineUpgrade"/> order.</summary>
+        /// <summary>The upgrades' names (text keys, T2), in <see cref="LineUpgrade"/> order.</summary>
         public static string[] UpgradeNames => LineHud.UpgradeNames;
+
+        /// <summary>A still text of the language in use: <paramref name="key"/> with its placeholders filled (Editor only).</summary>
+        public static string Sample(string key, params object[] values)
+        {
+            string text = GameTexts.Get(key);
+            for (int i = 0; i < values.Length; i++)
+            {
+                text = text.Replace("{" + i + "}", Convert.ToString(values[i], System.Globalization.CultureInfo.InvariantCulture));
+            }
+
+            return text;
+        }
+
+        /// <summary>
+        /// Puts a kit <see cref="TextBinding"/> on <paramref name="on"/> for the labels that only change with the language
+        /// (D3): each label gets its key, and its text now.
+        /// </summary>
+        public static TextBinding Bind(GameObject on, TMP_Text[] labels, string[] keys)
+        {
+            var binding = on.AddComponent<TextBinding>();
+            var data = new SerializedObject(binding);
+            SerializedProperty labelList = data.FindProperty("labels");
+            SerializedProperty keyList = data.FindProperty("keys");
+            labelList.arraySize = labels.Length;
+            keyList.arraySize = keys.Length;
+            for (int i = 0; i < labels.Length; i++)
+            {
+                labels[i].text = GameTexts.Get(keys[i]);
+                labelList.GetArrayElementAtIndex(i).objectReferenceValue = labels[i];
+                keyList.GetArrayElementAtIndex(i).stringValue = keys[i];
+            }
+
+            data.ApplyModifiedPropertiesWithoutUndo();
+            return binding;
+        }
+
+        /// <summary>The label of a kit pill button.</summary>
+        public static TMP_Text LabelOf(Component button) => button.GetComponentInChildren<TMP_Text>(true);
 
         /// <summary>The highest point of the HUD over the bottom of the safe area, in canvas units (the framing keeps the line above it).</summary>
         public const float Top = BottomMargin + 2f * ButtonHeight + 3f * ScreenFit.Gap + BarHeight + PlateGap + PlateHeight + MoneyHeight;
@@ -110,7 +148,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 bool affordable = price <= StageMoney;
                 (Button button, TMP_Text label) = ui.PillButton("Upgrade" + (LineUpgrade)i, safe, bottom, new Vector2(0f, y),
                     new Vector2(400f, ButtonHeight), affordable ? colors.Primary : colors.Unavailable,
-                    UpgradeNames[i] + "\n" + coin + " " + IncrementalNumberFormat.ToText(price), (int)ButtonSize, !affordable);
+                    GameTexts.Get(UpgradeNames[i]) + "\n" + coin + " " + IncrementalNumberFormat.ToText(price), (int)ButtonSize, !affordable);
                 buttons[i] = button;
                 labels[i] = label;
             }
@@ -144,7 +182,7 @@ namespace JungleDegree.IdleRecycling.Editor
             Image plate = ui.Plate("CleanPlate", safe, bottom, new Vector2(0f, plateY), new Vector2(CapsuleWidth, PlateHeight), 0.55f);
             TMP_Text line = ui.Caption("CleanLine", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(CapsuleWidth - 40f, PlateHeight - 8f), LineSize, Color.white, false);
-            line.text = "TERRENO LIMPO " + Mathf.RoundToInt(StageCleaned * 100f) + "%";
+            line.text = Sample("hud.cleaned", Mathf.RoundToInt(StageCleaned * 100f));
 
             float moneyY = plateY + PlateHeight * 0.5f + ScreenFit.Gap + MoneyHeight * 0.5f;
             // The sheet's money capsule: the kit's ink plate, nearly opaque, white numbers with the ink outline.
@@ -156,7 +194,7 @@ namespace JungleDegree.IdleRecycling.Editor
             // At 100% the bar and its line give their place to the park's button (same rect, the main action's green).
             float parkY = (barY - BarHeight * 0.5f + plateY + PlateHeight * 0.5f) * 0.5f;
             (Button park, TMP_Text _) = ui.PillButton("ParkButton", safe, bottom, new Vector2(0f, parkY),
-                new Vector2(600f, plateY + PlateHeight * 0.5f - (barY - BarHeight * 0.5f)), colors.Primary, "VER O PARQUE", (int)ButtonSize);
+                new Vector2(600f, plateY + PlateHeight * 0.5f - (barY - BarHeight * 0.5f)), colors.Primary, GameTexts.Get("hud.view_park"), (int)ButtonSize);
             UiBuilder.Column((RectTransform)park.transform);
 
             TMP_Text[] gains = Gains(ui, safe, fonts);
@@ -249,6 +287,10 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("missionStrip").objectReferenceValue = strip;
             data.FindProperty("missionLine").objectReferenceValue = stripLine;
             data.FindProperty("taps").objectReferenceValue = taps;
+            TMP_Text offlineTitle = Array.Find(offline.GetComponentsInChildren<TMP_Text>(true), label => label.name == "Title");
+            data.FindProperty("fixedTexts").objectReferenceValue = Bind(root,
+                new[] { LabelOf(park), LabelOf(next), LabelOf(protect), LabelOf(offlineClose), offlineTitle },
+                new[] { "hud.view_park", "common.restart", "hud.protect", "common.ok", "offline.title" });
             data.ApplyModifiedPropertiesWithoutUndo();
 
             var wiring = new SerializedObject(game);
@@ -277,7 +319,7 @@ namespace JungleDegree.IdleRecycling.Editor
             return gains;
         }
 
-        /// <summary>The toast at the top: a line on an ink plate ("TERRENO 2").</summary>
+        /// <summary>The toast at the top: a line on an ink plate (the world's name).</summary>
         private static (GameObject, TMP_Text) Toast(UiBuilder ui, RectTransform safe)
         {
             Image plate = ui.Plate("Toast", safe, new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(CapsuleWidth, MoneyHeight), 0.85f);
@@ -315,12 +357,12 @@ namespace JungleDegree.IdleRecycling.Editor
             UiBuilder.Column(plate.rectTransform);
             TMP_Text line = ui.Caption("Line", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin - 40f, MoneyHeight - 16f), ButtonSize, Color.white, false);
-            line.text = "O MONTÃO VAI TER UMA BIRRA!";
+            line.text = GameTexts.Get(VillainLines.Montao.Coming);
             (Button protect, TMP_Text _) = ui.PillButton("Protect", safe, new Vector2(0.5f, 0f), new Vector2(0f, protectY), new Vector2(560f, ButtonHeight),
-                colors.Danger, "PROTEGER!", (int)ButtonSize);
+                colors.Danger, GameTexts.Get("hud.protect"), (int)ButtonSize);
             // The game stands it over the buried machine (anchored at the middle, as the balloon).
             (Button unbury, TMP_Text _) = ui.PillButton("Unbury", safe, new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(UnburyWidth, ButtonHeight), UnburyColor, "DESENTUPIR!", (int)ButtonSize);
+                new Vector2(UnburyWidth, ButtonHeight), UnburyColor, GameTexts.Get(VillainLines.Montao.Fix), (int)ButtonSize);
             plate.gameObject.SetActive(false);
             protect.gameObject.SetActive(false);
             unbury.gameObject.SetActive(false);
@@ -341,7 +383,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 new Vector2(width - 48f, MissionHeight - 10f), LineSize, Color.white, false);
             line.spriteAsset = fonts.Icons;
             line.raycastTarget = false;
-            line.text = "MISSÃO: COMPRE 2 NÍVEIS DE FUNIL  0/2";
+            line.text = Sample("mission.line", Sample("mission.buy_level.other", 2, GameTexts.Get(UpgradeNames[0]))) + "  0/2";
             return (plate.gameObject, line);
         }
 
@@ -371,7 +413,7 @@ namespace JungleDegree.IdleRecycling.Editor
             TMP_Text line = ui.Caption("Line", card.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(SpeechSize.x - 70f, SpeechSize.y - 30f), LineSize, colors.Ink, true);
             line.textWrappingMode = TMPro.TextWrappingModes.Normal;
-            line.text = "Isso aqui é MEU lixo!";
+            line.text = GameTexts.Get(VillainLines.Montao.Warning[0]);
             root.SetActive(false);
             return (rect, line);
         }
@@ -411,21 +453,21 @@ namespace JungleDegree.IdleRecycling.Editor
             var top = new Vector2(0.5f, 1f);
             TMP_Text title = ui.Caption("Title", card.rectTransform, top, new Vector2(0f, -110f), new Vector2(inner, 150f), MoneySize, colors.Ink, true);
             title.textWrappingMode = TMPro.TextWrappingModes.Normal;
-            title.text = "LIXÃO VIROU PARQUE!";
+            title.text = Sample("card.park", GameTexts.Get(SeedsHud.WorldNames[0]));
             TMP_Text line = ui.Caption("Line", card.rectTransform, top, new Vector2(0f, -230f), new Vector2(inner, 60f), LineSize, colors.Ink, true);
-            line.text = "24K ITENS RECICLADOS";
+            line.text = Sample("card.items", "24K");
             TMP_Text seeds = ui.Caption("Seeds", card.rectTransform, top, new Vector2(0f, -320f), new Vector2(inner, 90f), MoneySize, colors.Ink, true);
             seeds.spriteAsset = fonts.Icons;
-            seeds.text = "+" + seed + " 10 SEMENTES";
+            seeds.text = Sample("card.seeds", seed, 10);
             TMP_Text note = ui.Caption("Note", card.rectTransform, top, new Vector2(0f, -440f), new Vector2(inner, 110f), LineSize, colors.Ink, true);
             note.textWrappingMode = TMPro.TextWrappingModes.Normal;
-            note.text = "A FÁBRICA RECOMEÇA DO ZERO.\nCADA SEMENTE: +2% DE DINHEIRO PARA SEMPRE";
+            note.text = GameTexts.Get("card.record_new") + "\n" + Sample("card.per_seed", 2);
             (Button twice, TMP_Text twiceLabel) = ui.PillButton("Double", (RectTransform)card.transform, new Vector2(0.5f, 0f),
                 new Vector2(OfflineDoubleX, OfflineButtonY), new Vector2(OfflineDoubleWidth, ButtonHeight), colors.Reward,
-                adIcon + " 2× COM ANÚNCIO", (int)ButtonSize, true);
+                adIcon + " " + GameTexts.Get("ad.double"), (int)ButtonSize, true);
             twiceLabel.spriteAsset = fonts.Icons;
             (Button next, TMP_Text _) = ui.PillButton("Next", (RectTransform)card.transform, new Vector2(0.5f, 0f),
-                new Vector2(OfflineCloseX, OfflineButtonY), new Vector2(OfflineCloseWidth, ButtonHeight), colors.Primary, "RECOMEÇAR", (int)ButtonSize);
+                new Vector2(OfflineCloseX, OfflineButtonY), new Vector2(OfflineCloseWidth, ButtonHeight), colors.Primary, GameTexts.Get("common.restart"), (int)ButtonSize);
             page.gameObject.SetActive(false);
             return (page.gameObject, title, line, next, seeds, note, twice);
         }
@@ -457,20 +499,20 @@ namespace JungleDegree.IdleRecycling.Editor
             TMP_Text title = ui.Caption("Title", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -110f),
                 new Vector2(inner, 150f), MoneySize, colors.Ink, true);
             title.textWrappingMode = TMPro.TextWrappingModes.Normal;
-            title.text = "ENQUANTO VOCÊ ESTAVA FORA...";
+            title.text = GameTexts.Get("offline.title");
             TMP_Text amount = ui.Caption("Amount", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -250f),
                 new Vector2(inner, 90f), MoneySize, colors.Ink, true);
             amount.spriteAsset = fonts.Icons;
             amount.text = "+" + coin + " " + IncrementalNumberFormat.ToText(1234d);
             TMP_Text line = ui.Caption("Line", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -330f),
                 new Vector2(inner, 60f), LineSize, colors.Ink, true);
-            line.text = "OS BIBOPZIS TRABALHARAM 2 H";
+            line.text = Sample("offline.worked", Sample("time.hours", 2));
             (Button twice, TMP_Text twiceLabel) = ui.PillButton("Double", (RectTransform)card.transform, new Vector2(0.5f, 0f),
                 new Vector2(OfflineDoubleX, OfflineButtonY), new Vector2(OfflineDoubleWidth, ButtonHeight), colors.Reward,
-                adIcon + " 2× COM ANÚNCIO", (int)ButtonSize, true);
+                adIcon + " " + GameTexts.Get("ad.double"), (int)ButtonSize, true);
             twiceLabel.spriteAsset = fonts.Icons;
             (Button close, TMP_Text _) = ui.PillButton("Close", (RectTransform)card.transform, new Vector2(0.5f, 0f),
-                new Vector2(OfflineCloseX, OfflineButtonY), new Vector2(OfflineCloseWidth, ButtonHeight), colors.Primary, "OK", (int)ButtonSize);
+                new Vector2(OfflineCloseX, OfflineButtonY), new Vector2(OfflineCloseWidth, ButtonHeight), colors.Primary, GameTexts.Get("common.ok"), (int)ButtonSize);
             page.gameObject.SetActive(false);
             return (page.gameObject, amount, line, twice, close);
         }

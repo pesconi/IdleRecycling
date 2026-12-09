@@ -13,6 +13,7 @@
         "Unity.Collections",
         "Unity.Mathematics",
         "JungleDegree.StudioKit.UI",
+        "JungleDegree.StudioKit.Texts",
         "Unity.TextMeshPro",
         "JungleDegree.StudioKit.Ads",
         "UnityEngine.UI",

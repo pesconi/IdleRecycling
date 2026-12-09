@@ -1,0 +1,191 @@
+# Junk to Park - os textos do jogo em português (as mesmas chaves do en.txt, que é a referência).
+# Formato: TextTable do kit (K.30). {0}..{9} são preenchidos pelo jogo; mantenha-os.
+@language pt
+
+format.decimal=,
+
+# A barra do terreno, o dinheiro e as melhorias
+hud.cleaned=TERRENO LIMPO {0}%
+hud.view_park=VER O PARQUE
+hud.protect=PROTEGER!
+hud.max=MÁX
+hud.helps_nothing=NÃO AJUDA AGORA
+hud.level={0} NV {1}
+hud.backpack=MOCHILA NV {0}
+hud.shoes=TÊNIS NV {0}
+upgrade.funnel=FUNIL
+upgrade.belt=ESTEIRA
+upgrade.crusher=TRITURADOR
+upgrade.bibopzis=BIBOPZIS
+upgrade.machine=MÁQUINA
+machine.washer=LAVADORA
+machine.magnet=ÍMÃ
+
+# A faixa do alto
+banner.covered=BIBOPZIS PROTEGIDOS!
+banner.gold=LIXO DOURADO! ×{0} · {1} s
+banner.repair.one={0} BIBOPZI NO CONSERTO
+banner.repair.other={0} BIBOPZIS NO CONSERTO
+
+# O anúncio e a volta
+ad.double=2× COM ANÚNCIO
+offline.title=ENQUANTO VOCÊ ESTAVA FORA...
+offline.worked=OS BIBOPZIS TRABALHARAM {0}
+time.hours={0} H
+time.hours_minutes={0} H {1} MIN
+time.minutes={0} MIN
+common.ok=OK
+common.close=FECHAR
+common.play=JOGAR
+common.restart=RECOMEÇAR
+
+# O cartão do parque
+card.park={0} VIROU PARQUE!
+card.items_time={0} ITENS EM {1}
+card.items={0} ITENS RECICLADOS
+card.record_new=NOVO RECORDE!
+card.bonus=+{0} {1} DE BÔNUS
+card.record=RECORDE: {0}
+card.per_seed=CADA SEMENTE: +{0}% DE DINHEIRO PARA SEMPRE
+card.seeds=+{0} {1} SEMENTES
+
+# Missões
+mission.line=MISSÃO: {0}
+mission.buy_level.one=COMPRE {0} NÍVEL DE {1}
+mission.buy_level.other=COMPRE {0} NÍVEIS DE {1}
+mission.buy_any.one=COMPRE {0} MELHORIA DE MÁQUINA
+mission.buy_any.other=COMPRE {0} MELHORIAS DE MÁQUINA
+mission.model.one=TROQUE {0} MÁQUINA DE MODELO
+mission.model.other=TROQUE {0} MÁQUINAS DE MODELO
+mission.area.one=LIMPE {0} ÁREA DO TERRENO
+mission.area.other=LIMPE {0} ÁREAS DO TERRENO
+mission.protect.one=PROTEJA OS BIBOPZIS DE {0} BIRRA
+mission.protect.other=PROTEJA OS BIBOPZIS DE {0} BIRRAS
+mission.find.one=PEGUE {0} ACHADO BRILHANTE
+mission.find.other=PEGUE {0} ACHADOS BRILHANTES
+mission.swat.one=REBATA {0} LIXO NO AR
+mission.swat.other=REBATA {0} LIXOS NO AR
+
+# Palavras que saltam
+word.boost=2× GANHO!
+word.model=MODELO NOVO!
+word.bibopzi=+1 BIBOPZI
+word.backpack=MOCHILA MAIOR!
+word.shoes=TÊNIS NOVO!
+word.special=BIBOPZI ESPECIAL!
+word.find_boost=ACHADO! 2× GANHO
+word.find=ACHADO!
+word.mission=MISSÃO CUMPRIDA!
+
+# Mundos
+world.dump=LIXÃO
+world.beach=PRAIA
+world.scrapyard=FERRO-VELHO
+toast.cycle={0} · CICLO {1}
+worlds.title=MUNDOS
+worlds.here=VOCÊ ESTÁ AQUI
+worlds.closed=FECHADO: EM BREVE
+worlds.cleaned.one=LIMPO {0} VEZ   RECORDE {1}
+worlds.cleaned.other=LIMPO {0} VEZES   RECORDE {1}
+worlds.again=DE NOVO {0} {1}
+worlds.not_yet=AINDA NÃO LIMPO
+
+# A loja de sementes
+seeds.title=SEMENTES
+seeds.line={0} {1}   DINHEIRO +{2}% PARA SEMPRE
+seeds.start_bibopzi=+1 BIBOPZI NO COMEÇO
+seeds.money=DINHEIRO +{0}%
+seeds.level=NV {0}
+seeds.worn=EM USO
+seeds.use=USAR
+seeds.after=DEPOIS DO {0}
+seeds.in_crew=NA EQUIPE
+tab.upgrades=MELHORIAS
+tab.paints=PINTURAS
+tab.hats=CHAPÉUS
+tab.specials=ESPECIAIS
+paint.own=CORES DA FÁBRICA
+paint.mint=MENTA
+paint.tile=TELHA
+paint.grape=UVA
+paint.night=NOITE
+hat.none=SEM CHAPÉU
+hat.hardhat=CAPACETE
+hat.cap=BONÉ
+hat.miner=MINEIRO
+hat.straw=PALHA
+special.runner=CORREDOR
+special.carrier=CARREGADOR
+special.tough=RESISTENTE
+special.runner.deed=+30% VELOCIDADE
+special.carrier.deed=CARGA ×2
+special.tough.deed=CONSERTO NA METADE
+
+# O vilão do Lixão: o Montão joga o lixo dele e soterra uma máquina
+villain.montao.warning.0=Chega! Isso aqui é MEU lixo!
+villain.montao.warning.1=Quem mandou mexer na minha pilha?
+villain.montao.warning.2=Vou devolver tudo. Com juros.
+villain.montao.warning.3=Robô limpinho me irrita.
+villain.montao.missed.0=Errei de propósito.
+villain.montao.missed.1=Hunf. Robô esperto.
+villain.montao.missed.2=Pode ficar. Nem queria mesmo.
+villain.montao.hit.0=Na mosca!
+villain.montao.hit.1=Isso é pra aprender.
+villain.montao.hit.2=Opa. Foi sem querer. Mentira.
+villain.montao.mood.1=Ei, devagar com a minha coleção!
+villain.montao.mood.2=Tá bom, tá bom... já entendi.
+villain.montao.park_ready=Pronto. Ganharam. Satisfeitos?
+villain.montao.park=Até que ficou bonito. Não conta pra ninguém.
+villain.montao.back=Achou que eu ia sumir?
+villain.montao.coming=O MONTÃO VAI TER UMA BIRRA!
+villain.montao.tantrum=BIRRA!
+villain.montao.fix=DESENTUPIR!
+villain.montao.buried.0=O FUNIL FOI SOTERRADO!
+villain.montao.buried.1=A ESTEIRA FOI SOTERRADA!
+villain.montao.buried.2=O TRITURADOR FOI SOTERRADO!
+
+# O vilão da Praia: o Marolão manda uma onda que encharca uma máquina
+villain.marolao.warning.0=Ninguém mexe na MINHA areia!
+villain.marolao.warning.1=Lá vem a maré. A minha maré.
+villain.marolao.warning.2=Quer praia limpa? Toma onda!
+villain.marolao.warning.3=Robô na areia me dá alergia.
+villain.marolao.missed.0=A onda escorregou. Só isso.
+villain.marolao.missed.1=Hunf. Robô que sabe nadar.
+villain.marolao.missed.2=Fica com isso. É brinde.
+villain.marolao.hit.0=Encharcou! Bem feito.
+villain.marolao.hit.1=Seca aí, se conseguir.
+villain.marolao.hit.2=Maré alta. Acontece. Comigo.
+villain.marolao.mood.1=Ei! Isso aí é minha coleção de chinelo!
+villain.marolao.mood.2=Tá, tá... a maré virou.
+villain.marolao.park_ready=Pronto. Praia limpa. Felizes agora?
+villain.marolao.park=Até que dá pra pegar um sol aqui. Não espalha.
+villain.marolao.back=Achou que a maré não voltava?
+villain.marolao.coming=O MAROLÃO VAI MANDAR UMA ONDA!
+villain.marolao.tantrum=ONDA!
+villain.marolao.fix=SECAR!
+villain.marolao.buried.0=O FUNIL FOI ENCHARCADO!
+villain.marolao.buried.1=A ESTEIRA FOI ENCHARCADA!
+villain.marolao.buried.2=O TRITURADOR FOI ENCHARCADO!
+
+# O vilão do Ferro-velho: o Ferrugão rola sucata que amassa uma máquina
+villain.ferrugao.warning.0=Larga essa lata! É peça de coleção!
+villain.ferrugao.warning.1=Isso aqui não é lixo. É estoque.
+villain.ferrugao.warning.2=Vou rolar umas peças. Sem pressa.
+villain.ferrugao.warning.3=Robô novo, peça velha. Vamos ver quem ganha.
+villain.ferrugao.missed.0=Ferrugem no rolamento. Só isso.
+villain.ferrugao.missed.1=Hunf. Robô que desvia.
+villain.ferrugao.missed.2=Fica com essa. Já tenho outra igual.
+villain.ferrugao.hit.0=Amassou! Bem na lataria.
+villain.ferrugao.hit.1=Agora tem que desamassar.
+villain.ferrugao.hit.2=Opa. Escorregou da pilha. Ou não.
+villain.ferrugao.mood.1=Ei! Esse para-choque era de estimação!
+villain.ferrugao.mood.2=Tá bom... tá bom... pode levar o metal.
+villain.ferrugao.park_ready=Pronto. Pátio limpo. Contentes?
+villain.ferrugao.park=Até que esse jardim tem estilo. Não espalha.
+villain.ferrugao.back=Achou que eu ia pro ferro-velho? Eu SOU o ferro-velho.
+villain.ferrugao.coming=O FERRUGÃO VAI ROLAR SUCATA!
+villain.ferrugao.tantrum=SUCATA!
+villain.ferrugao.fix=DESAMASSAR!
+villain.ferrugao.buried.0=O FUNIL FOI AMASSADO!
+villain.ferrugao.buried.1=A ESTEIRA FOI AMASSADA!
+villain.ferrugao.buried.2=O TRITURADOR FOI AMASSADO!

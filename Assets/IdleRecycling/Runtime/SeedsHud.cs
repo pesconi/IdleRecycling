@@ -18,8 +18,8 @@ namespace JungleDegree.IdleRecycling
     /// </summary>
     public sealed class SeedsHud : MonoBehaviour
     {
-        /// <summary>The worlds as the player reads them (D18), in the tuning's order.</summary>
-        public static readonly string[] WorldNames = { "LIXÃO", "PRAIA", "FERRO-VELHO" };
+        /// <summary>The worlds as the player reads them (D18; text keys), in the tuning's order.</summary>
+        public static readonly string[] WorldNames = { "world.dump", "world.beach", "world.scrapyard" };
 
         /// <summary>The shop's tabs, in their buttons' order.</summary>
         public enum Tab
@@ -30,7 +30,7 @@ namespace JungleDegree.IdleRecycling
             Specials,
         }
 
-        public static readonly string[] TabNames = { "MELHORIAS", "PINTURAS", "CHAPÉUS", "ESPECIAIS" };
+        public static readonly string[] TabNames = { "tab.upgrades", "tab.paints", "tab.hats", "tab.specials" };
 
         /// <summary>The upgrades' tab: what the shop sold before D19.</summary>
         public static readonly SeedItem[] UpgradeItems = { SeedItem.ExtraHelper, SeedItem.Multiplier };
@@ -48,6 +48,8 @@ namespace JungleDegree.IdleRecycling
             public Button play;
         }
 
+        [Tooltip("The labels that only change with the language (titles, close, worlds, play), with their text keys.")]
+        [SerializeField] private TextBinding fixedTexts;
         [SerializeField] private Button seedsButton;
         [SerializeField] private TMP_Text seedsLabel;
         [SerializeField] private string seedTag = "";
@@ -80,6 +82,7 @@ namespace JungleDegree.IdleRecycling
 
         private readonly HudText seedsText = new HudText(32);
         private readonly HudText lineText = new HudText(64);
+        private int textsVersion = -1;
         private readonly HudText[] itemTexts = { new HudText(), new HudText(), new HudText(), new HudText(), new HudText() };
         private readonly HudText[] postcardTexts = { new HudText(160), new HudText(160), new HudText(160) };
         private readonly int[] faceState = { -1, -1, -1, -1, -1 };
@@ -109,7 +112,8 @@ namespace JungleDegree.IdleRecycling
         public string Validate()
         {
             if (seedsButton == null || seedsLabel == null || shopPage == null || shopLine == null || galleryButton == null
-                || shopClose == null || galleryPage == null || galleryCard == null || galleryClose == null || textOnColor == null || textOnCard == null)
+                || shopClose == null || galleryPage == null || galleryCard == null || galleryClose == null || textOnColor == null || textOnCard == null
+                || fixedTexts == null)
             {
                 return "a piece of the seeds' HUD is missing";
             }
@@ -170,6 +174,7 @@ namespace JungleDegree.IdleRecycling
                 return;
             }
 
+            fixedTexts.Bind(GameTexts.Set);
             seedsButton.onClick.AddListener(() => SeedsPressed?.Invoke());
             for (int i = 0; i < items.Length; i++)
             {
@@ -205,8 +210,19 @@ namespace JungleDegree.IdleRecycling
                 return;
             }
 
-            lineText.Clear().Append(seedTag).Append(' ').AppendShort(Math.Floor(loop.Seeds)).Append("   DINHEIRO +")
-                .AppendShort(Math.Round((loop.MoneyMultiplier - 1d) * 100d)).Append("% PARA SEMPRE").WriteTo(shopLine);
+            if (GameTexts.Set.Version != textsVersion)
+            {
+                textsVersion = GameTexts.Set.Version;
+                for (int i = 0; i < tabLabels.Length; i++)
+                {
+                    tabLabels[i].text = GameTexts.Get(TabNames[i]);
+                }
+            }
+
+            lineText.Arg(0).Clear().Append(seedTag);
+            lineText.Arg(1).Clear().AppendShort(Math.Floor(loop.Seeds));
+            lineText.Arg(2).Clear().AppendShort(Math.Round((loop.MoneyMultiplier - 1d) * 100d));
+            lineText.Clear().Format(GameTexts.Get("seeds.line")).WriteTo(shopLine);
             for (int i = 0; i < tabs.Length; i++)
             {
                 SetTabFace(i, (Tab)i == tab);
@@ -255,15 +271,17 @@ namespace JungleDegree.IdleRecycling
                 bool maxed = loop.IsMaxed(item);
                 if (item == SeedItem.ExtraHelper)
                 {
-                    text.Append("+1 BIBOPZI NO COMEÇO");
+                    text.Append(GameTexts.Get("seeds.start_bibopzi"));
                 }
                 else
                 {
-                    text.Append("DINHEIRO +").AppendShort(Math.Round(loop.ShopMultiplierStep * 100d)).Append('%');
+                    text.Arg(0).Clear().AppendShort(Math.Round(loop.ShopMultiplierStep * 100d));
+                    text.Format(GameTexts.Get("seeds.money"));
                 }
 
-                text.Append("  <size=70%>NV ").Append(loop.Level(item)).Append("</size>\n");
-                Price(text, loop, item, maxed ? "MÁX" : null);
+                text.Arg(0).Clear().Append(loop.Level(item));
+                text.Append("  <size=70%>").Format(GameTexts.Get("seeds.level")).Append("</size>\n");
+                Price(text, loop, item, maxed ? GameTexts.Get("hud.max") : null);
                 active = !maxed && loop.CanBuy(item);
                 swatch.gameObject.SetActive(false);
             }
@@ -272,14 +290,14 @@ namespace JungleDegree.IdleRecycling
                 bool own = slot == 0;
                 bool owned = loop.OwnsPaint(slot);
                 bool worn = loop.Paint == slot;
-                text.Append(own ? ShopLooks.OwnPaintName : ShopLooks.PaintNames[slot - 1]).Append('\n');
+                text.Append(GameTexts.Get(own ? ShopLooks.OwnPaintName : ShopLooks.PaintNames[slot - 1])).Append('\n');
                 if (worn)
                 {
-                    text.Append("EM USO");
+                    text.Append(GameTexts.Get("seeds.worn"));
                 }
                 else if (owned)
                 {
-                    text.Append("USAR");
+                    text.Append(GameTexts.Get("seeds.use"));
                 }
                 else
                 {
@@ -296,14 +314,14 @@ namespace JungleDegree.IdleRecycling
                 bool owned = loop.OwnsHat(slot);
                 bool worn = loop.Hat == slot;
                 bool next = slot == loop.Level(SeedItem.Hat) + 1;
-                text.Append(slot == 0 ? ShopLooks.NoHatName : ShopLooks.HatNames[slot - 1]).Append('\n');
+                text.Append(GameTexts.Get(slot == 0 ? ShopLooks.NoHatName : ShopLooks.HatNames[slot - 1])).Append('\n');
                 if (worn)
                 {
-                    text.Append("EM USO");
+                    text.Append(GameTexts.Get("seeds.worn"));
                 }
                 else if (owned)
                 {
-                    text.Append("USAR");
+                    text.Append(GameTexts.Get("seeds.use"));
                 }
                 else if (next)
                 {
@@ -311,7 +329,8 @@ namespace JungleDegree.IdleRecycling
                 }
                 else
                 {
-                    text.Append("<size=70%>DEPOIS DO ").Append(ShopLooks.HatNames[slot - 2]).Append("</size>");
+                    text.Arg(0).Clear().Append(GameTexts.Get(ShopLooks.HatNames[slot - 2]));
+                    text.Append("<size=70%>").Format(GameTexts.Get("seeds.after")).Append("</size>");
                 }
 
                 active = !worn && (owned || (next && loop.CanBuy(SeedItem.Hat)));
@@ -321,8 +340,9 @@ namespace JungleDegree.IdleRecycling
             {
                 var item = (SeedItem)((int)SeedItem.Runner + slot);
                 bool owned = loop.IsMaxed(item);
-                text.Append(ShopLooks.SpecialNames[slot]).Append("  <size=70%>").Append(ShopLooks.SpecialDeeds[slot]).Append("</size>\n");
-                Price(text, loop, item, owned ? "NA EQUIPE" : null);
+                text.Append(GameTexts.Get(ShopLooks.SpecialNames[slot])).Append("  <size=70%>").Append(GameTexts.Get(ShopLooks.SpecialDeeds[slot]))
+                    .Append("</size>\n");
+                Price(text, loop, item, owned ? GameTexts.Get("seeds.in_crew") : null);
                 active = !owned && loop.CanBuy(item);
                 swatch.gameObject.SetActive(true);
                 swatch.color = ShopLooks.SpecialColors[slot];
@@ -428,28 +448,31 @@ namespace JungleDegree.IdleRecycling
                 int parks = i < loop.WorldCount ? loop.Parks(i) : 0;
                 bool here = open && i == loop.World;
                 postcard.picture.color = postcard.picture.sprite == null ? closedFill : parks > 0 ? Color.white : unseenTint;
-                HudText text = postcardTexts[i].Clear().Append(WorldNames[i]);
+                HudText text = postcardTexts[i].Clear().Append(GameTexts.Get(WorldNames[i]));
                 if (here)
                 {
-                    text.Append("  <size=70%>VOCÊ ESTÁ AQUI</size>");
+                    text.Append("  <size=70%>").Append(GameTexts.Get("worlds.here")).Append("</size>");
                 }
 
                 text.Append("\n<size=70%>");
                 if (!open)
                 {
-                    text.Append("FECHADO: EM BREVE");
+                    text.Append(GameTexts.Get("worlds.closed"));
                 }
                 else if (parks > 0)
                 {
-                    text.Append("LIMPO ").Append(parks).Append(parks == 1 ? " VEZ" : " VEZES").Append("   RECORDE ");
-                    text.AppendTime(loop.Record(i));
+                    text.Arg(0).Clear().Append(parks);
+                    text.Arg(1).Clear().AppendTime(loop.Record(i));
+                    text.Format(GameTexts.Get(parks == 1 ? "worlds.cleaned.one" : "worlds.cleaned.other"));
                     int cycle = loop.CycleOf(i);
                     bool replay = !(i == loop.FrontierWorld && cycle == loop.FrontierCycle);
-                    text.Append("\nDE NOVO ").Append(seedTag).Append(' ').AppendShort(Math.Floor(loop.VisitSeeds(i, Math.Max(0, cycle), replay)));
+                    text.Arg(0).Clear().Append(seedTag);
+                    text.Arg(1).Clear().AppendShort(Math.Floor(loop.VisitSeeds(i, Math.Max(0, cycle), replay)));
+                    text.Append('\n').Format(GameTexts.Get("worlds.again"));
                 }
                 else
                 {
-                    text.Append("AINDA NÃO LIMPO");
+                    text.Append(GameTexts.Get("worlds.not_yet"));
                 }
 
                 text.Append("</size>").WriteTo(postcard.caption);

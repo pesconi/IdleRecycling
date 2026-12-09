@@ -14,6 +14,10 @@ namespace JungleDegree.IdleRecycling
         private readonly char[] number = new char[IncrementalNumberFormat.MaxLength];
         private int length;
         private int shownLength = -1;
+        private HudText[] arguments;
+
+        public const int ArgumentCount = 4;
+        private const int ArgumentCapacity = 48;
 
         public HudText(int capacity = 96)
         {
@@ -77,14 +81,53 @@ namespace JungleDegree.IdleRecycling
             return this;
         }
 
-        /// <summary>A number with at most one decimal and the Portuguese comma ("2,5"; "3" when whole).</summary>
+        /// <summary>A number with at most one decimal and the language's mark ("2,5" in Portuguese, "2.5" in English; "3" when whole).</summary>
         public HudText AppendDecimal(double value)
         {
             int tenths = (int)System.Math.Round(System.Math.Max(0d, System.Math.Min(value, 1e8)) * 10d);
             Append(tenths / 10);
             if (tenths % 10 != 0)
             {
-                Append(',').Append(tenths % 10);
+                Append(GameTexts.Get("format.decimal")[0]).Append(tenths % 10);
+            }
+
+            return this;
+        }
+
+        /// <summary>
+        /// Argument <paramref name="index"/> (0 to <see cref="ArgumentCount"/> - 1) of the next <see cref="Format"/>: a small
+        /// line of its own, made once on first use, that the caller clears and fills.
+        /// </summary>
+        public HudText Arg(int index)
+        {
+            arguments ??= new HudText[ArgumentCount];
+            return arguments[index] ??= new HudText(ArgumentCapacity);
+        }
+
+        /// <summary>
+        /// Appends <paramref name="template"/> (a text of the language files) with each placeholder <c>{k}</c> (or
+        /// <c>{k:...}</c>) replaced by what <see cref="Arg"/>(k) holds; nothing is allocated.
+        /// </summary>
+        public HudText Format(string template)
+        {
+            for (int i = 0; i < template.Length; i++)
+            {
+                char c = template[i];
+                int close = c == '{' ? template.IndexOf('}', i) : -1;
+                int k = close > i + 1 ? template[i + 1] - '0' : -1;
+                if (k < 0 || k >= ArgumentCount)
+                {
+                    Append(c);
+                    continue;
+                }
+
+                HudText argument = arguments?[k];
+                for (int a = 0; argument != null && a < argument.length; a++)
+                {
+                    Append(argument.buffer[a]);
+                }
+
+                i = close;
             }
 
             return this;
