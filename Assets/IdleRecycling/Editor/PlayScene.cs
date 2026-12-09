@@ -909,6 +909,27 @@ namespace JungleDegree.IdleRecycling.Editor
             return figures.GetComponent<BibopziStage>();
         }
 
+        /// <summary>The folder of the shop hats' stages as prefabs (IR.5e), loaded by the crew only when worn.</summary>
+        public const string HatsFolder = "Assets/IdleRecycling/Resources/" + HelperCrew.HatFolder;
+
+        // The shop's hats (K.27): the same stage on each hat's moves sheet, each saved as a prefab and taken out of the scene,
+        // so only the hat worn has its sheet in memory (IR.5e).
+        private static void SaveHats(Cast cast, Transform crew)
+        {
+            ProjectSetup.EnsureFolder(HatsFolder);
+            for (int i = 0; i < ShopLooks.HatIds.Length; i++)
+            {
+                BibopziStage hat = CrewStage(ShopLooks.HatIds[i], crew, ShapeOf(cast, ShopLooks.HatIds[i]));
+                string path = HatsFolder + "/" + ShopLooks.HatIds[i] + ".prefab";
+                PrefabUtility.SaveAsPrefabAsset(hat.gameObject, path, out bool saved);
+                UnityEngine.Object.DestroyImmediate(hat.gameObject);
+                if (!saved)
+                {
+                    throw new InvalidOperationException("could not save " + path);
+                }
+            }
+        }
+
         /// <summary>The crew (D4): the cast's sticker figures, their shadows, their loads and where they go.</summary>
         private static HelperCrew BuildCrew(Transform lot, Cast cast, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look,
             InstancedLook disc, TerrainAreas areas, TantrumView tantrum)
@@ -918,15 +939,7 @@ namespace JungleDegree.IdleRecycling.Editor
             CastShape shape = ShapeOf(cast, StageScene.Hat);
             var crew = new SerializedObject(root.GetComponent<HelperCrew>());
             crew.FindProperty("stage").objectReferenceValue = CrewStage("Crew Figures", root.transform, shape);
-            // The shop's hats (K.27): the same stage on each hat's moves sheet, off until worn.
-            SerializedProperty hats = crew.FindProperty("hatStages");
-            hats.arraySize = ShopLooks.HatIds.Length;
-            for (int i = 0; i < ShopLooks.HatIds.Length; i++)
-            {
-                BibopziStage hat = CrewStage("Crew Figures " + ShopLooks.HatIds[i], root.transform, ShapeOf(cast, ShopLooks.HatIds[i]));
-                hat.gameObject.SetActive(false);
-                hats.GetArrayElementAtIndex(i).objectReferenceValue = hat;
-            }
+            SaveHats(cast, root.transform);
 
             crew.FindProperty("figureSize").floatValue = StageScene.BibopziHeight / Mathf.Max(0.01f, shape.MovesHeight);
             crew.FindProperty("paint").colorValue = StageScene.PaintBody;

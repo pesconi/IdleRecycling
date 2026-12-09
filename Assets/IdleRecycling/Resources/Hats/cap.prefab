@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4017297029065442209
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4263970559283133296}
+  - component: {fileID: 7155222905340973585}
+  m_Layer: 0
+  m_Name: cap
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4263970559283133296
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4017297029065442209}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7155222905340973585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4017297029065442209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80bcdcf718c209940b493f3135c49983, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JungleDegree.StudioCast::JungleDegree.StudioCast.BibopziStage
+  figureMesh: {fileID: 4300000, guid: b98a36b4ddbf91441b95c4f5043b2375, type: 2}
+  figureMaterial: {fileID: 2100000, guid: b7fd174fa3dc1274f8ae3563df5f1efd, type: 2}
+  shadowMesh: {fileID: 0}
+  shadowMaterial: {fileID: 0}
+  figures: []
+  extra: 8
+  extraFigure:
+    position: {x: 0, y: 0, z: 0}
+    yaw: 180
+    pose: 0
+    size: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  crowd:
+    count: 0
+    center: {x: 0, y: 0, z: 0}
+    spacing: 0
+    size: 0
+    tint: {r: 0, g: 0, b: 0, a: 0}
+  stride:
+    Frequency: 8.5
+    HopHeight: 0
+    SquashBase: 0.93
+    SquashAmount: 0.07
+    ForwardLean: 0.08
+    LandSquash: 0.05
+    RiseStretch: 0
+  face: 0
+  anchorTable: {fileID: 0}
+  accessoryMesh: {fileID: 0}
+  accessoryMaterial: {fileID: 0}

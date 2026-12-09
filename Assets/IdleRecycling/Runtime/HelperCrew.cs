@@ -30,8 +30,6 @@ namespace JungleDegree.IdleRecycling
         [Header("Figures (the studio cast)")]
         [Tooltip("The cast's stage on the moves sheet, with at least Most figures.")]
         [SerializeField] private BibopziStage stage;
-        [Tooltip("The same stage on each hat's moves sheet (K.27), in the shop's order (ShopLooks.HatIds), off until worn.")]
-        [SerializeField] private BibopziStage[] hatStages = new BibopziStage[0];
         [SerializeField, Min(0.01f)] private float figureSize = 1f;
         [SerializeField] private Color paint = Color.white;
         [Tooltip("Most Bibopzis shown at once; more are counted on the HUD.")]
@@ -137,23 +135,78 @@ namespace JungleDegree.IdleRecycling
         /// <summary>The cast's stage the figures are drawn on (captures enable it and draw it for their camera).</summary>
         public BibopziStage Figures => Stage;
 
-        // The stage of the hat worn (the base's until a hat is).
+        /// <summary>
+        /// The folder under Resources with each shop hat's stage as a prefab (IR.5e): the same stage on that hat's moves sheet
+        /// (K.27), named by <see cref="ShopLooks.HatIds"/>. Only the hat worn is in memory, its sheet with it.
+        /// </summary>
+        public const string HatFolder = "Hats";
+
+        /// <summary>The path of hat <paramref name="hat"/>'s stage under Resources (1: the shop's first hat).</summary>
+        public static string HatPath(int hat) => HatFolder + "/" + ShopLooks.HatIds[hat - 1];
+
+        // The stage of the hat worn (the base's until a hat is): an instance of the hat's prefab, under the crew.
         private BibopziStage Stage => worn != null ? worn : stage;
         private BibopziStage worn;
+        private int wornHat;
 
-        /// <summary>The hat the crew wears (0: none, the base; <c>k</c>: the shop's hat <c>k</c>, K.27). True when it changed.</summary>
+        /// <summary>
+        /// The hat the crew wears (0: none, the base; <c>k</c>: the shop's hat <c>k</c>, K.27). True when it changed. A change loads
+        /// the hat's stage from Resources and lets the one worn before leave memory; a hat that cannot be loaded leaves the crew
+        /// as it was (logged).
+        /// </summary>
         public bool Wear(int hat)
         {
-            BibopziStage next = hat <= 0 || hat > hatStages.Length ? stage : hatStages[hat - 1];
-            if (next == Stage)
+            int next = hat <= 0 || hat > ShopLooks.HatIds.Length ? 0 : hat;
+            if (next == wornHat)
             {
                 return false;
             }
 
-            Stage.gameObject.SetActive(false); // a stage off releases its batches; the next one takes the figures from the next frame
-            next.gameObject.SetActive(true);
-            worn = next;
+            BibopziStage loaded = null;
+            if (next > 0)
+            {
+                var prefab = Resources.Load<GameObject>(HatPath(next));
+                BibopziStage hatStage = prefab != null ? prefab.GetComponent<BibopziStage>() : null;
+                string problem = hatStage == null ? "no hat prefab at Resources/" + HatPath(next)
+                    : hatStage.FigureCount < most ? "the hat's stage needs " + most + " figures" : hatStage.Validate();
+                if (problem != null)
+                {
+                    Debug.LogError("[HelperCrew] " + problem, this);
+                    return false;
+                }
+
+                GameObject made = Instantiate(prefab, transform, false);
+                made.name = prefab.name;
+                if (!Application.isPlaying)
+                {
+                    made.hideFlags = HideFlags.DontSave; // a capture or a test in the Editor never saves a hat into the scene
+                }
+
+                loaded = made.GetComponent<BibopziStage>();
+            }
+
+            TakeHatOff();
+            stage.gameObject.SetActive(loaded == null); // a stage off releases its batches; the next one takes the figures from the next frame
+            worn = loaded;
+            wornHat = next;
+            if (Application.isPlaying)
+            {
+                Resources.UnloadUnusedAssets(); // the hat worn before: its moves sheet leaves memory
+            }
+
             return true;
+        }
+
+        // Takes the worn hat's stage away now, so the unload right after finds its sheet free.
+        private void TakeHatOff()
+        {
+            if (worn != null)
+            {
+                DestroyImmediate(worn.gameObject);
+            }
+
+            worn = null;
+            wornHat = 0;
         }
 
         public CrewMove MoveOf(int index) => moves[index];
@@ -171,13 +224,6 @@ namespace JungleDegree.IdleRecycling
                 return "the crew needs the cast's stage with " + most + " figures";
             }
 
-            foreach (BibopziStage hat in hatStages)
-            {
-                if (hat == null || hat.FigureCount < most || hat.Validate() != null)
-                {
-                    return "every hat's stage needs " + most + " figures";
-                }
-            }
 
             return stage.Validate() ?? shadow.Validate() ?? load.Validate() ?? goldLoad.Validate() ?? backpack.Validate() ?? shoes.Validate();
         }
@@ -226,6 +272,11 @@ namespace JungleDegree.IdleRecycling
 
         private void OnDestroy()
         {
+            if (worn != null && !Application.isPlaying)
+            {
+                DestroyImmediate(worn.gameObject);
+            }
+
             shadows?.Dispose();
             loads?.Dispose();
             gear?.Dispose();

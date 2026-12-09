@@ -218,6 +218,20 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.IsNull(crew.Validate(), "the crew");
             Assert.AreEqual(PlayScene.VisibleBibopzis, crew.Most, "D4: up to 8 Bibopzis shown, the rest a number");
             Assert.Less(crew.Most, new LineTuning().MaxHelpers);
+            // The shop's hats (IR.5e): each a prefab under Resources, out of the scene, worn and taken off with its sheet.
+            Assert.AreEqual(1, crew.GetComponentsInChildren<JungleDegree.StudioCast.BibopziStage>(true).Length, "only the base's stage is in the scene");
+            for (int hat = 1; hat <= ShopLooks.HatIds.Length; hat++)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayScene.HatsFolder + "/" + ShopLooks.HatIds[hat - 1] + ".prefab");
+                Assert.IsNotNull(prefab, ShopLooks.HatIds[hat - 1] + " prefab");
+                Assert.IsTrue(crew.Wear(hat), ShopLooks.HatIds[hat - 1] + " worn");
+                Assert.AreNotSame(BibopziStageOf(crew), crew.Figures, ShopLooks.HatIds[hat - 1] + " on its own stage");
+                Assert.IsFalse(crew.Wear(hat), "the same hat again changes nothing");
+            }
+
+            Assert.IsTrue(crew.Wear(0), "no hat again");
+            Assert.AreSame(BibopziStageOf(crew), crew.Figures, "the base's stage");
+            Assert.AreEqual(1, crew.GetComponentsInChildren<JungleDegree.StudioCast.BibopziStage>(true).Length, "the hats' stages are gone");
             TantrumView tantrum = Object.FindAnyObjectByType<TantrumView>();
             Assert.IsNotNull(tantrum, "the tantrum's junk");
             Assert.IsNull(tantrum.Validate(), "the tantrum");
@@ -252,6 +266,10 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         private static int Indices(Mesh mesh) => (int)mesh.GetIndexCount(0) / 3;
+
+        // The base's stage of the crew (its hats' stages come and go beside it).
+        private static JungleDegree.StudioCast.BibopziStage BibopziStageOf(HelperCrew crew) =>
+            crew.transform.Find("Crew Figures").GetComponent<JungleDegree.StudioCast.BibopziStage>();
 
         private static int Triangles(Transform piece, string model)
         {
