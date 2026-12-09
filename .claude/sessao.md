@@ -120,3 +120,9 @@ repositório: `CLAUDE.md`.
   diff: grave `.claude/retomada/` logo no começo. A página de aceite com imagens sai por arquivos
   (`publish_files`) e eles precisam estar na pasta de rascunho da sessão (de `C:\temp` o app recusa). Cada mundo é um
   prefab em `Resources/Worlds` (T26): depois de mexer na arte de um mundo, rode o configure para regravar os três.
+- 2026-12-09 (IR.5e): sessão filha não grava em `.claude/` (nem a retomada): ela usa a pasta de notas compartilhada
+  e o maestro copia. Séries longas no aparelho: tarefas em segundo plano do Bash morrem após ~35 min, use
+  `nohup bash x.sh > x.out 2>&1 < /dev/null & disown`. `adb shell cat /sys/...` também precisa de
+  `MSYS_NO_PATHCONV=1`. PSS sempre em MiB (`TOTAL PSS` ÷ 1024; KB ÷ 1000 dá ~3% a mais). Na rodada `-irGpuLoad 32` a
+  CPU principal inclui as 31 passadas extras: a folga de CPU da T21 se lê nas janelas 2–5 da mínima sem carga. O OPPO
+  chegou a sair do USB depois de um build do Unity (não só o adb reiniciado): confira `adb devices` antes de medir.
