@@ -9,6 +9,10 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **Antes da loja, dois pedidos do usuário (2026-12-10):** **IR.8b** prensa evolutiva (5ª melhoria; prensa, fardo e
+  caminhão mudando de modelo) e minijogo do conserto, aprovados em 2026-12-09 (D22) e perdidos na troca de maestro; e
+  **IR.8c** menu e loja com o que se compra à vista (ficha D23 com propostas de tela). Ordem: IR.8b → IR.8c → IR.9.
+
 - **IR.8 feita (2026-12-09), aceite pendente: o jogo em português e inglês** (T30). Todos os textos (HUD, falas dos 3
   vilões, cartões, loja, mundos) saem de `Resources/Texts/en.txt` e `pt.txt` pelo sistema da K.30; o jogo segue o idioma
   do celular (inglês para quem não usa português). Nomes em inglês: THE DUMP, THE BEACH, THE SCRAPYARD; vilões Big Heap,
@@ -690,6 +694,30 @@ escreva no mesmo repositório.
   no momento da revelação, PSS 540–564 MB (com anúncios, D20). Página de aceite:
   <https://claude.ai/artifact/RVBa6RHu5JBvo5GU3C4CS3>.
 
+### IR.8b — Prensa evolutiva e minijogo do conserto (D22; antes da loja)
+
+- **Origem:** pedido do usuário aprovado em 2026-12-09 ("Fica assim", D22) e perdido na troca de maestro (o maestro
+  daquele dia parou no limite antes de registrar; o nome IR.5e e o id D20 acabaram usados para outras coisas).
+- **O quê:** (1) a **Prensa** vira o 5º botão de melhoria: cada nível compacta mais e o fardo vale mais (~+5% por nível,
+  acertado no simulador; `check` PASS). Ela troca de modelo nos mesmos níveis das outras máquinas e no mesmo estilo
+  (madeira com manivela → metal azul com rebites → faixas de segurança e giroflex → maior); o **fardo** acompanha, do verde
+  com linhas amarelas a um padrão e cor novos a cada modelo; o **caminhão** também troca de modelo junto com a prensa.
+  Nos 3 mundos. (2) **Minijogo do conserto:** "DESENTUPIR!" (e "SECAR!"/"DESAMASSAR!" dos outros mundos) abre sobre a máquina
+  uma barra curta com um marcador que vai e volta e uma faixa verde; acertar arranca um pedaço (som e moedinhas) e a faixa
+  diminui um pouco; 3 acertos limpam a máquina com um bônus pequeno; errar só pisca, sem castigo além do tempo; 3–5 s, um
+  dedo. Lógica pura e testável; nada copiado de outro jogo.
+- **Aceite:** validação do perfil (economia `check` PASS e `docs/economia.md`), textos novos nos dois idiomas (K.30),
+  alarme no OPPO, página de aceite com a prensa, o fardo e o caminhão em cada modelo e o minijogo.
+
+### IR.8c — Menu e loja com o que se compra à vista (D23; antes da loja)
+
+- **Origem:** pedido do usuário em 2026-12-10, testando a IR.8 no OPPO: "sinto falta de um menu, uma loja que permita
+  visualizar o que estamos comprando"; trocar de mundo pelo ícone da semente, dentro da loja, "não é a melhor forma".
+- **O quê:** desenhar a navegação do jogo: um menu claro (mundos, loja, equipe/chapéus, ajustes) e uma loja que mostra o
+  item antes de comprar (prévia renderizada do chapéu, da pintura, do bônus). Começa com a **ficha D23** ao usuário, com
+  2–3 propostas de tela em capturas no padrão de arte; implementa a escolhida.
+- **Aceite:** a escolha do usuário na D23, textos nos dois idiomas, encaixe nos 4 formatos, página de aceite.
+
 ### IR.9 — Fecho da loja (D2, D3)
 
 - **O quê:** o AAB de lançamento com `com.jungledegree.junktopark` (D2), o build de desenvolvimento passando a
@@ -774,6 +802,23 @@ escreva no mesmo repositório.
   gate antes da loja; aceite pendente.
 
 ## Prompt da próxima sessão
+
+### Prompt da IR.8b (prensa evolutiva e minijogo do conserto)
+
+```text
+IR.8b — Prensa evolutiva e minijogo do conserto do IdleRecycling ("Junk to Park"), D22, antes da loja.
+
+LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e a seção "IR.8b" de docs/plano-de-entregas.md; em docs/decisoes.md a
+D22, D20, D21, T27, T30 e as T das máquinas que evoluem por nível (T18, T23, T25, T26); docs/economia.md.
+
+O QUÊ: o que está na seção IR.8b (prensa como 5ª melhoria com valor do fardo por nível, modelos da prensa, do fardo e do
+caminhão nos mesmos níveis e estilo das outras máquinas, nos 3 mundos; minijogo de toque no tempo certo, 3 acertos, nos
+três consertos das birras). Economia só por LineTuning com o simulador `check` PASS; textos novos em en.txt e pt.txt;
+modelos pelas fábricas do kit; save preservado (campo novo com migração).
+
+ACEITE: validação do perfil verde; alarme no OPPO (D20/D21); página de aceite com a prensa, o fardo e o caminhão em cada
+modelo e o minijogo, para o usuário aprovar.
+```
 
 ### Prompt da IR.9 (fecho da loja)
 

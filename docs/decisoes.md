@@ -17,6 +17,8 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D7 | Folga da placa de vídeo: nitidez cheia agora e 92% como reserva para a IR.4e/4f/4b (a IR.4d passou sem folga) | **superada em 2026-12-07 pela D8 (A, qualidade adaptável)** | — |
 | D11 | O que o terreno limpo vira no mapa 1: o que cada área traz, a festa da área, a troca se a placa de vídeo pedir (IR.4b) | **decidida em 2026-12-07: A+** | — (a IR.4b foi fechada sobre ela) |
 | D14 | Por que limpar, o Montão e os mapas | **decidida em 2026-12-08: A** | — (falas na IR.4h; temas e chefes na IR.5) |
+| D22 | Prensa evolutiva e minijogo do conserto | **decidida em 2026-12-09: aprovada** (registrada em 2026-12-10) | — (entrega IR.8b) |
+| D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **a abrir na IR.8c**, com propostas de tela | a IR.8c |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -376,6 +378,17 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-09 — D22 — Prensa evolutiva e minijogo do conserto — aprovada ("Fica assim") — usuário
+
+Pedido do usuário em 2026-12-09: a prensa destoa das outras máquinas; ela ganha melhorias e evolução visual (prensa,
+fardo e caminhão), e a máquina estragada pela birra se conserta com um minijogo rápido de toque no tempo certo, 3
+acertos, simples de implementar. Proposta aprovada (resposta: "Fica assim"): a Prensa vira o 5º botão de melhoria, cada
+nível compacta mais e o fardo vale mais (~+5% por nível, acertado no simulador), modelo novo nos mesmos níveis e estilo
+das outras máquinas; o fardo e o caminhão mudam junto. Minijogo: barra curta sobre a máquina com marcador que vai e
+volta e faixa verde; acerto arranca um pedaço (som e moedinhas) e estreita a faixa; 3 acertos limpam com bônus pequeno;
+erro só pisca; 3–5 s, um dedo. **Registrada só em 2026-12-10:** o maestro de 2026-12-09 parou no limite antes de
+anotar, e o pedido ficou de fora da IR.5e. Entrega: IR.8b.
 
 ### 2026-12-09 — D3 — Mundo todo, em português e inglês — C — usuário (pelo maestro)
 
