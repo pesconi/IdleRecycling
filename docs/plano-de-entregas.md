@@ -11,7 +11,17 @@ escreva no mesmo repositório.
 
 - **Antes da loja, dois pedidos do usuário (2026-12-10):** **IR.8b** prensa evolutiva (5ª melhoria; prensa, fardo e
   caminhão mudando de modelo) e minijogo do conserto, aprovados em 2026-12-09 (D22) e perdidos na troca de maestro; e
-  **IR.8c** menu e loja com o que se compra à vista (ficha D23 com propostas de tela). Ordem: IR.8b → IR.8c → IR.9.
+  **IR.8c** menu e loja com o que se compra à vista (ficha D23 com propostas de tela). Ordem: **IR.8a** → IR.8b →
+  IR.8c → IR.9.
+- **IR.8a — erros vermelhos no console de desenvolvimento (pedido do usuário, 2026-12-10).** No OPPO, o APK de
+  desenvolvimento mostra o "Development Console" com linhas vermelhas. Lido no logcat pelo maestro (fato): a cada ~2 min,
+  `InvalidOperationException: UnityWebRequest system is not yet available or has already been shut down` vindo de
+  `GoogleMobileAds.Common.RcsClient` (`InsightsEmitter`/`GlobalExceptionHandler.SendBatch`, a telemetria do plugin de
+  anúncios), e uma vez `ClassNotFoundException ... com.google.android.play.core.assetpacks.AssetPackManager`. Causa
+  provável [I]: o manifest enxuto (T1) não tem o módulo `com.unity.modules.unitywebrequest` que o plugin usa. A fazer:
+  confirmar, corrigir (módulo no manifest ou desligar a telemetria do plugin, decisão técnica registrada como T), tratar
+  o aviso do AssetPackManager, conferir que o console não aparece mais (logcat limpo após 5 min) e que a versão da loja
+  não mostra o console. Pequena: primeira coisa ao renovar o limite, antes da IR.8b.
 
 - **IR.8 feita (2026-12-09), aceite pendente: o jogo em português e inglês** (T30). Todos os textos (HUD, falas dos 3
   vilões, cartões, loja, mundos) saem de `Resources/Texts/en.txt` e `pt.txt` pelo sistema da K.30; o jogo segue o idioma
