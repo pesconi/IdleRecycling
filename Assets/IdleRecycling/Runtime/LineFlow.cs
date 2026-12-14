@@ -37,6 +37,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField, Min(0.1f)] private float gravity = 9.81f;
         [Tooltip("Per world (WorldLooks): four kinds of junk (the dump's bottle, can, box, bag), the crushed block, the bale.")]
         [SerializeField] private InstancedLook[] looks = new InstancedLook[LookCount];
+        [Tooltip("The bale of the press's later models (D22), the same in every world; the first model's is the world's bale look.")]
+        [SerializeField] private InstancedLook[] laterBales = new InstancedLook[LineMachines.LastModel];
         [SerializeField, Min(1)] private int worlds = 1;
         [Tooltip("Sideways scatter of the junk before the crusher (metres).")]
         [SerializeField, Min(0f)] private float scatter = 0.05f;
@@ -57,6 +59,7 @@ namespace JungleDegree.IdleRecycling
         private long pastFunnel;
         private long pastOffset;
         private int lookOffset;
+        private int baleTier;
 
         /// <summary>Real items each item on the screen stands for (set by <see cref="Run"/>).</summary>
         public int Batch { get; private set; } = 1;
@@ -125,12 +128,20 @@ namespace JungleDegree.IdleRecycling
                 return "the line needs " + LookCount + " looks a world";
             }
 
-            foreach (InstancedLook look in looks)
+            if (laterBales == null || laterBales.Length != LineMachines.LastModel)
             {
-                string problem = look.Validate();
-                if (problem != null)
+                return "the line needs a bale per later model of the press";
+            }
+
+            foreach (InstancedLook[] group in new[] { looks, laterBales })
+            {
+                foreach (InstancedLook look in group)
                 {
-                    return problem;
+                    string problem = look.Validate();
+                    if (problem != null)
+                    {
+                        return problem;
+                    }
                 }
             }
 
@@ -147,6 +158,12 @@ namespace JungleDegree.IdleRecycling
         public void SetWorld(int world)
         {
             lookOffset = WorldLooks.Offset(world, looks.Length, worlds);
+        }
+
+        /// <summary>The bales come out as model <paramref name="tier"/> of the press makes them (D22), those on the line too.</summary>
+        public void SetBaleTier(int tier)
+        {
+            baleTier = Mathf.Clamp(tier, 0, LineMachines.LastModel);
         }
 
         private static ItemFlowSettings Settings(int capacity, float gravity) => new ItemFlowSettings(capacity, 0f, 1d, gravity);
@@ -172,7 +189,11 @@ namespace JungleDegree.IdleRecycling
             }
 
             simulation = new ItemFlowSimulation(new ItemPath(segments), Settings(capacity, gravity));
-            batches = new InstancedBatches(looks, capacity, gameObject.layer);
+            // One batch: the worlds' looks, then the later bales.
+            var all = new InstancedLook[looks.Length + laterBales.Length];
+            looks.CopyTo(all, 0);
+            laterBales.CopyTo(all, looks.Length);
+            batches = new InstancedBatches(all, capacity, gameObject.layer);
             lifts = new float[segments.Length];
             keys = new float[capacity];
             order = new int[capacity];
@@ -346,7 +367,8 @@ namespace JungleDegree.IdleRecycling
                     position.x += ((hash >> 20) % 5u - 2f) * 0.5f * scatter;
                 }
 
-                batches.Add(lookOffset + look, position, rotation, 1f);
+                int index = look == BaleLook && baleTier > 0 ? looks.Length + baleTier - 1 : lookOffset + look;
+                batches.Add(index, position, rotation, 1f);
             }
 
             batches.Draw(camera);

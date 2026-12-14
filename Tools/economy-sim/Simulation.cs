@@ -64,6 +64,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
         public int Belt;
         public int Crusher;
         public int Helpers;
+        public int Press;
         public double MoneyPerSecond;
         public double ItemsPerSecond;
         /// <summary>Seeds this park gave, and every seed earned by then.</summary>
@@ -109,6 +110,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
         public int Belt;
         public int Crusher;
         public int Helpers;
+        public int Press;
         public double Seeds;
     }
 
@@ -127,8 +129,10 @@ namespace JungleDegree.IdleRecycling.EconomySim
         public double GoldSeconds;
         public double RepairHelperSeconds;
         public double BuriedSeconds;
-        /// <summary>Buried machines the player dug out with a tap.</summary>
+        /// <summary>Buried machines the player dug out with the repair minigame (D22), the seconds those took and what they paid.</summary>
         public int DugOut;
+        public double DugOutSeconds;
+        public double RepairMoney;
         /// <summary>First moment any upgrade was affordable (what the player can buy, whatever the policy).</summary>
         public double FirstAffordableSeconds = -1d;
         public double FirstPurchaseSeconds = -1d;
@@ -172,6 +176,35 @@ namespace JungleDegree.IdleRecycling.EconomySim
         /// <summary>The first minutes whose pacing is measured (D19: a milestone every 30–60 s).</summary>
         public const double PacingWindowSeconds = 600d;
 
+        // The open repair (D22) as an average player plays it: a moment to read the bar, then a tap with the marker mid-zone;
+        // the machine stays stopped and the line's time runs meanwhile.
+        private static void PlayRepair(LineTuning tuning, LineSession session, SimulationResult result, ref double aim)
+        {
+            RepairGame repair = session.Crew.Repair;
+            if (!repair.Open)
+            {
+                aim = -1d;
+                return;
+            }
+
+            if (aim < 0d)
+            {
+                aim = repair.NextCentre(repair.Elapsed + tuning.RepairPlayerHitSeconds);
+            }
+            else if (repair.Elapsed >= aim)
+            {
+                RepairTap tap = session.TapRepair(aim, out double money);
+                result.RepairMoney += money;
+                if (tap == RepairTap.Cleared)
+                {
+                    result.DugOut++;
+                    result.DugOutSeconds += aim;
+                }
+
+                aim = tap == RepairTap.Hit ? repair.NextCentre(aim + tuning.RepairPlayerHitSeconds) : -1d;
+            }
+        }
+
         public static SimulationResult Run(LineTuning tuning, Scenario scenario)
         {
             var result = new SimulationResult { Scenario = scenario };
@@ -197,6 +230,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
             int missionsSeen = 0;
             var levelsBefore = new int[LineTuning.UpgradeCount];
             (int extra, int multiplier) shopAtStart = (0, 0);
+            double repairAim = -1d;
 
             while (result.Worlds.Count < scenario.Worlds)
             {
@@ -304,10 +338,12 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 }
 
                 bool looks = scenario.Policy == BuyPolicy.Efficient || active >= nextLook;
-                if (looks && scenario.Policy != BuyPolicy.Efficient && session.Unbury())
+                if (looks && scenario.Policy != BuyPolicy.Efficient)
                 {
-                    result.DugOut++; // the casual looks every 20 s: a buried machine is dug out then (D13)
+                    session.StartRepair(); // the casual looks every 20 s: a buried machine's repair is opened then (D13, D22)
                 }
+
+                PlayRepair(tuning, session, result, ref repairAim);
 
                 // A find is tapped when the player looks (the efficient one never looks away); D19.
                 if ((looks || scenario.TapsFinds) && session.TapFind(out FindKind _, out double _))
@@ -403,7 +439,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
 
         private static readonly SeedItem[] GameChangers = { SeedItem.ExtraHelper, SeedItem.Runner, SeedItem.Carrier, SeedItem.Tough };
 
-        // The levels of the four upgrades every world has (IR.5c): a world's own machine (the washer, the magnet) is a novelty
+        // The levels of the upgrades every world has (IR.5c): a world's own machine (the washer, the magnet) is a novelty
         // of that world, cheap at first, so counting it would read as a faster start what is only one more thing to buy.
         private static int TotalLevels(IncrementalEconomy economy)
         {
@@ -487,7 +523,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
             double balance = economy.Balance(LineTuning.MoneyCurrency);
             var plan = new int[LineTuning.UpgradeCount];
             double bestSeconds = double.PositiveInfinity;
-            for (int kind = 0; kind < 4; kind++)
+            for (int kind = 0; kind < 5; kind++)
             {
                 Array.Clear(plan, 0, plan.Length);
                 if (kind == 0)
@@ -501,6 +537,10 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 else if (kind == 2)
                 {
                     LineStep(tuning, economy, plan);
+                }
+                else if (kind == 3)
+                {
+                    plan[(int)LineUpgrade.Press] = 1; // the press (D22): more value per item
                 }
                 else if (run.HasMachine)
                 {
@@ -518,7 +558,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
 
                 LineRates next = LineModel.Compute(tuning, economy,
                     economy.Level(0) + plan[0], economy.Level(1) + plan[1], economy.Level(2) + plan[2],
-                    economy.Level(3) + plan[3], economy.Level(4) + plan[4], run, cleaned);
+                    economy.Level(3) + plan[3], economy.Level(4) + plan[4], economy.Level(5) + plan[5], run, cleaned);
                 double extra = next.MoneyPerSecond - now.MoneyPerSecond;
                 if (!(extra > 0d))
                 {
@@ -701,6 +741,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 Belt = economy.Level(1),
                 Crusher = economy.Level(2),
                 Helpers = rates.Helpers,
+                Press = economy.Level((int)LineUpgrade.Press),
                 MoneyPerSecond = rates.MoneyPerSecond,
                 ItemsPerSecond = rates.ItemsPerSecond,
             };
@@ -727,6 +768,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 Belt = economy.Level(1),
                 Crusher = economy.Level(2),
                 Helpers = rates.Helpers,
+                Press = economy.Level((int)LineUpgrade.Press),
                 Seeds = loop.SeedsEarned,
             };
         }

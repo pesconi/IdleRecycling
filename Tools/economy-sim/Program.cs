@@ -130,9 +130,10 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     result.FirstHelperSeconds / Minute, result.LongestWaitFirstWorld, result.LongestWait, result.AdsWatched,
                     result.TimedOut ? " | ESGOTOU O TEMPO" : string.Empty));
                 line.Append(string.Format(Invariant,
-                    " | niveis M1-M3 F/E/T/B/L {0}/{1}/{2}/{3}/{9} (triturador {4:0}%) | dourado {5:0}s, conserto {6:0} robo-s, soterrada {7:0}s, desentupiu {8}",
+                    " | niveis M1-M3 F/E/T/B/L/P {0}/{1}/{2}/{3}/{9}/{10} (triturador {4:0}%) | dourado {5:0}s, conserto {6:0} robo-s, soterrada {7:0}s, desentupiu {8} ({11:0.0} s cada, {12:0} de bonus)",
                     result.BoughtByUpgrade[0], result.BoughtByUpgrade[1], result.BoughtByUpgrade[2], result.BoughtByUpgrade[3],
-                    Targets.CrusherShare(result), result.GoldSeconds, result.RepairHelperSeconds, result.BuriedSeconds, result.DugOut, result.BoughtByUpgrade[4]));
+                    Targets.CrusherShare(result), result.GoldSeconds, result.RepairHelperSeconds, result.BuriedSeconds, result.DugOut, result.BoughtByUpgrade[4], result.BoughtByUpgrade[5],
+                    result.DugOutSeconds / Math.Max(1, result.DugOut), result.RepairMoney));
                 Console.WriteLine(line.ToString());
             }
         }
@@ -154,6 +155,11 @@ namespace JungleDegree.IdleRecycling.EconomySim
                     int tier = 0;
                     switch ((LineUpgrade)u)
                     {
+                        case LineUpgrade.Press:
+                            tier = LineModel.Tier(tuning, level);
+                            rate = string.Empty; // the press never limits the line: only the value
+                            value = Number(LineModel.PressValue(tuning, level));
+                            break;
                         case LineUpgrade.Helpers:
                             rate = CrewText(tuning, level);
                             break;
@@ -180,7 +186,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
         private static void WriteWorlds(List<SimulationResult> results, string path)
         {
             var csv = new StringBuilder(
-                "cenario,mundo,ciclo,minutos_no_mundo,minutos_ativos_acumulados,horas_de_relogio,funil,esteira,triturador,bibopzis,"
+                "cenario,mundo,ciclo,minutos_no_mundo,minutos_ativos_acumulados,horas_de_relogio,funil,esteira,triturador,prensa,bibopzis,"
                 + "dinheiro_por_s,itens_por_s,sementes_ganhas,sementes_acumuladas,niveis_nos_3_primeiros_min,loja_bibopzi_extra,loja_multiplicador\n");
             foreach (SimulationResult result in results)
             {
@@ -188,7 +194,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 {
                     csv.Append(string.Join(",", result.Scenario.Name, mark.World.ToString(Invariant), mark.Cycle.ToString(Invariant),
                         Number(mark.VisitSeconds / Minute), Number(mark.ActiveSeconds / Minute), Number(mark.WallSeconds / Hour),
-                        mark.Hopper.ToString(Invariant), mark.Belt.ToString(Invariant), mark.Crusher.ToString(Invariant),
+                        mark.Hopper.ToString(Invariant), mark.Belt.ToString(Invariant), mark.Crusher.ToString(Invariant), mark.Press.ToString(Invariant),
                         mark.Helpers.ToString(Invariant), Number(mark.MoneyPerSecond), Number(mark.ItemsPerSecond), Number(mark.Seeds),
                         Number(mark.SeedsEarned), mark.LevelsAtStart.ToString(Invariant), mark.ExtraHelpers.ToString(Invariant),
                         mark.Multiplier.ToString(Invariant)));
@@ -251,13 +257,13 @@ namespace JungleDegree.IdleRecycling.EconomySim
         private static void WriteTimeline(SimulationResult result, string path)
         {
             var csv = new StringBuilder(
-                "minuto,mundo,ciclo,limpo_pct,dinheiro,dinheiro_por_s,itens_por_s,maquinas_aguentam,bibopzis_trazem,funil,esteira,triturador,bibopzis,sementes_ganhas\n");
+                "minuto,mundo,ciclo,limpo_pct,dinheiro,dinheiro_por_s,itens_por_s,maquinas_aguentam,bibopzis_trazem,funil,esteira,triturador,prensa,bibopzis,sementes_ganhas\n");
             foreach (TimelineSample sample in result.Timeline)
             {
                 csv.Append(string.Join(",", Number(sample.ActiveSeconds / Minute), sample.World.ToString(Invariant), sample.Cycle.ToString(Invariant),
                     Number(sample.ProgressFraction * 100d), Number(sample.Money), Number(sample.MoneyPerSecond),
                     Number(sample.ItemsPerSecond), Number(sample.Capacity), Number(sample.Supply), sample.Hopper.ToString(Invariant), sample.Belt.ToString(Invariant),
-                    sample.Crusher.ToString(Invariant), sample.Helpers.ToString(Invariant), Number(sample.Seeds)));
+                    sample.Crusher.ToString(Invariant), sample.Press.ToString(Invariant), sample.Helpers.ToString(Invariant), Number(sample.Seeds)));
                 csv.Append('\n');
             }
 
@@ -297,6 +303,7 @@ namespace JungleDegree.IdleRecycling.EconomySim
                 case LineUpgrade.Hopper: return "Funil";
                 case LineUpgrade.Belt: return "Esteira";
                 case LineUpgrade.Crusher: return "Triturador";
+                case LineUpgrade.Press: return "Prensa";
                 case LineUpgrade.WorldMachine: return "Lavadora (Praia)";
                 default: return "Bibopzis";
             }

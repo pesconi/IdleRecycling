@@ -18,6 +18,7 @@ upgrade.belt=BELT
 upgrade.crusher=CRUSHER
 upgrade.bibopzis=BIBOPZIS
 upgrade.machine=MACHINE
+upgrade.press=PRESS
 machine.washer=WASHER
 machine.magnet=MAGNET
 
@@ -139,6 +140,7 @@ villain.montao.park=Kinda pretty, actually. Don't tell anyone.
 villain.montao.back=Thought I'd just disappear?
 villain.montao.coming=BIG HEAP IS ABOUT TO THROW A TANTRUM!
 villain.montao.tantrum=TANTRUM!
+hud.repair_hint=TAP ON GREEN!
 villain.montao.fix=UNCLOG!
 villain.montao.buried.0=THE FUNNEL GOT BURIED!
 villain.montao.buried.1=THE BELT GOT BURIED!

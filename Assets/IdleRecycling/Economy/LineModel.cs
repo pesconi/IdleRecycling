@@ -34,7 +34,7 @@ namespace JungleDegree.IdleRecycling.Economy
     /// <summary>
     /// The single line (hopper → belt → crusher → press → sold block) fed by the Bibopzis (decision D4) as pure math over the
     /// kit's economy: the Bibopzis bring <c>helpers × load / trip</c> items a second (the trip to the area being cleaned), the machines take as much as the slowest
-    /// of them, the crusher sets the value of each item and the world's visit (D18, <see cref="WorldRun"/>) multiplies it. Machine models change at the
+    /// of them, the crusher and the press (D22) set the value of each item and the world's visit (D18, <see cref="WorldRun"/>) multiplies it. Machine models change at the
     /// tier levels and double their rate. No state and no allocation: the game calls it when the economy's Revision changes.
     /// The tantrum's effect on the Bibopzis (<see cref="LineCrew.WorkFactor"/>) multiplies the supply on top of this.
     /// </summary>
@@ -53,21 +53,23 @@ namespace JungleDegree.IdleRecycling.Economy
                 economy.Level((int)LineUpgrade.Crusher),
                 economy.Level((int)LineUpgrade.Helpers),
                 economy.Level((int)LineUpgrade.WorldMachine),
+                economy.Level((int)LineUpgrade.Press),
                 run, cleaned);
         }
 
-        /// <summary>The rates at explicit levels of the four upgrades every world has (the world's machine at 0).</summary>
+        /// <summary>The rates at explicit levels of the funnel, belt, crusher and Bibopzis (the world's machine and the press at 0).</summary>
         public static LineRates Compute(LineTuning tuning, IncrementalEconomy economy,
             int hopperLevel, int beltLevel, int crusherLevel, int helperLevel, in WorldRun run, double cleaned = 0d)
         {
-            return Compute(tuning, economy, hopperLevel, beltLevel, crusherLevel, helperLevel, 0, run, cleaned);
+            return Compute(tuning, economy, hopperLevel, beltLevel, crusherLevel, helperLevel, 0, 0, run, cleaned);
         }
 
         /// <summary>The rates at explicit levels (used to preview a purchase without buying it), with <paramref name="cleaned"/>
         /// (0 to 1) of the terrain clean: it picks the area the Bibopzis walk to, and so their trip (IR.4e). The world's machine
         /// (<paramref name="machineLevel"/>) counts only in a world that has one.</summary>
         public static LineRates Compute(LineTuning tuning, IncrementalEconomy economy,
-            int hopperLevel, int beltLevel, int crusherLevel, int helperLevel, int machineLevel, in WorldRun run, double cleaned = 0d)
+            int hopperLevel, int beltLevel, int crusherLevel, int helperLevel, int machineLevel, int pressLevel, in WorldRun run,
+            double cleaned = 0d)
         {
             double lift = run.HasMachine ? MachineLift(tuning, run.Machine, machineLevel) : 1d;
             var rates = new LineRates
@@ -100,7 +102,7 @@ namespace JungleDegree.IdleRecycling.Economy
             }
 
             rates.ItemsPerSecond = Flow(rates, 1d);
-            rates.ValuePerItem = ItemValue(tuning, crusherLevel, run.ValueMultiplier)
+            rates.ValuePerItem = ItemValue(tuning, crusherLevel, run.ValueMultiplier) * PressValue(tuning, pressLevel)
                 * (run.HasMachine ? MachineValue(tuning, run.Machine, machineLevel) : 1d);
             rates.MoneyPerSecond = Clamp(rates.ItemsPerSecond * rates.ValuePerItem);
             return rates;
@@ -138,11 +140,12 @@ namespace JungleDegree.IdleRecycling.Economy
             int crusher = economy.Level((int)LineUpgrade.Crusher);
             int helpers = economy.Level((int)LineUpgrade.Helpers);
             int machine = economy.Level((int)LineUpgrade.WorldMachine);
-            LineRates now = Compute(tuning, economy, hopper, belt, crusher, helpers, machine, run, cleaned);
+            int press = economy.Level((int)LineUpgrade.Press);
+            LineRates now = Compute(tuning, economy, hopper, belt, crusher, helpers, machine, press, run, cleaned);
             LineRates next = Compute(tuning, economy,
                 hopper + (upgrade == LineUpgrade.Hopper ? 1 : 0), belt + (upgrade == LineUpgrade.Belt ? 1 : 0),
                 crusher + (upgrade == LineUpgrade.Crusher ? 1 : 0), helpers + (upgrade == LineUpgrade.Helpers ? 1 : 0),
-                machine + (upgrade == LineUpgrade.WorldMachine ? 1 : 0), run, cleaned);
+                machine + (upgrade == LineUpgrade.WorldMachine ? 1 : 0), press + (upgrade == LineUpgrade.Press ? 1 : 0), run, cleaned);
             return Clamp(next.MoneyPerSecond - now.MoneyPerSecond);
         }
 
@@ -225,7 +228,7 @@ namespace JungleDegree.IdleRecycling.Economy
             return Clamp(tuning.BaseLoad * (1d + tuning.LoadPerMachineLevel * levels));
         }
 
-        /// <summary>Model index of a machine at <paramref name="level"/>: 0 before the first tier level.</summary>
+        /// <summary>Model index of a machine (the press included, D22) at <paramref name="level"/>: 0 before the first tier level.</summary>
         public static int Tier(LineTuning tuning, int level)
         {
             int tier = 0;
@@ -263,6 +266,16 @@ namespace JungleDegree.IdleRecycling.Economy
         {
             level = Math.Max(0, level);
             return Clamp((1d + tuning.MachineValueStep(kind) * level) * Math.Pow(tuning.TierValueMultiplier, Tier(tuning, level)));
+        }
+
+        /// <summary>
+        /// How many times an item is worth with the press at <paramref name="level"/> (D22: it compacts more, the sold bale is
+        /// worth more): 1 + its step × level, times the press's value step at each model change.
+        /// </summary>
+        public static double PressValue(LineTuning tuning, int level)
+        {
+            level = Math.Max(0, level);
+            return Clamp((1d + tuning.PressValueStep * level) * Math.Pow(tuning.PressTierValueMultiplier, Tier(tuning, level)));
         }
 
         /// <summary>

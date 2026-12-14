@@ -4,7 +4,7 @@ using JungleDegree.StudioKit.Incremental;
 namespace JungleDegree.IdleRecycling.Economy
 {
     /// <summary>
-    /// One player's line: the kit's economy (money and the four upgrades' levels), the world being cleaned and the loop of
+    /// One player's line: the kit's economy (money and the upgrades' levels), the world being cleaned and the loop of
     /// worlds above it (<see cref="WorldLoop"/>, D18: seeds, their shop, the gallery, the cycle), and the Bibopzis with the
     /// villain's tantrum (<see cref="LineCrew"/>, decision D4), with the rates of <see cref="LineModel"/> cached by revision.
     /// The game ticks it (<see cref="Tick"/>), runs the line at <see cref="ItemsPerSecond"/> and delivers items here as the
@@ -216,8 +216,20 @@ namespace JungleDegree.IdleRecycling.Economy
             return extra;
         }
 
-        /// <summary>The player's tap on the buried machine: dug out at once (false when none is buried).</summary>
-        public bool Unbury() => crew.Unbury();
+        /// <summary>The player's tap on the buried machine's button: the repair minigame opens (<see cref="LineCrew.StartRepair"/>).</summary>
+        public bool StartRepair() => crew.StartRepair();
+
+        /// <summary>
+        /// A tap on the open repair <paramref name="at"/> seconds after its start (D22): a hit pays a few seconds of the calm
+        /// line's money, the last one the bonus for clearing the machine; <paramref name="money"/> is what it paid.
+        /// </summary>
+        public RepairTap TapRepair(double at, out double money)
+        {
+            RepairTap tap = crew.TapRepair(at);
+            double seconds = tap == RepairTap.Hit ? tuning.RepairHitMoneySeconds : tap == RepairTap.Cleared ? tuning.RepairBonusSeconds : 0d;
+            money = seconds > 0d ? Pay(seconds * Rates.MoneyPerSecond) : 0d;
+            return tap;
+        }
 
         /// <summary>Runs the Bibopzis and the tantrum <paramref name="seconds"/> (the line itself is run by the caller).</summary>
         public void Tick(double seconds)
@@ -432,7 +444,7 @@ namespace JungleDegree.IdleRecycling.Economy
 
         /// <summary>True once the player won something on this visit (an area clean, a machine's new model): the tantrums run.</summary>
         public bool HasWon => AreasCleaned() > 0 || Tier(LineUpgrade.Hopper) > 0 || Tier(LineUpgrade.Belt) > 0 || Tier(LineUpgrade.Crusher) > 0
-            || Tier(LineUpgrade.WorldMachine) > 0;
+            || Tier(LineUpgrade.WorldMachine) > 0 || Tier(LineUpgrade.Press) > 0;
 
         /// <summary>True right after a park (or for a new player): nothing played on this visit yet, so the worlds' menu may change it (D19).</summary>
         public bool CanChooseWorld

@@ -22,8 +22,8 @@ namespace JungleDegree.IdleRecycling.Economy
     /// their place and the tantrum's number, no randomness), dented, and goes to be repaired for
     /// <see cref="LineTuning.RepairMinSeconds"/> to <see cref="LineTuning.RepairMaxSeconds"/> (it comes back by itself; at
     /// least <see cref="LineTuning.MinWorkingHelpers"/> keep working), and one machine is buried for
-    /// <see cref="LineTuning.BuriedSeconds"/> (it takes <see cref="LineTuning.BuriedRate"/> of its items; a tap digs it out,
-    /// <see cref="Unbury"/>). Nothing is ever lost: no level, no Bibopzi. After every throw the junk lies near the line and
+    /// <see cref="LineTuning.BuriedSeconds"/> (it takes <see cref="LineTuning.BuriedRate"/> of its items; the player digs it
+    /// out with the repair minigame, <see cref="Repair"/>, D22). Nothing is ever lost: no level, no Bibopzi. After every throw the junk lies near the line and
     /// every trip is shorter for <see cref="LineTuning.NearSeconds"/>. <see cref="WorkFactor"/> is what all of that does to the
     /// Bibopzis' supply and <see cref="MachineCapacity"/> to the machines (<see cref="LineModel.Flow"/>). The game and the economy
     /// simulation run the same class. Not saved: a loaded line starts calm, with everybody back and nothing buried (with the
@@ -38,6 +38,7 @@ namespace JungleDegree.IdleRecycling.Economy
         public const int Machines = 3;
 
         private readonly LineTuning tuning;
+        private readonly RepairGame repair;
         private readonly double[] repairLeft;
         private readonly double[] repairLength;
         private TantrumPhase phase;
@@ -60,6 +61,7 @@ namespace JungleDegree.IdleRecycling.Economy
             this.tuning = tuning ?? throw new ArgumentNullException(nameof(tuning));
             repairLeft = new double[Math.Max(1, tuning.MaxHelpers)];
             repairLength = new double[repairLeft.Length];
+            repair = new RepairGame(tuning);
             Reset();
         }
 
@@ -95,7 +97,7 @@ namespace JungleDegree.IdleRecycling.Economy
         /// <summary>True when the last throw found the Bibopzis in cover (its junk is gold).</summary>
         public bool LastCovered => lastCovered;
 
-        /// <summary>Grows at every change of phase, cover, hits, repairs, burial or gold (views redraw on it).</summary>
+        /// <summary>Grows at every change of phase, cover, hits, repairs, burial, repair minigame's opening or gold (views redraw on it).</summary>
         public int Revision => revision;
 
         /// <summary>Most Bibopzis it tracks.</summary>
@@ -125,6 +127,7 @@ namespace JungleDegree.IdleRecycling.Economy
             goldLeft = 0d;
             buriedLeft = 0d;
             buried = NoMachine;
+            repair.Close();
             covering = false;
             lastHits = 0;
             lastCovered = false;
@@ -201,18 +204,37 @@ namespace JungleDegree.IdleRecycling.Economy
             return true;
         }
 
-        /// <summary>The player's tap on the buried machine: it is dug out at once (false when none is buried).</summary>
-        public bool Unbury()
+        /// <summary>The repair minigame over the buried machine (D22); closed unless the player opened it.</summary>
+        public RepairGame Repair => repair;
+
+        /// <summary>
+        /// The player's tap on "desentupir!": the repair minigame opens over the buried machine. False when none is buried,
+        /// during a tantrum, or when it is open already. The machine still frees itself in <see cref="BuriedLeft"/> seconds.
+        /// </summary>
+        public bool StartRepair()
         {
-            if (buried == NoMachine)
+            if (buried == NoMachine || phase != TantrumPhase.Calm || repair.Open)
             {
                 return false;
             }
 
-            buried = NoMachine;
-            buriedLeft = 0d;
+            repair.Start(tantrums * Machines + buried);
             revision++;
             return true;
+        }
+
+        /// <summary>A tap on the open repair <paramref name="at"/> seconds after its start; the last hit frees the machine.</summary>
+        public RepairTap TapRepair(double at)
+        {
+            RepairTap tap = repair.Tap(at);
+            if (tap == RepairTap.Cleared)
+            {
+                buried = NoMachine;
+                buriedLeft = 0d;
+                revision++;
+            }
+
+            return tap;
         }
 
         /// <summary>
@@ -336,6 +358,19 @@ namespace JungleDegree.IdleRecycling.Economy
                 }
 
                 Advance(helpers);
+            }
+
+            if (repair.Open)
+            {
+                if (buried == NoMachine || phase != TantrumPhase.Calm)
+                {
+                    repair.Close(); // it freed itself, or the next tantrum came
+                    revision++;
+                }
+                else
+                {
+                    repair.Tick(seconds);
+                }
             }
         }
 

@@ -9,19 +9,27 @@ namespace JungleDegree.IdleRecycling
 {
     /// <summary>
     /// The HUD of the line, built by the Editor from the kit's pieces (StageHud): the money with the money really earned a
-    /// second (D12: the last ~10 s, it drops in a tantrum), the "terreno limpo" bar, the four upgrades (name and level; price
+    /// second (D12: the last ~10 s, it drops in a tantrum), the "terreno limpo" bar, the upgrades (name and level; price
     /// and what that purchase adds now, "+12/s", or dimmed "não ajuda agora", D12; the main action's green when the money pays,
     /// the kit's "unavailable" when not; the one holding the line pulses gently), the numbers that jump off the bale pile
     /// (gold while the junk is gold), the "ver o parque" button at 100%, the park's card, a short toast, the villain's speech
     /// balloon (D14) and, at the top, the banner of the tantrum and what it left (D4, D13: the warning, the throw, a buried
-    /// machine, the gold junk, the Bibopzis at the workshop), with the "proteger" button under the thumb and "desentupir!" over the buried machine.
+    /// machine, the gold junk, the Bibopzis at the workshop), with the "proteger" button under the thumb and "desentupir!" over the
+    /// buried machine, which opens the repair minigame's bar there (D22).
     /// Texts are written from fixed buffers and only when they change (<see cref="HudText"/>); every word comes from the
     /// language files by its key (<see cref="GameTexts"/>, D3).
     /// </summary>
     public sealed class LineHud : MonoBehaviour
     {
         /// <summary>The upgrades' names (text keys), in <see cref="LineUpgrade"/> order.</summary>
-        public static readonly string[] UpgradeNames = { "upgrade.funnel", "upgrade.belt", "upgrade.crusher", "upgrade.bibopzis", "upgrade.machine" };
+        public static readonly string[] UpgradeNames =
+            { "upgrade.funnel", "upgrade.belt", "upgrade.crusher", "upgrade.bibopzis", "upgrade.machine", "upgrade.press" };
+
+        /// <summary>The HUD's two rows of upgrade buttons, each from left to right: the line's order.</summary>
+        public static readonly LineUpgrade[] TopRow = { LineUpgrade.Hopper, LineUpgrade.Belt, LineUpgrade.Crusher };
+
+        /// <summary>The lower row (D22): the press, the world's own machine where it is sold, and the Bibopzis.</summary>
+        public static readonly LineUpgrade[] BottomRow = { LineUpgrade.Press, LineUpgrade.WorldMachine, LineUpgrade.Helpers };
 
         /// <summary>The worlds' own machines by kind (D18): none, the Praia's washer (IR.5b), the Ferro-velho's magnet (IR.5c).</summary>
         public static readonly string[] WorldMachineNames = { null, "machine.washer", "machine.magnet" };
@@ -117,14 +125,45 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("The invisible full-screen catcher behind the controls (the junk in the air, the finds).")]
         [SerializeField] private TapCatcher taps;
 
+        [Header("D22: the repair minigame over the buried machine")]
+        [SerializeField] private RectTransform repairPanel;
+        [Tooltip("Takes the finger anywhere on the lot, over the HUD's controls, while the bar is up.")]
+        [SerializeField] private TapCatcher repairTaps;
+        [SerializeField] private Image repairTrack;
+        [SerializeField] private RectTransform repairZone;
+        [SerializeField] private RectTransform repairMarker;
+        [SerializeField] private Image[] repairPips = Array.Empty<Image>();
+        [Tooltip("The coins of a hit, rising over the bar.")]
+        [SerializeField] private TMP_Text repairGain;
+        [SerializeField] private Color repairTrackColor = Color.black;
+        [SerializeField] private Color repairMissColor = Color.red;
+        [SerializeField] private Color pipOn = Color.green;
+        [SerializeField] private Color pipOff = Color.gray;
+        [Tooltip("Where the bar stands from the buried machine's top, and the farthest its middle goes from the screen's (canvas units).")]
+        [SerializeField] private Vector2 repairOffset = new Vector2(0f, 230f);
+        [SerializeField, Min(0f)] private float repairSide = 160f;
+
+        private const float GainSeconds = 0.8f;
+        private const float GainRise = 70f;
+        private const float GainOverPanel = 170f;
+        private const float PunchSeconds = 0.18f;
+        private const float Punch = 0.08f;
+        private const float BlinksPerSecond = 12f;
+
+        private readonly HudText repairGainText = new HudText(48);
+        private float repairGainLeft;
+        private Vector2 repairGainFrom;
+        private float punchLeft;
+        private int hitsShown = -1;
+
         private readonly HudText moneyText = new HudText(64);
         private readonly HudText barText = new HudText();
-        private readonly HudText[] upgradeTexts = { new HudText(), new HudText(), new HudText(), new HudText(), new HudText() };
+        private readonly HudText[] upgradeTexts = new HudText[LineTuning.UpgradeCount];
         private readonly HudText cardText = new HudText();
         private readonly HudText cardLineText = new HudText();
         private readonly HudText cardSeedsText = new HudText(48);
         private readonly HudText cardNoteText = new HudText(192);
-        private readonly HudText gainText = new HudText(24);
+        private readonly HudText gainText = new HudText(48);
         private readonly HudText toastText = new HudText(48);
         private readonly HudText bannerText = new HudText(48);
         private readonly HudText speechText = new HudText(96);
@@ -134,7 +173,7 @@ namespace JungleDegree.IdleRecycling
         private readonly HudText missionText = new HudText(96);
         private int missionShown = int.MinValue;
         private bool stripAllowed = true;
-        private readonly int[] faceState = { -1, -1, -1, -1, -1 };
+        private readonly int[] faceState = new int[LineTuning.UpgradeCount];
         private readonly Color[] faceColor = new Color[LineTuning.UpgradeCount];
         private FloatingLabelPool gainPool;
         private float toastLeft;
@@ -157,15 +196,14 @@ namespace JungleDegree.IdleRecycling
         private TMP_Text offlineDoubleLabel;
         private int textsVersion = -1;
         private int ownShown = -1;
-        private float rowLeft;
-        private float rowRight;
-        private float rowGap;
 
         public event Action<LineUpgrade> BuyPressed;
         public event Action ParkPressed;
         public event Action NextPressed;
         public event Action ProtectPressed;
         public event Action UnburyPressed;
+        /// <summary>A finger went down while the repair's bar is up (D22).</summary>
+        public event Action RepairTapped;
         public event Action BoostPressed;
         public event Action OfflineDoublePressed;
         public event Action OfflineClosePressed;
@@ -192,7 +230,9 @@ namespace JungleDegree.IdleRecycling
                 || speech == null || speechLine == null
                 || boostButton == null || boostLabel == null || offlineCard == null || offlineAmount == null || offlineLine == null
                 || offlineDouble == null || offlineClose == null || cardSeeds == null || cardNote == null || cardDouble == null
-                || missionStrip == null || missionLine == null || taps == null || fixedTexts == null)
+                || missionStrip == null || missionLine == null || taps == null || fixedTexts == null
+                || repairPanel == null || repairTaps == null || repairTrack == null || repairZone == null || repairMarker == null
+                || repairGain == null || repairPips == null || repairPips.Length == 0)
             {
                 return "a HUD piece is missing";
             }
@@ -227,20 +267,16 @@ namespace JungleDegree.IdleRecycling
             {
                 var upgrade = (LineUpgrade)i;
                 upgrades[i].button.onClick.AddListener(() => BuyPressed?.Invoke(upgrade));
+                faceState[i] = -1;
+                upgradeTexts[i] = new HudText();
             }
 
-            // The top row's span (the funnel's and the belt's halves): the world's own machine takes a third of it (IR.5b).
-            var funnel = (RectTransform)upgrades[(int)LineUpgrade.Hopper].button.transform;
-            var belt = (RectTransform)upgrades[(int)LineUpgrade.Belt].button.transform;
-            rowLeft = funnel.anchorMin.x;
-            rowRight = belt.anchorMax.x;
-            rowGap = belt.anchorMin.x - funnel.anchorMax.x;
             unburyLabel = unburyButton.GetComponentInChildren<TMP_Text>(true);
             cardDoubleLabel = cardDouble.GetComponentInChildren<TMP_Text>(true);
             offlineDoubleLabel = offlineDouble.GetComponentInChildren<TMP_Text>(true);
             fixedTexts.Bind(GameTexts.Set);
             WriteLanguage();
-            ArrangeTopRow(false);
+            ArrangeBottomRow(false);
 
             parkButton.onClick.AddListener(() => ParkPressed?.Invoke());
             nextButton.onClick.AddListener(() => NextPressed?.Invoke());
@@ -251,6 +287,9 @@ namespace JungleDegree.IdleRecycling
             offlineClose.onClick.AddListener(() => OfflineClosePressed?.Invoke());
             cardDouble.onClick.AddListener(() => SeedsDoublePressed?.Invoke());
             taps.Tapped += point => LotTapped?.Invoke(point);
+            repairTaps.Tapped += _ => RepairTapped?.Invoke();
+            ShowRepair(null);
+            ClearRepairGain();
             boostButton.gameObject.SetActive(false);
             offlineCard.SetActive(false);
             gainPool = new FloatingLabelPool(gains, 1.1f, 1f);
@@ -258,18 +297,20 @@ namespace JungleDegree.IdleRecycling
             card.SetActive(false);
             toast.SetActive(false);
             speech.gameObject.SetActive(false);
-            ShowTrouble(TantrumPhase.Calm, false, LineCrew.NoMachine, 0d, 0d, 0);
+            ShowTrouble(TantrumPhase.Calm, false, LineCrew.NoMachine, false, 0d, 0d, 0);
         }
 
         /// <summary>
         /// The banner and the buttons of the tantrum and of what it left (D4, D13; the game calls it when the crew changed and
         /// once a second for the gold's countdown): the warning and the throw (and "proteger" until the Bibopzis are in cover);
-        /// then a buried machine (and "desentupir"), the gold junk with its seconds, or the Bibopzis at the workshop.
+        /// then a buried machine (and "desentupir", unless its repair is open: <paramref name="fixing"/>), the gold junk with its
+        /// seconds, or the Bibopzis at the workshop.
         /// </summary>
-        public void ShowTrouble(TantrumPhase phase, bool covering, int buried, double goldLeft, double goldValue, int repairing)
+        public void ShowTrouble(TantrumPhase phase, bool covering, int buried, bool fixing, double goldLeft, double goldValue, int repairing)
         {
             bool protect = phase != TantrumPhase.Calm && !covering;
-            bool unbury = phase == TantrumPhase.Calm && buried != LineCrew.NoMachine;
+            bool stuck = phase == TantrumPhase.Calm && buried != LineCrew.NoMachine;
+            bool unbury = stuck && !fixing;
             gold = phase == TantrumPhase.Calm && goldLeft > 0d;
             int kind;
             bannerText.Clear();
@@ -278,7 +319,7 @@ namespace JungleDegree.IdleRecycling
                 kind = 0;
                 bannerText.Append(GameTexts.Get(covering ? "banner.covered" : phase == TantrumPhase.Warning ? villain.Coming : villain.Tantrum));
             }
-            else if (unbury)
+            else if (stuck)
             {
                 kind = 0;
                 bannerText.Append(GameTexts.Get(villain.Buried[Mathf.Clamp(buried, 0, villain.Buried.Length - 1)]));
@@ -366,10 +407,23 @@ namespace JungleDegree.IdleRecycling
         }
 
         /// <summary>
-        /// The top row with the world's own machine (IR.5b: funnel, belt and washer in thirds) or without it (funnel and belt
-        /// in halves, the machine's button gone).
+        /// Puts <paramref name="rect"/> in place <paramref name="place"/> (from the left) of a row of <paramref name="parts"/>
+        /// equal buttons on the screen's column, <see cref="ScreenFit.Gap"/> apart, keeping its height and y.
         /// </summary>
-        private void ArrangeTopRow(bool own)
+        public static void PlaceInRow(RectTransform rect, int place, int parts)
+        {
+            float margin = ScreenFit.SideMargin / ScreenFit.Width;
+            float gap = ScreenFit.Gap / ScreenFit.Width;
+            float width = (1f - 2f * margin - (parts - 1) * gap) / parts;
+            float left = margin + place * (width + gap);
+            rect.anchorMin = new Vector2(left, rect.anchorMin.y);
+            rect.anchorMax = new Vector2(left + width, rect.anchorMax.y);
+            rect.sizeDelta = new Vector2(0f, rect.sizeDelta.y);
+            rect.anchoredPosition = new Vector2(0f, rect.anchoredPosition.y);
+        }
+
+        // The lower row with the world's own machine (three thirds) or without it (press and Bibopzis in halves).
+        private void ArrangeBottomRow(bool own)
         {
             int shown = own ? 1 : 0;
             if (shown == ownShown)
@@ -378,37 +432,96 @@ namespace JungleDegree.IdleRecycling
             }
 
             ownShown = shown;
-            int parts = own ? 3 : 2;
-            float width = (rowRight - rowLeft - (parts - 1) * rowGap) / parts;
-            int[] order = { (int)LineUpgrade.Hopper, (int)LineUpgrade.Belt, (int)LineUpgrade.WorldMachine };
-            for (int k = 0; k < order.Length; k++)
+            int parts = own ? BottomRow.Length : BottomRow.Length - 1;
+            int place = 0;
+            foreach (LineUpgrade upgrade in BottomRow)
             {
-                var rect = (RectTransform)upgrades[order[k]].button.transform;
-                bool on = k < parts;
+                var rect = (RectTransform)upgrades[(int)upgrade].button.transform;
+                bool on = own || upgrade != LineUpgrade.WorldMachine;
                 rect.gameObject.SetActive(on);
-                if (!on)
+                if (on)
                 {
-                    continue;
+                    PlaceInRow(rect, place++, parts);
                 }
-
-                float left = rowLeft + k * (width + rowGap);
-                rect.anchorMin = new Vector2(left, rect.anchorMin.y);
-                rect.anchorMax = new Vector2(left + width, rect.anchorMax.y);
-                rect.sizeDelta = new Vector2(0f, rect.sizeDelta.y);
-                rect.anchoredPosition = new Vector2(0f, rect.anchoredPosition.y);
             }
         }
 
-        /// <summary>Stands the dig-out button over the buried machine (<paramref name="screenPoint"/>, pixels; D13: one tap digs it out).</summary>
-        public void PlaceUnbury(Vector2 screenPoint, Camera canvasCamera)
+        /// <summary>
+        /// Stands the dig-out button and the repair's bar over the buried machine (<paramref name="screenPoint"/>, pixels; D13,
+        /// D22).
+        /// </summary>
+        public void PlaceOverBuried(Vector2 screenPoint, Camera canvasCamera)
         {
             var rect = (RectTransform)unburyButton.transform;
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)rect.parent, screenPoint, canvasCamera, out Vector2 local))
+            var parent = (RectTransform)rect.parent;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenPoint, canvasCamera, out Vector2 local))
             {
-                Vector2 at = local - ((RectTransform)rect.parent).rect.center + unburyOffset; // from the parent's pivot to its middle
+                Vector2 middle = local - parent.rect.center; // from the parent's pivot to its middle
+                Vector2 at = middle + unburyOffset;
                 at.x = Mathf.Clamp(at.x, -unburySide, unburySide); // inside the screen's column
                 rect.anchoredPosition = at;
+                at = middle + repairOffset;
+                at.x = Mathf.Clamp(at.x, -repairSide, repairSide);
+                repairPanel.anchoredPosition = at;
             }
+        }
+
+        /// <summary>
+        /// The repair minigame's bar (D22), every frame while <paramref name="game"/> is open: the marker's place, the green
+        /// zone, a pip per hit and the blink of a miss; hidden otherwise. Allocates nothing.
+        /// </summary>
+        public void ShowRepair(RepairGame game)
+        {
+            bool open = game != null && game.Open;
+            if (repairPanel.gameObject.activeSelf != open || repairTaps.gameObject.activeSelf != open)
+            {
+                repairPanel.gameObject.SetActive(open);
+                repairTaps.gameObject.SetActive(open);
+                hitsShown = -1;
+                punchLeft = 0f;
+                repairPanel.localScale = Vector3.one;
+            }
+
+            if (!open)
+            {
+                return;
+            }
+
+            if (game.Hits != hitsShown)
+            {
+                punchLeft = game.Hits > 0 ? PunchSeconds : 0f;
+                hitsShown = game.Hits;
+                float half = (float)game.ZoneWidth * 0.5f;
+                float centre = (float)game.ZoneCentre;
+                repairZone.anchorMin = new Vector2(centre - half, 0f);
+                repairZone.anchorMax = new Vector2(centre + half, 1f);
+                for (int i = 0; i < repairPips.Length; i++)
+                {
+                    repairPips[i].color = i < game.Hits ? pipOn : pipOff;
+                }
+            }
+
+            float marker = (float)game.Marker;
+            repairMarker.anchorMin = new Vector2(marker, 0.5f);
+            repairMarker.anchorMax = new Vector2(marker, 0.5f);
+            bool red = game.MissLeft > 0d && (int)(game.MissLeft * BlinksPerSecond) % 2 == 0;
+            repairTrack.color = red ? repairMissColor : repairTrackColor;
+        }
+
+        /// <summary>The coins of a repair's hit rise over the bar (they outlive it on the last one).</summary>
+        public void ShowRepairGain(double amount)
+        {
+            repairGainText.Clear().Append('+').Append(coinTag).AppendShort(amount).WriteTo(repairGain);
+            repairGainFrom = repairPanel.anchoredPosition + new Vector2(0f, GainOverPanel);
+            ((RectTransform)repairGain.transform).anchoredPosition = repairGainFrom;
+            repairGain.gameObject.SetActive(true);
+            repairGainLeft = GainSeconds;
+        }
+
+        public void ClearRepairGain()
+        {
+            repairGain.gameObject.SetActive(false);
+            repairGainLeft = 0f;
         }
 
         /// <summary>The money really earned a second (D12), shown beside the money; written when it changes.</summary>
@@ -531,7 +644,7 @@ namespace JungleDegree.IdleRecycling
             barText.Clear().Format(GameTexts.Get("hud.cleaned")).WriteTo(barLine);
 
             LineRates rates = session.Rates;
-            ArrangeTopRow(session.Run.HasMachine);
+            ArrangeBottomRow(session.Run.HasMachine);
             for (int i = 0; i < upgrades.Length; i++)
             {
                 var upgrade = (LineUpgrade)i;
@@ -871,6 +984,23 @@ namespace JungleDegree.IdleRecycling
                 {
                     toast.SetActive(false);
                     ShowStrip();
+                }
+            }
+
+            if (punchLeft > 0f)
+            {
+                punchLeft = Mathf.Max(0f, punchLeft - dt);
+                repairPanel.localScale = Vector3.one * (1f + Punch * punchLeft / PunchSeconds);
+            }
+
+            if (repairGainLeft > 0f)
+            {
+                repairGainLeft -= dt;
+                float t = 1f - Mathf.Clamp01(repairGainLeft / GainSeconds);
+                ((RectTransform)repairGain.transform).anchoredPosition = repairGainFrom + new Vector2(0f, GainRise * t);
+                if (repairGainLeft <= 0f)
+                {
+                    repairGain.gameObject.SetActive(false);
                 }
             }
 

@@ -44,8 +44,8 @@ namespace JungleDegree.IdleRecycling.Tests
         public void ThePiecesMoveWithWhatTheLineHolds()
         {
             (LineFlow flow, LineMachines machines) = Scene();
-            Transform plate = machines.transform.Find(StageModels.PlateModel);
-            Transform screw = machines.transform.Find(StageModels.ScrewModel);
+            Transform plate = machines.transform.Find(StageModels.PressModels[0] + "/" + StageModels.PlateModels[0]);
+            Transform screw = machines.transform.Find(StageModels.PressModels[0] + "/" + StageModels.RamModels[0]);
             Vector3 plateAtRest = plate.localPosition;
             Quaternion screwAtRest = screw.localRotation;
 
@@ -107,6 +107,56 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.AreEqual(0f, machines.RollRate, "rollers stopped");
             Assert.AreEqual(PlayScene.PlateRest, machines.Plate, 1e-5f, "the plate back up");
             Assert.AreEqual(plateAtRest, plate.localPosition, "its model too");
+        }
+
+        [Test]
+        public void EveryPressModelsPlateAndRamGoDownWithTheStroke()
+        {
+            (LineFlow flow, LineMachines machines) = Scene();
+            for (int tier = 0; tier < StageModels.PressModels.Length; tier++)
+            {
+                machines.SetTier(LineMachines.Press, tier);
+                flow.Clear();
+                machines.Clear();
+                Assert.AreEqual(tier, machines.Shown(LineMachines.Press));
+                Transform group = machines.transform.Find(StageModels.PressModels[tier]);
+                Assert.IsTrue(group.gameObject.activeSelf, StageModels.PressModels[tier]);
+                Transform plate = group.Find(StageModels.PlateModels[tier]);
+                Transform ram = group.Find(StageModels.RamModels[tier]);
+                float plateAtRest = plate.localPosition.y;
+                float ramAtRest = ram.localPosition.y;
+                float deepest = 0f;
+                flow.Feed(12d, 100d);
+                for (int i = 0; i < 30 * 40; i++)
+                {
+                    flow.Run(Step, 3d, 1f);
+                    machines.Run(Step, flow, 1f);
+                    deepest = Mathf.Max(deepest, plateAtRest - plate.localPosition.y);
+                    Assert.AreEqual(plateAtRest - plate.localPosition.y, ramAtRest - ram.localPosition.y, 1e-5f, "the ram rides on the plate");
+                }
+
+                Assert.Greater(deepest, 0.25f, StageModels.PressModels[tier] + ": pressed");
+            }
+        }
+
+        [Test]
+        public void TheTruckAndTheBalesChangeWithThePress()
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
+            TruckView truck = Object.FindAnyObjectByType<TruckView>();
+            Assert.IsNull(truck.Validate(), "the truck");
+            Transform body = truck.transform.Find(PlayScene.TruckBodyName);
+            for (int tier = 0; tier < StageModels.TruckModels.Length; tier++)
+            {
+                Assert.AreEqual(tier > 0, truck.SetTier(tier), "a new truck after the first");
+                Assert.AreEqual(tier, truck.Tier);
+                for (int i = 0; i < StageModels.TruckModels.Length; i++)
+                {
+                    Assert.AreEqual(i == tier, body.Find(StageModels.TruckModels[i]).gameObject.activeSelf, StageModels.TruckModels[i]);
+                }
+            }
+
+            Assert.IsFalse(truck.SetTier(StageModels.TruckModels.Length), "a tier past the last shows the last");
         }
 
         [Test]

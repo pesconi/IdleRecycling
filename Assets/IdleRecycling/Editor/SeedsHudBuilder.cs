@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using JungleDegree.StudioKit.Editor;
 using JungleDegree.StudioKit.UI;
 using TMPro;
@@ -18,12 +19,17 @@ namespace JungleDegree.IdleRecycling.Editor
     /// </summary>
     public static class SeedsHudBuilder
     {
-        /// <summary>The postcards' pictures, in <see cref="SeedsHud.WorldNames"/> order (a world without one shows its frame only).</summary>
+        /// <summary>The postcards' pictures, in <see cref="SeedsHud.WorldNames"/> order (a world without one shows its frame only).
+        /// Under Resources: the gallery loads them when it opens and lets them go when it closes.</summary>
         public static readonly string[] PostcardPaths =
         {
-            "Assets/IdleRecycling/Art/UI/Postcard_Lixao.png", "Assets/IdleRecycling/Art/UI/Postcard_Praia.png",
-            "Assets/IdleRecycling/Art/UI/Postcard_FerroVelho.png",
+            "Assets/IdleRecycling/Resources/Postcards/Postcard_Lixao.png", "Assets/IdleRecycling/Resources/Postcards/Postcard_Praia.png",
+            "Assets/IdleRecycling/Resources/Postcards/Postcard_FerroVelho.png",
         };
+
+        // The name Resources.Load takes for a postcard's path.
+        private static string ResourceName(string path) =>
+            path == null || !File.Exists(path) ? string.Empty : SeedsHud.PostcardFolder + "/" + Path.GetFileNameWithoutExtension(path);
 
         /// <summary>The postcard's picture on a world's row (canvas units, 2:1) and the size its PNG is rendered at.</summary>
         public static readonly Vector2 PictureSize = new Vector2(380f, 180f);
@@ -131,9 +137,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 rect.pivot = new Vector2(0.5f, 1f);
                 rect.anchoredPosition = new Vector2(0f, -GalleryTop - i * PostcardStep);
                 rect.sizeDelta = new Vector2(inner, PostcardStep);
-                Sprite sprite = PostcardPaths[i] != null ? AssetDatabase.LoadAssetAtPath<Sprite>(PostcardPaths[i]) : null;
                 var left = new Vector2(0f, 1f);
-                Image picture = UiBuilder.Image("Picture", rect, sprite, left, new Vector2(PictureSize.x * 0.5f, -PictureSize.y * 0.5f - 10f), PictureSize, Color.white);
+                Image picture = UiBuilder.Image("Picture", rect, null, left, new Vector2(PictureSize.x * 0.5f, -PictureSize.y * 0.5f - 10f), PictureSize, Color.white);
                 picture.preserveAspect = false;
                 picture.raycastTarget = false;
                 ClayUi.AddInkLine(picture, colors.Ink, 5f);
@@ -149,7 +154,10 @@ namespace JungleDegree.IdleRecycling.Editor
                 (Button play, TMP_Text _) = ui.PillButton("Play", rect, left, new Vector2(columnX, -PostcardStep + StageHud.ButtonHeight * 0.5f + 30f),
                     new Vector2(PlayWidth, StageHud.ButtonHeight), colors.Primary, GameTexts.Get("common.play"), (int)StageHud.ButtonSize);
                 play.gameObject.SetActive(false);
-                postcards[i] = new SeedsHud.Postcard { root = postcard, picture = picture, caption = caption, play = play };
+                postcards[i] = new SeedsHud.Postcard
+                {
+                    root = postcard, picture = picture, caption = caption, play = play, resource = ResourceName(PostcardPaths[i]),
+                };
             }
 
             (Button galleryClose, TMP_Text _) = ui.PillButton("Close", galleryCard.rectTransform, bottom,
@@ -204,6 +212,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 entry.FindPropertyRelative("picture").objectReferenceValue = postcards[i].picture;
                 entry.FindPropertyRelative("caption").objectReferenceValue = postcards[i].caption;
                 entry.FindPropertyRelative("play").objectReferenceValue = postcards[i].play;
+                entry.FindPropertyRelative("resource").stringValue = postcards[i].resource;
             }
 
             data.FindProperty("unseenTint").colorValue = Color.Lerp(colors.Ink, Color.white, 0.25f);

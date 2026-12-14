@@ -8,6 +8,8 @@ no máximo 8 Bibopzis, depois mochila e tênis; Bibopzis especiais e pinturas na
 ar, com o ritmo dos 10 primeiros minutos conferido pelo simulador (seção 2a). **Na IR.5b**: a Praia com a máquina dela, a
 **Lavadora** (seção 2b), o menu de mundos com recorde em tempo ativo e jogar de novo, e os quatro chapéus da loja. **Na
 IR.5c**: o Ferro-velho aberto, com a máquina dele, o **Ímã** (seção 2c), que alivia a parede dos níveis 50–100.
+**Na IR.8b (D22)**: a **Prensa** vira melhoria nos três mundos (seção 2d) e o ciclo passa a render × 28 (era × 15). O conserto da máquina
+soterrada vira um minijogo de 3 acertos (seção 2e).
 Decisões técnicas T4 a T7, T12 e T23 em [`decisoes.md`](decisoes.md). Os números moram num lugar só,
 [`LineTuning.cs`](../Assets/IdleRecycling/Economy/LineTuning.cs), e as contas em
 [`LineModel.cs`](../Assets/IdleRecycling/Economy/LineModel.cs) (a linha), [`LineCrew.cs`](../Assets/IdleRecycling/Economy/LineCrew.cs)
@@ -18,7 +20,7 @@ curva desta página é, portanto, a que o jogo joga. As tabelas completas estão
 
 | Arquivo | O que tem |
 |---|---|
-| [`melhorias.csv`](economia/melhorias.csv) | custo do próximo nível, custo acumulado, modelo da máquina, itens por segundo e valor do item, nível a nível (máquinas até 120, Bibopzis até 40) |
+| [`melhorias.csv`](economia/melhorias.csv) | custo do próximo nível, custo acumulado, modelo da máquina, itens por segundo e valor do item (na Prensa, o multiplicador dela), nível a nível (máquinas até 120, Bibopzis até 40) |
 | [`mundos.csv`](economia/mundos.csv) | cada visita a um mundo em cada cenário: minutos no mundo, níveis e renda no fim, Sementes ganhas, níveis comprados nos 3 primeiros minutos e o que a loja tinha |
 | [`loja-de-sementes.csv`](economia/loja-de-sementes.csv) | a loja nível a nível (preço em Sementes e efeito) e, depois, cada mundo em cada ciclo: meta, valor do item e Sementes do parque |
 | [`offline.csv`](economia/offline.csv) | cada volta do jogador nos cenários por sessões: em que visita, quanto o offline pagou e quanto isso vale |
@@ -57,8 +59,8 @@ curva desta página é, portanto, a que o jogo joga. As tabelas completas estão
   - **Não protegeu**: metade dos Bibopzis na rua é atingida (um a cada dois, pela posição e pelo número da birra) e vai
     ao **conserto**: fica fora por 30 a 60 s (7 degraus iguais, também pela posição e pela birra) e volta sozinho;
     **sempre fica pelo menos 1 trabalhando**. E uma máquina fica **soterrada** por 20 s (funil, esteira e triturador em
-    rodízio): ela para (a linha anda a 0 enquanto isso) até o jogador tocar "DESENTUPIR!" em cima dela, ou o tempo
-    acabar.
+    rodízio): ela para (a linha anda a 0 enquanto isso) até o jogador tocar "DESENTUPIR!" em cima dela e vencer o
+    minijogo do conserto (seção 2e), ou o tempo acabar.
   - Nunca se perde nível, dinheiro nem Bibopzi. Com o app fechado não há birra (o offline paga a linha calma).
   - Depois da birra, por 15 s, o lixo arremessado está perto da linha e as viagens duram 75% (trazem um terço a mais).
   O "trabalho" acima é a fração dos Bibopzis comprados que está trabalhando (0 protegidos; os do conserto não contam;
@@ -67,7 +69,8 @@ curva desta página é, portanto, a que o jogo joga. As tabelas completas estão
   o nível de agora e o próximo (`LineModel.Gain`, com a linha calma); uma melhoria que não muda nada (uma máquina acima da
   mais lenta, Bibopzis além do que as máquinas aguentam) aparece apagada com "NÃO AJUDA AGORA". No topo, ao lado do
   dinheiro, o dinheiro que entrou de fato por segundo nos últimos 10 s (`RecentRate`: cai na birra, sobe no dourado).
-- **Triturador** também dá valor: `valor = 1 × (1 + 0,1 × nível) × 1,25^modelo × valor do mundo × bônus das Sementes`
+- **Triturador** e **Prensa** dão valor: `valor = 1 × (1 + 0,1 × nível) × 1,25^modelo × Prensa × valor do mundo × bônus das
+  Sementes`, com `Prensa = (1 + 0,05 × nível da prensa) × 1,1^modelo da prensa` (seção 2d), vezes a máquina do mundo onde há
   (o valor do mundo e o bônus estão na seção 2).
 - **Bibopzis (D19)**: comprados um a um até **8 no mapa** (todos na tela). Os níveis seguintes da mesma compra (até 40,
   custo 30, × 2,4 a cada um) dão, em rodízio, **mochila** (+12,5% de carga para todos, a mochila cresce nas costas) e
@@ -80,7 +83,8 @@ curva desta página é, portanto, a que o jogo joga. As tabelas completas estão
 - **Entre mundos a fábrica recomeça do zero (D18)**: dinheiro, níveis e Bibopzis comprados voltam a zero; ficam as
   Sementes, a loja e a galeria de parques.
 
-Nomes no código (inglês, neutros): `Hopper` = Funil, `Belt` = Esteira, `Crusher` = Triturador, `Helpers` = Bibopzis.
+Nomes no código (inglês, neutros): `Hopper` = Funil, `Belt` = Esteira, `Crusher` = Triturador, `Helpers` = Bibopzis,
+`WorldMachine` = máquina do mundo (Lavadora, Ímã), `Press` = Prensa.
 
 ## 2. Os números
 
@@ -90,6 +94,7 @@ Nomes no código (inglês, neutros): `Hopper` = Funil, `Belt` = Esteira, `Crushe
 | Esteira | 10 | 1,23 | 3,65 | 0,96 | idem (3,65 desde a IR.4h: com 3,6 o funil 6 e a esteira 5 empatavam em 8,4 itens/s, e o "+X/s" dos dois dava 0) |
 | Triturador | 15 | 1,24 | 3,3 | 0,90 | idem; valor do item +10% por nível e × 1,25 por modelo |
 | Bibopzis | 30 | 2,4 | 1 Bibopzi | +1 até 8, depois mochila e tênis (+12,5% cada) | até 40 níveis; viagem de 7,8 a 26,4 s pela área; carga 17 × (1 + 0,15 × níveis das máquinas) |
+| Prensa (D22) | 600 | 1,32 | não limita a linha | — | valor do item +5% por nível e × 1,1 por modelo (seção 2d) |
 
 | Birra do Montão | Valor |
 |---|---|
@@ -97,7 +102,7 @@ Nomes no código (inglês, neutros): `Hopper` = Funil, `Belt` = Esteira, `Crushe
 | Aviso, arremesso | 3,5 s, 2,5 s |
 | Protegeu a tempo: lixo dourado | × 2,5 por 15 s |
 | Não protegeu: atingidos, conserto | 1 a cada 2 na rua (`hitOneIn = 2`), 30–60 s, sempre ≥ 1 trabalhando |
-| Não protegeu: máquina soterrada | 20 s parada (`buriedRate = 0`), um toque desentope |
+| Não protegeu: máquina soterrada | 20 s parada (`buriedRate = 0`); o minijogo do conserto (seção 2e) libera antes |
 | Lixo perto depois da birra: duração, viagem | 15 s, 75% |
 
 **Mundos (D18).** Cada mundo é dado (`worldGoals`, `worldValues`, `worldTripScales`, `worldSeeds`), com lugar para a
@@ -109,9 +114,9 @@ arte de cada mundo dizer a distância.
 | 1 Lixão | 24.000 | × 1 | 10 |
 | 2 Praia | 900.000 | × 3 | 30 |
 | 3 Ferro-velho | 5.500.000 (2,5 milhões até a IR.5b) | × 9 | 80 |
-| **Ciclo** (depois do mundo 3, volta ao 1) | × 20 por ciclo | × 15 por ciclo | × 2,5 por ciclo (arredondado) |
+| **Ciclo** (depois do mundo 3, volta ao 1) | × 20 por ciclo | × 28 por ciclo (× 15 até a IR.8b) | × 2,5 por ciclo (arredondado) |
 
-Ciclo 1: Lixão 480 mil itens, valor × 15, 25 Sementes; Praia 18 milhões; Ferro-velho 110 milhões (`loja-de-sementes.csv`).
+Ciclo 1: Lixão 480 mil itens, valor × 28, 25 Sementes; Praia 18 milhões; Ferro-velho 110 milhões (`loja-de-sementes.csv`).
 
 **Sementes e loja.** Cada Semente **ganha** (não a gasta) dá **+2% de dinheiro para sempre**: gastar na loja não tira o
 bônus. O anúncio no cartão do parque **dobra as Sementes daquele parque** (fica salvo: fechar o app no cartão não perde).
@@ -158,8 +163,8 @@ O cenário "casual com ganchos" do simulador toca tudo isso e confere o ritmo do
 | Chapéus | 4 (capacete, boné, mineiro, palha), em ordem: 6 Sementes, × 1,5 por chapéu; só aparência, a equipe toda usa o escolhido |
 
 Uma visita começada antes do relógio existir (um save da IR.5d ou mais velho, migrado) fica **sem tempo**: não bate
-recorde nem paga faixa; a próxima já conta. Resultado (`dotnet run --project Tools/economy-sim`): Praia em 49,0 min ativos
-no casual (alvo 35–60), 52,7 no eficiente; 40 níveis de Lavadora comprados na Praia pelo casual.
+recorde nem paga faixa; a próxima já conta. Resultado (`dotnet run --project Tools/economy-sim`): Praia em 44,4 min ativos
+no casual (alvo 35–60), 47,1 no eficiente; 45 níveis de Lavadora comprados na Praia pelo casual.
 
 ### 2c. Ferro-velho e Ímã (IR.5c, D18 e T23)
 
@@ -172,9 +177,41 @@ no casual (alvo 35–60), 52,7 no eficiente; 40 níveis de Lavadora comprados na
 | Birra do Ferro-velho | a mesma conta da birra (aviso, proteger, dourado, conserto, máquina amassada = soterrada), em forma de sucata rolando pelo pátio (`worldTantrums` = `Roll`) |
 
 O simulador não conta os níveis da máquina do mundo no "recomeço ganho na hora" (é novidade do mundo, não começo mais
-rápido). Resultado (`dotnet run -c Release --project Tools/economy-sim -- check`, 2026-12-09): Ferro-velho em 117,2 min
-ativos no casual (alvo 90–150), 121,8 no eficiente, 117,8 em quem lê o ganho; 54 níveis de Ímã comprados pelo casual e
-por quem lê o ganho; maior espera no mundo 3 em 380 s (era 6 min antes do Ímã; o alvo apertou de 8 para 7 min).
+rápido). Resultado (`dotnet run -c Release --project Tools/economy-sim -- check`, 2026-12-14): Ferro-velho em 99,5 min
+ativos no casual (alvo 90–150), 100,6 no eficiente, 101,5 em quem lê o ganho; 62 níveis de Ímã comprados pelo casual, 61 por
+quem lê o ganho; maior espera no mundo 3 em 300 s (o alvo é 7 min).
+
+### 2d. Prensa (IR.8b, D22)
+
+| Peça | Valor |
+|---|---|
+| Onde | nos três mundos; no HUD, o primeiro botão da fileira de baixo (Prensa, máquina do mundo, Bibopzis) |
+| Preço | 600, × 1,32 por nível, sem teto |
+| Efeito | cada nível +5% no valor do item (`pressValueStep`), × 1,1 a cada modelo (`pressTierValueMultiplier`); não muda o que a linha aguenta |
+| Modelos | nos mesmos níveis das outras máquinas (10, 25, 50, 100…); o índice é `LineModel.Tier` (no jogo, `session.Tier(LineUpgrade.Press)`). A arte dos modelos vem no bloco seguinte |
+| Missões | conta em "compre melhorias de máquina" e em "troque de modelo" |
+
+Resultado (2026-12-14): o casual leva 10 níveis até o parque do Lixão, 43 até o da Praia e 58 até o do Ferro-velho (111
+níveis nos três mundos; quem lê o ganho, 115). As metas dos mundos não mudaram (o progresso salvo fica na mesma fração);
+os mundos ficaram mais curtos (Praia 49,0 → 44,4 min, Ferro-velho 117,2 → 99,5 min no casual, já com o minijogo). Para o Lixão do ciclo 1
+continuar começando mais rápido que o Ferro-velho (1,15×), o valor por ciclo subiu de × 15 para × 22 (e depois para
+× 28 com o minijogo, seção 2e; vale também para um save que já esteja no ciclo 1 ou depois).
+
+### 2e. Minijogo do conserto (IR.8b, D22)
+
+| Peça | Valor (`LineTuning`) |
+|---|---|
+| Barra | o marcador vai e volta a 1,2 barras por segundo (`repairMarkerSpeed`) |
+| Faixa verde | 30% da barra no 1º acerto, 24,5% no 2º, 19% no 3º (`repairZone`, `repairZoneShrink`) |
+| Acertos para limpar | 3 (`repairHits`); a cada um a faixa passa para o outro lado da barra |
+| Erro | a barra pisca e não aceita toque por 0,3 s (`repairMissSeconds`); nada mais |
+| Prêmio | 0,5 s da renda nos dois primeiros acertos (`repairHitMoneySeconds`) e 3 s no que limpa (`repairBonusSeconds`) |
+| Jogador dos robôs (e do `-irAutoplay`) | lê a barra por 0,8 s (`repairPlayerHitSeconds`) e toca com o marcador no meio da faixa |
+
+A máquina continua se liberando sozinha em 20 s. No simulador o casual abre o minijogo quando olha (a cada 20 s) e leva
+3,8 s para limpar; a máquina fica parada nesse tempo. O eficiente continua sem consertar. Como o alvo "níveis nos 3
+primeiros minutos do Lixão ciclo 1 ÷ Ferro-velho ≥ 1,15×" tinha folga de 0,02, esses poucos segundos o derrubavam: o
+valor por ciclo subiu de × 22 para × 28.
 
 | Offline e anúncio | Valor |
 |---|---|
@@ -188,35 +225,36 @@ por quem lê o ganho; maior espera no mundo 3 em 380 s (era 6 min antes do Ímã
 
 Os jogadores-robô são os mesmos: o **casual** (de referência) olha a cada 20 s e compra o mais barato; o **eficiente**
 compra o plano que se paga mais rápido; o **que protege** toca "PROTEGER!" em toda birra; o **que lê o ganho** compra o
-maior "+X/s". Entre mundos todos gastam as Sementes na loja, sempre no item mais barato entre o Bibopzi extra e o
-multiplicador. Os cenários "com anúncio" também dobram as Sementes de cada parque. "Ativo" é tempo com o jogo aberto;
-"relógio" inclui o tempo fora. Saída completa: `dotnet run --project Tools/economy-sim -- check` (2026-12-08, `PASS
-economy targets`).
+maior "+X/s". Todos compram a Prensa (IR.8b). Entre mundos todos gastam as Sementes na loja, sempre no item mais barato
+entre o Bibopzi extra e o multiplicador. Os cenários "com anúncio" também dobram as Sementes de cada parque. "Ativo" é
+tempo com o jogo aberto; "relógio" inclui o tempo fora. Saída completa: `dotnet run --project Tools/economy-sim --
+check` (2026-12-14, `PASS economy targets`).
 
 | Alvo (conferido por `Tools/economy-sim check`) | Faixa | Resultado |
 |---|---|---|
-| Mundo 1, casual | 10–18 min | 10,6 min |
-| Mundo 2, casual (minutos no mundo) | 35–60 min | 49,0 min |
-| Mundo 3, casual (minutos no mundo) | 90–150 min | 117,2 min |
+| Mundo 1, casual | 10–18 min | 11,2 min |
+| Mundo 2, casual (minutos no mundo) | 35–60 min | 44,4 min |
+| Mundo 3, casual (minutos no mundo) | 90–150 min | 99,5 min |
 | Mundo 1, eficiente | 6–18 min | 8,1 min |
-| Mundo 3, eficiente | 60–150 min | 121,8 min |
-| Mundo 1 / 3, quem lê o ganho | 6–18 / 60–150 min | 8,6 / 117,8 min |
-| **O recomeço é ganho na hora**: níveis comprados nos 3 primeiros min, visita nova ÷ anterior (casual) | ≥ 1,15× | 2,4× (M2÷M1), 1,5× (M3÷M2), 1,2× (Lixão ciclo 1 ÷ M3) |
-| Lixão ciclo 1 ÷ Lixão ciclo 0, casual | 1–4× | 1,8× (19,2 min) |
-| Versão da loja (só o Lixão aberto): 2ª visita ao Lixão | 10–60 min | 27,4 min |
-| Idem, níveis nos 3 primeiros min, 2ª ÷ 1ª | ≥ 1,15× | 3,2× |
-| Anúncio a cada 5 min encurta o mundo 3 (casual / eficiente) | 10–40% / 5–40% | 24,6% / 21,3% |
-| Proteger em toda birra encurta o mundo 1 (casual / lê o ganho) | 15–45% | 25,5% / 25,5% |
-| Triturador nas compras de quem lê o ganho | ≤ 55% | 25,6% |
+| Mundo 3, eficiente | 60–150 min | 100,6 min |
+| Mundo 1 / 3, quem lê o ganho | 6–18 / 60–150 min | 9,2 / 101,5 min |
+| **O recomeço é ganho na hora**: níveis comprados nos 3 primeiros min, visita nova ÷ anterior (casual) | ≥ 1,15× | 2,4× (M2÷M1), 2,0× (M3÷M2), 1,15× (Lixão ciclo 1 ÷ M3) |
+| Lixão ciclo 1 ÷ Lixão ciclo 0, casual | 1–4× | 1,6× (17,9 min) |
+| Versão da loja (só o Lixão aberto): 2ª visita ao Lixão | 10–60 min | 22,8 min |
+| Idem, níveis nos 3 primeiros min, 2ª ÷ 1ª | ≥ 1,15× | 4,3× |
+| Anúncio a cada 5 min encurta o mundo 3 (casual / eficiente) | 10–40% / 5–40% | 22,4% / 23,2% |
+| Proteger em toda birra encurta o mundo 1 (casual / lê o ganho) | 15–45% | 29,2% / 27,9% |
+| Triturador nas compras de quem lê o ganho | ≤ 55% | 22,3% |
 | Primeira melhoria ao alcance | ≤ 10 s | 3 s |
 | Primeira troca de modelo / primeiro Bibopzi, casual | ≤ 6 / ≤ 12 min | 1,0 / 1,0 min |
-| Maior espera entre compras, casual: mundo 1 / 2 / 3 | ≤ 60 s / 6 min / 7 min | 40 s / 120 s / 380 s |
+| Maior espera entre compras, casual: mundo 1 / 2 / 3 | ≤ 60 s / 6 min / 7 min | 40 s / 80 s / 300 s |
 | Mundo 1 dentro da primeira sessão | ≤ 0,3 h de relógio | 0,2 h |
-| Mundo 3 em sessões (15 min na 1ª, depois 10 min a cada 3 h) | 18–72 h | 41,3 h |
-| Idem, com anúncios | 12–60 h | 35,0 h |
+| Mundo 3 em sessões (15 min na 1ª, depois 10 min a cada 3 h) | 18–72 h | 38,1 h |
+| Idem, com anúncios | 12–60 h | 28,7 h |
 | Volta depois de 2 h ou mais vale (mediana) | 20–45 min de jogo | 30 min |
-| Idem, em melhorias mais baratas | ≥ 2 | 8,5 |
-| Níveis de Lavadora no mundo 2 / de Ímã no mundo 3 (casual e quem lê o ganho) | ≥ 20 | 40 e 42 / 54 e 54 |
+| Idem, em melhorias mais baratas | ≥ 2 | 14,9 |
+| Níveis de Lavadora no mundo 2 / de Ímã no mundo 3 (casual e quem lê o ganho) | ≥ 20 | 45 e 47 / 62 e 61 |
+| Níveis de Prensa nos mundos 1 a 3 (casual e quem lê o ganho) | ≥ 60 | 111 e 115 |
 | **Ganchos (D19), primeiros 10 min** do jogador que toca missões, achados e o lixo no ar: maior intervalo entre marcos | ≤ 60 s | 20 s |
 | Idem: primeira troca de modelo / primeira área limpa | ≤ 3 / ≤ 4 min | 1,0 / 3,0 min |
 | Idem: primeira birra só depois da primeira vitória | sim | sim |
@@ -227,27 +265,26 @@ o Lixão no ciclo 1):
 
 | Cenário | Mundo 1 | Mundo 2 | Mundo 3 | Lixão, ciclo 1 |
 |---|---|---|---|---|
-| eficiente | 8,1 | 52,7 | 121,8 | 22,8 |
-| eficiente com anúncio | 6,6 | 48,5 | 95,8 | 21,4 |
-| casual | 10,6 | 49,0 | 117,2 | 19,2 |
-| casual com anúncio | 8,8 | 43,7 | 88,4 | 17,9 |
-| casual que protege | 7,9 | 38,4 | 80,4 | 17,0 |
-| lê o ganho | 8,6 | 49,9 | 117,8 | 21,4 |
-| lê o ganho e protege | 6,4 | 36,0 | 76,5 | 16,2 |
-| sessões, casual | 10,6 (0,2 h) | 39,7 (12,8 h) | 90,0 (41,3 h) | 17,7 (47,6 h) |
-| sessões, casual com anúncio | 8,8 (0,1 h) | 37,8 (12,8 h) | 70,4 (35,0 h) | 17,1 (38,2 h) |
-| só o Lixão aberto (versão da loja), casual | 10,6 | — | — | 27,4 (2ª visita); 3ª visita 278,5 |
-| casual com ganchos (missões, achados, lixo no ar; D19) | 7,1 | — | — | — |
+| eficiente | 8,1 | 47,1 | 100,6 | 20,0 |
+| eficiente com anúncio | 6,6 | 43,9 | 77,3 | 19,3 |
+| casual | 11,2 | 44,4 | 99,5 | 17,9 |
+| casual com anúncio | 9,5 | 40,5 | 77,3 | 17,1 |
+| casual que protege | 7,9 | 34,3 | 66,2 | 15,1 |
+| lê o ganho | 9,2 | 47,5 | 101,5 | 20,5 |
+| lê o ganho e protege | 6,6 | 33,1 | 62,1 | 14,5 |
+| sessões, casual | 11,2 (0,2 h) | 37,5 (12,8 h) | 77,8 (38,1 h) | 17,0 (41,4 h) |
+| sessões, casual com anúncio | 9,5 (0,2 h) | 34,5 (9,7 h) | 60,3 (28,7 h) | 15,5 (35,0 h) |
+| só o Lixão aberto (versão da loja), casual | 11,2 | — | — | 22,8 (2ª visita); 3ª visita 170,5 |
+| casual com ganchos (missões, achados, lixo no ar; D19) | 7,4 | — | — | — |
 
 Ritmo: o primeiro parque sai na primeira sessão (~11 min, 10 Sementes = +20% de dinheiro para sempre); quem toca os
-ganchos o limpa em ~7 min. O segundo mundo leva ~49 min ativos; o terceiro, ~2 h. Os números caíram ~10% desde a
-IR.5a porque as missões pagam a todos (elas se cumprem jogando) e os especiais entram na loja (D19).
+ganchos o limpa em ~7 min. O segundo mundo leva ~44 min ativos; o terceiro, ~1,5 h. Os números caíram ~15 a 20% no
+mundo 2 e no 3 com a Prensa (IR.8b), que soma valor sem mudar as metas.
 
-**Por que o mundo 3 tem a espera mais longa (8 min).** De zero, o Ferro-velho em ~2 h passa por uma parede entre os
-níveis 50 e 100 das máquinas (o modelo seguinte custa muito mais que o anterior). Meta 2,5 milhões e valor × 9 dão 115
-min ao casual com a maior espera em 7,3 min (6 min desde a D19); o alvo do mundo 3 subiu para 8 min (o dos mundos 1 e 2 ficou em 60 s e 6
-min). **Na IR.5c o Ímã alivia essa parede**: do nível 25 dele em diante a linha toda corre mais, a maior espera caiu
-para 380 s e o alvo do mundo 3 apertou para 7 min; a meta subiu para 5,5 milhões para o mundo seguir em ~2 h.
+**Por que o mundo 3 tem a espera mais longa.** De zero, o Ferro-velho passa por uma parede entre os níveis 50 e 100 das
+máquinas (o modelo seguinte custa muito mais que o anterior). Antes do Ímã a maior espera chegava a 7,3 min; **na IR.5c
+o Ímã alivia essa parede** (do nível 25 dele em diante a linha toda corre mais) e a meta subiu para 5,5 milhões para o
+mundo não encurtar demais. Com a Prensa a maior espera está em 260 s (alvo: 7 min).
 
 ## 4. Anúncios e offline
 
@@ -261,9 +298,13 @@ para 380 s e o alvo do mundo 3 apertou para 7 min; a meta subiu para 5,5 milhõe
 
 ## 5. Save e migração (T23)
 
+- **IR.8b**: o formato não muda (`IR3:` + `W3` + `I1`). A Prensa entra como a 6ª melhoria, no **fim** da lista do save do
+  kit: um save sem ela carrega com a Prensa no nível 0 e tudo o mais como estava (testes
+  `ASaveWrittenBeforeThePressLoadsWithItAtZero` e `ThePhonesSaveLoadsAsItWas`); a partir daí o save leva 6 níveis. Um app
+  antigo não lê um save com 6 (o kit recusa melhorias que não conhece).
 - **IR.5b**: o laço passa a `W3` (acrescenta a fronteira do caminho em frente, o chapéu, o tempo da visita e, por mundo,
   recorde e faixas pagas; `-1` = visita sem tempo). O `W2` da IR.5d e o `W1` da IR.5a carregam com tudo o que tinham, a
-  visita em curso sem tempo e a Lavadora no nível 0 (o save do kit com 4 melhorias carrega com a 5ª em zero).
+  visita em curso sem tempo e a Lavadora no nível 0 (o save do kit com 4 melhorias carrega com as novas em zero).
 - **IR.5c**: o formato não muda. O Ímã usa o mesmo nível da máquina do mundo (a 5ª melhoria do save do kit, que recomeça
   em zero a cada visita), e o Ferro-velho já existia no laço desde a IR.5a: um save `W3` parado no mundo 3 carrega como
   estava, agora com a arte e o Ímã do Ferro-velho.
@@ -278,7 +319,7 @@ para 380 s e o alvo do mundo 3 apertou para 7 min; a meta subiu para 5,5 milhõe
 
 ## 6. O que fica em aberto
 
-- **Os três mundos abertos** (IR.5c): depois do Ferro-velho o laço volta ao Lixão no ciclo seguinte (D18), ~19 min no
+- **Os três mundos abertos** (IR.5c): depois do Ferro-velho o laço volta ao Lixão no ciclo seguinte (D18), ~17 min no
   casual.
 - **Viagem por mundo** (`worldTripScales`) fica × 1 até a arte de cada mundo; a máquina nova de cada mundo entra como
   melhoria nova (o save do kit carrega um save com menos melhorias).

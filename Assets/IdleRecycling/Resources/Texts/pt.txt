@@ -18,6 +18,7 @@ upgrade.belt=ESTEIRA
 upgrade.crusher=TRITURADOR
 upgrade.bibopzis=BIBOPZIS
 upgrade.machine=MÁQUINA
+upgrade.press=PRENSA
 machine.washer=LAVADORA
 machine.magnet=ÍMÃ
 
@@ -139,6 +140,7 @@ villain.montao.park=Até que ficou bonito. Não conta pra ninguém.
 villain.montao.back=Achou que eu ia sumir?
 villain.montao.coming=O MONTÃO VAI TER UMA BIRRA!
 villain.montao.tantrum=BIRRA!
+hud.repair_hint=TOQUE NO VERDE!
 villain.montao.fix=DESENTUPIR!
 villain.montao.buried.0=O FUNIL FOI SOTERRADO!
 villain.montao.buried.1=A ESTEIRA FOI SOTERRADA!

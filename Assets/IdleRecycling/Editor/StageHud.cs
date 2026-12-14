@@ -16,8 +16,8 @@ namespace JungleDegree.IdleRecycling.Editor
     /// <summary>
     /// The stage's HUD (P2: money and the "terreno limpo" bar at the bottom, under the line), built from the kit's pieces
     /// (<see cref="UiBuilder"/>) in the game's font, on the screen's column: the money capsule, the bar with its line on an
-    /// ink plate, and the four upgrades (Funil, Esteira, Triturador, Bibopzis) two by two, the one the money pays for in the
-    /// main action's green, the others unavailable; over them the numbers off the pile, the park's button (in the
+    /// ink plate, and the upgrades in two rows (Funil, Esteira, Triturador; Prensa, the world's machine, Bibopzis), the one the
+    /// money pays for in the main action's green, the others unavailable; over them the numbers off the pile, the park's button (in the
     /// bar's place at 100%), the park's card, a toast, and at the top the villain's tantrum: its banner and the "proteger"
     /// button in the danger colour (D4, IR.4c). The game writes them through <see cref="LineHud"/> (IR.4). Three text sizes only.
     /// </summary>
@@ -142,7 +142,7 @@ namespace JungleDegree.IdleRecycling.Editor
             var labels = new TMP_Text[upgrades.Length];
             for (int i = 0; i < upgrades.Length; i++)
             {
-                int row = i == (int)LineUpgrade.WorldMachine ? 1 : 1 - i / 2; // the world's own machine joins the top row (LineHud arranges it)
+                int row = Array.IndexOf(LineHud.TopRow, (LineUpgrade)i) >= 0 ? 1 : 0;
                 float y = BottomMargin + ButtonHeight * 0.5f + row * (ButtonHeight + ScreenFit.Gap);
                 double price = upgrades[i].CostOfNext(0);
                 bool affordable = price <= StageMoney;
@@ -153,15 +153,16 @@ namespace JungleDegree.IdleRecycling.Editor
                 labels[i] = label;
             }
 
-            UiBuilder.ColumnHalves(buttons[0], buttons[1]);
-            UiBuilder.ColumnHalves(buttons[2], buttons[3]);
-            // The world's own machine (the Praia's washer) waits in the top row's right half, hidden; LineHud splits the row in thirds where it is sold.
+            for (int place = 0; place < LineHud.TopRow.Length; place++)
+            {
+                LineHud.PlaceInRow((RectTransform)buttons[(int)LineHud.TopRow[place]].transform, place, LineHud.TopRow.Length);
+            }
+
+            // Press and Bibopzis in halves; the world's own machine waits hidden, and LineHud splits the row in thirds where it is sold.
+            LineHud.PlaceInRow((RectTransform)buttons[(int)LineUpgrade.Press].transform, 0, 2);
+            LineHud.PlaceInRow((RectTransform)buttons[(int)LineUpgrade.Helpers].transform, 1, 2);
             var own = (RectTransform)buttons[(int)LineUpgrade.WorldMachine].transform;
-            var right = (RectTransform)buttons[(int)LineUpgrade.Belt].transform;
-            own.anchorMin = right.anchorMin;
-            own.anchorMax = right.anchorMax;
-            own.offsetMin = right.offsetMin;
-            own.offsetMax = right.offsetMax;
+            LineHud.PlaceInRow(own, 1, LineHud.BottomRow.Length);
             own.gameObject.SetActive(false);
 
             float barY = BottomMargin + 2f * ButtonHeight + 2f * ScreenFit.Gap + BarHeight * 0.5f;
@@ -206,6 +207,7 @@ namespace JungleDegree.IdleRecycling.Editor
             (Image banner, TMP_Text bannerLine, Button protect, Button unbury) = Tantrum(ui, safe, colors, (moneyY + plateY) * 0.5f);
             (RectTransform speech, TMP_Text speechLine) = Speech(ui, safe, colors);
             (GameObject strip, TMP_Text stripLine) = MissionStrip(ui, safe, fonts);
+            RepairPieces repair = Repair(ui, safe, colors, fonts);
             (Button boost, TMP_Text boostLabel) = ui.PillButton("Boost", safe, bottom, new Vector2(BoostX, moneyY),
                 new Vector2(BoostWidth, MoneyHeight), colors.Reward, adIcon + " 2×", (int)ButtonSize, true);
             boostLabel.spriteAsset = fonts.Icons;
@@ -287,10 +289,27 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("missionStrip").objectReferenceValue = strip;
             data.FindProperty("missionLine").objectReferenceValue = stripLine;
             data.FindProperty("taps").objectReferenceValue = taps;
+            data.FindProperty("repairPanel").objectReferenceValue = repair.Panel;
+            data.FindProperty("repairTaps").objectReferenceValue = repair.Taps;
+            data.FindProperty("repairTrack").objectReferenceValue = repair.Track;
+            data.FindProperty("repairZone").objectReferenceValue = repair.Zone;
+            data.FindProperty("repairMarker").objectReferenceValue = repair.Marker;
+            SerializedProperty pips = data.FindProperty("repairPips");
+            pips.arraySize = repair.Pips.Length;
+            for (int i = 0; i < repair.Pips.Length; i++)
+            {
+                pips.GetArrayElementAtIndex(i).objectReferenceValue = repair.Pips[i];
+            }
+
+            data.FindProperty("repairGain").objectReferenceValue = repair.Gain;
+            data.FindProperty("repairTrackColor").colorValue = colors.Ink;
+            data.FindProperty("repairMissColor").colorValue = colors.Danger;
+            data.FindProperty("pipOn").colorValue = colors.Primary;
+            data.FindProperty("pipOff").colorValue = colors.Unavailable;
             TMP_Text offlineTitle = Array.Find(offline.GetComponentsInChildren<TMP_Text>(true), label => label.name == "Title");
             data.FindProperty("fixedTexts").objectReferenceValue = Bind(root,
-                new[] { LabelOf(park), LabelOf(next), LabelOf(protect), LabelOf(offlineClose), offlineTitle },
-                new[] { "hud.view_park", "common.restart", "hud.protect", "common.ok", "offline.title" });
+                new[] { LabelOf(park), LabelOf(next), LabelOf(protect), LabelOf(offlineClose), offlineTitle, repair.Hint },
+                new[] { "hud.view_park", "common.restart", "hud.protect", "common.ok", "offline.title", "hud.repair_hint" });
             data.ApplyModifiedPropertiesWithoutUndo();
 
             var wiring = new SerializedObject(game);
@@ -367,6 +386,94 @@ namespace JungleDegree.IdleRecycling.Editor
             protect.gameObject.SetActive(false);
             unbury.gameObject.SetActive(false);
             return (plate, line, protect, unbury);
+        }
+
+        /// <summary>The repair minigame's card (D22) and its bar, canvas units.</summary>
+        public static readonly Vector2 RepairSize = new Vector2(640f, 250f);
+        public const float RepairTrackWidth = 540f;
+        public const float RepairTrackHeight = 64f;
+        private const float RepairInset = 8f;
+
+        private struct RepairPieces
+        {
+            public RectTransform Panel;
+            public TapCatcher Taps;
+            public TMP_Text Hint;
+            public Image Track;
+            public RectTransform Zone;
+            public RectTransform Marker;
+            public Image[] Pips;
+            public TMP_Text Gain;
+        }
+
+        /// <summary>
+        /// The repair minigame (D22), hidden until "desentupir!": an invisible catcher over everything above the bottom HUD
+        /// (the finger anywhere on the lot counts), the light card the game stands over the buried machine with its hint, the
+        /// ink bar with the green zone and the white marker, a pip per hit; and the coins' label that rises over it.
+        /// </summary>
+        private static RepairPieces Repair(UiBuilder ui, RectTransform safe, UiRoleColors colors, StageFonts.Set fonts)
+        {
+            var pieces = new RepairPieces();
+            Sprite pill = EnsurePill();
+            var center = new Vector2(0.5f, 0.5f);
+
+            RectTransform catcher = UiBuilder.Stretch("RepairTaps", safe);
+            catcher.offsetMin = new Vector2(0f, Top + ScreenFit.Gap);
+            var catcherImage = catcher.gameObject.AddComponent<Image>();
+            catcherImage.color = new Color(1f, 1f, 1f, 0f);
+            catcherImage.canvasRenderer.cullTransparentMesh = true;
+            pieces.Taps = catcher.gameObject.AddComponent<TapCatcher>();
+
+            var root = new GameObject("Repair", typeof(RectTransform));
+            pieces.Panel = root.GetComponent<RectTransform>();
+            pieces.Panel.SetParent(safe, false);
+            pieces.Panel.anchorMin = pieces.Panel.anchorMax = pieces.Panel.pivot = center;
+            pieces.Panel.sizeDelta = RepairSize;
+            Image card = ui.Card("Card", pieces.Panel, center, Vector2.zero, RepairSize);
+            pieces.Hint = ui.Caption("Hint", card.rectTransform, center, new Vector2(0f, 74f), new Vector2(RepairSize.x - 60f, 60f),
+                ButtonSize, colors.Ink, true);
+            pieces.Hint.text = GameTexts.Get("hud.repair_hint");
+
+            pieces.Track = UiBuilder.Image("Track", card.rectTransform, pill, center, new Vector2(0f, -8f),
+                new Vector2(RepairTrackWidth, RepairTrackHeight), colors.Ink);
+            ClayUi.MakePill(pieces.Track, pill, RepairTrackHeight);
+            RectTransform lane = UiBuilder.Stretch("Lane", pieces.Track.rectTransform);
+            lane.offsetMin = new Vector2(RepairInset, RepairInset);
+            lane.offsetMax = new Vector2(-RepairInset, -RepairInset);
+            Image zone = UiBuilder.Image("Zone", lane, pill, center, Vector2.zero, Vector2.zero, colors.Primary);
+            ClayUi.MakePill(zone, pill, 24f);
+            pieces.Zone = zone.rectTransform;
+            pieces.Zone.anchorMin = new Vector2(0.55f, 0f);
+            pieces.Zone.anchorMax = new Vector2(0.85f, 1f);
+            pieces.Zone.offsetMin = pieces.Zone.offsetMax = Vector2.zero;
+            Image marker = UiBuilder.Image("Marker", lane, pill, center, Vector2.zero, new Vector2(26f, RepairTrackHeight + 30f), Color.white);
+            ClayUi.MakePill(marker, pill, 26f);
+            ClayUi.AddInkLine(marker, colors.Ink, 5f);
+            pieces.Marker = marker.rectTransform;
+
+            pieces.Pips = new Image[new LineTuning().RepairHits];
+            for (int i = 0; i < pieces.Pips.Length; i++)
+            {
+                float x = (i - (pieces.Pips.Length - 1) * 0.5f) * 64f;
+                Image pip = UiBuilder.Image("Pip" + i, card.rectTransform, pill, center, new Vector2(x, -84f), new Vector2(36f, 36f), colors.Unavailable);
+                ClayUi.MakePill(pip, pill, 36f);
+                ClayUi.AddInkLine(pip, colors.Ink, 4f);
+                pieces.Pips[i] = pip;
+            }
+
+            // Nothing of the card takes the finger: it goes through to the catcher.
+            foreach (Graphic graphic in root.GetComponentsInChildren<Graphic>(true))
+            {
+                graphic.raycastTarget = false;
+            }
+
+            pieces.Gain = ui.Label("RepairGain", safe, center, Vector2.zero, ButtonSize, fonts.OnColor);
+            pieces.Gain.spriteAsset = fonts.Icons;
+            pieces.Gain.raycastTarget = false;
+            pieces.Gain.gameObject.SetActive(false);
+            root.SetActive(false);
+            catcher.gameObject.SetActive(false);
+            return pieces;
         }
 
         /// <summary>The mission strip (D19): thin, at the top of the sky where the tantrum's banner comes (which takes its place).</summary>

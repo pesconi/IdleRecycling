@@ -59,34 +59,6 @@ namespace JungleDegree.IdleRecycling.Editor
         /// HILLS_Z), which hide its edge; past it the kit's sky shows above the mountains (IR.4e, D10).</summary>
         public const float FarGroundEnd = -14f;
 
-        /// <summary>A model on the lot: Unity metres, yaw in degrees about +Y (the sheet's Blender layout, converted).</summary>
-        public readonly struct Placement
-        {
-            public Placement(string model, Vector3 position, float yaw, float scale = 1f)
-            {
-                Model = model;
-                Position = position;
-                Yaw = yaw;
-                Scale = scale;
-            }
-
-            public string Model { get; }
-            public Vector3 Position { get; }
-            public float Yaw { get; }
-            public float Scale { get; }
-            public Matrix4x4 Matrix => Matrix4x4.TRS(Position, Quaternion.Euler(0f, Yaw, 0f), Vector3.one * Scale);
-        }
-
-        /// <summary>
-        /// The lot's still part the worlds share (IR.4, IR.5b): the press (D5: on the line's lower row; the bales go onto the
-        /// truck). Each world's ground, backdrop and apron are its own (<see cref="BuildWorldGround"/>); the machines, the
-        /// villain, the crew, the junk and the items on the line change while playing and are built by <see cref="PlayScene"/>.
-        /// </summary>
-        public static readonly Placement[] Lot =
-        {
-            new Placement("press_1", PlayScene.PressPlace, 0f, PlayScene.LineScale),
-        };
-
         /// <summary>The object holding a world's own scenery (D18): "World Lot1", "World Lot2".</summary>
         public static string WorldRootName(LotWorld world) => "World " + world.Tag;
 
@@ -162,22 +134,6 @@ namespace JungleDegree.IdleRecycling.Editor
             RenderSettings.ambientLight = Color.white;
 
             var lot = new GameObject("Lot").transform;
-            var casters = new List<PlanarShadow.Caster>();
-            foreach (Placement placement in Lot)
-            {
-                StageModels.Model model = StageModels.Find(placement.Model);
-                (Mesh body, Mesh outline) = meshes[model.Name];
-                GameObject piece = Renderer(model.Name, lot, body, look.Bodies[model.Finish]);
-                piece.transform.SetPositionAndRotation(placement.Position, Quaternion.Euler(0f, placement.Yaw, 0f));
-                piece.transform.localScale = Vector3.one * placement.Scale;
-                if (outline != null)
-                {
-                    Renderer("Outline", piece.transform, outline, look.Outlines[model.Outline]);
-                }
-
-                casters.Add(new PlanarShadow.Caster(body, placement.Matrix));
-            }
-
             var worldRoots = new Transform[LotWorlds.All.Length];
             var worldInk = new Renderer[worldRoots.Length][];
             for (int w = 0; w < worldRoots.Length; w++)
@@ -187,9 +143,6 @@ namespace JungleDegree.IdleRecycling.Editor
                 worldInk[w] = ink.ToArray();
             }
 
-            Mesh shadows = StageAssets.SaveMesh(PlanarShadow.Build(casters, StageLook.SunTravel, StageLook.ShadowHeight, "Lot1 Shadows"),
-                StageLook.ShadowMeshPath);
-            Renderer("Shadows", lot, shadows, look.Shadow);
             // The scenery's ink is each world's own now (WorldSet follows the quality's step); nothing of a world is wired here.
             StageQuality.Wire(boot.GetComponent<AdaptiveQuality>(), new Renderer[0], new Renderer[0]);
 

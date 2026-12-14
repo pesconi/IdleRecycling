@@ -4,14 +4,15 @@ using UnityEngine;
 namespace JungleDegree.IdleRecycling
 {
     /// <summary>
-    /// The truck that takes the bales away (decision D5; only a look, no rule nor upgrade): it backs in from the left of the
+    /// The truck that takes the bales away (decision D5; only a look, no rule nor upgrade of its own): it backs in from the left of the
     /// lower row, the bales the press makes go onto its bed, and it drives off; what it carries is sold when it leaves
     /// (<see cref="Run"/> returns it). Bales that come while it is away hop from the end of the line onto the bale table
     /// beside the press (IR.4f: two by two by two) and, when it is back, hop from the table onto its bed one by one, the top
     /// one first; each takes its share of what the table holds with it.
     /// A cycle: in (<see cref="driveSeconds"/>), loading (the table's bales hop up; then until the bed is full or
     /// <see cref="loadSeconds"/> passed with at least one bale; an empty truck waits), out, away for <see cref="awaySeconds"/>.
-    /// The truck is a model under <see cref="body"/> (its planar shadow rides along); the bales are drawn in one batch.
+    /// The truck and the bales change with the press's model (D22, <see cref="SetTier"/>): the truck's models stand under
+    /// <see cref="body"/> (each with its planar shadow riding along), one shown; the bales are drawn in one batch.
     /// Nothing allocated per frame.
     /// </summary>
     public sealed class TruckView : MonoBehaviour
@@ -24,16 +25,21 @@ namespace JungleDegree.IdleRecycling
             Away,
         }
 
-        [Tooltip("The truck's model (moved along x between away and parked).")]
+        [Tooltip("The truck (moved along x between away and parked), its models under it.")]
         [SerializeField] private Transform body;
+        [Tooltip("The truck's models, one a model of the press.")]
+        [SerializeField] private GameObject[] models = new GameObject[LineMachines.LastModel + 1];
+        [Tooltip("Seconds of the squash when a new model comes in, and how much.")]
+        [SerializeField, Min(0.05f)] private float squashSeconds = 0.28f;
+        [SerializeField, Range(0f, 0.4f)] private float squash = 0.2f;
         [SerializeField] private float parkedX = -2.2f;
         [Tooltip("Off the left of the screen, where it comes from and goes to.")]
         [SerializeField] private float awayX = -7.5f;
         [SerializeField, Min(0.2f)] private float driveSeconds = 1.6f;
         [SerializeField, Min(0.5f)] private float loadSeconds = 6f;
         [SerializeField, Min(0f)] private float awaySeconds = 0.8f;
-        [Tooltip("A bale as it lies on the bed and on the table.")]
-        [SerializeField] private InstancedLook bale;
+        [Tooltip("A bale as it lies on the bed and on the table, one a model of the press.")]
+        [SerializeField] private InstancedLook[] bales = new InstancedLook[LineMachines.LastModel + 1];
         [Tooltip("Where the bales lie on the bed, in the truck's own frame (its count is the most it takes).")]
         [SerializeField] private Vector3[] bedSlots = Array.Empty<Vector3>();
         [Tooltip("Where bales wait on the table while the truck is away (world), filled in order: the bottom layer first.")]
@@ -58,6 +64,8 @@ namespace JungleDegree.IdleRecycling
         private float[] landing;
         private int hopsLeft;
         private float hopClock;
+        private int shown = -1;
+        private float squashLeft;
 
         /// <summary>Most bales the bed takes.</summary>
         public int Capacity => bedSlots.Length;
@@ -75,6 +83,29 @@ namespace JungleDegree.IdleRecycling
         /// <summary>True while the truck stands at the line.</summary>
         public bool Parked => phase == Phase.Loading;
 
+        /// <summary>The model of the truck and of its bales now.</summary>
+        public int Tier => Mathf.Max(0, shown);
+
+        /// <summary>Shows the truck and the bales of model <paramref name="tier"/> of the press; true when they changed.</summary>
+        public bool SetTier(int tier)
+        {
+            int model = Mathf.Clamp(tier, 0, models.Length - 1);
+            if (model == shown)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < models.Length; i++)
+            {
+                models[i].SetActive(i == model);
+            }
+
+            bool changed = shown >= 0;
+            shown = model;
+            squashLeft = changed ? squashSeconds : 0f;
+            return changed;
+        }
+
         /// <summary>Where the sale shows (over the bed of the truck as it is now).</summary>
         public Vector3 SalePoint => body.position + Vector3.up * 1.2f;
 
@@ -84,10 +115,29 @@ namespace JungleDegree.IdleRecycling
         {
             if (body == null || bedSlots == null || bedSlots.Length == 0 || pileSlots == null || pileSlots.Length == 0)
             {
-                return "the truck needs its model, a bed and a table";
+                return "the truck needs its body, a bed and a table";
             }
 
-            return bale.Validate();
+            if (models == null || bales == null || models.Length != LineMachines.LastModel + 1 || bales.Length != models.Length)
+            {
+                return "the truck needs a model and a bale per model of the press";
+            }
+
+            for (int i = 0; i < models.Length; i++)
+            {
+                if (models[i] == null)
+                {
+                    return "a truck model is missing";
+                }
+
+                string problem = bales[i].Validate();
+                if (problem != null)
+                {
+                    return problem;
+                }
+            }
+
+            return null;
         }
 
         private void Awake()
@@ -104,7 +154,7 @@ namespace JungleDegree.IdleRecycling
         {
             if (batches == null)
             {
-                batches = new InstancedBatches(new[] { bale }, bedSlots.Length + pileSlots.Length + 1, gameObject.layer);
+                batches = new InstancedBatches(bales, bedSlots.Length + pileSlots.Length + 1, gameObject.layer);
             }
 
             if (landing == null || landing.Length != pileSlots.Length)
@@ -143,6 +193,8 @@ namespace JungleDegree.IdleRecycling
             hopsLeft = 0;
             hopClock = 0f;
             ClearLandings();
+            squashLeft = 0f;
+            body.localScale = Vector3.one;
             Place(parkedX, 0f);
         }
 
@@ -296,6 +348,19 @@ namespace JungleDegree.IdleRecycling
             return Vector3.LerpUnclamped(from, to, t) + Vector3.up * (4f * height * t * (1f - t));
         }
 
+        private void Update()
+        {
+            if (squashLeft <= 0f)
+            {
+                return;
+            }
+
+            squashLeft = Mathf.Max(0f, squashLeft - Time.deltaTime);
+            float t = 1f - squashLeft / squashSeconds;
+            float wave = Mathf.Sin(t * Mathf.PI * 2f) * (1f - t) * squash;
+            body.localScale = new Vector3(1f + wave * 0.5f, 1f - wave, 1f + wave * 0.5f);
+        }
+
         private void LateUpdate()
         {
             Frame(null);
@@ -308,9 +373,10 @@ namespace JungleDegree.IdleRecycling
             batches.Clear();
             Matrix4x4 truck = body.localToWorldMatrix;
             Quaternion turn = body.rotation;
+            int tier = Tier;
             for (int i = 0; i < onBed; i++)
             {
-                batches.Add(0, truck.MultiplyPoint3x4(bedSlots[i]), turn, 1f);
+                batches.Add(tier, truck.MultiplyPoint3x4(bedSlots[i]), turn, 1f);
             }
 
             // The top bale of the table is in the air on its way to the bed.
@@ -319,14 +385,14 @@ namespace JungleDegree.IdleRecycling
             {
                 Vector3 to = truck.MultiplyPoint3x4(bedSlots[onBed]);
                 float t = hopClock / hopSeconds;
-                batches.Add(0, Arc(pileSlots[resting], to, t, hopHeight), Quaternion.Slerp(TableTurn(resting), turn, t), 1f);
+                batches.Add(tier, Arc(pileSlots[resting], to, t, hopHeight), Quaternion.Slerp(TableTurn(resting), turn, t), 1f);
             }
 
             for (int i = 0; i < resting; i++)
             {
                 float t = landing[i] / hopSeconds;
                 Vector3 at = t < 1f ? Arc(lineEnd, pileSlots[i], t, hopHeight) : pileSlots[i];
-                batches.Add(0, at, TableTurn(i), 1f);
+                batches.Add(tier, at, TableTurn(i), 1f);
             }
 
             batches.Draw(camera);

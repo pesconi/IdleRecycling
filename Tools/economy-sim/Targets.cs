@@ -96,6 +96,9 @@ namespace JungleDegree.IdleRecycling.EconomySim
             // is held to 7 min (it was relaxed to 8 min without it).
             missed += Range(log, "magnet levels bought on world 3, casual", casual.MachineBoughtOfVisit[2], 20d, 1e6d);
             missed += Range(log, "magnet levels bought on world 3, reads the gains", reader.MachineBoughtOfVisit[2], 20d, 1e6d);
+            // D22: the press is bought on the three worlds, by the reference player and by who reads the gains.
+            missed += Range(log, "press levels bought on worlds 1-3, casual", casual.BoughtByUpgrade[(int)JungleDegree.IdleRecycling.Economy.LineUpgrade.Press], 60d, 1e6d);
+            missed += Range(log, "press levels bought on worlds 1-3, reads the gains", reader.BoughtByUpgrade[(int)JungleDegree.IdleRecycling.Economy.LineUpgrade.Press], 60d, 1e6d);
             missed += Range(log, "seeds of the Lixão played again over its first visit (×)", ReplayShare(), 0.01d, 0.99d);
             missed += Range(log, "record bonus of the Lixão's first visit, casual (seeds)", casual.Worlds[0].RecordBonus, 1d, 1e6d);
             missed += Range(log, "record bonus of the same band again (seeds)", RecordAgain(), 0d, 0d);

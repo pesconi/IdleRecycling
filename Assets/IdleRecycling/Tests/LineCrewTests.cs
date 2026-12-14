@@ -84,7 +84,7 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
-        public void NotHidingBuriesAMachineThatATapDigsOut()
+        public void NotHidingBuriesAMachineThatTheRepairDigsOut()
         {
             var session = new LineSession(tuning);
             session.Crew.Win(); // the tantrums run after a first win (D19)
@@ -97,8 +97,19 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.AreEqual(tuning.BuriedRate * rates.HopperRate, session.MachineCapacity, 1e-9);
             Assert.AreEqual(0d, session.ItemsPerSecond, 1e-12, "a buried funnel takes nothing in");
 
-            Assert.IsTrue(session.Unbury());
-            Assert.IsFalse(session.Unbury(), "nothing left to dig out");
+            Assert.IsFalse(session.StartRepair(), "the throw is still on");
+            session.Tick(tuning.TantrumThrowSeconds);
+            Assert.IsTrue(session.StartRepair());
+            Assert.IsFalse(session.StartRepair(), "open already");
+            RepairGame repair = session.Crew.Repair;
+            for (int hit = 1; hit <= tuning.RepairHits; hit++)
+            {
+                RepairTap tap = session.TapRepair(repair.NextCentre(repair.Elapsed), out double money);
+                Assert.AreEqual(hit < tuning.RepairHits ? RepairTap.Hit : RepairTap.Cleared, tap);
+                Assert.Greater(money, 0d);
+            }
+
+            Assert.IsFalse(session.StartRepair(), "nothing left to dig out");
             Assert.AreEqual(rates.Capacity, session.MachineCapacity, 1e-12);
 
             Assert.AreEqual(1, LineCrew.BuriedBy(1));

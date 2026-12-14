@@ -92,21 +92,38 @@ namespace JungleDegree.IdleRecycling.Editor
             new Model("crusher_2", 12000, Finish.Metal, 0.02f),
             new Model("crusher_3", 12000, Finish.Metal, 0.02f),
             new Model("crusher_4", 24000, Finish.Metal, 0.02f),
+            // The press's four models (D22).
             new Model("press_1", 4000, Finish.Metal, 0.02f),
+            new Model("press_2", 2000, Finish.Metal, 0.02f),
+            new Model("press_3", 2500, Finish.Metal, 0.02f),
+            new Model("press_4", 4000, Finish.Metal, 0.02f),
             // The moving pieces (IR.4f), apart from the bodies: the crusher's rollers per model and the last one's gears, the
-            // press's plate and screw, a belt's cleat (wood, steel; drawn in a batch), and the bale table.
+            // press's plate and screw or rams per model, a belt's cleat (wood, steel; drawn in a batch), and the bale table.
             new Model("crusher_1_roller", 5000, Finish.Metal, 0.016f),
             new Model("crusher_2_roller", 5000, Finish.Metal, 0.016f),
             new Model("crusher_3_roller", 5000, Finish.Metal, 0.016f),
             new Model("crusher_4_roller", 5000, Finish.Metal, 0.016f),
             new Model("crusher_4_gear", 1600, Finish.Metal, 0.016f),
             new Model("press_1_plate", 300, Finish.Metal, 0.02f),
+            new Model("press_2_plate", 300, Finish.Metal, 0.02f),
+            new Model("press_3_plate", 300, Finish.Metal, 0.02f),
+            new Model("press_4_plate", 300, Finish.Metal, 0.02f),
             new Model("press_1_screw", 1000, Finish.Metal, 0.016f),
+            new Model("press_2_ram", 200, Finish.Metal, 0.016f),
+            new Model("press_3_ram", 200, Finish.Metal, 0.016f),
+            new Model("press_4_ram", 300, Finish.Metal, 0.016f),
             new Model("belt_cleat_wood", 200, Finish.Matte, 0.012f),
             new Model("belt_cleat_steel", 200, Finish.Metal, 0.012f),
             new Model("bale_table", 2200, Finish.Matte, 0.018f),
+            // The bale and the truck of each of the press's models (D22).
             new Model("bale", 1200, Finish.Matte, 0.014f),
-            new Model("truck", 7000, Finish.Metal, 0.018f),
+            new Model("bale_2", 1200, Finish.Matte, 0.014f),
+            new Model("bale_3", 1400, Finish.Matte, 0.014f),
+            new Model("bale_4", 1200, Finish.Matte, 0.014f),
+            new Model("truck_1", 3500, Finish.Metal, 0.018f),
+            new Model("truck_2", 3500, Finish.Metal, 0.018f),
+            new Model("truck_3", 3500, Finish.Metal, 0.018f),
+            new Model("truck_4", 4200, Finish.Metal, 0.018f),
             new Model("ground_lot1", 2000, Finish.Matte, 0f),
             new Model("backdrop_lot1", 8000, Finish.Matte, 0.05f),
             // The lot revived (IR.4b): the dump's props that go away and the park's pieces that come back, drawn in batches
@@ -246,9 +263,13 @@ namespace JungleDegree.IdleRecycling.Editor
         public static readonly string[] RollerModels = { "crusher_1_roller", "crusher_2_roller", "crusher_3_roller", "crusher_4_roller" };
         public const string GearModel = "crusher_4_gear";
 
-        /// <summary>The press's plate and its screw with the wheel, moved by the game (IR.4f).</summary>
-        public const string PlateModel = "press_1_plate";
-        public const string ScrewModel = "press_1_screw";
+        /// <summary>The press in its four models (D22), on the lower row in every world.</summary>
+        public static readonly string[] PressModels = { "press_1", "press_2", "press_3", "press_4" };
+
+        /// <summary>Each press model's plate, and what stands on it and moves with it: the first's screw with the wheel, the
+        /// metal ones' hydraulic rams (IR.4f, D22).</summary>
+        public static readonly string[] PlateModels = { "press_1_plate", "press_2_plate", "press_3_plate", "press_4_plate" };
+        public static readonly string[] RamModels = { "press_1_screw", "press_2_ram", "press_3_ram", "press_4_ram" };
 
         /// <summary>A belt's cleat, wood (the first model) and steel (the others), drawn moving along the belts (IR.4f).</summary>
         public static readonly string[] CleatModels = { "belt_cleat_wood", "belt_cleat_steel" };
@@ -256,8 +277,9 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The table the bales wait on while the truck is away (IR.4f).</summary>
         public const string TableModel = "bale_table";
 
-        /// <summary>The truck that takes the bales away (D5, only a look).</summary>
-        public const string TruckModel = "truck";
+        /// <summary>The truck that takes the bales away (D5, only a look) and the bale, one a model of the press (D22).</summary>
+        public static readonly string[] TruckModels = { "truck_1", "truck_2", "truck_3", "truck_4" };
+        public static readonly string[] BaleModels = { "bale", "bale_2", "bale_3", "bale_4" };
 
         /// <summary>The Bibopzis' workshop (D13) and the villain's flower bed in the park (D14).</summary>
         public const string WorkshopModel = "workshop";

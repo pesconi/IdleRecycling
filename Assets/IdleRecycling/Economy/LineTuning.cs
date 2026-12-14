@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace JungleDegree.IdleRecycling.Economy
 {
-    /// <summary>The five upgrades, in the order of <see cref="LineTuning.CreateUpgrades"/>.</summary>
+    /// <summary>The upgrades, in the order of <see cref="LineTuning.CreateUpgrades"/> and of the kit's save: new ones go at the end.</summary>
     public enum LineUpgrade
     {
         /// <summary>Hopper at the top of the line: items per second it takes in.</summary>
@@ -21,6 +21,11 @@ namespace JungleDegree.IdleRecycling.Economy
         /// (<see cref="WorldMachineKind.None"/>) does not sell it.
         /// </summary>
         WorldMachine = 4,
+        /// <summary>
+        /// The press (D22), in every world: each level compacts more, so the sold bale is worth more; its model changes at the
+        /// tier levels. It never limits what the line takes.
+        /// </summary>
+        Press = 5,
     }
 
     /// <summary>The machine a world adds to the line (D18), as data per world (<see cref="LineTuning.WorldMachineOf"/>).</summary>
@@ -53,9 +58,9 @@ namespace JungleDegree.IdleRecycling.Economy
     [Serializable]
     public sealed class LineTuning
     {
-        public const int UpgradeCount = 5;
+        public const int UpgradeCount = 6;
 
-        /// <summary>The upgrades of a save written before the world's machine (IR.5b): the kit's codec loads them with it at 0.</summary>
+        /// <summary>The upgrades of a save written before the world's machine (IR.5b): the kit's codec loads the newer ones at 0.</summary>
         public const int LegacyUpgradeCount = 4;
         public const int MoneyCurrency = 0;
         public const int CurrencyCount = 1;
@@ -116,6 +121,22 @@ namespace JungleDegree.IdleRecycling.Economy
         [SerializeField] private double buriedSeconds = 20d;
         [Tooltip("...and takes this fraction of its items meanwhile.")]
         [SerializeField, Range(0f, 1f)] private double buriedRate = 0f;
+        [Tooltip("The repair minigame (D22): how many bar lengths the marker runs a second (there and back).")]
+        [SerializeField] private double repairMarkerSpeed = 1.2d;
+        [Tooltip("The green zone's width at the first hit, as a share of the bar...")]
+        [SerializeField, Range(0.05f, 1f)] private double repairZone = 0.3d;
+        [Tooltip("...and how much narrower it gets with every hit.")]
+        [SerializeField] private double repairZoneShrink = 0.055d;
+        [Tooltip("Hits that clear the machine.")]
+        [SerializeField, Min(1)] private int repairHits = 3;
+        [Tooltip("Seconds the bar blinks after a miss (taps wait: mashing does not pay).")]
+        [SerializeField] private double repairMissSeconds = 0.3d;
+        [Tooltip("Every hit but the last pays these seconds of the line's money...")]
+        [SerializeField] private double repairHitMoneySeconds = 0.5d;
+        [Tooltip("...and the last one, which clears the machine, these.")]
+        [SerializeField] private double repairBonusSeconds = 3d;
+        [Tooltip("Seconds the scripted players (simulation, autoplay) take to read the bar before they aim at each hit.")]
+        [SerializeField] private double repairPlayerHitSeconds = 0.8d;
         [Tooltip("When the Bibopzis hid, the thrown junk is gold: for this many seconds after the throw...")]
         [SerializeField] private double goldSeconds = 15d;
         [Tooltip("...every item sold is worth this many times as much.")]
@@ -160,6 +181,14 @@ namespace JungleDegree.IdleRecycling.Economy
         [Tooltip("The magnet's level from which it lifts the machines: a big magnet catches the metal, a small one only sorts it (so the world's start stays the cycle's).")]
         [SerializeField, Min(0)] private int magnetLiftFrom = 25;
 
+        [Header("The press (D22): each level compacts more, so every item sold is worth more")]
+        [SerializeField] private double pressBaseCost = 600d;
+        [SerializeField] private double pressCostGrowth = 1.32d;
+        [Tooltip("Added to the item value multiplier per level of the press (1 + this × level), times the tiers' value step.")]
+        [SerializeField] private double pressValueStep = 0.05d;
+        [Tooltip("Value multiplier per press model change.")]
+        [SerializeField] private double pressTierValueMultiplier = 1.1d;
+
         [Header("The worlds' menu (D19 item 2): replaying a world, records")]
         [Tooltip("A world played again (not the next one of the loop) pays this share of its seeds.")]
         [SerializeField, Range(0f, 1f)] private double replaySeedShare = 0.5d;
@@ -170,7 +199,7 @@ namespace JungleDegree.IdleRecycling.Economy
 
         [Header("The cycle (D18): after the last world the worlds come back, harder and paying more seeds")]
         [SerializeField] private double cycleGoalGrowth = 20d;
-        [SerializeField] private double cycleValueGrowth = 15d;
+        [SerializeField] private double cycleValueGrowth = 28d;
         [SerializeField] private double cycleSeedGrowth = 2.5d;
 
         [Header("Seeds (D18): money for ever, and the seed shop")]
@@ -304,6 +333,14 @@ namespace JungleDegree.IdleRecycling.Economy
         public int MinWorkingHelpers => minWorkingHelpers;
         public double BuriedSeconds => buriedSeconds;
         public double BuriedRate => buriedRate;
+        public double RepairMarkerSpeed => repairMarkerSpeed;
+        public double RepairZone => repairZone;
+        public double RepairZoneShrink => repairZoneShrink;
+        public int RepairHits => repairHits;
+        public double RepairMissSeconds => repairMissSeconds;
+        public double RepairHitMoneySeconds => repairHitMoneySeconds;
+        public double RepairBonusSeconds => repairBonusSeconds;
+        public double RepairPlayerHitSeconds => repairPlayerHitSeconds;
         public double GoldSeconds => goldSeconds;
         public double GoldValue => goldValue;
         public double NearSeconds => nearSeconds;
@@ -333,6 +370,8 @@ namespace JungleDegree.IdleRecycling.Economy
         public TantrumKind TantrumOf(int world) =>
             worldTantrums != null && world >= 0 && world < worldTantrums.Length ? worldTantrums[world] : TantrumKind.Throw;
 
+        public double PressValueStep => pressValueStep;
+        public double PressTierValueMultiplier => pressTierValueMultiplier;
         public double WorldMachineValueStep => worldMachineValueStep;
         public double MagnetValueStep => magnetValueStep;
         public double MagnetLiftStep => magnetLiftStep;
@@ -442,7 +481,7 @@ namespace JungleDegree.IdleRecycling.Economy
         public int TierLevelCount => tierLevels.Length;
         public int TierLevel(int index) => tierLevels[index];
 
-        /// <summary>The four upgrades as the kit's data, in <see cref="LineUpgrade"/> order (one allocation, at load).</summary>
+        /// <summary>The upgrades as the kit's data, in <see cref="LineUpgrade"/> order (one allocation, at load).</summary>
         public UpgradeDefinition[] CreateUpgrades()
         {
             return new[]
@@ -457,6 +496,8 @@ namespace JungleDegree.IdleRecycling.Economy
                     UpgradeEffectGrowth.Additive, startingHelpers, 1d),
                 new UpgradeDefinition(MoneyCurrency, worldMachineBaseCost, worldMachineCostGrowth, 0,
                     UpgradeEffectGrowth.Additive, 1d, worldMachineValueStep),
+                new UpgradeDefinition(MoneyCurrency, pressBaseCost, pressCostGrowth, 0,
+                    UpgradeEffectGrowth.Additive, 1d, pressValueStep),
             };
         }
 
@@ -506,9 +547,17 @@ namespace JungleDegree.IdleRecycling.Economy
             {
                 problem = "the tantrum's times and factors are invalid";
             }
-            else if (!(tierRateMultiplier >= 1d && tierValueMultiplier >= 1d))
+            else if (!(repairMarkerSpeed > 0d && !double.IsInfinity(repairMarkerSpeed) && repairHits >= 1 && repairZone <= 1d
+                         && repairZoneShrink >= 0d && repairZone - repairZoneShrink * (repairHits - 1) > 0d
+                         && IsFiniteAtLeast(repairMissSeconds, 0d) && IsFiniteAtLeast(repairHitMoneySeconds, 0d)
+                         && IsFiniteAtLeast(repairBonusSeconds, 0d) && IsFiniteAtLeast(repairPlayerHitSeconds, 0d)))
             {
-                problem = "multipliers must be at least 1";
+                problem = "the repair minigame's numbers are invalid";
+            }
+            else if (!(tierRateMultiplier >= 1d && tierValueMultiplier >= 1d && pressTierValueMultiplier >= 1d
+                         && IsFiniteAtLeast(pressValueStep, 0d)))
+            {
+                problem = "multipliers must be at least 1 and the press's step not negative";
             }
             else if (tierLevels == null || !IsAscendingPositive(tierLevels))
             {

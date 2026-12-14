@@ -14,12 +14,12 @@ using UnityEngine.Rendering;
 namespace JungleDegree.IdleRecycling.Editor
 {
     /// <summary>
-    /// The playable lot (IR.4) over the stage of IR.3, built into the same scene as data: the three machines in their four
+    /// The playable lot (IR.4) over the stage of IR.3, built into the same scene as data: the line's machines in their four
     /// models (body, ink and shadow each, one shown), the villain in its three moods, the crew of Bibopzis that carry the
     /// junk to the funnel and throw it in, the junk the villain throws in a tantrum (D4, IR.4c), the truck that takes the
     /// bales (D5, IR.4d), the lot's areas with their loose junk, the line's path for the kit's item flow, the bursts, the
     /// sounds and the <see cref="LineGame"/> that drives them. Every number of the layout is here, in Unity metres on the
-    /// lot of <see cref="StageScene.Lot"/>.
+    /// lot of <see cref="StageScene"/>.
     /// </summary>
     public static class PlayScene
     {
@@ -70,6 +70,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new[] { 0f, 0.052f, 0.208f, 0.4f },
             new[] { 0f, 0f, 0f, 0f }, // the washer: the junk passes under it on the belt
             new[] { 0f, 0f, 0f, 0f }, // the magnet: the same
+            new[] { 0f, 0f, 0f, 0f }, // the press (D22): every model presses over the same floor
         };
 
         /// <summary>The villain at the top of the lot. Its moods are drawn at this scale (until IR.4c they were scaled twice,
@@ -176,6 +177,9 @@ namespace JungleDegree.IdleRecycling.Editor
         public const float TruckParked = 1.75f;
         public const float TruckAway = 7.2f;
         public const float BaleOnTruck = 0.7f;
+
+        /// <summary>The truck's moving object, its models under it.</summary>
+        public const string TruckBodyName = "Truck body";
 
         /// <summary>The model's cab faces its -x: turned to face the screen's left, it backs in towards the press.</summary>
         public const float TruckYaw = 180f;
@@ -639,14 +643,15 @@ namespace JungleDegree.IdleRecycling.Editor
                 SerializedProperty entry = machineList.GetArrayElementAtIndex(m);
                 SerializedProperty models = entry.FindPropertyRelative("models");
                 SerializedProperty lifts = entry.FindPropertyRelative("lifts");
-                string[] names = StageModels.MachineModels[m];
+                bool press = m == LineMachines.Press;
+                string[] names = press ? StageModels.PressModels : StageModels.MachineModels[m];
                 int world = -1;
-                for (int w = 0; w < worldRoots.Length && m > LineMachines.Crusher; w++)
+                for (int w = 0; w < worldRoots.Length && !LineMachines.OfTheLine(m); w++)
                 {
                     world = LineMachines.MachineOf(tuning.WorldMachineOf(w)) == m ? w : world;
                 }
 
-                if (m > LineMachines.Crusher && world < 0)
+                if (!LineMachines.OfTheLine(m) && world < 0)
                 {
                     throw new InvalidOperationException("machine " + m + " belongs to no world with art");
                 }
@@ -660,14 +665,15 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
                 // A model shown is a group at the machine's place (its pop squashes it there): the sheet's model at the
                 // line's scale and, for the belt, the U belt of the same tier from the crusher round to the press.
-                Quaternion yaw = Quaternion.Euler(0f, MachinePlaces[m].yaw, 0f);
+                (Vector3 position, float turn) = press ? (PressPlace, 0f) : MachinePlaces[m];
+                Quaternion yaw = Quaternion.Euler(0f, turn, 0f);
                 Matrix4x4 scaled = Matrix4x4.Scale(Vector3.one * LineScale);
-                Matrix4x4 curve = Matrix4x4.TRS(Quaternion.Inverse(yaw) * (CurveStart - MachinePlaces[m].position), Quaternion.Inverse(yaw), Vector3.one);
+                Matrix4x4 curve = Matrix4x4.TRS(Quaternion.Inverse(yaw) * (CurveStart - position), Quaternion.Inverse(yaw), Vector3.one);
                 for (int t = 0; t < names.Length; t++)
                 {
                     var group = new GameObject(names[t]);
                     group.transform.SetParent(holder, false);
-                    group.transform.SetLocalPositionAndRotation(MachinePlaces[m].position, yaw);
+                    group.transform.SetLocalPositionAndRotation(position, yaw);
                     Model(names[t], group.transform, meshes, look, scaled, $"{StageModels.MeshFolder}/{names[t]} Shadow.asset");
                     if (m == 1)
                     {
@@ -675,7 +681,11 @@ namespace JungleDegree.IdleRecycling.Editor
                         Model(bend, group.transform, meshes, look, curve, $"{StageModels.MeshFolder}/{bend} Shadow.asset");
                     }
 
-                    if (m == LineMachines.Crusher)
+                    if (press)
+                    {
+                        PressParts(t, group.transform, meshes, look, parts);
+                    }
+                    else if (m == LineMachines.Crusher)
                     {
                         CrusherParts(t, group.transform, meshes, look, parts);
                     }
@@ -699,10 +709,6 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
             }
 
-            // The press's plate and its screw stand on the press's floor (the press itself is the lot's), moved by the stroke.
-            Matrix4x4 plate = Matrix4x4.TRS(PressPlace + Vector3.up * PlateRest, Quaternion.identity, Vector3.one * LineScale);
-            parts.Add((Model(StageModels.PlateModel, root.transform, meshes, look, plate, null).transform, LineMachines.Motion.Press, Vector3.up, 0f));
-            parts.Add((Model(StageModels.ScrewModel, root.transform, meshes, look, plate, null).transform, LineMachines.Motion.Press, Vector3.up, ScrewTurn));
             SerializedProperty list = machines.FindProperty("parts");
             list.arraySize = parts.Count;
             for (int i = 0; i < parts.Count; i++)
@@ -1037,21 +1043,45 @@ namespace JungleDegree.IdleRecycling.Editor
             return root.GetComponent<BuriedView>();
         }
 
-        /// <summary>The truck (D5): its model parked at the lower row's left end, the bales it carries and the pile.</summary>
+        // The plate of a press's model over its floor and what stands on it, moved by the stroke: the first model's screw
+        // turns as it goes, the metal ones' rams only slide.
+        private static void PressParts(int tier, Transform group, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look,
+            List<(Transform piece, LineMachines.Motion motion, Vector3 axis, float rate)> parts)
+        {
+            Matrix4x4 plate = Matrix4x4.TRS(Vector3.up * PlateRest, Quaternion.identity, Vector3.one * LineScale);
+            parts.Add((Model(StageModels.PlateModels[tier], group, meshes, look, plate, null).transform, LineMachines.Motion.Press, Vector3.up, 0f));
+            parts.Add((Model(StageModels.RamModels[tier], group, meshes, look, plate, null).transform, LineMachines.Motion.Press, Vector3.up,
+                tier == 0 ? ScrewTurn : 0f));
+        }
+
+        /// <summary>The truck (D5): its models parked at the lower row's left end, the bales it carries and the pile.</summary>
         private static TruckView BuildTruck(Transform lot, Dictionary<string, (Mesh body, Mesh outline)> meshes, StageLook.Set look)
         {
             var root = new GameObject("Truck", typeof(TruckView));
             root.transform.SetParent(lot, false);
-            GameObject body = Model(StageModels.TruckModel, root.transform, meshes, look,
-                Matrix4x4.TRS(new Vector3(TruckParked, 0f, TruckRow), Quaternion.Euler(0f, TruckYaw, 0f), Vector3.one), $"{StageModels.MeshFolder}/{StageModels.TruckModel} Shadow.asset");
+            var body = new GameObject(TruckBodyName);
+            body.transform.SetParent(root.transform, false);
+            body.transform.SetLocalPositionAndRotation(new Vector3(TruckParked, 0f, TruckRow), Quaternion.Euler(0f, TruckYaw, 0f));
 
             var truck = new SerializedObject(root.GetComponent<TruckView>());
             truck.FindProperty("body").objectReferenceValue = body.transform;
+            SerializedProperty models = truck.FindProperty("models");
+            SerializedProperty bales = truck.FindProperty("bales");
+            models.arraySize = StageModels.TruckModels.Length;
+            bales.arraySize = StageModels.BaleModels.Length;
+            for (int t = 0; t < StageModels.TruckModels.Length; t++)
+            {
+                string name = StageModels.TruckModels[t];
+                GameObject model = Model(name, body.transform, meshes, look, Matrix4x4.identity, $"{StageModels.MeshFolder}/{name} Shadow.asset");
+                model.SetActive(t == 0);
+                models.GetArrayElementAtIndex(t).objectReferenceValue = model;
+                SetLook(bales.GetArrayElementAtIndex(t), Look(StageModels.BaleModels[t], BaleOnTruck, meshes, look));
+            }
+
             truck.FindProperty("parkedX").floatValue = TruckParked;
             truck.FindProperty("awayX").floatValue = TruckAway;
             Model(StageModels.TableModel, root.transform, meshes, look, Matrix4x4.Translate(TablePlace),
                 $"{StageModels.MeshFolder}/{StageModels.TableModel} Shadow.asset");
-            SetLook(truck.FindProperty("bale"), Look("bale", BaleOnTruck, meshes, look));
             SetPoints(truck.FindProperty("bedSlots"), BedSlots);
             SetPoints(truck.FindProperty("pileSlots"), TableSlots());
             truck.FindProperty("lineEnd").vector3Value = TruckRamp;
@@ -1199,6 +1229,13 @@ namespace JungleDegree.IdleRecycling.Editor
             // Per world: its four kinds of junk, then the crushed block and the bale (the same everywhere).
             SetWorldLooks(flow.FindProperty("looks"), world => FlowOf(world), model => model, meshes, look);
             flow.FindProperty("worlds").intValue = LotWorlds.All.Length;
+            SerializedProperty later = flow.FindProperty("laterBales");
+            later.arraySize = StageModels.BaleModels.Length - 1;
+            for (int t = 1; t < StageModels.BaleModels.Length; t++)
+            {
+                SetLook(later.GetArrayElementAtIndex(t - 1), Look(StageModels.BaleModels[t], FlowLooks[LineFlow.BaleLook].scale, meshes, look));
+            }
+
 
             flow.FindProperty("visualRate").floatValue = ScreenItemsPerSecond;
             flow.ApplyModifiedPropertiesWithoutUndo();

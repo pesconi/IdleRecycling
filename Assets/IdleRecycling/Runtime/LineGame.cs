@@ -135,6 +135,7 @@ namespace JungleDegree.IdleRecycling
         private TerrainRevival revival;
         private VillainLines lines = VillainLines.Montao;
         private int shownWorld = -1;
+        private double repairAim = -1d;
 
         public LineSession Session => session;
         public bool PartyRunning => party;
@@ -178,7 +179,8 @@ namespace JungleDegree.IdleRecycling
             hud.ParkPressed += RevealPark;
             hud.NextPressed += FinishWorld;
             hud.ProtectPressed += Protect;
-            hud.UnburyPressed += Unbury;
+            hud.UnburyPressed += StartRepair;
+            hud.RepairTapped += TapRepair;
             hud.BoostPressed += WatchBoostAd;
             hud.OfflineDoublePressed += WatchOfflineAd;
             hud.OfflineClosePressed += CloseOffline;
@@ -601,6 +603,11 @@ namespace JungleDegree.IdleRecycling
                 }
             }
 
+            if (ShowBales(session, flow, truck) && effects)
+            {
+                Puff(truck.SalePoint, 16);
+            }
+
             ShowLifts(machines, flow, crew);
             LineRates rates = session.Rates;
             crew.SetCrew(rates, session.Run.Specials, tuning);
@@ -694,6 +701,14 @@ namespace JungleDegree.IdleRecycling
         /// <summary>How much faster everything on the line moves with the belt's model <paramref name="beltModel"/> (0 to 3).</summary>
         public float BeltSpeed(int beltModel) => 1f + speedPerBeltModel * Mathf.Max(0, beltModel);
 
+        /// <summary>The bales and the truck of the press's model (D22); true when they changed.</summary>
+        public static bool ShowBales(LineSession session, LineFlow flow, TruckView truck)
+        {
+            int tier = session.Tier(LineUpgrade.Press);
+            flow.SetBaleTier(tier);
+            return truck.SetTier(tier);
+        }
+
         /// <summary>The machines' models raise the line where they carry it, and the funnel's mouth the Bibopzis throw into.</summary>
         public static void ShowLifts(LineMachines machines, LineFlow flow, HelperCrew crew)
         {
@@ -724,8 +739,10 @@ namespace JungleDegree.IdleRecycling
             int buriedShown = party ? LineCrew.NoMachine : bibopzis.Buried;
             if (buriedShown != LineCrew.NoMachine)
             {
-                hud.PlaceUnbury(view.WorldToScreenPoint(machines.Top(buriedShown)), null);
+                hud.PlaceOverBuried(view.WorldToScreenPoint(machines.Top(buriedShown)), null);
             }
+
+            hud.ShowRepair(party ? null : bibopzis.Repair);
 
             double goldLeft = party ? 0d : bibopzis.GoldLeft;
             int second = Mathf.CeilToInt((float)goldLeft);
@@ -761,7 +778,7 @@ namespace JungleDegree.IdleRecycling
                 repairing += bibopzis.InRepair(i) ? 1 : 0;
             }
 
-            hud.ShowTrouble(phase, bibopzis.Covering, buriedShown, goldLeft, session.Tuning.GoldValue, repairing);
+            hud.ShowTrouble(phase, bibopzis.Covering, buriedShown, bibopzis.Repair.Open, goldLeft, session.Tuning.GoldValue, repairing);
         }
 
         /// <summary>The villain says the line of text key <paramref name="key"/> in its balloon (over its head, or its flower bed's in the park).</summary>
@@ -771,16 +788,57 @@ namespace JungleDegree.IdleRecycling
             hud.ShowSpeech(GameTexts.Get(key), view.WorldToScreenPoint(from), null, speechSeconds);
         }
 
-        /// <summary>The HUD's "desentupir!": the buried machine is dug out at once (D13).</summary>
-        public void Unbury()
+        /// <summary>The HUD's "desentupir!": the repair minigame opens over the buried machine (D22).</summary>
+        public void StartRepair()
         {
-            if (party || !session.Unbury())
+            if (party || !session.StartRepair())
             {
                 return;
             }
 
+            sound.Tap();
+            hud.HideSpeech(); // the bar takes the villain's balloon's room
+            ShowTantrum();
+        }
+
+        /// <summary>A finger down while the repair's bar is up: aimed at what the player sees.</summary>
+        public void TapRepair()
+        {
+            if (!party)
+            {
+                TapRepair(session.Crew.Repair.Elapsed);
+            }
+        }
+
+        // A hit tears a piece off (the dig-out's sound, coins), the last one frees the machine; a miss only blinks.
+        private void TapRepair(double at)
+        {
+            int machine = session.Crew.Buried;
+            RepairTap tap = session.TapRepair(at, out double money);
+            if (tap == RepairTap.Miss)
+            {
+                sound.Refuse();
+                return;
+            }
+
+            if (tap == RepairTap.None)
+            {
+                return;
+            }
+
+            bool cleared = tap == RepairTap.Cleared;
             sound.MachineFreed();
-            Puff(machines.Top(buried.Machine >= 0 ? buried.Machine : 0), 14);
+            if (cleared)
+            {
+                sound.Rewarded();
+            }
+            else
+            {
+                sound.Sold();
+            }
+
+            hud.ShowRepairGain(money);
+            Puff(machines.Top(machine), cleared ? 16 : 8);
             ShowTantrum();
         }
 
@@ -1107,6 +1165,39 @@ namespace JungleDegree.IdleRecycling
             puff.Emit(count);
         }
 
+        // Every upgrade's level, in LineUpgrade's order (funnel/belt/crusher/Bibopzis/world's machine/press).
+        private string Levels()
+        {
+            return string.Join("/", session.Level(LineUpgrade.Hopper), session.Level(LineUpgrade.Belt), session.Level(LineUpgrade.Crusher),
+                session.Level(LineUpgrade.Helpers), session.Level(LineUpgrade.WorldMachine), session.Level(LineUpgrade.Press));
+        }
+
+        // The open repair as the scripted player plays it: it reads the bar a moment, then taps with the marker mid-zone.
+        private void AutoplayRepair()
+        {
+            RepairGame repair = session.Crew.Repair;
+            if (party || !repair.Open)
+            {
+                repairAim = -1d;
+                return;
+            }
+
+            if (repairAim < 0d)
+            {
+                repairAim = repair.NextCentre(repair.Elapsed + tuning.RepairPlayerHitSeconds);
+            }
+            else if (repair.Elapsed >= repairAim)
+            {
+                double at = repairAim;
+                repairAim = -1d;
+                TapRepair(at);
+                if (!repair.Open)
+                {
+                    Debug.Log(string.Format(CultureInfo.InvariantCulture, "[Autoplay] machine repaired in {0:0.0} s", at));
+                }
+            }
+        }
+
         // The economy's casual player (docs/economia.md): looks every 20 s and buys the cheapest upgrades it can afford.
         private void Autoplay(float dt)
         {
@@ -1120,24 +1211,26 @@ namespace JungleDegree.IdleRecycling
                     Refresh(true);
                     Save();
                 }
+
+                StartRepair(); // nothing happens unless a machine is buried
             }
+
+            AutoplayRepair();
 
             logLeft -= dt;
             if (logLeft <= 0f)
             {
                 logLeft = 60f;
                 Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                    "[Autoplay] t={0:0}s world={1} cleaned={2:0.0}% money={3:0} items/s={4:0.0} levels={5}/{6}/{7}/{8}",
+                    "[Autoplay] t={0:0}s world={1} cleaned={2:0.0}% money={3:0} items/s={4:0.0} levels={5}",
                     activeSeconds, session.Loop.World + 1, session.Terrain.Fraction * 100f, session.Money, session.ItemsPerSecond,
-                    session.Level(LineUpgrade.Hopper), session.Level(LineUpgrade.Belt), session.Level(LineUpgrade.Crusher),
-                    session.Level(LineUpgrade.Helpers)));
+                    Levels()));
             }
 
             if (session.IsParkReady && !party)
             {
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "[Autoplay] park of world {0} at {1:0.0} s ({2:0.00} min) levels={3}/{4}/{5}/{6}",
-                    session.Loop.World + 1, activeSeconds, activeSeconds / 60d, session.Level(LineUpgrade.Hopper),
-                    session.Level(LineUpgrade.Belt), session.Level(LineUpgrade.Crusher), session.Level(LineUpgrade.Helpers)));
+                Debug.Log(string.Format(CultureInfo.InvariantCulture, "[Autoplay] park of world {0} at {1:0.0} s ({2:0.00} min) levels={3}",
+                    session.Loop.World + 1, activeSeconds, activeSeconds / 60d, Levels()));
                 RevealPark();
                 nextLeft = 4f;
             }

@@ -411,6 +411,55 @@ na Google Play nem na App Store (busca web e API do iTunes), a página da Play c
 Park" na busca web (no Justia só marcas de remoção de entulho sem relação), junktopark.com não resolve. **Limitação:**
 não deu para conferir as bases oficiais do USPTO, EUIPO, WIPO e INPI. Pela condição do usuário, conta como aprovada.
 
+### 2026-12-14 — T35 — Os postais da galeria só na memória com a galeria aberta (IR.8b) — técnica — decidida pelo maestro
+
+- **Problema:** PSS sem anúncios acima dos 450 MiB da D20 no OPPO com a IR.8b (cena pesada 449–464; mundos 431–450).
+- **Causa (medida):** não vem da IR.8b. A build do último commit (933123e, sem a entrega), do zero, mediu o mesmo:
+  Lixão 440/432, Praia 455/437, Ferro 457/449, pesada 457/449. A IR.8b soma ~2 MB de malha (14,6 → 16,6 MB no Lixão).
+  Os três postais (1024×484 sem compressão, ~1,9 MB cada no build) ficavam carregados o jogo todo: a cena os referenciava.
+- **Corte:** os PNGs foram para `Resources/Postcards`; `SeedsHud` carrega ao abrir a galeria e descarrega ao fechar. A
+  arte não muda. Memória de textura: 17,0 → 10,9 MB (pesada 20,8 → 14,7 MB).
+- **Depois** (APK de desenvolvimento, sem anúncios, qualidade máxima, foto aos 46 s, só as execuções que ficaram em
+  primeiro plano): Lixão 432/417, Praia 427/428, Ferro 444/426/427, pesada 435/434 MiB. A folga menor é de 6 MiB no
+  Ferro-velho; a variação entre execuções chega a ~18 MiB.
+
+### 2026-12-14 — T34 — O minijogo do conserto (IR.8b, bloco 3, D22) — técnica — decidida pelo maestro
+
+- **Lógica:** `Economy/RepairGame.cs`, pura e determinística (o lugar da faixa vem do número da birra e do acerto), usada
+  pelo jogo, pelas capturas e pelo simulador; o estado mora em `LineCrew.Repair`. O toque único de `Unbury` saiu.
+- **Números** ([`economia.md`](economia.md), seção 2e): marcador a 1,2 barras/s, faixa 30% → 24,5% → 19%, 3 acertos,
+  erro trava 0,3 s, prêmio de 0,5 + 0,5 + 3 s da renda. A liberação sozinha em 20 s continua.
+- **Toque:** com a barra aberta, qualquer ponto do lote acima do HUD de baixo conta; os botões de baixo seguem livres. Uma
+  birra nova fecha a barra.
+- **Tela:** cartão claro sobre a máquina (barra de tinta, faixa verde, marcador branco, 3 bolinhas); cada acerto arranca
+  um terço do monte, com o som do desentupir de cada mundo, moeda e número. Sem som nem arte nova.
+- **Economia:** o valor por ciclo subiu de × 22 para × 28, porque os poucos segundos do minijogo derrubavam o alvo do
+  recomeço do Lixão ciclo 1 (folga de 0,02). As birras continuam em rodízio no funil, na esteira e no triturador (a
+  Prensa não é soterrada).
+
+### 2026-12-14 — T33 — Modelos da prensa, do fardo e do caminhão (IR.8b, bloco 2, D22) — técnica — decidida pelo maestro
+
+- **Prensa:** quatro modelos nos mesmos níveis das outras máquinas; vira a 6ª máquina da linha (`LineMachines.Press`),
+  em todos os mundos, sem birra e sem puxar os itens. Cresce em largura, profundidade e detalhe, não na altura da
+  armação: a esteira em U sobe por cima do lado direito dela. No 1º, o parafuso com volante; nos de metal, êmbolos.
+- **Fardo e caminhão** mudam com o modelo da prensa (verde e amarelo, azul com cintas de aço, laranja com faixa de
+  segurança, roxo com anéis); o bloco triturado não muda. Caçamba e lugares dos fardos iguais nos quatro caminhões.
+- **Cena:** o lote deixa de ter peça fixa; a folha de sombra `Lot1 Shadows` saiu (cada modelo leva a sua).
+- **Triângulos:** a tela mais pesada fica em 139.952 de 140.000 (`StageTests`); os detalhes finos destes modelos são
+  caixas sem chanfro. Qualquer peça nova precisa tirar de outra ou passar pelo gate no aparelho.
+- **Capturas:** `StageShots.ModelsAndQuit` grava `modelos-prensa.png`, `modelos-caminhao.png` e `modelos-fardo.png`.
+- **Falta:** gate 3× no aparelho (memória: três caminhões, três prensas e três fardos a mais carregados).
+
+### 2026-12-14 — T32 — A Prensa como melhoria (IR.8b, bloco 1, D22) — técnica — decidida pelo maestro
+
+- **Save:** a Prensa é a 6ª melhoria, no fim da lista do save do kit; um save sem ela carrega com a Prensa no nível 0 e o
+  formato (`IR3:` + `W3` + `I1`) não muda.
+- **Números:** 600 × 1,32 por nível; +5% no valor por nível e × 1,1 por modelo. O valor por ciclo subiu de × 15 para × 22
+  para o Lixão do ciclo 1 continuar começando mais rápido que o Ferro-velho. As metas dos mundos não mudaram, para o
+  progresso salvo ficar na mesma fração (os mundos ficaram mais curtos; [`economia.md`](economia.md), seção 2d).
+- **HUD:** Funil, Esteira e Triturador na fileira de cima; Prensa, máquina do mundo e Bibopzis na de baixo (no Lixão,
+  Prensa e Bibopzis em metades).
+
 ### 2026-12-14 — T31 — Erros vermelhos do console: o módulo UnityWebRequest entra no manifest (IR.8a) — técnica — decidida pelo maestro
 
 - **Causa (fato):** a telemetria do plugin de anúncios (`GoogleMobileAds.Common.dll`, `RcsClient`) envia os lotes por

@@ -180,74 +180,274 @@ def belt_curve(tier):
     return s, pal, {"height": CURVE_END_HEIGHT}
 
 
-def truck():
-    """The truck that takes the bales away (D5: only a look, no rule): a cab facing Unity -x (PlayScene turns it
-    to face the screen's left, where it backs in from and drives off to), a low bed for the bales at +x, four
-    wheels, a beacon like the machines'. Unity metres, the middle of the bed's floor over the origin."""
+def slab(hx, hy, hz):
+    """A plain box with half extents (hx, hy, hz), 12 triangles: thin details (straps, stripes, seams), where a chamfer is
+    not seen and the lot's triangle budget is."""
+    v = [(x, y, z) for x in (-hx, hx) for y in (-hy, hy) for z in (-hz, hz)]
+    return v, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+
+
+def small_beacon(s, c, pos, k=1.0):
+    """The machines' beacon (ficha_models.beacon) with fewer sides."""
+    s.add(cylinder(0.06 * k, 0.04 * k, 0.01, 10), c["stripe"], xform(pos=pos))
+    s.add(lathe([(0.05 * k, 0.04 * k), (0.05 * k, 0.1 * k), (0.035 * k, 0.13 * k), (0.0, 0.14 * k)], 10), c["lamp"], xform(pos=pos))
+
+
+def truck(tier):
+    """The truck that takes the bales away (D5: only a look, no rule), in four models that change with the press (D22): a
+    wooden one started by a crank, blue metal with rivets, safety stripes and a beacon, then bigger (high cab with a light
+    bar, chimneys, a guard over the bed's head and a second rear axle). A cab facing Unity -x (PlayScene turns it to face
+    the screen's left, where it backs in from and drives off to), the same low bed for the bales at +x on every model.
+    Unity metres, the middle of the bed's floor over the origin."""
     pal = f.Palette()
-    body = pal.add("metal.truck", "#3E9E74")
+    wooden, big = tier == 0, tier == 3
+    c = f.machine_pal(pal, tier)
+    body = pal.add("wood.truck", "#A9825A") if wooden else pal.add("metal.truck", "#4F86B0")
+    frame = c["frame"]
     trim = pal.add("paper.trim", "#EFE3C8")
-    frame = pal.add("metal.frame", "#34475A")
     glass = pal.add("plastic.glass", "#35506A")
     shine = pal.add("plastic.shine", "#BFD8E6")
     tire = pal.add("plastic.rubber", "#2C2A33")
-    steel = pal.add("metal.steel", "#A9B6C0")
+    steel, accent, stripe = c["steel"], c["accent"], c["stripe"]
     lamp = pal.add("glow.lamp", "#FFE6A3")
-    accent = pal.add("metal.accent", "#F2B33D")
-    stripe = pal.add("metal.stripe", "#2B2C33")
-    c = {"stripe": stripe, "lamp": pal.add("glow.beacon", "#FF8A3D")}
+    lights = {"stripe": stripe, "lamp": pal.add("glow.beacon", "#FF8A3D")}
     s = Shape()
 
     def box(cx, cy, cz, lx, ly, lz, part, r=0.03, inner=1):
-        s.add(rbox(lx / 2, lz / 2, ly / 2, r=r, inner=inner), part, xform(pos=U(cx, cy, cz)))
+        thin = min(lx, ly, lz) <= 0.06
+        s.add(slab(lx / 2, lz / 2, ly / 2) if thin else rbox(lx / 2, lz / 2, ly / 2, r=r, inner=inner), part,
+              xform(pos=U(cx, cy, cz)))
+
+    def stud(cx, cy, cz, size=0.018):
+        s.add(sphere(size, 5, 3), c["rivet"], xform(pos=U(cx, cy, cz)))
 
     # Chassis and bumpers.
     box(0.05, 0.33, 0.0, 2.0, 0.12, 0.78, frame, r=0.03)
-    box(-0.98, 0.36, 0.0, 0.1, 0.14, 0.88, steel, r=0.04)
+    box(-0.98, 0.36, 0.0, 0.1, 0.14, 0.88, c["band"] if wooden else steel, r=0.04)
     box(1.06, 0.34, 0.0, 0.08, 0.1, 0.8, stripe, r=0.03)
-    # The cab: a rounded box with a cream band, windscreen, side windows, lights, grille and mirrors.
-    box(-0.62, 0.74, 0.0, 0.66, 0.66, 0.84, body, r=0.12, inner=2)
-    box(-0.62, 0.52, 0.0, 0.68, 0.08, 0.86, trim, r=0.03)
-    box(-0.955, 0.86, 0.0, 0.03, 0.26, 0.66, glass, r=0.012)
-    box(-0.968, 0.93, 0.2, 0.012, 0.06, 0.16, shine, r=0.004)
+    # The cab: a rounded box (higher on the last model) with a cream band, windscreen, side windows, lights and grille.
+    top = 1.27 if big else 1.07
+    height = top - 0.41
+    box(-0.62, 0.41 + height / 2, 0.0, 0.66, height, 0.84, body, r=0.12, inner=2)
+    box(-0.62, 0.52, 0.0, 0.68, 0.08, 0.86, c["band"] if wooden else trim, r=0.03)
+    glass_y = top - 0.21
+    box(-0.955, glass_y, 0.0, 0.03, 0.26, 0.66, glass, r=0.012)
+    box(-0.968, glass_y + 0.07, 0.2, 0.012, 0.06, 0.16, shine, r=0.004)
     for side in (-1, 1):
-        box(-0.6, 0.86, side * 0.425, 0.4, 0.24, 0.03, glass, r=0.012)
-        box(-0.66, 0.92, side * 0.432, 0.14, 0.06, 0.012, shine, r=0.004)
-        s.add(cylinder(0.06, 0.03, 0.008, 14), lamp, xform(pos=U(-0.96, 0.6, side * 0.3), rot=(0, 90, 0)))
-        s.add(cylinder(0.075, 0.02, 0.006, 14), stripe, xform(pos=U(-0.955, 0.6, side * 0.3), rot=(0, 90, 0)))
-        box(-0.9, 0.95, side * 0.5, 0.04, 0.14, 0.05, stripe, r=0.01)
-        s.add(tube([U(-0.88, 0.88, side * 0.43), U(-0.9, 0.9, side * 0.5)], 0.012, 6), stripe)
+        box(-0.6, glass_y, side * 0.425, 0.4, 0.24, 0.03, glass, r=0.012)
+        box(-0.66, glass_y + 0.06, side * 0.432, 0.14, 0.06, 0.012, shine, r=0.004)
+        s.add(cylinder(0.06, 0.03, 0.008, 10), lamp, xform(pos=U(-0.96, 0.6, side * 0.3), rot=(0, 90, 0)))
+        s.add(cylinder(0.075, 0.02, 0.006, 10), stripe, xform(pos=U(-0.955, 0.6, side * 0.3), rot=(0, 90, 0)))
+        box(-0.9, glass_y + 0.09, side * 0.5, 0.04, 0.14, 0.05, stripe, r=0.01)
+        s.add(tube([U(-0.88, glass_y + 0.02, side * 0.43), U(-0.9, glass_y + 0.04, side * 0.5)], 0.012, 5), stripe)
     for z in (-0.12, 0.0, 0.12):
         box(-0.958, 0.6, z, 0.02, 0.12, 0.05, stripe, r=0.008)
-    f.beacon(s, c, U(-0.62, 1.07, 0.0), 0.9)
-    s.add(tube([U(-0.24, 0.4, 0.36), U(-0.24, 1.12, 0.36), U(-0.2, 1.18, 0.36)], 0.035, 10), steel)
-    # The bed: a floor and low side boards with the recycling green band.
+    # The bed: the same floor and side boards on every model (the bales' places are the game's).
     box(0.38, 0.44, 0.0, 1.32, 0.06, 0.86, frame, r=0.02)
     for side in (-1, 1):
-        box(0.38, 0.56, side * 0.42, 1.32, 0.2, 0.04, trim, r=0.015)
-        box(0.38, 0.58, side * 0.445, 1.2, 0.05, 0.012, body, r=0.006)
-    box(1.03, 0.56, 0.0, 0.04, 0.2, 0.86, trim, r=0.015)
+        box(0.38, 0.56, side * 0.42, 1.32, 0.2, 0.04, body if tier != 2 else trim, r=0.015)
+    box(1.03, 0.56, 0.0, 0.04, 0.2, 0.86, body if tier != 2 else trim, r=0.015)
     box(-0.27, 0.62, 0.0, 0.04, 0.32, 0.86, frame, r=0.015)
-    for z in (-0.25, 0.25):  # hazard stripes on the tailboard
-        for i in range(3):
-            box(1.055, 0.56, z + (i - 1) * 0.07, 0.012, 0.16, 0.035, accent if i % 2 == 0 else stripe, r=0.004)
-    # Wheels and mudguards.
-    for x in (-0.62, 0.62):
+
+    if wooden:
+        # Planks with metal straps, a canvas roof and the starting crank at the front.
+        for side in (-1, 1):
+            box(0.38, 0.56, side * 0.443, 1.3, 0.012, 0.008, frame, r=0.003)
+            for x in (-0.16, 0.38, 0.92):
+                box(x, 0.56, side * 0.448, 0.07, 0.23, 0.012, c["band"], r=0.004)
+                stud(x, 0.62, side * 0.456)
+                stud(x, 0.5, side * 0.456)
+            for y in (0.7, 0.88):
+                box(-0.62, y, side * 0.421, 0.6, 0.012, 0.008, frame, r=0.003)
+        box(-0.62, top + 0.02, 0.0, 0.76, 0.1, 0.92, c["canvas"], r=0.05)
+        for x in (-0.8, -0.44):
+            box(x, top + 0.025, 0.0, 0.04, 0.11, 0.93, c["band"], r=0.01)
+        s.add(tube([U(-1.0, 0.46, 0.0), U(-1.09, 0.46, 0.0), U(-1.09, 0.6, 0.0), U(-1.09, 0.6, 0.14)], 0.022, 8), steel)
+        s.add(tube([U(-1.09, 0.6, 0.1), U(-1.09, 0.6, 0.2)], 0.036, 8), frame)
+    else:
+        # Riveted blue metal with a pipe at the back of the cab.
+        for side in (-1, 1):
+            for i in range(6):
+                stud(-0.14 + i * 0.21, 0.62, side * 0.446)
+                if tier == 1:
+                    stud(-0.14 + i * 0.21, 0.5, side * 0.446)
+            for x in (-0.88, -0.36):
+                for y in (0.64, top - 0.07):
+                    stud(x, y, side * 0.425)
+            box(0.38, 0.665, side * 0.42, 1.34, 0.03, 0.06, frame, r=0.012)
+        if not big:
+            s.add(tube([U(-0.24, 0.4, 0.36), U(-0.24, 1.12, 0.36), U(-0.2, 1.18, 0.36)], 0.035, 8), steel)
+    if tier >= 2:
+        # Safety stripes on the sides, the tailboard and the front bumper.
+        for side in (-1, 1):
+            box(0.38, 0.5, side * 0.444, 1.26, 0.07, 0.008, accent, r=0.003)
+            for i in range(6):
+                box(-0.14 + i * 0.208, 0.5, side * 0.45, 0.09, 0.068, 0.006, stripe, r=0.002)
+        for z in (-0.25, 0.25):
+            for i in range(3):
+                box(1.055, 0.56, z + (i - 1) * 0.07, 0.012, 0.16, 0.035, accent if i % 2 == 0 else stripe, r=0.004)
+        for i in range(8):
+            box(-1.035, 0.36, -0.385 + i * 0.11, 0.012, 0.11, 0.112, accent if i % 2 == 0 else stripe, r=0.004)
+    if tier == 2:
+        small_beacon(s, lights, U(-0.62, top, 0.0), 1.25)
+    if big:
+        # A visor, a light bar with two beacons, two chimneys and a guard over the bed's head.
+        box(-0.96, top - 0.04, 0.0, 0.12, 0.05, 0.86, accent, r=0.018)
+        box(-0.62, top + 0.02, 0.0, 0.14, 0.05, 0.76, stripe, r=0.018)
+        for side in (-1, 1):
+            small_beacon(s, lights, U(-0.62, top + 0.04, side * 0.27), 1.2)
+            s.add(tube([U(-0.23, 0.4, side * 0.37), U(-0.23, 1.38, side * 0.37)], 0.05, 8), steel)
+            s.add(tube([U(-0.23, 1.34, side * 0.37), U(-0.23, 1.43, side * 0.37)], 0.065, 8), stripe)
+            s.add(tube([U(-0.23, 0.8, side * 0.37), U(-0.23, 0.9, side * 0.37)], 0.062, 8), accent)
+        for z in (-0.2, 0.0, 0.2):
+            box(-0.27, 0.9, z, 0.035, 0.26, 0.035, accent, r=0.012)
+        box(-0.27, 1.03, 0.0, 0.05, 0.04, 0.5, accent, r=0.014)
+        for z in (-0.07, 0.07):
+            s.add(cylinder(0.045, 0.02, 0.006, 8), lamp, xform(pos=U(-0.62, top + 0.02, z), rot=(0, 90, 0)))
+    # Wheels and mudguards: wooden hubs with spokes on the first, two rear axles on the last.
+    radius = 0.23 if big else 0.2
+    for x in ((-0.62, 0.42, 0.88) if big else (-0.62, 0.62)):
         for side in (-1, 1):
             # A cylinder turned 90 degrees about x grows towards the camera from its base: centre it on the wheel.
-            s.add(cylinder(0.2, 0.14, 0.03, 20), tire, xform(pos=U(x, 0.2, side * 0.39 - 0.07), rot=(90, 0, 0)))
-            s.add(cylinder(0.1, 0.15, 0.02, 14), steel, xform(pos=U(x, 0.2, side * 0.39 - 0.075), rot=(90, 0, 0)))
-            box(x, 0.43, side * 0.4, 0.5, 0.05, 0.16, stripe, r=0.02)
-    return s, pal, {"height": 1.2}
+            s.add(cylinder(radius, 0.14, 0.03, 14), tire, xform(pos=U(x, radius, side * 0.39 - 0.07), rot=(90, 0, 0)))
+            s.add(cylinder(radius * 0.55 if wooden else radius / 2, 0.15, 0.02, 8), body if wooden else steel,
+                  xform(pos=U(x, radius, side * 0.39 - 0.075), rot=(90, 0, 0)))
+            if wooden:
+                for a in (0, 60, 120):
+                    s.add(slab(0.1, 0.006, 0.014), frame, xform(pos=U(x, radius, side * 0.468), rot=(0, a, 0)))
+                stud(x, radius, side * 0.47, 0.03)
+            if not big or x < 0:
+                box(x, radius + 0.23, side * 0.4, 0.5, 0.05, 0.16, stripe, r=0.02)
+        if big and x > 0.5:
+            for side in (-1, 1):
+                box(0.65, radius + 0.2, side * 0.4, 0.96, 0.05, 0.17, stripe, r=0.02)
+    return s, pal, {"height": top + 0.2}
 
 
-def bale():
-    """The bale the press makes, on its own (it waits beside the press to be sold)."""
+def bale(tier):
+    """The bale the press makes, on its own (it waits beside the press to be sold), a pattern and colour per model of the
+    press (D22): the sheet's green with yellow straps; blue with crossed steel straps; orange with a safety band; purple
+    with two cream bands and the recycling ring. The same size on every model (the bed's and the table's places)."""
     pal = f.Palette()
     c = f.machine_pal(pal, 0)
     s = Shape()
-    f.bale(s, c, (0, 0, 0), 1.0)
+    if tier == 0:
+        f.bale(s, c, (0, 0, 0), 1.0)
+        return s, pal, {"height": 0.46}
+    body = pal.add("paper.balebody%d" % (tier + 1), ("#3F7FD6", "#EE6C35", "#8656C4")[tier - 1])
+    cream = pal.add("paper.balecream", "#FFF0CF")
+    s.add(rbox(0.26, 0.26, 0.22, r=0.04, inner=1), body, xform(pos=(0, 0, 0.22)))
+    if tier == 1:
+        # Two steel straps crossed on the top and down the four sides, a rivet where they cross, pressed junk showing.
+        s.add(rbox(0.04, 0.27, 0.228, r=0.01), c["steel"], xform(pos=(0, 0, 0.22)))
+        s.add(rbox(0.27, 0.04, 0.229, r=0.01), c["steel"], xform(pos=(0, 0, 0.22)))
+        s.add(sphere(0.045, 10, 6), c["rivet"], xform(pos=(0, 0, 0.45), scale=(1.0, 1.0, 0.5)))
+        for x, z, turn in ((-0.15, 0.3, -25), (0.15, 0.13, 20)):
+            s.add(rbox(0.055, 0.02, 0.035, r=0.01), c["bale2"], xform(pos=(x, -0.262, z), rot=(0, turn, 0)))
+    elif tier == 2:
+        # A yellow band round the middle with dark stripes, two dark straps over the top.
+        s.add(rbox(0.266, 0.266, 0.065, r=0.008), c["accent"], xform(pos=(0, 0, 0.2)))
+        for at in (-0.12, 0.12):
+            for side in (-1, 1):
+                s.add(rbox(0.04, 0.006, 0.063, r=0.003), c["stripe"], xform(pos=(at, side * 0.268, 0.2), rot=(0, 25, 0)))
+                s.add(rbox(0.006, 0.04, 0.063, r=0.003), c["stripe"], xform(pos=(side * 0.268, at, 0.2), rot=(25, 0, 0)))
+        for x in (-0.13, 0.13):
+            s.add(rbox(0.028, 0.268, 0.226, r=0.01), c["stripe"], xform(pos=(x, 0, 0.22)))
+    else:
+        # Two cream bands, a ring of three arrows' arcs on the top and the front, steel corners.
+        for z in (0.09, 0.35):
+            s.add(rbox(0.268, 0.268, 0.028, r=0.012), cream, xform(pos=(0, 0, z)))
+        s.add(f.torus(0.1, 0.028, 14, 6), cream, xform(pos=(0, 0, 0.442), scale=(1.0, 1.0, 0.6)))
+        s.add(f.torus(0.065, 0.018, 12, 5), cream, xform(pos=(0, -0.262, 0.22), rot=(90, 0, 0)))
+        for x in (-0.24, 0.24):
+            for y in (-0.24, 0.24):
+                s.add(sphere(0.042, 7, 4), c["steel"], xform(pos=(x, y, 0.42)))
     return s, pal, {"height": 0.46}
+
+
+# The press's four models (D22): the sheet's wooden one with the screw and its wheel, then blue metal with a hydraulic ram,
+# rivets and a pump; safety stripes, a gauge and a beacon; and bigger, with two rams under one crosshead and two tanks
+# behind. Sheet metres, x the screen's right. The U belt climbs in over the press's right side, so the frames grow wider and
+# deeper but no higher, and what stands tall is in the middle, on the left (the beacon) and behind (the tanks).
+PRESS_HALF_WIDTH = (0.42, 0.45, 0.47, 0.5)
+PRESS_POST = ((0.06, 0.07), (0.08, 0.1), (0.085, 0.11), (0.1, 0.13))
+PRESS_METAL_HEIGHT = 1.12
+PRESS_BEAM_HALF = 0.1
+# The hydraulic cylinder over the beam's middle: the rod on the plate stays inside it at rest and reaches from it at the
+# bottom of the stroke (PlayScene.PlateRest and PlateLowest).
+PRESS_CYLINDER = (1.22, 1.82)
+PRESS_ROD = 0.83
+PRESS_RAMS = {1: (0.0,), 2: (0.0,), 3: (0.02, -0.27)}
+
+
+def stripes(s, c, center, half_w, height, count):
+    """The machines' safety band (ficha_models.hazard_band) on a front face, its stripes plain boxes."""
+    w = 2 * half_w / count
+    for i in range(count):
+        x = center[0] - half_w + w * (i + 0.5)
+        s.add(slab(w / 2 * 1.02, 0.02, height / 2), c["accent"] if i % 2 == 0 else c["stripe"],
+              xform(pos=(x, center[1], center[2]), rot=(0, 18, 0)))
+
+
+def press(tier):
+    if tier == 0:
+        return f.press(0, ram=False, filled=False)
+    pal = f.Palette()
+    c = f.machine_pal(pal, tier)
+    s = Shape()
+    hw, hd, H = PRESS_HALF_WIDTH[tier], 0.32, PRESS_METAL_HEIGHT
+    px, py = PRESS_POST[tier]
+    top = H + PRESS_BEAM_HALF
+    base = 0.09 if tier >= 3 else 0.07
+    s.add(rbox(hw + 0.06, hd, base, r=0.025), c["frame"], xform(pos=(0, 0, base)))
+    for x in (-hw, hw):
+        s.add(rbox(px, py, H / 2, r=0.025), c["body"], xform(pos=(x, 0, H / 2)))
+        s.add(slab(px + 0.02, py + 0.02, 0.04), c["frame"], xform(pos=(x, 0, 2 * base + 0.03)))
+        for z in (0.34, 0.56, 0.78):
+            s.add(sphere(0.022, 5, 3), c["rivet"], xform(pos=(x, -py - 0.006, z)))
+    # The beam reaches out to the left, away from the belt that climbs in on the right.
+    left, right = -hw - px - 0.04, hw + 0.03
+    middle, half = (left + right) / 2, (right - left) / 2
+    s.add(rbox(half, hd * 0.6, PRESS_BEAM_HALF, r=0.03), c["body"], xform(pos=(middle, 0, H)))
+    for i in range(5 + tier):
+        x = left + 0.07 + (right - left - 0.14) * i / (4 + tier)
+        s.add(sphere(0.022, 5, 3), c["rivet"], xform(pos=(x, -hd * 0.6 - 0.004, H - 0.05)))
+    low, high = PRESS_CYLINDER
+    radius = 0.13 if tier >= 3 else 0.11
+    for x in PRESS_RAMS[tier]:
+        s.add(cylinder(radius + 0.03, 0.06, 0.012, 12), c["frame"], xform(pos=(x, 0, low - 0.03)))
+        s.add(cylinder(radius, high - low, 0.02, 12), c["body"], xform(pos=(x, 0, low)))
+        s.add(cylinder(radius + 0.018, 0.05, 0.012, 12), c["steel"], xform(pos=(x, 0, low + 0.3)))
+        s.add(cylinder(radius + 0.025, 0.07, 0.015, 12), c["frame"], xform(pos=(x, 0, high - 0.05)))
+    # The pump on the left post and its hose to the ram.
+    out = -hw - px - 0.07
+    s.add(rbox(0.09, 0.11, 0.12, r=0.03, inner=1), c["frame"], xform(pos=(out, 0.0, 0.42)))
+    s.add(cylinder(0.065, 0.07, 0.012, 10), c["accent"], xform(pos=(out, -0.1, 0.42), rot=(90, 0, 0)))
+    ram = min(PRESS_RAMS[tier])
+    bend = [(out, 0.02, 0.52), (out - 0.03, 0.03, 0.85), (out - 0.01, 0.04, H + 0.13), (out + 0.07, 0.05, H + 0.27),
+            (out + 0.2, 0.05, H + 0.32), (ram - 0.09, 0.05, H + 0.3)]
+    s.add(tube(bend, 0.024, 6), c["stripe"])
+    if tier >= 2:
+        stripes(s, c, (0, -hd - 0.012, base), hw + 0.04, 2 * base, 11)
+        # A round gauge on the left post's front (the belt hides the right one), its needle in the red.
+        gy, gz = -py - 0.02, 0.66
+        s.add(cylinder(0.11, 0.04, 0.01, 12), c["rivet"], xform(pos=(-hw, gy, gz), rot=(90, 0, 0)))
+        s.add(cylinder(0.082, 0.015, 0.004, 12), c["stripe"], xform(pos=(-hw, gy - 0.038, gz), rot=(90, 0, 0)))
+        s.add(slab(0.01, 0.006, 0.058), c["lamp"], xform(pos=(-hw + 0.018, gy - 0.056, gz + 0.018), rot=(0, 40, 0)))
+        small_beacon(s, c, (left + 0.09, 0, top), 1.35 if tier >= 3 else 1.1)
+    if tier >= 3:
+        stripes(s, c, (middle, -hd * 0.6 - 0.012, H + 0.065), half - 0.05, 0.055, 13)
+        a, b = PRESS_RAMS[tier]
+        s.add(rbox((a - b) / 2 + radius, 0.07, 0.05, r=0.02), c["accent"], xform(pos=((a + b) / 2, 0, high + 0.05)))
+        for x in (a, b):
+            s.add(sphere(0.045, 8, 4), c["steel"], xform(pos=(x, 0, high + 0.1)))
+        for x in (-0.12, 0.3):  # pressure tanks behind
+            s.add(cylinder(0.14, 1.4, 0.05, 12), c["accent"], xform(pos=(x, 0.5, 0.0)))
+            s.add(sphere(0.14, 10, 4), c["accent"], xform(pos=(x, 0.5, 1.4), scale=(1.0, 1.0, 0.6)))
+            for z in (0.45, 1.1):
+                s.add(cylinder(0.155, 0.07, 0.012, 10), c["frame"], xform(pos=(x, 0.5, z)))
+            s.add(tube([(x, 0.5, 1.46), (x, 0.4, 1.6), (a, 0.08, high - 0.1)], 0.03, 6), c["steel"])
+    return s, pal, {"height": top}
 
 
 # The machines' moving pieces (IR.4f, D6 item 2): written apart from the bodies (which leave them out) and placed and moved by
@@ -280,13 +480,32 @@ def crusher_gear(tier):
     return s, pal, {"height": 0.2}
 
 
-def press_plate():
+def press_plate(tier):
+    """The plate that goes down onto the block, as wide as the model's posts leave; riveted on the metal ones."""
     pal = f.Palette()
-    c = f.machine_pal(pal, 0)
+    c = f.machine_pal(pal, tier)
     s = Shape()
-    hw, hd = 0.42, 0.32
-    s.add(rbox(hw - 0.04, hd * 0.85, 0.035, r=0.012), c["steel"], xform())
-    return s, pal, {"height": 0.035}
+    hd = 0.32
+    if tier == 0:
+        s.add(rbox(PRESS_HALF_WIDTH[0] - 0.04, hd * 0.85, 0.035, r=0.012), c["steel"], xform())
+    else:
+        half = PRESS_HALF_WIDTH[tier] - PRESS_POST[tier][0] - 0.02
+        s.add(rbox(half, hd * 0.85, 0.04, r=0.012), c["steel"], xform())
+        for i in range(3 + tier):
+            x = -half + 0.05 + (2 * half - 0.1) * i / (2 + tier)
+            s.add(sphere(0.018, 5, 3), c["rivet"], xform(pos=(x, -hd * 0.85 - 0.004, 0.0)))
+    return s, pal, {"height": 0.04}
+
+
+def press_ram(tier):
+    """The hydraulic rods standing on the metal models' plate, sliding out of the cylinders over the beam."""
+    pal = f.Palette()
+    c = f.machine_pal(pal, tier)
+    s = Shape()
+    for x in PRESS_RAMS[tier]:
+        s.add(cylinder(0.075, 0.05, 0.012, 10), c["frame"], xform(pos=(x, 0.0, 0.03)))
+        s.add(cylinder(0.048, PRESS_ROD, 0.005, 8), c["rivet"], xform(pos=(x, 0.0, 0.0)))
+    return s, pal, {"height": PRESS_ROD}
 
 
 def press_screw():
@@ -717,7 +936,7 @@ def montao_bed():
     s.add(lathe([(0.075, 0.08), (0.076, 0.09), (0.055, 0.15), (0.053, 0.14)], 16, cap_bottom=False, cap_top=False), stripe, hat)
     return s, pal, {"height": 1.3}
 
-# The first lot: the line's three upgraded machines in their four models (wood with metal straps, steel blue with
+# The first lot: the line's upgraded machines in their four models (wood with metal straps, steel blue with
 # rivets, safety bands and beacon, bigger and doubled: the sheet's tiers 0-3, the game's levels 0, 10, 25 and 50), the
 # press, the villain in its three moods (angry, worried, defeated), the lot's ground and fixed props (the loose junk is
 # laid per area by the game, IR.4), the items and the bale.
@@ -779,14 +998,12 @@ MODELS = {
     "montao_angry": lambda: f.villain_heap("angry"),
     "montao_worried": lambda: f.villain_heap("worried"),
     "montao_defeated": lambda: f.villain_heap("defeated"),
-    "press_1": lambda: f.press(0, ram=False, filled=False),
-    "press_1_plate": press_plate,
     "press_1_screw": press_screw,
     "crusher_4_gear": lambda: crusher_gear(3),
     "belt_cleat_wood": lambda: belt_cleat(True),
     "belt_cleat_steel": lambda: belt_cleat(False),
     "bale_table": bale_table,
-    "bale": bale,
+    "bale": lambda: bale(0),
     "ground_lot1": lot_slab,
     "lot1_stump": lot_stump,
     "lot1_fence_post": lambda: lot_fence_post(False),
@@ -812,7 +1029,12 @@ for _tier in range(4):
     MODELS[f"crusher_{_tier + 1}"] = (lambda t=_tier: f.crusher(t, rollers=False))
     MODELS[f"crusher_{_tier + 1}_roller"] = (lambda t=_tier: crusher_roller(t))
     MODELS[f"belt_curve_{_tier + 1}"] = (lambda t=_tier: belt_curve(t))
-MODELS["truck"] = truck
+    MODELS[f"press_{_tier + 1}"] = (lambda t=_tier: press(t))
+    MODELS[f"press_{_tier + 1}_plate"] = (lambda t=_tier: press_plate(t))
+    MODELS[f"truck_{_tier + 1}"] = (lambda t=_tier: truck(t))
+    if _tier > 0:
+        MODELS[f"press_{_tier + 1}_ram"] = (lambda t=_tier: press_ram(t))
+        MODELS[f"bale_{_tier + 1}"] = (lambda t=_tier: bale(t))
 MODELS["backdrop_lot1"] = backdrop
 for _kind in ("bottle", "can", "box", "bag", "tire", "plank"):
     MODELS[f"item_{_kind}"] = (lambda k=_kind: item(k))
@@ -824,7 +1046,7 @@ MODELS["crew_backpack"] = crew_backpack
 MODELS["crew_shoes"] = crew_shoes
 MODELS.update(b.MODELS)
 MODELS.update(sm.MODELS)
-for _name in [k for k in MODELS if k.startswith(("funnel_", "belt_", "crusher_", "washer_", "magnet_")) and k[-1].isdigit()] + ["press_1"]:
+for _name in [k for k in MODELS if k.startswith(("funnel_", "belt_", "crusher_", "washer_", "magnet_", "press_")) and k[-1].isdigit()]:
     MODELS[_name] = painted(MODELS[_name])
 
 

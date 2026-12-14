@@ -5,7 +5,8 @@ namespace JungleDegree.IdleRecycling.Economy
     /// <summary>What a mission asks (D19), as the game reports it to <see cref="MissionChain.Report"/>.</summary>
     public enum MissionKind
     {
-        /// <summary>Levels of one upgrade bought (its <see cref="LineUpgrade"/> index), or of any machine (-1).</summary>
+        /// <summary>Levels of one upgrade bought (its <see cref="LineUpgrade"/> index), or of any machine of the line (-1: the funnel,
+        /// belt, crusher or press).</summary>
         Buy = 0,
         /// <summary>A machine changed model.</summary>
         ModelChange = 1,
@@ -121,7 +122,8 @@ namespace JungleDegree.IdleRecycling.Economy
             }
 
             int arg = Arg;
-            return arg == upgrade || (arg < 0 && upgrade >= 0 && upgrade < (int)LineUpgrade.Helpers);
+            bool machine = (upgrade >= 0 && upgrade < (int)LineUpgrade.Helpers) || upgrade == (int)LineUpgrade.Press;
+            return arg == upgrade || (arg < 0 && machine);
         }
 
         /// <summary>Puts the chain at mission <paramref name="missionNumber"/> with <paramref name="counted"/> done; false for values out of range.</summary>

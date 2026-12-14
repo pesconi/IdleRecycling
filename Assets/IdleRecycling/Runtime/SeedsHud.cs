@@ -38,6 +38,9 @@ namespace JungleDegree.IdleRecycling
         /// <summary>Item buttons on the card: the most a tab shows (the machines' own paint and the shop's four).</summary>
         public const int Slots = 5;
 
+        /// <summary>The Resources folder of the gallery's pictures.</summary>
+        public const string PostcardFolder = "Postcards";
+
         [Serializable]
         public struct Postcard
         {
@@ -46,6 +49,8 @@ namespace JungleDegree.IdleRecycling
             public TMP_Text caption;
             [Tooltip("The worlds' menu (D19): plays this world, while the visit is fresh.")]
             public Button play;
+            [Tooltip("The park's picture under Resources (empty: a world without its art).")]
+            public string resource;
         }
 
         [Tooltip("The labels that only change with the language (titles, close, worlds, play), with their text keys.")]
@@ -426,6 +431,7 @@ namespace JungleDegree.IdleRecycling
         {
             tuning = numbers;
             galleryPage.SetActive(false);
+            ReleasePostcards();
             shopPage.SetActive(true);
             seedsButton.gameObject.SetActive(false); // under the page: it comes back on closing
             Show(loop);
@@ -447,6 +453,11 @@ namespace JungleDegree.IdleRecycling
                 bool open = i < Math.Min(openWorlds, loop.WorldCount);
                 int parks = i < loop.WorldCount ? loop.Parks(i) : 0;
                 bool here = open && i == loop.World;
+                if (postcard.picture.sprite == null && !string.IsNullOrEmpty(postcard.resource))
+                {
+                    postcard.picture.sprite = Resources.Load<Sprite>(postcard.resource); // while the gallery is up only
+                }
+
                 postcard.picture.color = postcard.picture.sprite == null ? closedFill : parks > 0 ? Color.white : unseenTint;
                 HudText text = postcardTexts[i].Clear().Append(GameTexts.Get(WorldNames[i]));
                 if (here)
@@ -487,7 +498,24 @@ namespace JungleDegree.IdleRecycling
         {
             shopPage.SetActive(false);
             galleryPage.SetActive(false);
+            ReleasePostcards();
             seedsButton.gameObject.SetActive(true);
+        }
+
+        // The pictures live in memory only while the gallery is up.
+        private void ReleasePostcards()
+        {
+            foreach (Postcard postcard in postcards)
+            {
+                Sprite sprite = postcard.picture.sprite;
+                if (sprite == null)
+                {
+                    continue;
+                }
+
+                postcard.picture.sprite = null;
+                Resources.UnloadAsset(sprite.texture);
+            }
         }
 
         // The tab shown: the main action's face; the others light.

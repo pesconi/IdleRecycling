@@ -5,7 +5,7 @@ using UnityEngine;
 namespace JungleDegree.IdleRecycling
 {
     /// <summary>
-    /// The machines of the line. The three upgraded ones (funnel, belt, crusher) come in their models in order (the art
+    /// The machines of the line. The upgraded ones (funnel, belt, crusher, press) come in their models in order (the art
     /// sheet's wood, steel blue, safety bands, bigger and doubled: one object per model with its body, ink and shadow), the
     /// one of the machine's tier shown; a purchase squashes the machine for a moment, a new model pops in bigger, and the
     /// lift of a model is how much higher than the first model it carries the junk.
@@ -18,7 +18,7 @@ namespace JungleDegree.IdleRecycling
     /// </summary>
     public sealed class LineMachines : MonoBehaviour
     {
-        public const int Count = 5;
+        public const int Count = 6;
         public const int Funnel = 0;
         public const int Belt = 1;
         public const int Crusher = 2;
@@ -27,6 +27,11 @@ namespace JungleDegree.IdleRecycling
         /// Ferro-velho's magnet (IR.5c). Their models come with their world (<see cref="AttachWorld"/>), never all at once.</summary>
         public const int Washer = 3;
         public const int Magnet = 4;
+
+        /// <summary>The press (D22), on the line's lower row in every world, after the worlds' own machines: no tantrum
+        /// buries it and it takes nothing from the line.</summary>
+        public const int Press = 5;
+
         /// <summary>The index of each machine's last model (four models: <see cref="LineModel.Tier"/> 0 to 3).</summary>
         public const int LastModel = 3;
 
@@ -35,13 +40,19 @@ namespace JungleDegree.IdleRecycling
 
         /// <summary>The machine an upgrade grows on the line (-1 for the Bibopzis; the world's machine by its kind).</summary>
         public static int MachineOf(LineUpgrade upgrade, WorldMachineKind kind) =>
-            upgrade == LineUpgrade.Helpers ? -1 : upgrade == LineUpgrade.WorldMachine ? MachineOf(kind) : (int)upgrade;
+            upgrade == LineUpgrade.Helpers ? -1
+            : upgrade == LineUpgrade.Press ? Press
+            : upgrade == LineUpgrade.WorldMachine ? MachineOf(kind) : (int)upgrade;
 
         /// <summary>The upgrade that grows <paramref name="machine"/> (the worlds' own machines grow with the world's machine upgrade).</summary>
-        public static LineUpgrade UpgradeOf(int machine) => machine <= Crusher ? (LineUpgrade)machine : LineUpgrade.WorldMachine;
+        public static LineUpgrade UpgradeOf(int machine) =>
+            machine <= Crusher ? (LineUpgrade)machine : machine == Press ? LineUpgrade.Press : LineUpgrade.WorldMachine;
+
+        /// <summary>Whether every world's line has <paramref name="machine"/> (its models are in the scene).</summary>
+        public static bool OfTheLine(int machine) => machine <= Crusher || machine == Press;
 
         /// <summary>Whether <paramref name="machine"/> stands on the line of a world whose own machine is <paramref name="kind"/>.</summary>
-        public static bool Present(int machine, WorldMachineKind kind) => machine <= Crusher || machine == MachineOf(kind);
+        public static bool Present(int machine, WorldMachineKind kind) => OfTheLine(machine) || machine == MachineOf(kind);
 
         [Serializable]
         public struct Machine
@@ -164,13 +175,13 @@ namespace JungleDegree.IdleRecycling
             for (int m = 0; m < Count; m++)
             {
                 Machine machine = machines[m];
-                // The line's three have their models here; a world's own machine has its lifts here and its models in its
+                // The line's own have their models here; a world's own machine has its lifts here and its models in its
                 // world (attached when the world is shown).
-                bool own = m <= Crusher;
+                bool own = OfTheLine(m);
                 if (machine.lifts == null || machine.lifts.Length != LastModel + 1 || machine.models == null
                     || (own && machine.models.Length != machine.lifts.Length) || (!own && machine.models.Length != 0))
                 {
-                    return "every machine needs a lift per model, and the line's three their models";
+                    return "every machine needs a lift per model, and the line's own their models";
                 }
 
                 foreach (GameObject model in machine.models)
@@ -304,14 +315,14 @@ namespace JungleDegree.IdleRecycling
         public void AttachWorld(WorldSet set)
         {
             Prepare();
-            for (int m = Crusher + 1; m < Count; m++)
+            for (int m = Washer; m <= Magnet; m++)
             {
                 machines[m].models = Array.Empty<GameObject>();
                 shown[m] = -1;
                 squashLeft[m] = 0f;
             }
 
-            worldMachine = set != null && set.Machine > Crusher && set.Machine < Count ? set.Machine : -1;
+            worldMachine = set != null && set.Machine >= Washer && set.Machine <= Magnet ? set.Machine : -1;
             spinners = worldMachine >= 0 ? set.Spinners : Array.Empty<Transform>();
             spinnerTurns = new Quaternion[spinners.Length];
             for (int i = 0; i < spinners.Length; i++)

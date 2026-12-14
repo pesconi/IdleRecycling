@@ -79,15 +79,6 @@ namespace JungleDegree.IdleRecycling.Tests
 
             Transform lot = GameObject.Find("Lot").transform;
             int triangles = 0;
-            foreach (StageScene.Placement placement in StageScene.Lot)
-            {
-                Transform piece = lot.Find(placement.Model);
-                Assert.IsNotNull(piece, placement.Model);
-                triangles += Triangles(piece, placement.Model);
-            }
-
-            Assert.IsNotNull(lot.Find("Shadows"), "shadows");
-
             LineGame game = Object.FindAnyObjectByType<LineGame>();
             Assert.IsNotNull(game, "game");
             Assert.IsNull(game.Validate());
@@ -101,9 +92,9 @@ namespace JungleDegree.IdleRecycling.Tests
                 Assert.IsNull(machines.Find(StageModels.MachineModels[machine][0]), "the world machine " + machine + " stays out of the scene");
             }
 
-            for (int machine = 0; machine <= LineMachines.Crusher; machine++)
+            foreach (int machine in new[] { LineMachines.Funnel, LineMachines.Belt, LineMachines.Crusher, LineMachines.Press })
             {
-                string[] models = StageModels.MachineModels[machine];
+                string[] models = machine == LineMachines.Press ? StageModels.PressModels : StageModels.MachineModels[machine];
                 int heaviest = 0;
                 for (int tier = 0; tier < models.Length; tier++)
                 {
@@ -124,6 +115,16 @@ namespace JungleDegree.IdleRecycling.Tests
                         }
                     }
 
+                    if (machine == LineMachines.Press)
+                    {
+                        // D22: the press's plate and what stands on it, pieces of their own in its group.
+                        foreach (string piece in new[] { StageModels.PlateModels[tier], StageModels.RamModels[tier] })
+                        {
+                            Assert.IsNotNull(group.Find(piece), piece);
+                            weight += Triangles(group.Find(piece), piece);
+                        }
+                    }
+
                     if (machine == 1)
                     {
                         string bend = StageModels.CurveModels[tier];
@@ -139,21 +140,29 @@ namespace JungleDegree.IdleRecycling.Tests
                 triangles += heaviest;
             }
 
-            // The truck that takes the bales (D5): one model, its shadow riding along.
+            // The truck that takes the bales (D5): a model per model of the press (D22), one shown, each with its shadow riding
+            // along; the heaviest counts.
             TruckView truck = Object.FindAnyObjectByType<TruckView>();
             Assert.IsNotNull(truck, "the truck");
             Assert.IsNull(truck.Validate(), "the truck");
-            Transform truckModel = truck.transform.Find(StageModels.TruckModel);
-            Assert.IsNotNull(truckModel.Find("Shadow"), "the truck's shadow");
-            triangles += Triangles(truckModel, StageModels.TruckModel);
+            int heaviestTruck = 0;
+            for (int tier = 0; tier < StageModels.TruckModels.Length; tier++)
+            {
+                string name = StageModels.TruckModels[tier];
+                Transform model = truck.transform.Find(PlayScene.TruckBodyName + "/" + name);
+                Assert.IsNotNull(model, name);
+                Assert.AreEqual(tier == 0, model.gameObject.activeSelf, name + " shown");
+                Assert.IsNotNull(model.Find("Shadow"), name + " shadow");
+                heaviestTruck = Mathf.Max(heaviestTruck, Triangles(model, name));
+            }
 
-            // IR.4f: the bale table beside the press, and the press's plate and screw, pieces of their own.
+            triangles += heaviestTruck;
+
+            // IR.4f: the bale table beside the press.
             Transform table = truck.transform.Find(StageModels.TableModel);
             Assert.IsNotNull(table, "the bale table");
             Assert.IsNotNull(table.Find("Shadow"), "the bale table's shadow");
             triangles += Triangles(table, StageModels.TableModel);
-            triangles += Triangles(machines.Find(StageModels.PlateModel), StageModels.PlateModel);
-            triangles += Triangles(machines.Find(StageModels.ScrewModel), StageModels.ScrewModel);
 
             // Each world's own (IR.5b), a prefab loaded on a world change (IR.5c): its ground and backdrop, its machine's heaviest
             // model, its villain's heaviest mood, and (IR.4b, D11) the lot revived, every piece of its park at once with its ink
@@ -239,8 +248,18 @@ namespace JungleDegree.IdleRecycling.Tests
             Canvas hud = Object.FindAnyObjectByType<Canvas>();
             Assert.IsNotNull(hud, "hud");
             Assert.AreEqual(StageHud.UpgradeNames.Length + 21 + SeedsHud.WorldNames.Length, hud.GetComponentsInChildren<Button>(true).Length,
-                "five upgrades (the world's machine's included), the park's button, the park card's ad and \"recomeçar\", \"proteger\", \"desentupir\", the ad's \"2×\", the offline card's ad and OK, the seeds' button, the shop's four tabs and five items, \"mundos\" and \"fechar\", and the worlds' menu's \"jogar\" per world and \"fechar\"");
+                "six upgrades (the press and the world's machine included), the park's button, the park card's ad and \"recomeçar\", \"proteger\", \"desentupir\", the ad's \"2×\", the offline card's ad and OK, the seeds' button, the shop's four tabs and five items, \"mundos\" and \"fechar\", and the worlds' menu's \"jogar\" per world and \"fechar\"");
             Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include).Length, "one listener");
+
+            // The gallery's pictures stay out of memory until it opens: the scene names them, it does not hold them.
+            SerializedProperty postcards = new SerializedObject(Object.FindAnyObjectByType<SeedsHud>(FindObjectsInactive.Include)).FindProperty("postcards");
+            for (int i = 0; i < postcards.arraySize; i++)
+            {
+                SerializedProperty card = postcards.GetArrayElementAtIndex(i);
+                var picture = (UnityEngine.UI.Image)card.FindPropertyRelative("picture").objectReferenceValue;
+                Assert.IsNull(picture.sprite, "postcard " + i + " held by the scene");
+                Assert.IsNotNull(Resources.Load<Sprite>(card.FindPropertyRelative("resource").stringValue), "postcard " + i);
+            }
         }
 
         // The park at once with its ink and one area's party in the air.
@@ -352,15 +371,16 @@ namespace JungleDegree.IdleRecycling.Tests
             // the bodies cover before it is shaded.
             EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
             int Queue(string path) => GameObject.Find(path).GetComponent<Renderer>().sharedMaterial.renderQueue;
-            int body = Queue("Lot/press_1");
-            Assert.Less(body, Queue("Lot/press_1/Outline"));
-            Assert.Less(Queue("Lot/press_1/Outline"), Queue("Lot/Shadows"));
+            const string Press = "Lot/Machines/press_1/press_1";
+            int body = Queue(Press);
+            Assert.Less(body, Queue(Press + "/Outline"));
+            Assert.Less(Queue(Press + "/Outline"), Queue(Press + "/Shadow"));
             // Every world's prefab (IR.5c) shares the ground's materials.
             foreach (LotWorld lotWorld in LotWorlds.All)
             {
                 Transform world = World(lotWorld).transform;
                 int WorldQueue(string path) => world.Find(path).GetComponent<Renderer>().sharedMaterial.renderQueue;
-                Assert.Less(Queue("Lot/Shadows"), WorldQueue(lotWorld.Ground), lotWorld.Tag);
+                Assert.Less(Queue(Press + "/Shadow"), WorldQueue(lotWorld.Ground), lotWorld.Tag);
                 Assert.AreEqual(WorldQueue(lotWorld.Ground), WorldQueue(StageScene.ApronName), lotWorld.Tag);
                 Assert.AreEqual(WorldQueue(lotWorld.Ground), WorldQueue(LotRevival.GroundTopName), lotWorld.Tag);
             }

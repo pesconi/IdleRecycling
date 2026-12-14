@@ -7,7 +7,8 @@ namespace JungleDegree.IdleRecycling
     /// <summary>
     /// A machine buried by a tantrum nobody hid from (decision D13): a heap of the line's junk falls onto it, piece by piece,
     /// and sits there while <see cref="LineCrew.Buried"/> lasts (the machine stops, as the line it holds); when the player
-    /// digs it out (or the time runs out) the pieces fly off it and are gone. The heap is fixed data, the same every time
+    /// digs it out (or the time runs out) the pieces fly off it and are gone; every hit of the repair minigame tears a share
+    /// of them off, the top ones first (D22). The heap is fixed data, the same every time
     /// (<see cref="PieceCount"/> pieces in a dome over the machine's top, from a seed); drawn with the line's junk looks by
     /// <see cref="InstancedBatches"/>. Nothing is allocated per frame.
     /// </summary>
@@ -31,6 +32,8 @@ namespace JungleDegree.IdleRecycling
         private Vector3[] offsets;
         private Vector3[] tumbles;
         private int[] kinds;
+        private float[] tornFor; // seconds since a repair's hit tore the piece off (the first <see cref="torn"/> pieces)
+        private int torn;
         private int machine = LineCrew.NoMachine;
         private Vector3 top;
         private float clock;
@@ -81,6 +84,7 @@ namespace JungleDegree.IdleRecycling
             offsets = new Vector3[PieceCount];
             tumbles = new Vector3[PieceCount];
             kinds = new int[PieceCount];
+            tornFor = new float[PieceCount];
             for (int i = 0; i < PieceCount; i++)
             {
                 uint hash = LineFlow.Hash(seed + i * 31);
@@ -130,6 +134,7 @@ namespace JungleDegree.IdleRecycling
                 leaving = false;
                 clock = 0f;
                 top = machines.Top(machine) + Vector3.down * sink;
+                torn = 0;
             }
             else if (buried == LineCrew.NoMachine && machine != LineCrew.NoMachine && !leaving)
             {
@@ -143,6 +148,19 @@ namespace JungleDegree.IdleRecycling
             }
 
             clock += deltaTime;
+            for (int i = 0; i < torn; i++)
+            {
+                tornFor[i] += deltaTime;
+            }
+
+            if (buried != LineCrew.NoMachine && crew.Repair.Open)
+            {
+                for (int share = PieceCount * crew.Repair.Hits / crew.Repair.Needed; torn < share; torn++)
+                {
+                    tornFor[torn] = 0f;
+                }
+            }
+
             if (leaving && clock >= flySeconds)
             {
                 machine = LineCrew.NoMachine;
@@ -172,10 +190,16 @@ namespace JungleDegree.IdleRecycling
                 {
                     Vector3 at = top + offsets[i];
                     float scale = 1f;
-                    if (leaving)
+                    float flown = i < torn ? tornFor[i] : leaving ? clock : -1f;
+                    if (flown >= 0f)
                     {
                         // Flung off the machine: outwards and up, then down, shrinking away.
-                        float t = Mathf.Clamp01(clock / flySeconds);
+                        float t = Mathf.Clamp01(flown / flySeconds);
+                        if (t >= 1f)
+                        {
+                            continue;
+                        }
+
                         Vector3 outwards = new Vector3(offsets[i].x, 0f, offsets[i].z).normalized;
                         at += outwards * (1.4f * t) + Vector3.up * (2.2f * t * (1f - t));
                         scale = 1f - t * t;
@@ -193,7 +217,7 @@ namespace JungleDegree.IdleRecycling
                         at += Vector3.up * (1.6f * (1f - t) * (1f - t));
                     }
 
-                    Quaternion turn = Quaternion.Euler(tumbles[i] + (leaving ? Vector3.one * (clock * 600f) : Vector3.zero));
+                    Quaternion turn = Quaternion.Euler(tumbles[i] + (flown >= 0f ? Vector3.one * (flown * 600f) : Vector3.zero));
                     batches.Add(lookOffset + kinds[i], at, turn, scale);
                 }
             }

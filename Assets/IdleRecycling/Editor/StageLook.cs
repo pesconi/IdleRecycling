@@ -19,7 +19,6 @@ namespace JungleDegree.IdleRecycling.Editor
         public const string PalettePath = Folder + "/Lot1 Palette.asset";
         public const string SkyPath = Folder + "/Lot1 Sky.mat";
         public const string ShadowPath = Folder + "/Lot1 Shadow.mat";
-        public const string ShadowMeshPath = Folder + "/Lot1 Shadows.asset";
 
         // The opaque draw order (IR.4d, GPU gate): the bodies first, then what they mostly hide, so the depth test drops the
         // hidden pixels before they are shaded: the ink's inner hull, the shadow sheet, and last the ground under it all.

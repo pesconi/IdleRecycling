@@ -71,14 +71,19 @@ namespace JungleDegree.IdleRecycling.Editor
             Gold,
             Buried,
             Workshop,
+            /// <summary>D22: a buried machine with the repair minigame open, after some hits.</summary>
+            Repair,
         }
 
         public readonly struct Pose
         {
             public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
                 bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null, SeedsMenu menu = SeedsMenu.None,
-                SeedsHud.Tab tab = SeedsHud.Tab.Upgrades, int specials = 0, int paint = 0, bool find = false, int world = 0, int machine = 0, int hat = 0)
+                SeedsHud.Tab tab = SeedsHud.Tab.Upgrades, int specials = 0, int paint = 0, bool find = false, int world = 0, int machine = 0, int hat = 0,
+                int press = 0, int fix = 0, int hits = 0)
             {
+                Fix = fix;
+                Hits = hits;
                 World = world;
                 Hat = hat;
                 Tab = tab;
@@ -89,7 +94,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 Menu = menu;
                 Speech = speech;
                 Name = name;
-                Levels = new[] { hopper, belt, crusher, helpers, machine };
+                Levels = new[] { hopper, belt, crusher, helpers, machine, press };
                 Cleaned = cleaned;
                 Park = park;
                 Tantrum = tantrum;
@@ -129,6 +134,10 @@ namespace JungleDegree.IdleRecycling.Editor
 
             /// <summary>IR.5b: the hat the crew wears (0 none; the shop's hats bought up to it).</summary>
             public int Hat { get; }
+
+            /// <summary>D22, with <see cref="Trouble.Repair"/>: the machine buried and the hits landed.</summary>
+            public int Fix { get; }
+            public int Hits { get; }
         }
 
         /// <summary>
@@ -141,51 +150,55 @@ namespace JungleDegree.IdleRecycling.Editor
         public static readonly Pose[] Poses =
         {
             new Pose("antes", 0, 0, 0, 0, 0f),
-            new Pose("quarto", 24, 21, 18, 4, 0.25f),
-            new Pose("meio", 31, 27, 24, 6, 0.5f),
-            new Pose("tres-quartos", 33, 30, 26, 7, 0.75f),
-            new Pose("fim", 35, 32, 28, 7, 1f),
-            new Pose("parque", 35, 32, 28, 7, 1f, true),
-            new Pose("revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Montao.Park),
-            new Pose("festa", 31, 27, 24, 6, 0.5f, false, 0f, true, 3),
-            new Pose("tarde", 100, 100, 100, 39, 0.3f),
+            new Pose("quarto", 24, 21, 18, 4, 0.25f, press: 6),
+            new Pose("meio", 31, 27, 24, 6, 0.5f, press: 8),
+            new Pose("tres-quartos", 33, 30, 26, 7, 0.75f, press: 10),
+            new Pose("fim", 35, 32, 28, 7, 1f, press: 10),
+            new Pose("parque", 35, 32, 28, 7, 1f, true, press: 10),
+            new Pose("revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Montao.Park, press: 10),
+            new Pose("festa", 31, 27, 24, 6, 0.5f, false, 0f, true, 3, press: 8),
+            new Pose("tarde", 100, 100, 100, 39, 0.3f, press: 100),
             new Pose("aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, VillainLines.Montao.Warning[0]),
             new Pose("birra", 25, 22, 19, 4, 0.2f, false, 4.4f),
             new Pose("dourado", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Gold, VillainLines.Montao.Missed[0]),
             new Pose("soterrada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Montao.Hit[0]),
-            new Pose("conserto", 31, 27, 24, 6, 0.5f, false, 0f, true, -1, Trouble.Workshop),
+            new Pose("conserto", 31, 27, 24, 6, 0.5f, false, 0f, true, -1, Trouble.Workshop, press: 8),
+            // D22: the repair minigame over the buried funnel, belt and crusher, one in each world.
+            new Pose("desentupir", 25, 22, 19, 4, 0.2f, trouble: Trouble.Repair, fix: 0),
+            new Pose("praia-secando", 25, 22, 19, 4, 0.2f, trouble: Trouble.Repair, fix: 1, hits: 1, world: 1, machine: 12),
+            new Pose("ferro-desamassando", 25, 22, 19, 4, 0.2f, trouble: Trouble.Repair, fix: 2, hits: 2, world: 2, machine: 12),
             new Pose("loja", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop),
             new Pose("galeria", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Gallery),
             // D19 (IR.5d): the three specials and the gear past the 8th, the machines in a paint of the shop; a find on the belt;
             // the shop's tabs.
-            new Pose("equipe", 31, 27, 24, 9, 0.5f, specials: 7, paint: 1),
-            new Pose("pintura", 100, 100, 100, 20, 0.3f, specials: 7, paint: 3),
+            new Pose("equipe", 31, 27, 24, 9, 0.5f, specials: 7, paint: 1, press: 8),
+            new Pose("pintura", 100, 100, 100, 20, 0.3f, specials: 7, paint: 3, press: 100),
             new Pose("achado", 24, 21, 18, 4, 0.25f, find: true),
             new Pose("loja-pinturas", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Paints, paint: 1),
             new Pose("loja-especiais", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Specials, specials: 1),
             new Pose("loja-chapeus", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Hats),
             // IR.5b (D18): the Praia, its washer, the Marolão and its wave, the soaked machine, the beach revived.
             new Pose("praia-antes", 0, 0, 0, 0, 0f, world: 1),
-            new Pose("praia-meio", 31, 27, 24, 6, 0.5f, world: 1, machine: 18),
+            new Pose("praia-meio", 31, 27, 24, 6, 0.5f, world: 1, machine: 18, press: 26),
             new Pose("praia-aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, VillainLines.Marolao.Warning[0], world: 1, machine: 2),
             new Pose("praia-onda", 25, 22, 19, 4, 0.2f, false, 4.4f, world: 1, machine: 12),
             new Pose("praia-encharcada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Marolao.Hit[0], world: 1, machine: 12),
             new Pose("praia-parque", 35, 32, 28, 7, 1f, true, world: 1, machine: 24),
             new Pose("praia-revelada", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Marolao.Park, world: 1, machine: 24),
-            new Pose("praia-tarde", 100, 100, 100, 39, 0.3f, world: 1, machine: 100),
+            new Pose("praia-tarde", 100, 100, 100, 39, 0.3f, world: 1, machine: 100, press: 100),
             // IR.5c (D18): the Ferro-velho, its magnet, the Ferrugão and his rolling scrap, the dented machine, the yard revived.
             new Pose("ferro-antes", 0, 0, 0, 0, 0f, world: 2),
-            new Pose("ferro-meio", 31, 27, 24, 6, 0.5f, world: 2, machine: 18),
+            new Pose("ferro-meio", 31, 27, 24, 6, 0.5f, world: 2, machine: 18, press: 26),
             new Pose("ferro-aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, VillainLines.Ferrugao.Warning[0], world: 2, machine: 2),
             new Pose("ferro-sucata", 25, 22, 19, 4, 0.2f, false, 4.4f, world: 2, machine: 12),
             new Pose("ferro-amassada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Ferrugao.Hit[0], world: 2, machine: 12),
             new Pose("ferro-parque", 35, 32, 28, 7, 1f, true, world: 2, machine: 30),
             new Pose("ferro-revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Ferrugao.Park, world: 2, machine: 30),
-            new Pose("ferro-tarde", 100, 100, 100, 39, 0.3f, world: 2, machine: 100),
+            new Pose("ferro-tarde", 100, 100, 100, 39, 0.3f, world: 2, machine: 100, press: 100),
             // The worlds' menu after the Lixão's first park (the Praia's visit fresh: "jogar" on the Lixão), the crew in a hat.
             new Pose("mundos", 0, 0, 0, 0, 0f, menu: SeedsMenu.Gallery, world: 1),
             new Pose("mundos-ferro", 0, 0, 0, 0, 0f, menu: SeedsMenu.Gallery, world: 2),
-            new Pose("chapeus", 31, 27, 24, 6, 0.5f, hat: 4),
+            new Pose("chapeus", 31, 27, 24, 6, 0.5f, hat: 4, press: 8),
             new Pose("loja-chapeus-compra", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Hats, hat: 2),
         };
 
@@ -385,6 +398,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
 
                 Icon(stage, folder);
+                PressModels(stage, folder);
 
                 string motion = Path.Combine(folder, MotionPose.Name);
                 Directory.CreateDirectory(motion);
@@ -401,6 +415,87 @@ namespace JungleDegree.IdleRecycling.Editor
                     stage.Release(target);
                     stage.Advance(MotionStep);
                 }
+            }
+        }
+
+        /// <summary>
+        /// The press's four models close up (D22), with the truck and the bales that change with it: side by side in
+        /// <c>modelos-prensa.png</c> and <c>modelos-caminhao.png</c> (two by two, the bed and the table loaded) and
+        /// <c>modelos-fardo.png</c>. Batchmode, alone:
+        ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.StageShots.ModelsAndQuit [-idleRecyclingShots folder]
+        /// </summary>
+        public static void ModelsAndQuit()
+        {
+            try
+            {
+                string folder = ReadFolder(Environment.GetCommandLineArgs());
+                Directory.CreateDirectory(folder);
+                using (var stage = new Stage())
+                {
+                    PressModels(stage, folder);
+                }
+
+                Debug.Log("[IdleRecycling] PASS models " + folder);
+                EditorApplication.Exit(0);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                Debug.LogError("[IdleRecycling] FAIL models");
+                EditorApplication.Exit(1);
+            }
+        }
+
+        /// <summary>A close-up: its file, what the camera looks at (lot), how far back, how many side by side.</summary>
+        private static readonly (string name, Vector3 target, float distance, int columns)[] CloseUps =
+        {
+            ("modelos-prensa", PlayScene.PressPlace + new Vector3(0f, 0.72f, 0f), 6.6f, 4),
+            ("modelos-caminhao", new Vector3(PlayScene.TruckParked + 0.05f, 0.65f, PlayScene.TruckRow), 10.5f, 2),
+            ("modelos-fardo", PlayScene.TablePlace + new Vector3(0.35f, 0.45f, 0.15f), 4.6f, 4),
+        };
+
+        private const int CloseUpWidth = 720;
+        private const int CloseUpHeight = 720;
+        private const float CloseUpFieldOfView = 16f;
+
+        private static void PressModels(Stage stage, string folder)
+        {
+            var tuning = new LineTuning();
+            var sheets = new Texture2D[CloseUps.Length];
+            int models = StageModels.PressModels.Length;
+            for (int tier = 0; tier < models; tier++)
+            {
+                int level = tier == 0 ? 0 : tuning.TierLevel(tier - 1);
+                stage.Show(new Pose("modelos", 12, 10, 8, 2, 0.1f, press: level));
+                stage.ClearLine();
+                for (int i = 0; i < CloseUps.Length; i++)
+                {
+                    (string _, Vector3 target, float distance, int columns) = CloseUps[i];
+                    int rows = (models + columns - 1) / columns;
+                    if (sheets[i] == null)
+                    {
+                        sheets[i] = new Texture2D(columns * (CloseUpWidth + SheetGap) - SheetGap, rows * (CloseUpHeight + SheetGap) - SheetGap,
+                            TextureFormat.RGB24, false);
+                    }
+
+                    if (i == 1)
+                    {
+                        stage.LoadBales(); // the press alone first, then the truck and the bales it carries
+                    }
+
+                    RenderTexture shot = stage.DrawCloseUp(CloseUpWidth, CloseUpHeight, target, distance, CloseUpFieldOfView);
+                    Texture2D image = Read(shot, new RectInt(0, 0, shot.width, shot.height));
+                    sheets[i].SetPixels32(tier % columns * (CloseUpWidth + SheetGap), (rows - 1 - tier / columns) * (CloseUpHeight + SheetGap),
+                        CloseUpWidth, CloseUpHeight, image.GetPixels32());
+                    UnityEngine.Object.DestroyImmediate(image);
+                    stage.Release(shot);
+                }
+            }
+
+            for (int i = 0; i < sheets.Length; i++)
+            {
+                sheets[i].Apply();
+                Save(sheets[i], Path.Combine(folder, CloseUps[i].name + ".png"));
             }
         }
 
@@ -605,6 +700,7 @@ namespace JungleDegree.IdleRecycling.Editor
             {
                 LineSession session = Session(pose);
                 posed = session;
+                repairPaid = 0d;
                 clock = Clock;
                 ShowWorld(session);
                 for (int machine = 0; machine < LineMachines.Count; machine++)
@@ -612,6 +708,7 @@ namespace JungleDegree.IdleRecycling.Editor
                     machines.SetTier(machine, session.Tier(LineMachines.UpgradeOf(machine)), LineMachines.Present(machine, session.Run.Machine));
                 }
 
+                LineGame.ShowBales(session, flow, truck);
                 LineGame.ShowLifts(machines, flow, crew);
 
                 areas.SetCleaned(session.Terrain.Fraction);
@@ -659,7 +756,11 @@ namespace JungleDegree.IdleRecycling.Editor
                     }
                 }
 
-                if (pose.What != Trouble.None)
+                if (pose.What == Trouble.Repair)
+                {
+                    OpenRepair(session, speed, pose);
+                }
+                else if (pose.What != Trouble.None)
                 {
                     // A tantrum from its warning to its end, dodged for the gold and taken for the rest, then on a little: the
                     // gold junk 2 s in, the heap 2.5 s in, the struck Bibopzis 22 s in (at the workshop, the heap gone by then).
@@ -712,7 +813,9 @@ namespace JungleDegree.IdleRecycling.Editor
                     repairing += bibopzis.InRepair(i) ? 1 : 0;
                 }
 
-                hud.ShowTrouble(phase, bibopzis.Covering, buriedMachine, pose.Park ? 0d : bibopzis.GoldLeft, session.Tuning.GoldValue, repairing);
+                hud.ShowTrouble(phase, bibopzis.Covering, buriedMachine, bibopzis.Repair.Open, pose.Park ? 0d : bibopzis.GoldLeft,
+                    session.Tuning.GoldValue, repairing);
+                hud.ShowRepair(bibopzis.Repair);
                 hud.HideCard();
                 seeds.Close();
                 seeds.Show(session.Loop);
@@ -747,6 +850,35 @@ namespace JungleDegree.IdleRecycling.Editor
                     confetti.transform.position = confettiPoint;
                     confetti.Emit(140);
                     confetti.Simulate(0.55f, true, false, false);
+                }
+            }
+
+            // D22: the pose's machine buried (the heap fallen on it), the repair opened and its hits landed, the last one's
+            // coins still up and its pieces gone.
+            private void OpenRepair(LineSession session, float speed, Pose pose)
+            {
+                session.Crew.Stage(pose.Fix, 0d, 0d);
+                for (float t = 0f; t < 1.5f; t += Step)
+                {
+                    Play(session, speed, false);
+                }
+
+                session.StartRepair();
+                RepairGame repair = session.Crew.Repair;
+                for (int hit = 0; hit < pose.Hits; hit++)
+                {
+                    double aim = repair.NextCentre(repair.Elapsed + session.Tuning.RepairPlayerHitSeconds);
+                    while (repair.Elapsed < aim)
+                    {
+                        Play(session, speed, false);
+                    }
+
+                    session.TapRepair(aim, out repairPaid);
+                }
+
+                for (float t = 0f; t < 0.7f; t += Step)
+                {
+                    Play(session, speed, false);
                 }
             }
 
@@ -786,6 +918,7 @@ namespace JungleDegree.IdleRecycling.Editor
             private float posedSpeed = 1f;
             private string speech;
             private Vector3? unburyAt;
+            private double repairPaid;
 
             /// <summary>Plays the shown pose on for <paramref name="seconds"/> (the figures' clips too): the next frame of a motion.</summary>
             public void Advance(float seconds)
@@ -825,7 +958,13 @@ namespace JungleDegree.IdleRecycling.Editor
 
                 if (unburyAt.HasValue)
                 {
-                    hud.PlaceUnbury(Camera.WorldToScreenPoint(unburyAt.Value), Camera);
+                    hud.PlaceOverBuried(Camera.WorldToScreenPoint(unburyAt.Value), Camera);
+                }
+
+                hud.ClearRepairGain();
+                if (repairPaid > 0d)
+                {
+                    hud.ShowRepairGain(repairPaid);
                 }
 
                 Canvas.ForceUpdateCanvases();
@@ -871,6 +1010,55 @@ namespace JungleDegree.IdleRecycling.Editor
                 Camera.Render();
                 Canvas.enabled = true;
                 return target;
+            }
+
+            /// <summary>Takes the junk off the line and the bales off the truck and the table (a close-up of a machine).</summary>
+            public void ClearLine()
+            {
+                flow.Clear();
+                truck.Clear();
+            }
+
+            /// <summary>Six bales on the parked truck's bed and four waiting on the table (a close-up of the models).</summary>
+            public void LoadBales()
+            {
+                truck.Clear();
+                truck.Receive(1d, 6);
+                for (int guard = 0; truck.Parked && guard < 1000; guard++)
+                {
+                    truck.Run(Step); // off with its load
+                }
+
+                truck.Receive(1d, 4); // while it is away: onto the table
+                for (int guard = 0; !truck.Parked && guard < 1000; guard++)
+                {
+                    truck.Run(Step);
+                }
+
+                truck.Receive(1d, 6);
+            }
+
+            /// <summary>
+            /// A frame of <paramref name="target"/> from the game's own direction, <paramref name="distance"/> metres back,
+            /// without the HUD.
+            /// </summary>
+            public RenderTexture DrawCloseUp(int width, int height, Vector3 target, float distance, float fieldOfView)
+            {
+                Canvas.enabled = false;
+                var texture = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
+                {
+                    antiAliasing = ProjectSetup.Msaa,
+                };
+                Camera.targetTexture = texture;
+                Framing.Frame((float)ScreenFit.Width / ScreenFit.Heights[CropShape]);
+                Camera.transform.position = target - Camera.transform.forward * distance;
+                Camera.fieldOfView = fieldOfView;
+                Camera.aspect = (float)width / height;
+                FrameBatches();
+                Camera.Render();
+                Camera.ResetAspect();
+                Canvas.enabled = true;
+                return texture;
             }
 
             // Every batch laid out for the camera as it stands (the figures, the line, the lot), before a render.
