@@ -411,6 +411,26 @@ na Google Play nem na App Store (busca web e API do iTunes), a página da Play c
 Park" na busca web (no Justia só marcas de remoção de entulho sem relação), junktopark.com não resolve. **Limitação:**
 não deu para conferir as bases oficiais do USPTO, EUIPO, WIPO e INPI. Pela condição do usuário, conta como aprovada.
 
+### 2026-12-14 — T31 — Erros vermelhos do console: o módulo UnityWebRequest entra no manifest (IR.8a) — técnica — decidida pelo maestro
+
+- **Causa (fato):** a telemetria do plugin de anúncios (`GoogleMobileAds.Common.dll`, `RcsClient`) envia os lotes por
+  `UnityWebRequest`; o manifest enxuto (T1) não tinha `com.unity.modules.unitywebrequest` e o `stripEngineCode` tirava o
+  módulo, o que dava um `InvalidOperationException` a cada ~2 min. A telemetria liga sozinha no `MobileAdsClient` e o
+  plugin não oferece chave para desligá-la (lido no IL).
+- **Decisão:** o módulo (embutido na Unity, sem dependência nova) entra em `Packages/manifest.json`.
+- **Consequência para a IR.9:** a telemetria passa a **enviar** ao Google. No logcat do OPPO: pacote e versão do app,
+  versão da Unity e do Android, modelo do aparelho, um identificador, nomes de chamadas do SDK com o tempo de cada uma
+  e exceções com a pilha (a lista completa de campos não foi decodificada). Declarar no formulário de segurança de dados
+  e na página de privacidade.
+- **Aviso do AssetPackManager:** `ClassNotFoundException` numa linha só do logcat, uma vez na abertura, nos dois builds;
+  não aparece no console. [I] É a Unity procurando a biblioteca de entrega de assets do Google Play, que o jogo não usa.
+  Fica como está: incluir a biblioteca só para calar o aviso aumentaria o app.
+- **Conferido no OPPO (2026-12-14):** APK de desenvolvimento aberto pelo ícone, 5,5 min, nenhuma ocorrência do erro e
+  nenhum console; o APK de medida (release, sem `DEVELOPMENT_BUILD`), 2,5 min, sem console. O AAB de loja ainda não
+  existe (IR.9).
+- **Aparelho e save:** o PC foi formatado e a chave de debug mudou: o app antigo foi desinstalado e o novo instalado; o
+  save (`playerprefs`) foi restaurado com o mesmo md5. Cópia em `C:\temp\idlerecycling\save-backup-2026-12-14\`.
+
 ### 2026-12-09 — T30 — Os textos do jogo em inglês e português (IR.8) — técnica — decidida pelo maestro
 
 - **Onde ficam:** `Assets/IdleRecycling/Resources/Texts/en.txt` (a volta e a referência) e `pt.txt`, no formato `TextTable`

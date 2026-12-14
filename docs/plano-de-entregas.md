@@ -11,17 +11,13 @@ escreva no mesmo repositório.
 
 - **Antes da loja, dois pedidos do usuário (2026-12-10):** **IR.8b** prensa evolutiva (5ª melhoria; prensa, fardo e
   caminhão mudando de modelo) e minijogo do conserto, aprovados em 2026-12-09 (D22) e perdidos na troca de maestro; e
-  **IR.8c** menu e loja com o que se compra à vista (ficha D23 com propostas de tela). Ordem: **IR.8a** → IR.8b →
+  **IR.8c** menu e loja com o que se compra à vista (ficha D23 com propostas de tela). Ordem: ~~IR.8a~~ → **IR.8b** →
   IR.8c → IR.9.
-- **IR.8a — erros vermelhos no console de desenvolvimento (pedido do usuário, 2026-12-10).** No OPPO, o APK de
-  desenvolvimento mostra o "Development Console" com linhas vermelhas. Lido no logcat pelo maestro (fato): a cada ~2 min,
-  `InvalidOperationException: UnityWebRequest system is not yet available or has already been shut down` vindo de
-  `GoogleMobileAds.Common.RcsClient` (`InsightsEmitter`/`GlobalExceptionHandler.SendBatch`, a telemetria do plugin de
-  anúncios), e uma vez `ClassNotFoundException ... com.google.android.play.core.assetpacks.AssetPackManager`. Causa
-  provável [I]: o manifest enxuto (T1) não tem o módulo `com.unity.modules.unitywebrequest` que o plugin usa. A fazer:
-  confirmar, corrigir (módulo no manifest ou desligar a telemetria do plugin, decisão técnica registrada como T), tratar
-  o aviso do AssetPackManager, conferir que o console não aparece mais (logcat limpo após 5 min) e que a versão da loja
-  não mostra o console. Pequena: primeira coisa ao renovar o limite, antes da IR.8b.
+- **IR.8a feita (2026-12-14): os erros vermelhos do console sumiram** (T31). Faltava o módulo
+  `com.unity.modules.unitywebrequest`, usado pela telemetria do plugin de anúncios. No OPPO, 5,5 min sem o erro e sem
+  console; o APK de release também sem console. O aviso do AssetPackManager continua no logcat, inofensivo. EditMode
+  121/121, isolamento e economia PASS. App reinstalado (chave de debug nova) com o save restaurado. **Para a IR.9:** a
+  telemetria do plugin agora envia dados ao Google (formulário de segurança de dados e privacidade).
 
 - **IR.8 feita (2026-12-09), aceite pendente: o jogo em português e inglês** (T30). Todos os textos (HUD, falas dos 3
   vilões, cartões, loja, mundos) saem de `Resources/Texts/en.txt` e `pt.txt` pelo sistema da K.30; o jogo segue o idioma
@@ -741,6 +737,8 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-14 — IR.8a feita (T31): módulo UnityWebRequest no manifest, console sem erros no OPPO, save restaurado depois
+  da troca de chave de debug. Próximo: IR.8b.
 - 2026-12-09 — IR.8 feita (T30): o jogo em português e inglês pelo idioma do celular, capturas e gráficos da loja nos
   dois idiomas, OPPO sem piora; aceite da tradução pendente. Próximo: IR.9 (fecho da loja).
 - 2026-12-09 — K.30 feita no kit (0.37.0, `5a5e896`): textos por idioma. Próximo: IR.8 → fecho da loja.
@@ -836,7 +834,8 @@ modelo e o minijogo, para o usuário aprovar.
 IR.9 — Fecho da loja (D2, D3), no IdleRecycling ("Junk to Park"), sobre o studiokit 0.37.0.
 
 Repositório: C:\projects\games\IdleRecycling (siga AGENTS.md/CLAUDE.md e o perfil .claude/sessao.md de lá).
-LEIA PRIMEIRO: docs/decisoes.md D2, D3, D20, D21, T28, T30; a seção "IR.9" deste plano; no studiokit,
+LEIA PRIMEIRO: docs/decisoes.md D2, D3, D20, D21, T28, T30, T31 (a telemetria do plugin de anúncios envia dados:
+declarar no formulário de segurança de dados e na privacidade); a seção "IR.9" deste plano; no studiokit,
 Tools~/store/README.md (AAB assinado, página de privacidade, tamanho da página).
 
 O QUÊ: AAB de lançamento com com.jungledegree.junktopark (D2); o APK de desenvolvimento passa a
