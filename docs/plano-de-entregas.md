@@ -9,9 +9,9 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **IR.8c, parte 1 (2026-12-14): ficha D23 enviada, aguardando o usuário.** Três propostas de menu e loja desenhadas
+- **IR.8c (2026-12-14): D23 decidida, proposta A** ("Escolho a A"); falta implementar. Na parte 1, Três propostas de menu e loja desenhadas
   pela cena do jogo (A abas embaixo com vitrine, recomendada; B botão MENU com grade; C botões no canto com um item por
-  tela), em <https://claude.ai/artifact/Cp8qRqyxxNzyau2uUDpxNV>. Nada do jogo mudou. Falta implementar a escolhida.
+  tela), em <https://claude.ai/artifact/Cp8qRqyxxNzyau2uUDpxNV>. Nada do jogo mudou ainda.
 
 - **Antes da loja, dois pedidos do usuário (2026-12-10):** **IR.8b** prensa evolutiva (5ª melhoria; prensa, fardo e
   caminhão mudando de modelo) e minijogo do conserto, aprovados em 2026-12-09 (D22) e perdidos na troca de maestro; e
@@ -758,6 +758,7 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-14 — D23 decidida: proposta A (barra de abas e loja em vitrine).
 - 2026-12-14 — IR.8c parte 1: ficha D23 (3 propostas de menu e loja) enviada ao usuário.
 - 2026-12-14 — IR.8b aceita pelo usuário ("Aprovo a IR.8b, segue").
 - 2026-12-14 — IR.8b feita (T32–T35): Prensa com 4 modelos (fardo e caminhão junto), minijogo do conserto e o corte de
@@ -844,7 +845,7 @@ IR.8c — Menu e loja do IdleRecycling ("Junk to Park"), D23, antes da loja da P
 LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e a seção "IR.8c" de docs/plano-de-entregas.md; em docs/decisoes.md a
 D23, D19, D22, T24, T30, T35 (os cartões-postais só carregam com a galeria aberta) e as T do HUD de baixo (T32, T34).
 
-O QUÊ: a ficha D23 já foi enviada (parte 1, 2026-12-14); implemente a proposta que o usuário escolher (ver a resposta em
+O QUÊ: o usuário escolheu a proposta A da ficha D23 em 2026-12-14 ("Escolho a A"); implemente-a (ficha em
 docs/decisoes.md e o "Para implementar" da seção IR.8c). Critérios do pedido: menu claro (mundos, loja, equipe/chapéus,
 ajustes) e loja que mostra o item antes de comprar.
 Textos em en.txt e pt.txt; save preservado; PSS sem anúncios ≤ 450 MB (D20).

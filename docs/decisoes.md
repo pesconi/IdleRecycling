@@ -18,14 +18,14 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D11 | O que o terreno limpo vira no mapa 1: o que cada área traz, a festa da área, a troca se a placa de vídeo pedir (IR.4b) | **decidida em 2026-12-07: A+** | — (a IR.4b foi fechada sobre ela) |
 | D14 | Por que limpar, o Montão e os mapas | **decidida em 2026-12-08: A** | — (falas na IR.4h; temas e chefes na IR.5) |
 | D22 | Prensa evolutiva e minijogo do conserto | **decidida em 2026-12-09: aprovada** (registrada em 2026-12-10) | — (entrega IR.8b) |
-| D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **ficha enviada em 2026-12-14** (A, B, C ou D; recomendação A) | a IR.8c |
+| D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **decidida em 2026-12-14: A** | — (entrega IR.8c) |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
 A ficha D3 de rascunho desta sessão (A/B/C/D) não foi ao usuário: o maestro levou a própria ficha, e a resposta está
 em "Decididas" (D3, 2026-12-09). A ficha D2 abaixo ficou como histórico da busca de nomes; o nome escolhido foi outro.
 
-### Ficha D23 (2026-12-14, entrega IR.8c) — enviada, aguardando o usuário
+### Ficha D23 (2026-12-14, entrega IR.8c) — respondida: A (ver "Decididas")
 
 ```text
 DECISÃO D23 — Menu e loja do jogo: qual das três telas
@@ -439,6 +439,11 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-14 — D23 — Menu e loja: proposta A (abas embaixo com loja em vitrine) — usuário (pelo maestro)
+
+Resposta do usuário, no chat do maestro: "Escolho a A". Sem ajustes (a barra mais baixa só com ícones não foi pedida).
+A ficha está em "Pendentes"; a implementação é a IR.8c.
 
 ### 2026-12-14 — Aceite da IR.8b (Prensa e minijogo do conserto) — aprovada — usuário (pelo maestro)
 
