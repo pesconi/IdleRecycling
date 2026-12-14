@@ -9,10 +9,14 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.9 em andamento (2026-12-14), bloco 1 feito** (T37): identidade `com.jungledegree.junktopark(.dev)`, build do AAB com
+  os IDs de anúncio por arquivo local, página de privacidade, declarações e passo a passo em [`loja/`](loja/passo-a-passo.md).
+  **Falta:** migrar o save no OPPO, o AAB de conferência com o gate, os gráficos e a página de aceite.
+
 - **IR.8c feita (2026-12-14): menu e loja na proposta A** (D23, T36). Barra de quatro abas (MUNDOS, LOJA, EQUIPE,
   AJUSTES), loja em vitrine com a figura do item antes de comprar, equipe com quem trabalha e o chapéu, ajustes de
   música, sons e vibração. Preços e save sem mudança. EditMode 136/136, isolamento e economia PASS, capturas nos 4
-  formatos e nos 2 idiomas. OPPO: alarme PASS (GPU p95 17,1 ms na máxima e 6,8 ms na mínima, CPU principal ≤ 9,4 ms); PSS sem anúncios 431–444 MiB nas repetições (uma leitura 451) e até 450 MiB com o menu aberto, folga pequena; progresso conferido depois de instalar e abrir pelo ícone. **Aceite pendente:** página https://claude.ai/artifact/Sm6bPt3LaAxpZYaMSg3w6G, responder "Aprovo a IR.8c". **Próximo: IR.9 — fecho da loja** (prompt no fim
+  formatos e nos 2 idiomas. OPPO: alarme PASS (GPU p95 17,1 ms na máxima e 6,8 ms na mínima, CPU principal ≤ 9,4 ms); PSS sem anúncios 431–444 MiB nas repetições (uma leitura 451) e até 450 MiB com o menu aberto, folga pequena; progresso conferido depois de instalar e abrir pelo ícone. **IR.8c aceita** ("Aprovo a IR.8c, segue", 2026-12-14; página https://claude.ai/artifact/Sm6bPt3LaAxpZYaMSg3w6G). **Próximo: IR.9 — fecho da loja** (prompt no fim
   deste arquivo; a assinatura e o envio são do usuário).
 
 - **Antes da loja, dois pedidos do usuário (2026-12-10):** **IR.8b** prensa evolutiva (5ª melhoria; prensa, fardo e
@@ -54,7 +58,7 @@ escreva no mesmo repositório.
   O conserto da máquina tem som próprio em cada mundo e o prêmio tem o seu; medido no OPPO com o som novo: PASS (GPU p95
   16,3 / 6,6 ms, PSS 424–437 MB sem anúncios, 547–554 com eles). O **ícone** é um quadro que o jogo desenha: um Bibopzi
   de chapéu de palha trazendo uma caixa, o Montão ao fundo. Gráficos da loja por script (7 capturas, a primeira com a
-  equipe), e a ficha em inglês e português em [`loja/`](loja/en-US.md), conferida pelo kit. **Não feito:** o AAB e as
+  equipe), e a ficha em inglês e português em [`loja/`](loja/ficha/en-US.md), conferida pelo kit. **Não feito:** o AAB e as
   capturas finais nos dois idiomas (o jogo ainda só fala português). **Próximo: K.30** (textos por idioma no kit) →
   **IR.8** (o jogo em português e inglês) → **fecho da loja** (AAB com `com.jungledegree.junktopark`, migração do save).
   **Pendência do usuário (no fecho da loja):** se a conta da Play exigir, o teste fechado com 12 testadores por 14 dias
@@ -676,7 +680,7 @@ escreva no mesmo repositório.
   do jogo (`StageShots.IconAndQuit`), um Bibopzi de chapéu de palha trazendo uma caixa, o Montão ao fundo; posto como
   ícone do aparelho pelo `ProjectSetup`. Gráficos da loja por `Tools/store/store_graphics.py` (7 capturas, a primeira
   com a equipe; destaque; ícone 512), em `C:\temp\idlerecycling\store7` até a IR.8. Ficha da loja em
-  [`loja/en-US.md`](loja/en-US.md) e [`loja/pt-BR.md`](loja/pt-BR.md), `listing_check` PASS. Configure, EditMode,
+  [`loja/ficha/en-US.md`](loja/ficha/en-US.md) e [`loja/ficha/pt-BR.md`](loja/ficha/pt-BR.md), `listing_check` PASS. Configure, EditMode,
   isolamento e build PASS. **Não feito:** o AAB (application ID da D2 e assinatura do usuário) e as capturas finais
   nos dois idiomas: ficam para o fecho da loja, depois da K.30 e da IR.8 (T29).
 
@@ -762,6 +766,7 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-14 — IR.9 bloco 1 (T37): identidade da loja, build do AAB, privacidade e passo a passo; IR.8c aceita.
 - 2026-12-14 — IR.8c feita (T36): menu e loja na proposta A; aceite pendente. Próximo: IR.9.
 - 2026-12-14 — D23 decidida: proposta A (barra de abas e loja em vitrine).
 - 2026-12-14 — IR.8c parte 1: ficha D23 (3 propostas de menu e loja) enviada ao usuário.

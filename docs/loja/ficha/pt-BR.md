@@ -5,7 +5,7 @@ Ficha da loja para o lançamento (decisão D3: mundo todo, português e inglês)
 Título:
 
 ```text
-Junk to Park
+Junk to Park: Reciclagem
 ```
 
 Descrição curta:

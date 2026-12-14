@@ -12,7 +12,7 @@ namespace JungleDegree.IdleRecycling.Editor
 {
     /// <summary>
     /// Project settings, what the phone build needs (<see cref="AndroidSetup"/>) and the stage scene (<see cref="StageScene"/>):
-    /// URP with one renderer, Android, portrait, Input System only, the provisional development identity. Batchmode (Editor
+    /// URP with one renderer, Android, portrait, Input System only, the development identity. Batchmode (Editor
     /// closed), from the repository root:
     ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.ProjectSetup.ConfigureAndQuit
     ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.ProjectSetup.BuildAndroidDevAndQuit
@@ -131,7 +131,7 @@ namespace JungleDegree.IdleRecycling.Editor
             QualitySettings.SetQualityLevel(currentQuality, false);
         }
 
-        // Android portrait (no autorotation to landscape), Input System only, the provisional development identity, frame
+        // Android portrait (no autorotation to landscape), Input System only, the development identity, frame
         // timing stats on, the launcher icon.
         private static void ConfigurePlayer()
         {
@@ -142,7 +142,9 @@ namespace JungleDegree.IdleRecycling.Editor
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)MinAndroidSdk;
             // The adaptive quality reads the GPU's time in every build, the store's included (decision T16).
             PlayerSettings.enableFrameTimingStats = true;
-            SetPlayerSetting("activeInputHandler", InputSystemOnly);
+            // No hardware statistics to Unity: the privacy policy says what leaves the phone, and this is not in it.
+            SetPlayerSetting("submitAnalytics", setting => setting.boolValue = false);
+            SetPlayerSetting("activeInputHandler", setting => setting.intValue = InputSystemOnly);
             Texture2D icon = LoadIcon(LauncherIconPath), back = LoadIcon(LauncherBackPath), front = LoadIcon(LauncherFrontPath);
             PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
             // Android draws its own (Unity 6.6 keeps only the adaptive kind; the default above is not used there).
@@ -155,13 +157,13 @@ namespace JungleDegree.IdleRecycling.Editor
             PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive, icons);
         }
 
-        private static void SetPlayerSetting(string property, int value)
+        private static void SetPlayerSetting(string property, Action<SerializedProperty> write)
         {
             UnityEngine.Object[] playerSettings = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
             var serialized = new SerializedObject(playerSettings[0]);
             SerializedProperty found = serialized.FindProperty(property)
                 ?? throw new InvalidOperationException("Player setting not found: " + property);
-            found.intValue = value;
+            write(found);
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -177,7 +179,7 @@ namespace JungleDegree.IdleRecycling.Editor
             AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
         }
 
-        private static void RunAndQuit(string what, Action action)
+        internal static void RunAndQuit(string what, Action action)
         {
             try
             {

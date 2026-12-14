@@ -569,9 +569,9 @@ namespace JungleDegree.IdleRecycling.Editor
         public const string AdUnitsPath = "Assets/IdleRecycling/Settings/AdUnits.asset";
 
         /// <summary>
-        /// The game's <see cref="AdUnitSettings"/>, made empty when missing. Its units stay empty until the store delivery
-        /// (IR.7), when the user's own units go in: until then the rewarded ad is Google's public test unit in every build
-        /// (rule 1: no real ID in the repository), and never the kit's legacy unit of another game.
+        /// The game's <see cref="AdUnitSettings"/>, made empty when missing. Its units are empty in the repository (rule
+        /// 1: no real ID here), so the rewarded ad is Google's public test unit; only the user's store bundle carries the
+        /// game's own, for that build (<see cref="StoreBuild"/>).
         /// </summary>
         public static AdUnitSettings EnsureAdUnits()
         {

@@ -440,6 +440,25 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-14 — T37 — Identidade da loja, migração do save e o AAB (IR.9) — técnica — decidida pelo maestro
+
+- **Identidade (D2):** o projeto fica sempre com a de desenvolvimento, `com.jungledegree.junktopark.dev` ("Junk to Park
+  Dev"); só o AAB da loja troca para `com.jungledegree.junktopark` ("Junk to Park"), por aquele build, e devolve
+  (`Editor/StoreBuild.cs`). As fichas usam os títulos da D2 ("Junk to Park: Idle Recycling" e "Junk to Park: Reciclagem").
+- **Migração do save:** fora do jogo, uma vez, no único aparelho que tem save: cópia do `playerprefs` de
+  `com.jungledegree.idlerecycling.dev` para o pacote novo por `adb run-as` (os dois são builds de desenvolvimento). Código de
+  migração no jogo seria morto no lançamento. O app antigo fica instalado até o usuário confirmar o novo.
+- **IDs reais de anúncio:** só em `C:\projects\games\_privado\junktopark\admob-ids.json`, lidos e validados por `AdIds`
+  (formato, mesma conta, nunca os de amostra) no AAB do usuário. Sem o arquivo ou sem a chave, o build falha.
+- **AAB de conferência** (`-idleRecyclingCheckAab`): o mesmo build com a chave de debug e os anúncios de amostra, só para
+  medir no aparelho; nunca enviado.
+- **Estatística de hardware da Unity desligada** (`submitAnalytics: 0`): não cabe na política de privacidade.
+- **Teste fechado da Play:** não deve ser exigido, porque a conta do estúdio é de organização ([`loja/declaracoes.md`](loja/declaracoes.md)).
+
+### 2026-12-14 — Aceite da IR.8c (menu e loja) — aprovada — usuário (pelo maestro)
+
+Resposta do usuário: "Aprovo a IR.8c, segue". A entrega fica aceita; a sequência é a IR.9.
+
 ### 2026-12-14 — D23 — Menu e loja: proposta A (abas embaixo com loja em vitrine) — usuário (pelo maestro)
 
 Resposta do usuário, no chat do maestro: "Escolho a A". Sem ajustes (a barra mais baixa só com ícones não foi pedida).
@@ -627,7 +646,7 @@ ajustado pela segunda opinião, vale: 13 ms.) Com isso, o gate oficial da IR.5e 
   equipe de chapéu de palha na linha; destaque 1024×500 do parque da Praia) sobre o `store_art` do kit; a captura (`StageShots`) passou a salvar também o formato 16:9 de cada
   pose. As capturas mostram os textos em português: ficam só em `C:\temp\idlerecycling\store7`, fora do repositório,
   até a IR.8 gerar as finais nos dois idiomas (D3).
-- **Ficha da loja:** [`loja/en-US.md`](loja/en-US.md) e [`loja/pt-BR.md`](loja/pt-BR.md) (título "Junk to Park",
+- **Ficha da loja:** [`loja/ficha/en-US.md`](loja/ficha/en-US.md) e [`loja/ficha/pt-BR.md`](loja/ficha/pt-BR.md) (título "Junk to Park",
   descrições curta e completa; a primeira frase é dos Bibopzis), `listing_check.py` do kit PASS (curta 79/80 e 78/80,
   completa ~1,4 mil de 4 mil). Os nomes dos vilões em inglês ficam para a IR.8 (a ficha em inglês não os cita).
 - **AAB:** não gerado. O application ID da D2 (`com.jungledegree.junktopark`) entra no fecho da loja, com a migração do

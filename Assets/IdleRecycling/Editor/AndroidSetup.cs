@@ -35,8 +35,14 @@ namespace JungleDegree.IdleRecycling.Editor
             ResolveDependencies();
         }
 
-        /// <summary>The ads SDK's settings asset (its type is internal to the SDK), holding the sample App ID.</summary>
+        /// <summary>The ads SDK's settings asset, holding the sample App ID (every build but the user's store bundle).</summary>
         public static void EnsureAdsSettings()
+        {
+            SetAdsAppId(SampleAndroidAppId);
+        }
+
+        /// <summary>Writes the App ID in the ads SDK's settings asset (its type is internal to the SDK), made when missing.</summary>
+        public static void SetAdsAppId(string androidAppId)
         {
             Type type = Type.GetType("GoogleMobileAds.Editor.GoogleMobileAdsSettings, GoogleMobileAds.Editor")
                 ?? throw new InvalidOperationException("the Google Mobile Ads SDK (com.google.ads.mobile) is missing");
@@ -51,9 +57,9 @@ namespace JungleDegree.IdleRecycling.Editor
             var serialized = new SerializedObject(settings);
             SerializedProperty appId = serialized.FindProperty("adMobAndroidAppId")
                 ?? throw new InvalidOperationException("the ads settings have no Android App ID field");
-            if (appId.stringValue != SampleAndroidAppId)
+            if (appId.stringValue != androidAppId)
             {
-                appId.stringValue = SampleAndroidAppId;
+                appId.stringValue = androidAppId;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(settings);
             }
@@ -109,8 +115,8 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         /// <summary>The measurement APK's application ID: a second app beside the development one, removed after the gate.</summary>
-        public const string MeasurementApplicationId = "com.jungledegree.idlerecycling.measure";
-        public const string MeasurementProductName = "IdleRecycling M";
+        public const string MeasurementApplicationId = GameIdentity.StoreApplicationId + ".measure";
+        public const string MeasurementProductName = GameIdentity.StoreProductName + " M";
         public const string MeasurementDefine = "RELEASE_MEASUREMENT";
         public const string DefaultMeasurementApkPath = @"C:\temp\idlerecycling\IdleRecyclingMeasure.apk";
 
@@ -145,7 +151,7 @@ namespace JungleDegree.IdleRecycling.Editor
             }
         }
 
-        private static string Build(string output, BuildOptions options, string[] defines, string label)
+        public static string Build(string output, BuildOptions options, string[] defines, string label)
         {
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             {
@@ -178,25 +184,37 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The APK path after <see cref="ApkArgument"/>: absolute, ending in .apk, outside the project.</summary>
         public static string ReadApkPath(string[] arguments, string fallback = DefaultApkPath)
         {
+            return ReadOutputPath(arguments, ApkArgument, ".apk", fallback);
+        }
+
+        /// <summary>True for an absolute path inside this project, where no build, key or ID file may be.</summary>
+        public static bool IsInsideProject(string fullPath)
+        {
+            string project = Path.GetFullPath(Directory.GetCurrentDirectory()) + Path.DirectorySeparatorChar;
+            return fullPath.StartsWith(project, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>The path after <paramref name="argument"/>: absolute, with this extension, outside the project.</summary>
+        public static string ReadOutputPath(string[] arguments, string argument, string extension, string fallback)
+        {
             string path = fallback;
             for (int i = 0; i < arguments.Length - 1; i++)
             {
-                if (arguments[i] == ApkArgument)
+                if (arguments[i] == argument)
                 {
                     path = arguments[i + 1];
                 }
             }
 
-            if (!Path.IsPathRooted(path))
+            if (path == null || !Path.IsPathRooted(path))
             {
-                throw new ArgumentException(ApkArgument + " must be an absolute path: " + path);
+                throw new ArgumentException(argument + " must be an absolute path: " + path);
             }
 
             string full = Path.GetFullPath(path);
-            string project = Path.GetFullPath(Directory.GetCurrentDirectory()) + Path.DirectorySeparatorChar;
-            if (!full.EndsWith(".apk", StringComparison.OrdinalIgnoreCase) || full.StartsWith(project, StringComparison.OrdinalIgnoreCase))
+            if (!full.EndsWith(extension, StringComparison.OrdinalIgnoreCase) || IsInsideProject(full))
             {
-                throw new ArgumentException(ApkArgument + " must be an .apk path outside the project: " + path);
+                throw new ArgumentException(argument + " must be an " + extension + " path outside the project: " + path);
             }
 
             return full;

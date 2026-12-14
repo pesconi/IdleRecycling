@@ -19,6 +19,7 @@ namespace JungleDegree.IdleRecycling.Tests
         [Test]
         public void ApplicationIdIsTheDevelopmentOne()
         {
+            Assert.AreEqual("com.jungledegree.junktopark", GameIdentity.StoreApplicationId);
             StringAssert.EndsWith(".dev", GameIdentity.ApplicationId);
         }
 

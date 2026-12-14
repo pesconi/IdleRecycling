@@ -464,6 +464,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 build.Colors.Ink, true);
             data.FindProperty("privacyAds").objectReferenceValue = privacy;
             data.FindProperty("policy").objectReferenceValue = policy;
+            data.FindProperty("policyUrl").stringValue = GameIdentity.PrivacyPolicyUrl;
             data.FindProperty("version").objectReferenceValue = version;
             data.ApplyModifiedPropertiesWithoutUndo();
             return page;

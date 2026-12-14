@@ -118,7 +118,7 @@ namespace JungleDegree.IdleRecycling.Tests
         {
             AdUnitSettings units = PlayScene.EnsureAdUnits();
             Assert.IsNotNull(units);
-            Assert.AreEqual(string.Empty, units.AndroidRewardedUnitId, "real units only at the store delivery (IR.7), by the user");
+            Assert.AreEqual(string.Empty, units.AndroidRewardedUnitId, "real units live only in the user's store bundle (StoreBuild)");
             string picked = AdUnitSettings.Pick(units.AndroidRewardedUnitId, AdUnitSettings.AndroidTestRewardedUnitId, false);
             Assert.AreEqual(AdUnitSettings.AndroidTestRewardedUnitId, picked);
             Assert.IsTrue(AdUnitSettings.IsGoogleTestUnit(picked));
