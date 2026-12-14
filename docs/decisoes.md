@@ -379,6 +379,10 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-14 — Aceite da IR.8b (Prensa e minijogo do conserto) — aprovada — usuário (pelo maestro)
+
+Resposta do usuário: "Aprovo a IR.8b, segue". A entrega fica aceita; a sequência é IR.8c → IR.9.
+
 ### 2026-12-09 — D22 — Prensa evolutiva e minijogo do conserto — aprovada ("Fica assim") — usuário
 
 Pedido do usuário em 2026-12-09: a prensa destoa das outras máquinas; ela ganha melhorias e evolução visual (prensa,

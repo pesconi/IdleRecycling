@@ -11,16 +11,16 @@ escreva no mesmo repositório.
 
 - **Antes da loja, dois pedidos do usuário (2026-12-10):** **IR.8b** prensa evolutiva (5ª melhoria; prensa, fardo e
   caminhão mudando de modelo) e minijogo do conserto, aprovados em 2026-12-09 (D22) e perdidos na troca de maestro; e
-  **IR.8c** menu e loja com o que se compra à vista (ficha D23 com propostas de tela). Ordem: ~~IR.8a~~ → **IR.8b** →
-  IR.8c → IR.9. (IR.8b feita; próxima: **IR.8c**.)
-- **IR.8b feita (2026-12-14), aceite pendente: a Prensa e o minijogo do conserto** (T32–T35). A Prensa é melhoria nova
+  **IR.8c** menu e loja com o que se compra à vista (ficha D23 com propostas de tela). Ordem: ~~IR.8a~~ → ~~IR.8b~~ →
+  **IR.8c** → IR.9. (IR.8b aceita; próxima: **IR.8c**.)
+- **IR.8b aceita (2026-12-14): a Prensa e o minijogo do conserto** (T32–T35). A Prensa é melhoria nova
   (+5% por nível no valor) e ela, o fardo e o caminhão trocam de modelo nos níveis 10, 25 e 50; o conserto das birras
   virou toque no tempo certo (3 acertos). Os mundos 2 e 3 ficaram mais curtos (casual: Praia 49 → 44 min, Ferro-velho
   117 → 100) e o valor por ciclo subiu de × 15 para × 28. Save sem a Prensa carrega no nível 0; o do usuário foi
   conferido no OPPO. Alarme PASS (CPU principal até 11,3 ms em 3 janelas do Ferro-velho). PSS sem anúncios estava acima
   de 450 MB desde antes da entrega: os cartões-postais da galeria passaram a carregar só com ela aberta (T35), agora
   417–444 MB. **Não conferido:** a galeria no aparelho depois da T35, o gate 3× e os 30 min, o APK de release.
-  **Aceite pendente do usuário:** <https://claude.ai/artifact/DqJmNn7VsxUZkvTrGuPkNP> e responder "Aprovo a IR.8b" (ou o que trocar). **Próximo: IR.8c.**
+  **IR.8b aceita** ("Aprovo a IR.8b, segue", 2026-12-14; página <https://claude.ai/artifact/DqJmNn7VsxUZkvTrGuPkNP>). **Próximo: IR.8c.**
 
 - **IR.8a feita (2026-12-14): os erros vermelhos do console sumiram** (T31). Faltava o módulo
   `com.unity.modules.unitywebrequest`, usado pela telemetria do plugin de anúncios. No OPPO, 5,5 min sem o erro e sem
@@ -166,7 +166,7 @@ escreva no mesmo repositório.
   os limites da T21 (a folga do celular fraco é medida no relógio cheio com `-irGpuLoad`). O Xiaomi saiu.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; D2 e D3 antes da loja.
-- **Aceites pendentes:** IR.8b (página acima) e IR.8 (sem resposta registrada). IR.5c, IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** IR.8 (sem resposta registrada). IR.8b aceita em 2026-12-14. IR.5c, IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -709,7 +709,7 @@ escreva no mesmo repositório.
   no momento da revelação, PSS 540–564 MB (com anúncios, D20). Página de aceite:
   <https://claude.ai/artifact/RVBa6RHu5JBvo5GU3C4CS3>.
 
-### IR.8b — Prensa evolutiva e minijogo do conserto (D22; feita em 2026-12-14, aceite pendente)
+### IR.8b — Prensa evolutiva e minijogo do conserto (D22; feita e aceita em 2026-12-14)
 
 - **Origem:** pedido do usuário aprovado em 2026-12-09 ("Fica assim", D22) e perdido na troca de maestro (o maestro
   daquele dia parou no limite antes de registrar; o nome IR.5e e o id D20 acabaram usados para outras coisas).
@@ -748,6 +748,7 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-14 — IR.8b aceita pelo usuário ("Aprovo a IR.8b, segue").
 - 2026-12-14 — IR.8b feita (T32–T35): Prensa com 4 modelos (fardo e caminhão junto), minijogo do conserto e o corte de
   memória dos cartões-postais; aceite pendente. Próximo: IR.8c.
 - 2026-12-14 — IR.8a feita (T31): módulo UnityWebRequest no manifest, console sem erros no OPPO, save restaurado depois
