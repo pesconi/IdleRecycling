@@ -9,6 +9,10 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.8c, parte 1 (2026-12-14): ficha D23 enviada, aguardando o usuário.** Três propostas de menu e loja desenhadas
+  pela cena do jogo (A abas embaixo com vitrine, recomendada; B botão MENU com grade; C botões no canto com um item por
+  tela), em <https://claude.ai/artifact/Cp8qRqyxxNzyau2uUDpxNV>. Nada do jogo mudou. Falta implementar a escolhida.
+
 - **Antes da loja, dois pedidos do usuário (2026-12-10):** **IR.8b** prensa evolutiva (5ª melhoria; prensa, fardo e
   caminhão mudando de modelo) e minijogo do conserto, aprovados em 2026-12-09 (D22) e perdidos na troca de maestro; e
   **IR.8c** menu e loja com o que se compra à vista (ficha D23 com propostas de tela). Ordem: ~~IR.8a~~ → ~~IR.8b~~ →
@@ -734,6 +738,12 @@ escreva no mesmo repositório.
   item antes de comprar (prévia renderizada do chapéu, da pintura, do bônus). Começa com a **ficha D23** ao usuário, com
   2–3 propostas de tela em capturas no padrão de arte; implementa a escolhida.
 - **Aceite:** a escolha do usuário na D23, textos nos dois idiomas, encaixe nos 4 formatos, página de aceite.
+- **Parte 1 (2026-12-14):** ficha D23 enviada ([`decisoes.md`](decisoes.md#pendentes)), capturas em
+  <https://claude.ai/artifact/Cp8qRqyxxNzyau2uUDpxNV>. **Para implementar (técnica):** o retrato nítido do Bibopzi sai
+  do modelo 3D detalhado do `studiocast` (`BibopziCast.ModelMesh(hat, "detail")` + `DressVinyl`, cor do corpo em
+  `_TintColor`), não do adesivo ampliado (fica borrado); a barra da proposta A sobe o HUD ~134 unidades e o
+  `PortraitFraming` vai de 1,09 para 1,25 em 16:9 (teto 1,3). O script dos mockups é descartável e não entrou no
+  repositório.
 
 ### IR.9 — Fecho da loja (D2, D3)
 
@@ -748,6 +758,7 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-14 — IR.8c parte 1: ficha D23 (3 propostas de menu e loja) enviada ao usuário.
 - 2026-12-14 — IR.8b aceita pelo usuário ("Aprovo a IR.8b, segue").
 - 2026-12-14 — IR.8b feita (T32–T35): Prensa com 4 modelos (fardo e caminhão junto), minijogo do conserto e o corte de
   memória dos cartões-postais; aceite pendente. Próximo: IR.8c.
@@ -833,8 +844,9 @@ IR.8c — Menu e loja do IdleRecycling ("Junk to Park"), D23, antes da loja da P
 LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e a seção "IR.8c" de docs/plano-de-entregas.md; em docs/decisoes.md a
 D23, D19, D22, T24, T30, T35 (os cartões-postais só carregam com a galeria aberta) e as T do HUD de baixo (T32, T34).
 
-O QUÊ: primeiro a ficha D23 ao usuário, com 2–3 propostas de tela em capturas feitas pelo jogo no padrão de arte (menu
-claro: mundos, loja, equipe/chapéus, ajustes; loja que mostra o item antes de comprar). Depois implementar a escolhida.
+O QUÊ: a ficha D23 já foi enviada (parte 1, 2026-12-14); implemente a proposta que o usuário escolher (ver a resposta em
+docs/decisoes.md e o "Para implementar" da seção IR.8c). Critérios do pedido: menu claro (mundos, loja, equipe/chapéus,
+ajustes) e loja que mostra o item antes de comprar.
 Textos em en.txt e pt.txt; save preservado; PSS sem anúncios ≤ 450 MB (D20).
 
 ACEITE: a escolha do usuário na D23; validação do perfil verde; encaixe nos 4 formatos e nos dois idiomas; alarme no

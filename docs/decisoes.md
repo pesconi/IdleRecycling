@@ -18,12 +18,73 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D11 | O que o terreno limpo vira no mapa 1: o que cada área traz, a festa da área, a troca se a placa de vídeo pedir (IR.4b) | **decidida em 2026-12-07: A+** | — (a IR.4b foi fechada sobre ela) |
 | D14 | Por que limpar, o Montão e os mapas | **decidida em 2026-12-08: A** | — (falas na IR.4h; temas e chefes na IR.5) |
 | D22 | Prensa evolutiva e minijogo do conserto | **decidida em 2026-12-09: aprovada** (registrada em 2026-12-10) | — (entrega IR.8b) |
-| D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **a abrir na IR.8c**, com propostas de tela | a IR.8c |
+| D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **ficha enviada em 2026-12-14** (A, B, C ou D; recomendação A) | a IR.8c |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
 A ficha D3 de rascunho desta sessão (A/B/C/D) não foi ao usuário: o maestro levou a própria ficha, e a resposta está
 em "Decididas" (D3, 2026-12-09). A ficha D2 abaixo ficou como histórico da busca de nomes; o nome escolhido foi outro.
+
+### Ficha D23 (2026-12-14, entrega IR.8c) — enviada, aguardando o usuário
+
+```text
+DECISÃO D23 — Menu e loja do jogo: qual das três telas
+
+O que você está aprovando: "O jogo passa a ter um menu com Mundos, Loja, Equipe e Ajustes, no formato da proposta
+<A | B | C>. Compra-se só na Loja (chapéus, pinturas, especiais e bônus), que mostra o item num quadro grande,
+desenhado pelo jogo, antes do botão COMPRAR; a Equipe só troca o chapéu e mostra quem trabalha. Trocar de mundo sai
+de dentro da loja e vira um item do menu."
+
+Por que agora: você pediu isso antes da loja da Play (2026-12-10). O fecho da loja (entrega IR.9) só começa depois
+desta entrega, e o menu não pode ser programado sem a sua escolha.
+
+Contexto que você precisa saber:
+- Hoje há um só botão, o da semente (à esquerda do dinheiro): abre uma loja de texto, sem figura dos itens, e dentro
+  dela um botão "mundos". Não há menu nem tela de ajustes; o jogo vibra e toca som sem opção de desligar. (fato, lido
+  no código)
+- Economia, preços e progresso salvo não mudam: chapéus 6, 9, 14 e 21 sementes, comprados em ordem; pinturas 8, 12, 18
+  e 25; especiais 12, 20 e 30; bônus (um Bibopzi a mais no começo e mais dinheiro) continuam numa aba da Loja. O botão
+  da semente continua, como atalho da Loja. (fato e proposta)
+- Ajustes, nas três: música, sons, vibração, "privacidade dos anúncios" (rever o consentimento do Google) e política
+  de privacidade (a página é feita na IR.9). Sem escolha de idioma: o jogo segue o idioma do celular. (proposta)
+- As telas são desenhos feitos pela cena do próprio jogo, só em português; textos e nomes são de exemplo. A escolhida
+  vira jogo nos dois idiomas e nos 4 formatos de tela. (fato)
+- Capturas: https://claude.ai/artifact/Cp8qRqyxxNzyau2uUDpxNV
+
+Opções:
+A) Quatro abas numa barra escura embaixo + loja com vitrine (quadro grande em cima, miniaturas embaixo).
+   + Um toque leva a qualquer lugar; o menu está sempre à vista; dá para comparar itens sem sair da tela.
+   - Riscos: a barra ocupa altura: em tela curta (formato 16:9, celulares mais antigos) a fábrica aparece cerca de 13%
+     menor que hoje (medido na captura; certa; médio). Mais botões perto das melhorias, com toque errado possível
+     (baixa a média; baixo), por isso a barra é escura e separada.
+   Custo: sem dinheiro; uma a duas sessões de trabalho (inferência). Dá para voltar atrás? Sim, é só tela.
+B) Um botão MENU no alto + menu de quatro cartões + loja em grade; tocar num item abre o detalhe grande.
+   + A tela de jogo quase não muda; a grade mostra quatro itens de uma vez.
+   - Riscos: dois ou três toques até o item; a loja fica escondida atrás de um botão e o jogador pode não achar
+     (média; médio, menos sementes gastas). Botão no alto é o mais difícil de alcançar com o polegar (certa; baixo).
+   Custo: sem dinheiro; uma a duas sessões, um pouco mais de telas (inferência). Volta atrás: sim.
+C) Botões LOJA, MUNDOS, EQUIPE e engrenagem no canto do terreno + um item por tela, passando com setas.
+   + O maior quadro de cada item; a loja fica a um toque e chama atenção (botão dourado).
+   - Riscos: quatro botões sobre o terreno, junto do vilão e do aviso de birra, poluindo a cena (certa; médio). Ver
+     todos os itens exige passar um por um (certa; médio).
+   Custo: sem dinheiro; uma a duas sessões (inferência). Volta atrás: sim.
+D) Adiar: publicar com a loja de hoje e fazer o menu numa atualização.
+   + A publicação na Play sai uma entrega antes.
+   - Riscos: o seu próprio incômodo (itens sem figura, mundos escondidos) vai para os primeiros jogadores e para as
+     primeiras avaliações (certa; médio a alto, inferência).
+   Custo: nenhum agora; o menu depois custa o mesmo. Volta atrás: sim.
+
+Nas três: as imagens dos itens usam memória, e o jogo está em 417 a 444 MB de um teto de 450 (medido na IR.8b). Elas
+ficam carregadas só com a loja aberta; se não couber, ficam menores (inferência).
+
+Recomendação: A — resolve a sua queixa com menos toques e deixa tudo à vista; o custo é a fábrica um pouco menor só
+nas telas curtas.
+Segunda opinião (fable): concorda com A. Apontou a barra parecida com os botões de melhoria e a figura borrada do
+item (as duas corrigidas antes deste envio); sugere, se a altura incomodar, uma barra mais baixa só com ícones.
+Se você não responder: a IR.8c fica parada e a IR.9 não começa.
+
+Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a loja em grade da B").
+```
 
 ### Ficha D2 (2026-12-09, entrega IR.7, rascunho desta sessão) — superada: nome "Junk to Park" (2026-12-09), ID aberto
 
