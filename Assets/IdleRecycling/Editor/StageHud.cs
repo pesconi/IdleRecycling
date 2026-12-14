@@ -30,7 +30,8 @@ namespace JungleDegree.IdleRecycling.Editor
         public const float ButtonSize = 44f;
         public const float LineSize = 34f;
 
-        public const float BottomMargin = 48f;
+        /// <summary>The HUD stands over the menu's bar (D23).</summary>
+        public const float BottomMargin = MenuHudBuilder.BarPlateY + MenuHudBuilder.BarPlateHeight * 0.5f + 10f;
         public const float ButtonHeight = 124f;
         public const float BarHeight = 48f;
         public const float PlateHeight = 56f;
@@ -272,7 +273,7 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("speech").objectReferenceValue = speech;
             data.FindProperty("speechLine").objectReferenceValue = speechLine;
             SerializedProperty underProtect = data.FindProperty("hiddenByProtect");
-            Button seedsButton = SeedsHudBuilder.Build(ui, safe, colors, fonts, seed, root, new Vector2(-BoostX, moneyY), game);
+            Button seedsButton = MenuHudBuilder.Build(ui, safe, colors, fonts, seed, root, new Vector2(-BoostX, moneyY), game);
             underProtect.arraySize = 3;
             underProtect.GetArrayElementAtIndex(0).objectReferenceValue = capsule.gameObject;
             underProtect.GetArrayElementAtIndex(1).objectReferenceValue = plate.gameObject;
@@ -310,6 +311,9 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("fixedTexts").objectReferenceValue = Bind(root,
                 new[] { LabelOf(park), LabelOf(next), LabelOf(protect), LabelOf(offlineClose), offlineTitle, repair.Hint },
                 new[] { "hud.view_park", "common.restart", "hud.protect", "common.ok", "offline.title", "hud.repair_hint" });
+            // The park's and the offline cards block the menu and its bar.
+            card.transform.SetAsLastSibling();
+            offline.transform.SetAsLastSibling();
             data.ApplyModifiedPropertiesWithoutUndo();
 
             var wiring = new SerializedObject(game);
@@ -560,7 +564,7 @@ namespace JungleDegree.IdleRecycling.Editor
             var top = new Vector2(0.5f, 1f);
             TMP_Text title = ui.Caption("Title", card.rectTransform, top, new Vector2(0f, -110f), new Vector2(inner, 150f), MoneySize, colors.Ink, true);
             title.textWrappingMode = TMPro.TextWrappingModes.Normal;
-            title.text = Sample("card.park", GameTexts.Get(SeedsHud.WorldNames[0]));
+            title.text = Sample("card.park", GameTexts.Get(WorldsScreen.WorldNames[0]));
             TMP_Text line = ui.Caption("Line", card.rectTransform, top, new Vector2(0f, -230f), new Vector2(inner, 60f), LineSize, colors.Ink, true);
             line.text = Sample("card.items", "24K");
             TMP_Text seeds = ui.Caption("Seeds", card.rectTransform, top, new Vector2(0f, -320f), new Vector2(inner, 90f), MoneySize, colors.Ink, true);

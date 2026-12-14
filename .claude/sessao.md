@@ -126,3 +126,7 @@ repositório: `CLAUDE.md`.
   `MSYS_NO_PATHCONV=1`. PSS sempre em MiB (`TOTAL PSS` ÷ 1024; KB ÷ 1000 dá ~3% a mais). Na rodada `-irGpuLoad 32` a
   CPU principal inclui as 31 passadas extras: a folga de CPU da T21 se lê nas janelas 2–5 da mínima sem carga. O OPPO
   chegou a sair do USB depois de um build do Unity (não só o adb reiniciado): confira `adb devices` antes de medir.
+- 2026-12-14 (IR.8c): no aparelho, o cartão "enquanto você estava fora" aparece após ~1 min fora e cobre a barra de
+  abas: toque em OK antes de tocar nas abas por adb. Tela nova modal sobre o HUD: o teste de encaixe e o `StageShots`
+  precisam de `StageShots.HideCovered`. O configure regrava `Resources/Worlds` e o
+  `ProjectSettings/AndroidResolverDependencies.xml`: restaure com `git checkout --` antes do commit.

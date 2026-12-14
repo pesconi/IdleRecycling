@@ -247,12 +247,12 @@ namespace JungleDegree.IdleRecycling.Tests
 
             Canvas hud = Object.FindAnyObjectByType<Canvas>();
             Assert.IsNotNull(hud, "hud");
-            Assert.AreEqual(StageHud.UpgradeNames.Length + 21 + SeedsHud.WorldNames.Length, hud.GetComponentsInChildren<Button>(true).Length,
-                "six upgrades (the press and the world's machine included), the park's button, the park card's ad and \"recomeçar\", \"proteger\", \"desentupir\", the ad's \"2×\", the offline card's ad and OK, the seeds' button, the shop's four tabs and five items, \"mundos\" and \"fechar\", and the worlds' menu's \"jogar\" per world and \"fechar\"");
+            Assert.AreEqual(StageHud.UpgradeNames.Length + 40 + WorldsScreen.WorldNames.Length, hud.GetComponentsInChildren<Button>(true).Length,
+                "six upgrades (the press and the world's machine included), the park's button, the park card's ad and \"recomeçar\", \"proteger\", \"desentupir\", the ad's \"2×\", the offline card's ad and OK, the seeds' button, the bar's four tabs, each screen's \"X\", the shop's four tabs, five items and buy, the crew's five hats and three specials, the settings' three switches and two privacy links, and the worlds' \"jogar\" per world");
             Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include).Length, "one listener");
 
             // The gallery's pictures stay out of memory until it opens: the scene names them, it does not hold them.
-            SerializedProperty postcards = new SerializedObject(Object.FindAnyObjectByType<SeedsHud>(FindObjectsInactive.Include)).FindProperty("postcards");
+            SerializedProperty postcards = new SerializedObject(Object.FindAnyObjectByType<WorldsScreen>(FindObjectsInactive.Include)).FindProperty("postcards");
             for (int i = 0; i < postcards.arraySize; i++)
             {
                 SerializedProperty card = postcards.GetArrayElementAtIndex(i);
@@ -313,9 +313,11 @@ namespace JungleDegree.IdleRecycling.Tests
                         {
                             RenderTexture target = stage.Draw(ScreenFit.Width, ScreenFit.Heights[shape]);
                             string where = pose.Name + ", " + ScreenFit.ShapeNames[shape];
+                            List<GameObject> covered = StageShots.HideCovered(stage.CanvasRect);
                             ScreenFit.CheckButtons(stage.CanvasRect, where, found);
                             ScreenFit.CheckGrid(stage.CanvasRect, where, found);
                             ScreenFit.CheckTexts(stage.CanvasRect, where, found);
+                            covered.ForEach(piece => piece.SetActive(true));
                             stage.Release(target);
                         }
                     }
@@ -355,7 +357,7 @@ namespace JungleDegree.IdleRecycling.Tests
                 if (shape == 0)
                 {
                     Assert.Greater(distance, 1f, where + ": the camera moves back");
-                    Assert.LessOrEqual(distance, 1.2f, where + ": the line keeps most of its size");
+                    Assert.LessOrEqual(distance, 1.26f, where + ": the line keeps most of its size (D23: the menu's bar lifts the HUD)");
                 }
                 else
                 {

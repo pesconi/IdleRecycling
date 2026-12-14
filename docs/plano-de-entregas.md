@@ -9,14 +9,16 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **IR.8c (2026-12-14): D23 decidida, proposta A** ("Escolho a A"); falta implementar. Na parte 1, Três propostas de menu e loja desenhadas
-  pela cena do jogo (A abas embaixo com vitrine, recomendada; B botão MENU com grade; C botões no canto com um item por
-  tela), em <https://claude.ai/artifact/Cp8qRqyxxNzyau2uUDpxNV>. Nada do jogo mudou ainda.
+- **IR.8c feita (2026-12-14): menu e loja na proposta A** (D23, T36). Barra de quatro abas (MUNDOS, LOJA, EQUIPE,
+  AJUSTES), loja em vitrine com a figura do item antes de comprar, equipe com quem trabalha e o chapéu, ajustes de
+  música, sons e vibração. Preços e save sem mudança. EditMode 136/136, isolamento e economia PASS, capturas nos 4
+  formatos e nos 2 idiomas. OPPO: alarme PASS (GPU p95 17,1 ms na máxima e 6,8 ms na mínima, CPU principal ≤ 9,4 ms); PSS sem anúncios 431–444 MiB nas repetições (uma leitura 451) e até 450 MiB com o menu aberto, folga pequena; progresso conferido depois de instalar e abrir pelo ícone. **Aceite pendente:** página https://claude.ai/artifact/Sm6bPt3LaAxpZYaMSg3w6G, responder "Aprovo a IR.8c". **Próximo: IR.9 — fecho da loja** (prompt no fim
+  deste arquivo; a assinatura e o envio são do usuário).
 
 - **Antes da loja, dois pedidos do usuário (2026-12-10):** **IR.8b** prensa evolutiva (5ª melhoria; prensa, fardo e
   caminhão mudando de modelo) e minijogo do conserto, aprovados em 2026-12-09 (D22) e perdidos na troca de maestro; e
   **IR.8c** menu e loja com o que se compra à vista (ficha D23 com propostas de tela). Ordem: ~~IR.8a~~ → ~~IR.8b~~ →
-  **IR.8c** → IR.9. (IR.8b aceita; próxima: **IR.8c**.)
+  ~~IR.8c~~ → **IR.9**.
 - **IR.8b aceita (2026-12-14): a Prensa e o minijogo do conserto** (T32–T35). A Prensa é melhoria nova
   (+5% por nível no valor) e ela, o fardo e o caminhão trocam de modelo nos níveis 10, 25 e 50; o conserto das birras
   virou toque no tempo certo (3 acertos). Os mundos 2 e 3 ficaram mais curtos (casual: Praia 49 → 44 min, Ferro-velho
@@ -170,7 +172,7 @@ escreva no mesmo repositório.
   os limites da T21 (a folga do celular fraco é medida no relógio cheio com `-irGpuLoad`). O Xiaomi saiu.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; D2 e D3 antes da loja.
-- **Aceites pendentes:** IR.8 (sem resposta registrada). IR.8b aceita em 2026-12-14. IR.5c, IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** IR.8c (página no item acima); IR.8 (sem resposta registrada). IR.8b aceita em 2026-12-14. IR.5c, IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -744,6 +746,8 @@ escreva no mesmo repositório.
   `_TintColor`), não do adesivo ampliado (fica borrado); a barra da proposta A sobe o HUD ~134 unidades e o
   `PortraitFraming` vai de 1,09 para 1,25 em 16:9 (teto 1,3). O script dos mockups é descartável e não entrou no
   repositório.
+- **Resultado (2026-12-14):** proposta A no jogo (T36): `MenuHud` e uma tela por aba no lugar do `SeedsHud`; figuras dos
+  itens geradas pelo jogo (`Resources/Shop`). Validação verde; OPPO: alarme PASS (GPU p95 17,1 ms na máxima e 6,8 ms na mínima, CPU principal ≤ 9,4 ms); PSS sem anúncios 431–444 MiB nas repetições (uma leitura 451) e até 450 MiB com o menu aberto, folga pequena; progresso conferido depois de instalar e abrir pelo ícone. Aceite pendente: página https://claude.ai/artifact/Sm6bPt3LaAxpZYaMSg3w6G, responder "Aprovo a IR.8c".
 
 ### IR.9 — Fecho da loja (D2, D3)
 
@@ -758,6 +762,7 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-14 — IR.8c feita (T36): menu e loja na proposta A; aceite pendente. Próximo: IR.9.
 - 2026-12-14 — D23 decidida: proposta A (barra de abas e loja em vitrine).
 - 2026-12-14 — IR.8c parte 1: ficha D23 (3 propostas de menu e loja) enviada ao usuário.
 - 2026-12-14 — IR.8b aceita pelo usuário ("Aprovo a IR.8b, segue").
@@ -837,27 +842,12 @@ escreva no mesmo repositório.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.8c (menu e loja com o que se compra à vista)
-
-```text
-IR.8c — Menu e loja do IdleRecycling ("Junk to Park"), D23, antes da loja da Play.
-
-LEIA PRIMEIRO: CLAUDE.md, .claude/sessao.md, o Painel e a seção "IR.8c" de docs/plano-de-entregas.md; em docs/decisoes.md a
-D23, D19, D22, T24, T30, T35 (os cartões-postais só carregam com a galeria aberta) e as T do HUD de baixo (T32, T34).
-
-O QUÊ: o usuário escolheu a proposta A da ficha D23 em 2026-12-14 ("Escolho a A"); implemente-a (ficha em
-docs/decisoes.md e o "Para implementar" da seção IR.8c). Critérios do pedido: menu claro (mundos, loja, equipe/chapéus,
-ajustes) e loja que mostra o item antes de comprar.
-Textos em en.txt e pt.txt; save preservado; PSS sem anúncios ≤ 450 MB (D20).
-
-ACEITE: a escolha do usuário na D23; validação do perfil verde; encaixe nos 4 formatos e nos dois idiomas; alarme no
-OPPO; página de aceite.
-```
-
 ### Prompt da IR.9 (fecho da loja)
 
 ```text
-IR.9 — Fecho da loja (D2, D3), no IdleRecycling ("Junk to Park"), sobre o studiokit 0.37.0.
+IR.9 — Fecho da loja (D2, D3), no IdleRecycling ("Junk to Park"), sobre o studiokit 0.37.0. A IR.8c (menu e loja, T36)
+foi a última entrega: a página da política de privacidade feita aqui vai em `SettingsScreen.policyUrl` (o botão dos
+ajustes está escondido enquanto vazio).
 
 Repositório: C:\projects\games\IdleRecycling (siga AGENTS.md/CLAUDE.md e o perfil .claude/sessao.md de lá).
 LEIA PRIMEIRO: docs/decisoes.md D2, D3, D20, D21, T28, T30, T31 (a telemetria do plugin de anúncios envia dados:

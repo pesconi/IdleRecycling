@@ -18,7 +18,7 @@ namespace JungleDegree.IdleRecycling
     /// the player reveals the park (the villain sinks, the pond comes where it stood, the crew cheers, confetti, the
     /// fanfare, the park's card with its seeds, D18) and "recomeçar" finishes the world: the factory starts anew in the next
     /// open world (<see cref="OpenWorlds"/>; <see cref="AllWorldsArgument"/> opens them all in a development build), and the
-    /// seeds' HUD (<see cref="SeedsHud"/>) holds the shop and the gallery of parks. Saved under
+    /// menu (<see cref="MenuHud"/>, D23) holds the worlds, the shop, the crew and the settings. Saved under
     /// <see cref="SaveKey"/> on every purchase, every <see cref="saveSeconds"/> and when the app pauses.
     /// <para>A development build reads <see cref="FreshArgument"/> (start from nothing) and <see cref="AutoplayArgument"/>
     /// (the economy's casual player: every 20 s it buys the cheapest upgrades it can, never takes cover; it reveals each park
@@ -69,8 +69,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private WorldScenery scenery;
         [SerializeField] private TruckView truck;
         [SerializeField] private LineHud hud;
-        [Tooltip("The seeds' button, their shop and the gallery of parks (D18).")]
-        [SerializeField] private SeedsHud seeds;
+        [Tooltip("The menu (D23) and the seeds' button.")]
+        [SerializeField] private MenuHud menu;
         [Tooltip("Worlds whose art is ready, in the tuning's order (D18): the loop goes through these and comes back to the first. "
                  + "The Praia and the Ferro-velho open with their art (IR.5b, IR.5c).")]
         [SerializeField, Min(1)] private int worldsWithArt = 1;
@@ -144,7 +144,7 @@ namespace JungleDegree.IdleRecycling
         public string Validate()
         {
             if (flow == null || machines == null || scenery == null || crew == null || tantrum == null || buried == null || view == null || areas == null || truck == null
-                || hud == null || seeds == null || sound == null || ads == null || confetti == null || puff == null || finds == null)
+                || hud == null || menu == null || sound == null || ads == null || confetti == null || puff == null || finds == null)
             {
                 return "a piece of the lot is missing";
             }
@@ -155,7 +155,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             return flow.Validate() ?? machines.Validate() ?? scenery.Validate() ?? crew.Validate() ?? tantrum.Validate() ?? buried.Validate() ?? areas.Validate()
-                ?? truck.Validate() ?? hud.Validate() ?? seeds.Validate() ?? finds.Validate() ?? ShopLooks.Validate(tuning);
+                ?? truck.Validate() ?? hud.Validate() ?? menu.Validate() ?? finds.Validate() ?? ShopLooks.Validate(tuning);
         }
 
         private void Awake()
@@ -185,14 +185,18 @@ namespace JungleDegree.IdleRecycling
             hud.OfflineDoublePressed += WatchOfflineAd;
             hud.OfflineClosePressed += CloseOffline;
             hud.SeedsDoublePressed += WatchSeedsAd;
-            seeds.SeedsPressed += OpenShop;
-            seeds.BuyPressed += BuySeedItem;
-            seeds.GalleryPressed += OpenGallery;
-            seeds.WorldPressed += ChooseWorld;
-            seeds.ClosePressed += CloseSeeds;
-            seeds.WearPressed += Wear;
-            seeds.HatPressed += WearHat;
-            seeds.TabPressed += sound.Tap;
+            menu.Bind(session, OpenWorlds);
+            menu.SeedsPressed += OpenShop;
+            menu.PagePressed += OpenPage;
+            menu.ClosePressed += CloseMenu;
+            menu.BuyPressed += BuySeedItem;
+            menu.WorldPressed += ChooseWorld;
+            menu.WearPressed += Wear;
+            menu.HatPressed += WearHat;
+            menu.PrivacyPressed += ads.ShowPrivacyOptionsForm;
+            menu.Tapped += sound.Tap;
+            ads.PrivacyOptionsRequirementChanged += menu.SetPrivacyOptions;
+            menu.SetPrivacyOptions(ads.PrivacyOptionsRequired);
             hud.LotTapped += TapLot;
             saveLeft = saveSeconds;
             lookLeft = CasualLookSeconds;
@@ -662,7 +666,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             hud.Show(session, party);
-            seeds.Show(session.Loop);
+            menu.Show(session);
             shownRevision = session.Revision;
         }
 
@@ -905,7 +909,7 @@ namespace JungleDegree.IdleRecycling
         public int OpenWorlds => allWorlds ? tuning.WorldCount : Mathf.Clamp(worldsWithArt, 1, tuning.WorldCount);
 
         /// <summary>The world's name as the player reads it.</summary>
-        public static string WorldName(int world) => GameTexts.Get(SeedsHud.WorldNames[Mathf.Clamp(world, 0, SeedsHud.WorldNames.Length - 1)]);
+        public static string WorldName(int world) => GameTexts.Get(WorldsScreen.WorldNames[Mathf.Clamp(world, 0, WorldsScreen.WorldNames.Length - 1)]);
 
         /// <summary>
         /// From the park's card, "recomeçar" (D18): the park's seeds are earned, its postcard goes to the gallery and the factory
@@ -935,7 +939,7 @@ namespace JungleDegree.IdleRecycling
             EnterWorld();
             if (Choices() > 1)
             {
-                seeds.OpenGallery(session.Loop, OpenWorlds, session.CanChooseWorld); // D19: the worlds' menu, before anything is played
+                menu.Open(MenuPage.Worlds); // D19: the worlds' menu, before anything is played
             }
         }
 
@@ -949,7 +953,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             sound.Tap();
-            seeds.Close();
+            menu.Close();
             flow.Clear();
             truck.Clear();
             EnterWorld();
@@ -1013,19 +1017,27 @@ namespace JungleDegree.IdleRecycling
         private void OpenShop()
         {
             sound.Tap();
-            seeds.OpenShop(session.Loop, tuning);
+            menu.Screen<ShopScreen>().Show(ShopTab.Hats);
+            menu.Open(MenuPage.Shop);
         }
 
-        private void OpenGallery()
+        // A tab of the bar (D23): the screen up again closes, as a way back to the factory.
+        private void OpenPage(MenuPage page)
         {
             sound.Tap();
-            seeds.OpenGallery(session.Loop, OpenWorlds, session.CanChooseWorld);
+            if (menu.IsOpen && menu.Page == page)
+            {
+                menu.Close();
+                return;
+            }
+
+            menu.Open(page);
         }
 
-        private void CloseSeeds()
+        private void CloseMenu()
         {
             sound.Tap();
-            seeds.Close();
+            menu.Close();
         }
 
         /// <summary>The seed shop's buttons (D18): a level bought with seeds; a tap the seeds do not pay is refused.</summary>

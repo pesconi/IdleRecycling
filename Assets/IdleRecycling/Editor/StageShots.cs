@@ -25,7 +25,7 @@ namespace JungleDegree.IdleRecycling.Editor
     ///     [-idleRecyclingShots C:\temp\idlerecycling\shots]
     /// Exit code 0 when every shape passes the fit checks, 1 otherwise. Nothing in the project changes.
     /// </summary>
-    public static class StageShots
+    public static partial class StageShots
     {
         public const string FolderArgument = "-idleRecyclingShots";
         public const string DefaultFolder = @"C:\temp\idlerecycling\shots";
@@ -54,12 +54,14 @@ namespace JungleDegree.IdleRecycling.Editor
         public const float PartyShownAt = 1.1f;
 
         /// <summary>What a tantrum left (D13): nothing, the junk gold, a machine buried, the Bibopzis it hit at the workshop.</summary>
-        /// <summary>The seeds' page in a shot (D18): none, the shop, the gallery of parks.</summary>
+        /// <summary>The menu's screen in a shot (D23): none, the shop, the worlds, the crew, the settings.</summary>
         public enum SeedsMenu
         {
             None,
             Shop,
             Gallery,
+            Crew,
+            Settings,
         }
 
         /// <summary>The seeds the shop's shot holds (the Lixão's 10 and a cycle's more), to show both faces of its buttons.</summary>
@@ -79,7 +81,7 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
                 bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null, SeedsMenu menu = SeedsMenu.None,
-                SeedsHud.Tab tab = SeedsHud.Tab.Upgrades, int specials = 0, int paint = 0, bool find = false, int world = 0, int machine = 0, int hat = 0,
+                ShopTab tab = ShopTab.Hats, int specials = 0, int paint = 0, bool find = false, int world = 0, int machine = 0, int hat = 0,
                 int press = 0, int fix = 0, int hits = 0)
             {
                 Fix = fix;
@@ -124,7 +126,7 @@ namespace JungleDegree.IdleRecycling.Editor
             public SeedsMenu Menu { get; }
 
             /// <summary>D19: the shop's tab shown, the special Bibopzis in the crew (mask), the machines' paint, a find showing.</summary>
-            public SeedsHud.Tab Tab { get; }
+            public ShopTab Tab { get; }
             public int Specials { get; }
             public int Paint { get; }
             public bool Find { get; }
@@ -167,16 +169,18 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("desentupir", 25, 22, 19, 4, 0.2f, trouble: Trouble.Repair, fix: 0),
             new Pose("praia-secando", 25, 22, 19, 4, 0.2f, trouble: Trouble.Repair, fix: 1, hits: 1, world: 1, machine: 12),
             new Pose("ferro-desamassando", 25, 22, 19, 4, 0.2f, trouble: Trouble.Repair, fix: 2, hits: 2, world: 2, machine: 12),
-            new Pose("loja", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop),
+            new Pose("loja", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: ShopTab.Bonus),
             new Pose("galeria", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Gallery),
+            new Pose("equipe-tela", 31, 27, 24, 9, 0.5f, menu: SeedsMenu.Crew, specials: 1, hat: 2),
+            new Pose("ajustes", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Settings),
             // D19 (IR.5d): the three specials and the gear past the 8th, the machines in a paint of the shop; a find on the belt;
             // the shop's tabs.
             new Pose("equipe", 31, 27, 24, 9, 0.5f, specials: 7, paint: 1, press: 8),
             new Pose("pintura", 100, 100, 100, 20, 0.3f, specials: 7, paint: 3, press: 100),
             new Pose("achado", 24, 21, 18, 4, 0.25f, find: true),
-            new Pose("loja-pinturas", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Paints, paint: 1),
-            new Pose("loja-especiais", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Specials, specials: 1),
-            new Pose("loja-chapeus", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Hats),
+            new Pose("loja-pinturas", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: ShopTab.Paints, paint: 1),
+            new Pose("loja-especiais", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: ShopTab.Specials, specials: 1),
+            new Pose("loja-chapeus", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: ShopTab.Hats),
             // IR.5b (D18): the Praia, its washer, the Marolão and its wave, the soaked machine, the beach revived.
             new Pose("praia-antes", 0, 0, 0, 0, 0f, world: 1),
             new Pose("praia-meio", 31, 27, 24, 6, 0.5f, world: 1, machine: 18, press: 26),
@@ -199,7 +203,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("mundos", 0, 0, 0, 0, 0f, menu: SeedsMenu.Gallery, world: 1),
             new Pose("mundos-ferro", 0, 0, 0, 0, 0f, menu: SeedsMenu.Gallery, world: 2),
             new Pose("chapeus", 31, 27, 24, 6, 0.5f, hat: 4, press: 8),
-            new Pose("loja-chapeus-compra", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: SeedsHud.Tab.Hats, hat: 2),
+            new Pose("loja-chapeus-compra", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: ShopTab.Hats, hat: 2),
         };
 
         /// <summary>
@@ -255,7 +259,7 @@ namespace JungleDegree.IdleRecycling.Editor
         public static readonly Rect PostcardArea = new Rect(0.04f, 0.585f, 0.92f, 0.212f);
 
         /// <summary>
-        /// Renders each world's postcard from the scene itself into <see cref="SeedsHudBuilder.PostcardPaths"/> and imports
+        /// Renders each world's postcard from the scene itself into <see cref="MenuHudBuilder.PostcardPaths"/> and imports
         /// it as a sprite (the gallery's picture); run it once the scene is built, then configure again to wire it. Batchmode:
         ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.StageShots.PostcardAndQuit
         /// </summary>
@@ -282,13 +286,13 @@ namespace JungleDegree.IdleRecycling.Editor
         private static void Postcard(int world)
         {
             {
-                string path = SeedsHudBuilder.PostcardPaths[world];
+                string path = MenuHudBuilder.PostcardPaths[world];
                 using (var stage = new Stage())
                 {
                     stage.Show(new Pose(PostcardPose.Name, 35, 32, 28, 7, 1f, true, 0f, false, world: world, machine: world > 0 ? 24 : 0));
                     stage.Canvas.enabled = false;
                     RenderTexture big = stage.Draw(ScreenFit.Width * CropScale, ScreenFit.Heights[CropShape] * CropScale);
-                    var band = RenderTexture.GetTemporary(SeedsHudBuilder.PictureWidth, SeedsHudBuilder.PictureHeight, 0,
+                    var band = RenderTexture.GetTemporary(MenuHudBuilder.PictureWidth, MenuHudBuilder.PictureHeight, 0,
                         RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
                     Graphics.Blit(big, band, PostcardArea.size, PostcardArea.position);
                     Texture2D image = Read(band, new RectInt(0, 0, band.width, band.height));
@@ -368,9 +372,11 @@ namespace JungleDegree.IdleRecycling.Editor
                         int height = ScreenFit.Heights[shape];
                         RenderTexture target = stage.Draw(ScreenFit.Width, height);
                         string where = pose.Name + ", shape " + ScreenFit.ShapeNames[shape];
+                        List<GameObject> covered = HideCovered(stage.CanvasRect);
                         ScreenFit.CheckButtons(stage.CanvasRect, where, problems);
                         ScreenFit.CheckGrid(stage.CanvasRect, where, problems);
                         ScreenFit.CheckTexts(stage.CanvasRect, where, problems);
+                        covered.ForEach(piece => piece.SetActive(true));
                         if (shape == CropShape)
                         {
                             Save(Read(target, new RectInt(0, 0, target.width, target.height)), Path.Combine(folder, pose.Name + ".png"));
@@ -634,7 +640,7 @@ namespace JungleDegree.IdleRecycling.Editor
             private readonly TruckView truck;
             private readonly LineGame game;
             private readonly LineHud hud;
-            private readonly SeedsHud seeds;
+            private readonly MenuHud menu;
             private readonly ParticleSystem confetti;
             private readonly Vector3 confettiPoint;
 
@@ -686,8 +692,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 confetti = (ParticleSystem)wiring.FindProperty("confetti").objectReferenceValue;
                 confettiPoint = wiring.FindProperty("confettiPoint").vector3Value;
                 Message(hud, "Awake")();
-                seeds = (SeedsHud)wiring.FindProperty("seeds").objectReferenceValue;
-                Message(seeds, "Awake")();
+                menu = (MenuHud)wiring.FindProperty("menu").objectReferenceValue;
+                Message(menu, "Awake")();
             }
 
             public Camera Camera { get; }
@@ -817,17 +823,19 @@ namespace JungleDegree.IdleRecycling.Editor
                     session.Tuning.GoldValue, repairing);
                 hud.ShowRepair(bibopzis.Repair);
                 hud.HideCard();
-                seeds.Close();
-                seeds.Show(session.Loop);
+                menu.Close();
+                menu.Bind(session, game.OpenWorlds);
+                menu.Show(session);
                 if (pose.Menu == SeedsMenu.Shop)
                 {
-                    seeds.OpenShop(session.Loop, session.Tuning);
-                    seeds.ShowTab(pose.Tab);
+                    menu.Screen<ShopScreen>().Show(pose.Tab);
+                    menu.Open(MenuPage.Shop);
                 }
-                else if (pose.Menu == SeedsMenu.Gallery)
+                else if (pose.Menu != SeedsMenu.None)
                 {
-                    seeds.OpenGallery(session.Loop, game.OpenWorlds, session.CanChooseWorld);
+                    menu.Open(pose.Menu == SeedsMenu.Gallery ? MenuPage.Worlds : pose.Menu == SeedsMenu.Crew ? MenuPage.Crew : MenuPage.Settings);
                 }
+
                 hud.Show(session, false);
                 foreach (TextBinding binding in Canvas.GetComponentsInChildren<TextBinding>(true))
                 {

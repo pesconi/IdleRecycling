@@ -15,6 +15,7 @@
         "JungleDegree.StudioKit.UI",
         "JungleDegree.StudioKit.Texts",
         "Unity.TextMeshPro",
+        "Unity.InputSystem",
         "JungleDegree.StudioKit.Ads",
         "UnityEngine.UI",
         "Unity.RenderPipelines.Universal.Runtime",

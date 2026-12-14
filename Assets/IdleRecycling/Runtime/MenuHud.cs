@@ -1,0 +1,286 @@
+using System;
+using System.Collections.Generic;
+using JungleDegree.IdleRecycling.Economy;
+using JungleDegree.StudioKit.UI;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace JungleDegree.IdleRecycling
+{
+    /// <summary>The menu's screens, in the bar's order (D23).</summary>
+    public enum MenuPage
+    {
+        Worlds,
+        Shop,
+        Crew,
+        Settings,
+    }
+
+    /// <summary>
+    /// The game's menu (D23), built by the Editor from the kit's pieces: a dark bar of four tabs under the line, the screen of
+    /// the tab tapped (<see cref="MenuScreen"/>) over the factory, which keeps running, and the seeds' button left of the money,
+    /// a shortcut to the shop. A screen closes by its "X", by its own tab again or by the phone's back. The screens' pictures
+    /// are loaded while a screen is up and let go when the menu closes. Nothing is created at run time.
+    /// </summary>
+    public sealed class MenuHud : MonoBehaviour
+    {
+        public static readonly string[] TabNames = { "menu.worlds", "menu.shop", "menu.crew", "menu.settings" };
+
+        [SerializeField] private Button seedsButton;
+        [SerializeField] private TMP_Text seedsLabel;
+        [SerializeField] private string seedTag = "";
+        [Tooltip("The labels that only change with the language, with their text keys.")]
+        [SerializeField] private TextBinding fixedTexts;
+        [SerializeField] private Button[] tabs = new Button[4];
+        [SerializeField] private Image[] tabFaces = new Image[4];
+        [SerializeField] private MenuScreen[] screens = new MenuScreen[4];
+        [SerializeField] private Button[] closeButtons = new Button[4];
+        [SerializeField] private TMP_Text[] seedCounts = new TMP_Text[4];
+        [SerializeField] private Color available = Color.green;
+        [SerializeField] private Color unavailable = Color.gray;
+        [SerializeField] private Color ink = Color.black;
+        [SerializeField] private Color barTab = Color.gray;
+        [SerializeField] private Material textOnColor;
+        [SerializeField] private Material textOnCard;
+
+        private readonly HudText seedsText = new HudText(32);
+        private readonly HudText countText = new HudText(32);
+        private readonly Dictionary<string, Sprite> pictures = new Dictionary<string, Sprite>(32);
+        private int open = -1;
+
+        /// <summary>The seeds' button (the shop's shortcut).</summary>
+        public event Action SeedsPressed;
+        /// <summary>A tab, or a choice inside a screen, was tapped (the game plays the tap).</summary>
+        public event Action Tapped;
+        public event Action<MenuPage> PagePressed;
+        public event Action ClosePressed;
+        public event Action<SeedItem> BuyPressed;
+        /// <summary>The machines are to wear paint <c>k</c> (0 their own).</summary>
+        public event Action<int> WearPressed;
+        /// <summary>The crew is to wear hat <c>k</c> (0 none).</summary>
+        public event Action<int> HatPressed;
+        /// <summary>A world's "jogar" (D19): the factory, fresh, starts there.</summary>
+        public event Action<int> WorldPressed;
+        public event Action PrivacyPressed;
+
+        /// <summary>What the screens read.</summary>
+        public LineSession Session { get; private set; }
+        public int OpenWorlds { get; private set; }
+        public string SeedTag => seedTag;
+        public bool PrivacyOptionsRequired { get; private set; }
+
+        public bool IsOpen => open >= 0;
+        public MenuPage Page => (MenuPage)Math.Max(0, open);
+
+        public T Screen<T>() where T : MenuScreen
+        {
+            foreach (MenuScreen screen in screens)
+            {
+                if (screen is T found)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+
+        public string Validate()
+        {
+            if (seedsButton == null || seedsLabel == null || fixedTexts == null || textOnColor == null || textOnCard == null)
+            {
+                return "a piece of the menu is missing";
+            }
+
+            int count = TabNames.Length;
+            if (tabs.Length != count || tabFaces.Length != count || screens.Length != count || closeButtons.Length != count
+                || seedCounts.Length != count)
+            {
+                return "the menu needs its four tabs and screens";
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                if (tabs[i] == null || tabFaces[i] == null || screens[i] == null || closeButtons[i] == null || seedCounts[i] == null)
+                {
+                    return "menu tab " + (MenuPage)i + " is missing a piece";
+                }
+
+                string error = screens[i].Validate();
+                if (error != null)
+                {
+                    return error;
+                }
+            }
+
+            return null;
+        }
+
+        private void Awake()
+        {
+            string error = Validate();
+            if (error != null)
+            {
+                Debug.LogError("[MenuHud] " + error, this);
+                enabled = false;
+                return;
+            }
+
+            fixedTexts.Bind(GameTexts.Set);
+            seedsButton.onClick.AddListener(() => SeedsPressed?.Invoke());
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                var page = (MenuPage)i;
+                tabs[i].onClick.AddListener(() => PagePressed?.Invoke(page));
+                closeButtons[i].onClick.AddListener(() => ClosePressed?.Invoke());
+                screens[i].Wire(this);
+                screens[i].gameObject.SetActive(false);
+            }
+
+            open = -1;
+            PaintTabs();
+        }
+
+        private void Update()
+        {
+            // Android's back key reaches the Input System as Escape.
+            if (open >= 0 && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                ClosePressed?.Invoke();
+            }
+        }
+
+        /// <summary>What the screens read, before any of them opens.</summary>
+        public void Bind(LineSession session, int openWorlds)
+        {
+            Session = session;
+            OpenWorlds = openWorlds;
+        }
+
+        /// <summary>Whether Google asks for a way back into the ads' privacy choices (the settings show the button then).</summary>
+        public void SetPrivacyOptions(bool required)
+        {
+            PrivacyOptionsRequired = required;
+            Refresh();
+        }
+
+        /// <summary>Writes the seeds and, while it is up, the screen (the game calls it when the loop changed).</summary>
+        public void Show(LineSession session)
+        {
+            Session = session;
+            seedsText.Clear().Append(seedTag).Append(' ').AppendShort(Math.Floor(session.Loop.Seeds)).WriteTo(seedsLabel);
+            Refresh();
+        }
+
+        /// <summary>Brings <paramref name="page"/>'s screen up, in place of the one up.</summary>
+        public void Open(MenuPage page)
+        {
+            int next = (int)page;
+            if (open >= 0 && open != next)
+            {
+                screens[open].gameObject.SetActive(false);
+            }
+
+            open = next;
+            screens[open].gameObject.SetActive(true);
+            screens[open].Opened();
+            PaintTabs();
+            Refresh();
+        }
+
+        public void Close()
+        {
+            if (open >= 0)
+            {
+                screens[open].gameObject.SetActive(false);
+                open = -1;
+            }
+
+            foreach (MenuScreen screen in screens)
+            {
+                screen.ReleasePictures();
+            }
+
+            foreach (Sprite sprite in pictures.Values)
+            {
+                Resources.UnloadAsset(sprite.texture);
+            }
+
+            pictures.Clear();
+            PaintTabs();
+        }
+
+        private void Refresh()
+        {
+            if (open < 0 || Session == null)
+            {
+                return;
+            }
+
+            countText.Clear().Append(seedTag).Append(' ').AppendShort(Math.Floor(Session.Loop.Seeds)).WriteTo(seedCounts[open]);
+            screens[open].Refresh();
+        }
+
+        /// <summary>A picture under Resources, kept while the menu is up (null when there is none).</summary>
+        public Sprite Picture(string resource)
+        {
+            if (string.IsNullOrEmpty(resource))
+            {
+                return null;
+            }
+
+            if (!pictures.TryGetValue(resource, out Sprite sprite))
+            {
+                sprite = Resources.Load<Sprite>(resource);
+                if (sprite != null)
+                {
+                    pictures.Add(resource, sprite);
+                }
+            }
+
+            return sprite;
+        }
+
+        /// <summary>A button's face and text: the main action's green with white text, or light with ink.</summary>
+        public void Face(Image face, TMP_Text label, bool strong)
+        {
+            Color color = strong ? available : unavailable;
+            if (face.color != color)
+            {
+                face.color = color;
+                Shadow slab = face.GetComponent<Shadow>();
+                if (slab != null)
+                {
+                    slab.effectColor = ClayUi.SlabColor(color);
+                }
+            }
+
+            label.fontSharedMaterial = strong ? textOnColor : textOnCard;
+            label.color = strong ? Color.white : ink;
+        }
+
+        public void RaiseTapped() => Tapped?.Invoke();
+        public void RaiseBuy(SeedItem item) => BuyPressed?.Invoke(item);
+        public void RaiseWear(int paint) => WearPressed?.Invoke(paint);
+        public void RaiseHat(int hat) => HatPressed?.Invoke(hat);
+        public void RaiseWorld(int world) => WorldPressed?.Invoke(world);
+        public void RaisePrivacy() => PrivacyPressed?.Invoke();
+
+        // The bar: the tab up wears the main action's green; the others sit dark on the bar.
+        private void PaintTabs()
+        {
+            for (int i = 0; i < tabFaces.Length; i++)
+            {
+                Color color = i == open ? available : barTab;
+                tabFaces[i].color = color;
+                Shadow slab = tabFaces[i].GetComponent<Shadow>();
+                if (slab != null)
+                {
+                    slab.effectColor = ClayUi.SlabColor(color);
+                }
+            }
+        }
+    }
+}
