@@ -2,14 +2,11 @@
 store_art (studiokit Tools~/store): the phone screenshots and the feature graphic in each language, and the icon. Needs
 Pillow.
 
-    py -3.13 -I Tools/store/store_graphics.py <shots folder> <output folder> [<launcher icon png>]
+    py -3.13 -I Tools/store/store_graphics.py <shots folder> <output folder>
 
 <shots folder> is StageShots' output (-idleRecyclingShots, default C:\\temp\\idlerecycling\\shots): one folder per
-language (en, pt: decision D3), each with the HUD's words in its language, and the icon's frame (IconAndQuit, no words) at
-its top. The output gets a folder per language with its screenshots and feature graphic (for the store's en-US and pt-BR
-pages) and the icon at its top; it stays outside the repository. The launcher icon source (1024x1024) is written where the
-third argument says (the project's is Assets/IdleRecycling/Store/LauncherIcon.png, read by ProjectSetup), with the two
-layers of Android's adaptive icon beside it (LauncherIconBack.png, LauncherIconFront.png).
+language (en, pt: decision D3), each with the HUD's words in its language. The output gets a folder per language with its screenshots and feature graphic (for the store's en-US and pt-BR
+pages) and icon-512.png (the project's LauncherIcon.png, C1, reduced) at its top; it stays outside the repository.
 
 The studiokit folder sits beside this repository (or STUDIOKIT_STORE names its Tools~/store folder).
 """
@@ -22,7 +19,7 @@ KIT_STORE = os.environ.get("STUDIOKIT_STORE") or str(
     HERE.parent.parent.parent / "studiokit" / "com.jungledegree.studiokit" / "Tools~" / "store")
 sys.path.insert(0, KIT_STORE)
 import store_art  # noqa: E402
-from PIL import Image, ImageFilter  # noqa: E402
+from PIL import Image  # noqa: E402
 
 # The languages of the game and of its store pages (D3).
 LANGUAGES = ("en", "pt")
@@ -42,32 +39,13 @@ SCREENSHOTS = [
 # The feature graphic: the beach's revealed park, the lot with its villain (a double-size crop, so it stays sharp).
 FEATURE = "praia-loja-crop-lot"
 
-# The icon (D2: the Bibopzis on it): StageShots' own square frame, a Bibopzi in a straw hat in front of the lot, the
-# villain behind (the whole 2048x2048 frame).
-ICON_FRAME = "icone"
-ICON_CROP = (0, 0, 2048, 2048)
-
-
-# Android's adaptive icon (108 dp layers, about the middle 66 dp shown through the phone's mask): the icon a little
-# bigger than what shows, over a blurred, enlarged copy of itself, so any mask shape shows the whole picture.
-ADAPTIVE_FRONT = 0.70
-ADAPTIVE_BLUR = 24
-
-
-def adaptive(launcher):
-    """Writes <launcher>Back.png and <launcher>Front.png (1024x1024) beside the launcher icon."""
-    icon = Image.open(launcher).convert("RGB")
-    size = icon.size[0]
-    back = icon.resize((size * 3 // 2,) * 2, Image.LANCZOS).crop((size // 4, size // 4, size // 4 + size, size // 4 + size))
-    back.filter(ImageFilter.GaussianBlur(ADAPTIVE_BLUR)).save(launcher.with_name(launcher.stem + "Back.png"), optimize=True)
-    side = round(size * ADAPTIVE_FRONT)
-    front = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    front.paste(icon.resize((side, side), Image.LANCZOS), ((size - side) // 2,) * 2)
-    front.save(launcher.with_name(launcher.stem + "Front.png"), optimize=True)
+# The icon is the applied launcher icon (C1, IR.8e: Tools/store/icon_c.py writes it and its adaptive layers into the project);
+# the store's 512 px icon is that same picture, so app and store never differ.
+LAUNCHER_ICON = HERE.parent.parent / "Assets" / "IdleRecycling" / "Store" / "LauncherIcon.png"
 
 
 def main(argv):
-    if len(argv) not in (3, 4):
+    if len(argv) != 3:
         raise SystemExit(__doc__)
     shots, out = Path(argv[1]), Path(argv[2])
     if not shots.is_dir():
@@ -77,12 +55,12 @@ def main(argv):
             raise SystemExit(f"no {language} shots in {shots}")
         store_art.screenshots(shots / language, out / language / "screenshots", SCREENSHOTS)
         store_art.feature(shots / language, FEATURE, out / language / "feature-1024x500.png")
-    launcher = Path(argv[3]) if len(argv) == 4 else out / "launcher-icon-1024.png"
-    store_art.icon(shots, ICON_FRAME, ICON_CROP, launcher, out / "icon-512.png")
-    adaptive(launcher)
+    if not LAUNCHER_ICON.is_file():
+        raise SystemExit(f"no launcher icon {LAUNCHER_ICON}")
+    icon = Image.open(LAUNCHER_ICON).convert("RGB")
+    out.mkdir(parents=True, exist_ok=True)
+    icon.resize((512, 512), Image.LANCZOS).save(out / "icon-512.png", optimize=True)
     store_art.report(out, out)
-    if len(argv) == 4:
-        store_art.report(launcher.parent, launcher.parent)
 
 
 if __name__ == "__main__":

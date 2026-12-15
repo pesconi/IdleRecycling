@@ -804,6 +804,7 @@ escreva no mesmo repositório.
 - **IR.8e (2) — pedido de 2026-12-15 (palavras do usuário):** "Nenhum dos dois, ambos sem vida, talvez os dois juntos? o símbolo por trás dele sabe?"
   A e B reprovadas. **Versão C:** rosto do robô com o símbolo de reciclagem grande atrás, com vida (luz, brilho, sombra projetada, setas vivas,
   fundo com contraste, olhos marcantes); 48/72/96/192 px, máscara quadrada e redonda, fundo claro e escuro. **Feita (T43):** `Tools/store/icon_c.py`, variações C1 (verde/violeta) e C2 (ciano/vinho); página https://claude.ai/artifact/Un6WzK822jrNiRT5F6tmqL. Aceite pendente do usuário: escolher; depois `icon_c.py ... apply c1|c2` + configure.
+- **IR.8e (3) — escolha do usuário (2026-12-15):** "C1". **Feito (T44):** C1 aplicado em `LauncherIcon*.png`, `store_graphics.py` passa a tirar o ícone da loja (512) dele; configure PASS, EditMode 145/145, isolamento PASS. **Aceite pendente do usuário:** o OPPO não estava conectado (`adb devices` vazio), então o ícone não foi visto no aparelho: ao instalar o próximo APK, olhar a gaveta e a tela inicial. O AAB assinado é o passo seguinte.
 
 ### IR.10 — Gate de desempenho na fazenda de celulares (D24; antes do AAB assinado)
 

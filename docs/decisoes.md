@@ -441,6 +441,18 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-15 — Resposta do usuário à página de aceite do ícone C — escolheu C1 (IR.8e 3) — usuário
+
+Palavras do usuário, na página https://claude.ai/artifact/Un6WzK822jrNiRT5F6tmqL: "C1". **Aprovado:** o ícone C1 (setas verde-limão→esmeralda
+sobre violeta profundo, rosto do robô à frente) vale para o app e para a loja; a C2 fica descartada. Aplicação em T44.
+
+### 2026-12-15 — T44 — Ícone C1 aplicado ao app e à arte da loja (IR.8e 3) — técnica — decidida pelo maestro
+
+- `icon_c.py ... apply c1` copia launcher/back/front 1024 para `Assets/IdleRecycling/Store/LauncherIcon*.png`. `store_graphics.py` deixou de
+  desenhar o ícone com o quadro do jogo (Bibopzi de chapéu): o `icon-512.png` da loja agora sai do `LauncherIcon.png` aplicado (reduzido a 512) e
+  as camadas adaptativas só vêm do `icon_c.py` (código do ícone antigo removido).
+- Conferência no aparelho: ver a seção IR.8e do plano.
+
 ### 2026-12-15 — Resposta do usuário à página de aceite do ícone (A/B) — reprovou as duas; pede C (IR.8e 2)
 
 Palavras do usuário: "Nenhum dos dois, ambos sem vida, talvez os dois juntos? o símbolo por trás dele sabe?" Pedido: **versão C** = o rosto do
