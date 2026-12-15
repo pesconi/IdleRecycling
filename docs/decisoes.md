@@ -2466,4 +2466,9 @@ Palavras do usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: nov
 - **Causa:** `IncrementalNumberFormat.Format` (kit, compartilhado) faz `Floor` para inteiro abaixo de 1000; ganhos de 0,3 a 0,6/s liam "+0/s" embora `LineModel.HelpsNothing` fosse falso. Economia, `HelpsNothing` e gargalo conferidos por sonda: sem erro.
 - **Decisão:** `GainNumber` no jogo (kit intocado). Abaixo de 10/s: 1 casa; abaixo de 1/s: 2 casas (truncado, nunca arredonda para cima); marca decimal do idioma (`format.decimal`); de 10 para cima, o kit como antes. Buffers do `HudText`, sem alocação.
 - **Ganho abaixo de 0,01/s:** continua "NÃO AJUDA" (`SmallestGain` = 0,01 já define isso em `HelpsNothing`). "<0,01/s" foi descartado porque o `<` abre uma tag no texto rico do TMP. Todo botão que ajuda mostra pelo menos "+0,01/s".
-- **Fora do escopo:** pt mostra "1.79K" com ponto em números grandes (o `AppendShort` não passa a marca ao kit); fica como melhoria futura.
+- **Fora do escopo:** pt mostra "1.79K" com ponto em números grandes (o `AppendShort` não passa a marca ao kit); fica como melhoria futura. **Feito na T58 (IR.17b).**
+
+### 2026-12-15 — T58 — Número grande com a vírgula decimal em português (IR.17b) — técnica — decidida pelo maestro
+- **Pedido do usuário:** "numeros grandes em portugues ficam assim 1.7k que significa 1.700,00"; em pt o ponto é milhar, o certo é "1,7K"; em inglês continua "1.7K".
+- **Decisão:** `HudText.AppendShort` passa `GameTexts.Get("format.decimal")[0]` ao `IncrementalNumberFormat.Format` do kit (que já aceitava a marca); kit intocado. É o único ponto do jogo que escreve número curto: moedas, preços, ganho, sementes, ofertas offline, loja, modais e álbum passam por ele. Os demais formatos com ponto (`AdaptiveQuality`, `GameBoot`, `MemoryReport`) são diagnóstico de log, não texto de tela. O texto estático de `Editor/StageHud.cs` é só marcador de cena de captura, sobrescrito em execução.
+- **Teste:** `ShortNumbersTakeTheLanguagesDecimalMarkWithoutAllocating` (pt 1790→"1,79K", 12345→"12,3K", 1000→"1K", 999→"999"; en "1.79K"; zero alocação).

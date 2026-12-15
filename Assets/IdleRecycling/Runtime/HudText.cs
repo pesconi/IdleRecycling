@@ -133,10 +133,10 @@ namespace JungleDegree.IdleRecycling
             return this;
         }
 
-        /// <summary>The kit's short number (1.2K, 3.4M...).</summary>
+        /// <summary>The kit's short number (1.2K, 3.4M...) with the language's decimal mark ("1,2K" in Portuguese, where "1.2K" would read 1200).</summary>
         public HudText AppendShort(double value)
         {
-            int count = IncrementalNumberFormat.Format(value, number);
+            int count = IncrementalNumberFormat.Format(value, number, GameTexts.Get("format.decimal")[0]);
             for (int i = 0; i < count; i++)
             {
                 Append(number[i]);

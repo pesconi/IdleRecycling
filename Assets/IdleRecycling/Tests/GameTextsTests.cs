@@ -115,5 +115,38 @@ namespace JungleDegree.IdleRecycling.Tests
                 set.Use(before);
             }
         }
+
+        [Test]
+        public void ShortNumbersTakeTheLanguagesDecimalMarkWithoutAllocating()
+        {
+            TextSet set = GameTexts.Set;
+            string before = set.Language;
+            var line = new HudText();
+            try
+            {
+                set.Use("pt");
+                Assert.AreEqual("1,79K", line.Clear().AppendShort(1790d).ToString(), "1.79K would read 1790 in Portuguese");
+                Assert.AreEqual("12,3K", line.Clear().AppendShort(12345d).ToString());
+                Assert.AreEqual("1K", line.Clear().AppendShort(1000d).ToString());
+                Assert.AreEqual("999", line.Clear().AppendShort(999d).ToString());
+                set.Use("en");
+                Assert.AreEqual("1.79K", line.Clear().AppendShort(1790d).ToString());
+                Assert.AreEqual("12.3K", line.Clear().AppendShort(12345d).ToString());
+                Assert.AreEqual("999", line.Clear().AppendShort(999d).ToString());
+
+                set.Use("pt");
+                long allocated = System.GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 100; i++)
+                {
+                    line.Clear().AppendShort(1234.5d * i);
+                }
+
+                Assert.AreEqual(0, System.GC.GetAllocatedBytesForCurrentThread() - allocated, "no allocation per number");
+            }
+            finally
+            {
+                set.Use(before);
+            }
+        }
     }
 }
