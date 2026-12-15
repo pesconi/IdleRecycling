@@ -42,7 +42,8 @@ repositório: `CLAUDE.md`.
   isolamento com `-executeMethod JungleDegree.StudioKit.Editor.EngineIsolationValidation.RunAndQuit` (`PASS engine
   isolation`); economia com `dotnet run --project Tools/economy-sim -- check` (`PASS economy targets`). Para
   documentação: conferir que todo link relativo entre os `.md` existe.
-- Custo: **nenhum gasto e nenhuma conta nova.** Liberado sem pedir ok: trabalho local — Unity em batchmode, `dotnet`
+- Custo: **nenhum gasto e nenhuma conta nova**, salvo a fazenda de celulares do Google (D24): rodadas de ~US$ 1,25 (3 aparelhos)
+  só nos marcos do plano, no máximo 3 por aparelho e uns US$ 4 por entrega que a use; passou disso, pare e peça. Liberado sem pedir ok: trabalho local — Unity em batchmode, `dotnet`
   sem baixar pacotes, arquivos em `C:\temp\idlerecycling`, páginas privadas de prévia para o usuário ver no celular e,
   a partir da IR.3, `adb` no aparelho de gate (só instalar, medir, capturar e remover o nosso app). Parar e perguntar:
   qualquer coisa no Play Console ou no AdMob, keystore ou senha, enviar build, publicar, comprar ou assinar algo,
@@ -130,3 +131,10 @@ repositório: `CLAUDE.md`.
   abas: toque em OK antes de tocar nas abas por adb. Tela nova modal sobre o HUD: o teste de encaixe e o `StageShots`
   precisam de `StageShots.HideCovered`. O configure regrava `Resources/Worlds` e o
   `ProjectSettings/AndroidResolverDependencies.xml`: restaure com `git checkout --` antes do commit.
+- 2026-12-15 (IR.10, D24): **o desempenho é aprovado na fazenda do Google, em 3 faixas** (`docs/gate-fazenda.md`; o OPPO fica para
+  mão humana e o dia a dia). O gcloud já está instalado e logado neste PC (projeto `jungledegree-testes-1`, bucket
+  `jungledegree-testes-1-devicerun`). Comando da rodada em `docs/gate-fazenda.md`; ela leva ~12 min e escreve a saída só no fim
+  (python em segundo plano, sem buffer: espere o arquivo ter a linha `exit`). O roteiro da corrida **não pode usar `-irTrouble`**
+  (deixa a fábrica enterrada e sem renda): use a última máquina do mundo sobre o terreno sendo limpo e as borboletas. Antes de uma
+  rodada cheia, uma corrida curta de um aparelho só (`--seconds 120`, ~US$ 0,15) com captura mostra se o roteiro anda.
+  Python editando arquivo do repositório: abra com `newline=''` (senão o CRLF do Windows reescreve o arquivo inteiro).

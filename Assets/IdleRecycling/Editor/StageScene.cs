@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using JungleDegree.StudioCast;
 using JungleDegree.StudioCast.Editor;
+using JungleDegree.StudioKit.Ads;
+using JungleDegree.StudioKit.DeviceRun;
 using JungleDegree.StudioKit.Toon;
 using JungleDegree.StudioKit.UI;
 using UnityEditor;
@@ -87,7 +89,7 @@ namespace JungleDegree.IdleRecycling.Editor
             StageFonts.Set fonts = StageFonts.Ensure();
             Cast cast = BuildCast();
 
-            var boot = new GameObject("Boot", typeof(GameBoot), typeof(AdaptiveQuality));
+            var boot = new GameObject("Boot", typeof(GameBoot), typeof(AdaptiveQuality), typeof(DeviceRunRecorder));
 
             var cameraObject = new GameObject("Camera", typeof(Camera), typeof(PortraitFraming), typeof(AudioListener));
             cameraObject.tag = "MainCamera";
@@ -150,7 +152,15 @@ namespace JungleDegree.IdleRecycling.Editor
                 lookObject.GetComponent<ToonPaletteApplier>());
             var game = new SerializedObject(play.Game);
             game.FindProperty("view").objectReferenceValue = camera; // the balloon and the dig-out button stand over what it shows
+            game.FindProperty("deviceRun").objectReferenceValue = boot.GetComponent<DeviceRunRecorder>();
             game.ApplyModifiedPropertiesWithoutUndo();
+            var bootWiring = new SerializedObject(boot.GetComponent<GameBoot>());
+            bootWiring.FindProperty("deviceRun").objectReferenceValue = boot.GetComponent<DeviceRunRecorder>();
+            bootWiring.FindProperty("ads").objectReferenceValue = play.Game.GetComponent<RewardedAdService>();
+            bootWiring.ApplyModifiedPropertiesWithoutUndo();
+            var qualityWiring = new SerializedObject(boot.GetComponent<AdaptiveQuality>());
+            qualityWiring.FindProperty("deviceRun").objectReferenceValue = boot.GetComponent<DeviceRunRecorder>();
+            qualityWiring.ApplyModifiedPropertiesWithoutUndo();
             Canvas hud = StageHud.Build(fonts, play.Game);
             StageQuality.WireVeils(boot.GetComponent<AdaptiveQuality>(), new Behaviour[] { StageHud.ParkCardVeil(hud) });
             PlayScene.SaveWorlds(worldRoots); // the worlds leave the scene as prefabs, loaded one at a time (IR.5c)

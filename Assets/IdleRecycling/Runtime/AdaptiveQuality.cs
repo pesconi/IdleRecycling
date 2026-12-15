@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using JungleDegree.StudioKit.DeviceRun;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -39,6 +40,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Behaviour[] detailVeils;
         [Tooltip("Measurement builds: seconds between status lines in the log (0: only the changes).")]
         [SerializeField] private float statusSeconds = 30f;
+        [Tooltip("The kit's device-run recorder: on a farm run it takes the frame timings itself and the status line stays off.")]
+        [SerializeField] private DeviceRunRecorder deviceRun;
 
         private readonly FrameTiming[] latest = new FrameTiming[1];
         private QualityLadder ladder;
@@ -47,6 +50,9 @@ namespace JungleDegree.IdleRecycling
         private bool capture = true;
         private bool timings;
         private float statusLeft;
+        private bool farmRun;
+        private bool farmReported;
+        private int changes;
 
         public QualityLadder Ladder => ladder;
         public QualityTier[] Tiers => tiers;
@@ -99,6 +105,14 @@ namespace JungleDegree.IdleRecycling
 #if (DEVELOPMENT_BUILD || RELEASE_MEASUREMENT) && UNITY_ANDROID && !UNITY_EDITOR
             capture = GetComponent<JungleDegree.StudioKit.Crowd.DevFrameTimingProbe>() == null;
 #endif
+            // The recorder captures in its own Update and this reads what it captured; the status line would allocate in a frame
+            // the run counts (a tier change still logs, once).
+            farmRun = deviceRun != null && deviceRun.IsDeviceRun;
+            if (farmRun)
+            {
+                capture = false;
+                statusSeconds = 0f;
+            }
         }
 
         private void LateUpdate()
@@ -125,6 +139,11 @@ namespace JungleDegree.IdleRecycling
             }
 
             ReportStatus(frameMs);
+            if (farmRun && !farmReported && !deviceRun.IsDeviceRun)
+            {
+                farmReported = true;
+                Debug.Log(LogPrefix + "farm run over, " + changes + " steps changed: " + Describe());
+            }
         }
 
         private void OnDestroy()
@@ -144,7 +163,11 @@ namespace JungleDegree.IdleRecycling
             StageDetail.SimpleOutlines = tier.simpleOutlines;
             StageDetail.SimpleShadows = tier.simpleShadows;
             StageDetail.SparseGround = tier.sparseGround;
-            Debug.Log(LogPrefix + Describe());
+            changes++;
+            if (!farmRun || deviceRun.SessionSeconds < deviceRun.Settings.WarmupSeconds)
+            {
+                Debug.Log(LogPrefix + Describe()); // a farm run counts frames that allocate: after its warm-up the step is reported at the end
+            }
         }
 
         private static void SetEnabled(Behaviour[] behaviours, bool on)

@@ -1,4 +1,5 @@
 using System;
+using JungleDegree.StudioKit.DeviceRun;
 using System.Globalization;
 using JungleDegree.IdleRecycling.Economy;
 using JungleDegree.StudioKit.Ads;
@@ -51,6 +52,8 @@ namespace JungleDegree.IdleRecycling
         public const float CasualLookSeconds = 20f;
         public const float TroubleCalmSeconds = 6f;
         private const int ShowcaseMostPurchases = 200;
+        /// <summary>How clean the lot is when a farm run starts: none, so the run cleans it with the world's last machine model (T40).</summary>
+        private const float FarmCleanedFraction = 0f;
 
         [SerializeField] private LineTuning tuning = new LineTuning();
         [SerializeField] private LineFlow flow;
@@ -77,6 +80,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private LineAudio sound;
         [Tooltip("The kit's rewarded ad (Google's test unit until the store's units are set, IR.7).")]
         [SerializeField] private RewardedAdService ads;
+        [Tooltip("The kit's device-run recorder: when the farm opens the app with its extras, the casual player plays by itself and is measured.")]
+        [SerializeField] private DeviceRunRecorder deviceRun;
         [SerializeField] private ParticleSystem confetti;
         [SerializeField] private ParticleSystem puff;
         [Tooltip("Where the confetti bursts (over the villain's place).")]
@@ -100,6 +105,7 @@ namespace JungleDegree.IdleRecycling
         private bool party;
         private float cardLeft = -1f;
         private bool autoplay;
+        private bool farmRun;
         private float cleanedShown = -1f;
         private int worldShown = -1;
         private bool butterfliesShown;
@@ -205,6 +211,19 @@ namespace JungleDegree.IdleRecycling
 
         private void Start()
         {
+            // The recorder read the farm's launch extras in its own Awake. A farm run plays the economy's casual player at the
+            // worst moments the development builds can stage (tantrums and parties, as the daily measure does), and never
+            // touches the player's save (decision T40); the ads are off since GameBoot's Start.
+            farmRun = deviceRun != null && deviceRun.IsDeviceRun;
+            if (farmRun)
+            {
+                autoplay = true;
+                butterfliesShown = true;
+                cleanedShown = FarmCleanedFraction;
+                worldShown = 0;
+                ShowCleaned(); // the world's last machine model over a lot partly clean: never saved
+            }
+
             ShowWorld(); // after every applier's own first light (OnEnable)
             Refresh(false);
             ComeBack(loadedSavedAt);
@@ -343,9 +362,9 @@ namespace JungleDegree.IdleRecycling
         /// </summary>
         private void Save()
         {
-            if (cleanedShown >= 0f)
+            if (cleanedShown >= 0f || farmRun)
             {
-                return; // a development build showing another terrain keeps the player's save (CleanedArgument)
+                return; // a development build showing another terrain, or a farm run, keeps the player's save (CleanedArgument)
             }
 
             lastSavedAt = DateTime.UtcNow.Ticks;
@@ -445,6 +464,13 @@ namespace JungleDegree.IdleRecycling
             }
 
             Showcase(dt);
+
+            if (farmRun && deviceRun.IsDeviceRun && deviceRun.SessionSeconds >= deviceRun.Settings.MaxSeconds)
+            {
+                deviceRun.Finish(); // the session is over: the result is written now (the saves stay off for the rest of the process)
+                Debug.Log(string.Format(CultureInfo.InvariantCulture, "[Autoplay] farm run over: t={0:0}s world={1} cleaned={2:0.0}% levels={3}",
+                    activeSeconds, session.Loop.World + 1, session.Terrain.Fraction * 100f, Levels()));
+            }
 
             saveLeft -= dt;
             if (saveLeft <= 0f)
@@ -1234,13 +1260,16 @@ namespace JungleDegree.IdleRecycling
             if (logLeft <= 0f)
             {
                 logLeft = 60f;
-                Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                    "[Autoplay] t={0:0}s world={1} cleaned={2:0.0}% money={3:0} items/s={4:0.0} levels={5}",
-                    activeSeconds, session.Loop.World + 1, session.Terrain.Fraction * 100f, session.Money, session.ItemsPerSecond,
-                    Levels()));
+                if (!farmRun) // the line allocates: not in a frame the farm run counts
+                {
+                    Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                        "[Autoplay] t={0:0}s world={1} cleaned={2:0.0}% money={3:0} items/s={4:0.0} levels={5}",
+                        activeSeconds, session.Loop.World + 1, session.Terrain.Fraction * 100f, session.Money, session.ItemsPerSecond,
+                        Levels()));
+                }
             }
 
-            if (session.IsParkReady && !party)
+            if (session.IsParkReady && !party && !farmRun) // a farm run stays in its lot: no world change inside the measure
             {
                 Debug.Log(string.Format(CultureInfo.InvariantCulture, "[Autoplay] park of world {0} at {1:0.0} s ({2:0.00} min) levels={3}",
                     session.Loop.World + 1, activeSeconds, activeSeconds / 60d, Levels()));

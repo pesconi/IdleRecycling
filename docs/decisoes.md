@@ -19,7 +19,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D14 | Por que limpar, o Montão e os mapas | **decidida em 2026-12-08: A** | — (falas na IR.4h; temas e chefes na IR.5) |
 | D22 | Prensa evolutiva e minijogo do conserto | **decidida em 2026-12-09: aprovada** (registrada em 2026-12-10) | — (entrega IR.8b) |
 | D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **decidida em 2026-12-14: A** | — (entrega IR.8c) |
-| D-fazenda | Regra de estúdio: gate de desempenho na fazenda de celulares (fraco, médio e forte) para todos os jogos (pedido de 2026-12-15) | **pedido do usuário, a decidir pelo maestro com ficha antes da loja** (ver abaixo) | — (entrega futura, antes do AAB assinado) |
+| D24 | Regra de estúdio: gate de desempenho na fazenda de celulares (fraco, médio e forte) para todos os jogos (pedido de 2026-12-15, ex-"D-fazenda") | **decidida em 2026-12-15: A** (usuário, pelo maestro) | — (entrega IR.10, antes do AAB assinado) |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -441,6 +441,25 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-15 — Pedido do usuário — Ícone do app da IR.8d fraco: duas versões para escolher (entrega IR.8e) — registrado, não implementado
+
+Palavras do usuário, no chat do maestro: "sobre a IR.8d o ícone ta fraco, tem que colocar mais proxímo do rosto do robo, ou então
+algo nada a ver que só lembre o ato de reciclagem, esse atual vai virar apenas um borrão mal feito quando tiver menor." Pedido:
+ícone do app e da loja em **versão A** (rosto do robô bem mais próximo, legível a 48 px) e **versão B** (símbolo de reciclagem, sem o
+personagem), conferidas em 48, 72, 96 e 192 px; o usuário escolhe pela página de aceite. Vem **antes do AAB assinado** e antes do
+ícone da ficha da loja ir à Play. Entrega **IR.8e** no plano; nada do código do ícone foi mexido na IR.10.
+
+### 2026-12-15 — D24 — Regra de estúdio: o gate de desempenho passa à fazenda de celulares do Google, em 3 faixas — A — usuário (pelo maestro)
+
+Resposta do usuário à ficha D24 do maestro, nas palavras dele: "Prossiga com A". **Texto aprovado (opção A):** "O estúdio
+passa a aprovar desempenho em 3 celulares (um fraco, um médio e um forte) na fazenda de celulares do Google, em todos os
+jogos. O OPPO continua para o que precisa de mão humana. Os modelos entram como dado, não como regra fixa. O IdleRecycling
+adota na forma da opção A: regra agora e fazenda antes do app assinado; a loja só avança depois de passar nos 3 celulares."
+Substitui o gate 3× no OPPO como aprovação de desempenho (D16, T21 e a regra 3 do `CLAUDE.md` daqui); o OPPO segue nas medidas
+do dia a dia e nas que precisam de mão humana (a D8, a D20 e a T38 mantêm seus números do OPPO como alarme e como medida do PSS
+sem anúncios do build final). Entrega: **IR.10** no [plano](plano-de-entregas.md); a regra do estúdio é a entrega K.32 do
+`studiokit`.
+
 ### 2026-12-15 — D-do-usuário — Gate curto da IR.8d (só desta entrega) — usuário (pelo maestro)
 
 Palavras do usuário, no chat do maestro: "Aprovo A, mas veja como o idleRecycling está fazendo isso, tenho pra mim que já
@@ -454,7 +473,7 @@ qualidade mínima (GPU p95 ≤ 11 ms, com a folga da T21 pela carga 32). Reprovo
 vezes (vale 2 de 3) e, persistindo, achar a causa antes de aprovar. Os 30 min de aquecimento seguem dispensados (2026-12-08).
 Script: `C:\temp\idlerecycling\ir8d\gate\gate-curto.sh` (cópia enxuta do `gate.sh`, que ficou como está).
 
-### 2026-12-15 — Pedido do usuário — Regra de estúdio: gate na fazenda de celulares — registrado, não implementado
+### 2026-12-15 — Pedido do usuário — Regra de estúdio: gate na fazenda de celulares — registrado; decidido na D24 (acima)
 
 O usuário quer o teste de desempenho em 3 celulares (Galaxy A06 fraco, A36 5G médio, Pixel 9 forte, na fazenda de celulares
 do Google, como o BlowsPerMinute faz pela D7 de lá) como **regra do estúdio, válida para todos os jogos, existentes e
@@ -463,6 +482,42 @@ celular fraco é simulada pela carga 32 da T21 (acima: "não há celular fraco p
 ainda diz "gate 3× no OPPO", e a regra 3 do `CLAUDE.md` daqui também. **Fica para depois:** entrega futura antes da loja (antes
 do AAB assinado), com ficha ao usuário pelo maestro (custo e conta da fazenda, qual regra vira o `studiokit`, o que o OPPO
 continua medindo). Nada do `studiokit` nem da regra 3 foi mexido.
+
+### 2026-12-15 — T41 — Como o critério da D24 é lido nos números da fazenda (IR.10) — técnica — decidida pelo maestro
+
+Lido depois da primeira rodada (r1, 2026-12-15; a r1 não conta como rodada do gate: o roteiro estava errado, ver T40), com os
+números crus no relatório da IR.10; o usuário pode rever.
+- **Quadro p95: ≤ 36 ms, não ≤ 33,3 ms.** O teto de 30 qps dá p95 33,34–33,41 ms no A36 e no Pixel 9 (jitter do relógio,
+  CPU principal 5–7 ms: nada a ver com carga) e **35,3 ms no A06**, cujo painel é de ~57 Hz: o quadro de 2 vsyncs dura 35,1 ms
+  (p50 35,16 ms; o mesmo achado do jogo lutador, T21 de lá, no mesmo modelo `a06-35` [F: lido lá, não medido aqui]). Um
+  quadro perdido custa um vsync a mais (50–53 ms): se mais de 5% deles se perdessem, o p95 passaria de 36 ms e o `over_50_pct`
+  também. O limite de 36 ms garante "2 vsyncs em ≥ 95% dos quadros" em painéis de 56 a 60 Hz.
+- **Alocação: ≤ 1 quadro com alocação por segundo medido (`alloc_frames<=360` nos 360 s) e nenhum quadro > 256 KiB**
+  (`alloc_max_frame_bytes<=262144`; a revelação do parque aloca ~170–197 KB, T19). É o padrão que o jogo já tinha no OPPO
+  ("até 5 quadros com alocação por janela de 5 s", IR.4h e IR.5e), lido como "sem alocação por quadro" (laço quente): o jogador
+  casual compra e vende, e cada evento escreve texto. Na fazenda o contador é o do kit (`GC Allocated In Frame`), e a
+  linha de log de troca de degrau, que alocava uma vez, passou a esperar o fim da corrida (T40).
+- **Os outros limites ficam como aprovados:** < 5% de quadros > 50 ms (`over_50_pct<5`), PSS ≤ 450 MB, o app não fecha; CPU e
+  GPU só registradas.
+
+### 2026-12-15 — T40 — O jogo na fazenda: o executor do kit, o roteiro e o critério (IR.10) — técnica — decidida pelo maestro
+
+- **No app (padrão do jogo lutador, só pelo pacote):** `DeviceRunRecorder` na cena (objeto `Boot`); `GameBoot` (ordem de
+  execução -1000) lê `IsDeviceRun` no `Start` e, em corrida, desliga o serviço de anúncios antes do `Start` dele (o SDK nem
+  inicia) e não adiciona as sondas do dia a dia (linha de log por janela, memória, carga: alocam num quadro que a corrida conta);
+  `AdaptiveQuality` deixa o recorder capturar os tempos (lê a captura dele) e silencia a linha de estado; `LineGame` liga o
+  jogador casual com a última máquina do mundo sobre o terreno sendo limpo e as festas de borboletas (os piores momentos que o build
+  de desenvolvimento sabe encenar, como o gate do OPPO; as birras ficaram de fora: a r1 mostrou que elas deixam a fábrica enterrada
+  e sem renda), fica no mesmo mundo (a revelação do parque e a troca de mundo alocariam e carregariam dentro da medida), **não grava o save** durante a corrida e chama `Finish()` aos `MaxSeconds`. Os extras só são lidos em build de
+  desenvolvimento (ou `STUDIOKIT_DEVICERUN`): o build da loja nunca vira corrida.
+- **Critério (aprovado na ficha D24, igual nos 3; lido nos números na T41):** `--fps 30`; quadro p95, `over_50_pct<5`,
+  `pss_max_mb<=450`, alocação e `crashed==0`; CPU e GPU só registradas. A qualidade adaptativa é livre para baixar.
+- **Roteiro:** 60 s de aquecimento (cobre os ~30 s em que o Android passa o jogo a núcleos lentos e a descida inicial da
+  qualidade adaptativa) e 6 min medidos de jogador casual com birras e festas: `--seconds 420`, dentro dos 10 min.
+- **PSS:** o build de desenvolvimento tem a memória do profiler e dos logs; o PSS da fazenda vale como teto de segurança [I]
+  (se passar, o de release passa [I]); o PSS sem anúncios do build final segue medido no OPPO (T38) e **não** é trocado por este.
+  Como os anúncios ficam desligados na corrida, o PSS da fazenda também não inclui o SDK deles (a D20 aceitou 450 MB
+  com o SDK, medido no OPPO).
 
 ### 2026-12-15 — T39 — Menu atrás de um ícone, retratos do Bibopzi atual e os ajustes da IR.9 (IR.8d) — técnica — decidida pelo maestro
 

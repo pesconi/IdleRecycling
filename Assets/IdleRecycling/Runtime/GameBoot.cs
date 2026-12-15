@@ -1,5 +1,7 @@
 using System;
 using System.Globalization;
+using JungleDegree.StudioKit.Ads;
+using JungleDegree.StudioKit.DeviceRun;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -14,12 +16,22 @@ namespace JungleDegree.IdleRecycling
     /// <see cref="RenderScaleArgument"/>, passed as <c>am start ... -e unity "-irMsaa 2 -irRenderScale 0.85"</c>), so one
     /// install measures several settings; a release build never reads them. The quality itself is steered at run time by
     /// <see cref="AdaptiveQuality"/> on the same object, in every build (decision T16); a render scale given here turns it off.
+    /// <para>On a device-farm run (the kit's <see cref="DeviceRunRecorder"/> opened by the farm's launch extras, decision T40) the
+    /// ads' SDK stays off and the daily probes (frame timing log, memory, load) are not added: the recorder measures, and a
+    /// log line every window would allocate in a frame it counts. It runs first (execution order) so that the ads' own
+    /// <c>Start</c> finds the SDK off.</para>
     /// </summary>
+    [DefaultExecutionOrder(-1000)]
     public sealed class GameBoot : MonoBehaviour
     {
         public const int FrameRate = 30;
         public const string MsaaArgument = "-irMsaa";
         public const string RenderScaleArgument = "-irRenderScale";
+
+        [Tooltip("The kit's device-run recorder: a farm run keeps the ads and the daily probes off.")]
+        [SerializeField] private DeviceRunRecorder deviceRun;
+        [Tooltip("The ads' service, kept off (its SDK never starts) while a farm run is on.")]
+        [SerializeField] private RewardedAdService ads;
 
         private void Awake()
         {
@@ -34,6 +46,20 @@ namespace JungleDegree.IdleRecycling
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 #if (DEVELOPMENT_BUILD || RELEASE_MEASUREMENT) && UNITY_ANDROID && !UNITY_EDITOR
             ApplyRenderArguments(Environment.GetCommandLineArgs(), GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset);
+#endif
+        }
+
+        // Start, not Awake: the recorder reads the launch extras in its own Awake.
+        private void Start()
+        {
+            if (deviceRun != null && deviceRun.IsDeviceRun)
+            {
+                ads.enabled = false;
+                Debug.Log("[Boot] device run: ads and daily probes off");
+                return;
+            }
+
+#if (DEVELOPMENT_BUILD || RELEASE_MEASUREMENT) && UNITY_ANDROID && !UNITY_EDITOR
             gameObject.AddComponent<JungleDegree.StudioKit.Crowd.DevFrameTimingProbe>();
             gameObject.AddComponent<MemoryReport>();
             int passes = GpuLoad.ReadPasses(Environment.GetCommandLineArgs());

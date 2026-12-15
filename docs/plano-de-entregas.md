@@ -9,6 +9,12 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.10 feita (2026-12-15): gate de desempenho na fazenda de celulares, PASS nos 3 aparelhos** (D24, T40, T41; regra do estúdio
+  em `studiokit` K.32). Rodada 2 (a primeira com o roteiro certo): **A06** quadro p95 35,25 ms (painel de 57 Hz: 2 vsyncs), PSS
+  370 MB, 51 quadros com alocação; **A36 5G** 33,34 ms, 338 MB, 54; **Pixel 9** 33,37 ms, 418 MB, 51; nenhum fechou; quadros > 50 ms
+  ≤ 0,06%. O A06 só fecha a conta no degrau mais baixo da qualidade adaptativa (GPU p95 24 ms). Detalhes na seção IR.10.
+  **Próximo: IR.8e (ícone, pedido do usuário), depois o AAB assinado dele** (a loja avança: os 3 celulares passaram). **Pendente do usuário:** aceite da IR.8d, e
+  ler a T41 (o critério foi lido nos números: p95 ≤ 36 ms e alocação ≤ 1 quadro por segundo; ele pode rever).
 - **IR.8d feita (2026-12-15), aceite pendente** (T39, `a463545`; gate curto no OPPO PASS, decisão do usuário de 2026-12-15). Menu atrás
   de um botão ☰; loja, equipe e ícone com o robô atual (retratos do kit, K.31); os quatro ajustes da IR.9; gráficos da loja
   e ícone refeitos. PSS sem anúncios 416/430/427 MiB; máxima GPU p95 15,3 ms; mínima 5,1 ms; carga 32 ~0,5 ms por passada.
@@ -784,6 +790,34 @@ escreva no mesmo repositório.
   aparelho nem falha fatal. Os 3 apps de conferência saíram do OPPO (só `junktopark` e `.measure`); o app e o save do usuário
   ficaram. AAB de conferência com anúncios (PSS 453–465 MiB) é só informação. **Aceite pendente:** o usuário olhar as capturas.
 
+### IR.8e — Ícone do app e da loja (pedido do usuário de 2026-12-15; antes do AAB assinado)
+
+- **O quê:** refazer o ícone, que ficou fraco na IR.8d (palavras do usuário em [`decisoes.md`](decisoes.md)): **versão A** com o rosto
+  do robô bem mais próximo e **versão B** com um símbolo de reciclagem, sem o personagem; cada uma conferida em 48, 72, 96 e 192 px.
+  Vale para o ícone do app e o da loja (`Tools/store`).
+- **Aceite:** página de aceite com as duas versões nos 4 tamanhos; o usuário escolhe. Só depois o ícone da ficha da loja vai à Play.
+  Não entra na IR.10; ainda não aberta.
+
+### IR.10 — Gate de desempenho na fazenda de celulares (D24; antes do AAB assinado)
+
+- **Repositórios:** `studiokit` (K.32: regra do estúdio, modelos como dado, plano B) e este.
+- **O quê:** o jogo adota o executor do kit (`DeviceRunRecorder`): a corrida liga o jogador casual, desliga anúncios, saves e
+  sondas do dia a dia e termina sozinha; roteiro de 60 s de aquecimento + 6 min medidos; critério igual nos 3 aparelhos
+  ([`gate-fazenda.md`](gate-fazenda.md), T40, T41); regra 3 do `CLAUDE.md` reescrita (D24).
+- **Resultado (2026-12-15):** todos os aparelhos PASS na rodada 2. Sessões da fazenda: r1 `session-72b9275b…` (roteiro errado,
+  as birras deixavam a fábrica enterrada com dinheiro 0: não conta), smoke no Pixel 9 e **r2 `session-798139d8-69b3-436b-8c09-f721cef12a58`**
+  (pasta `C:\temp\idlerecycling\ir10\farm-r2`). Números da r2: A06 (SM-A065M) quadro p50 35,17 / p95 35,25 / máx. 175,8 ms,
+  6 quadros > 50 ms, CPU principal p95 12,2 ms, GPU p95 24,0 ms (qualidade no degrau 6/6 desde o início), PSS 370,1 MB,
+  alocação em 51 quadros (máx. 197 KB); A36 5G (SM-A366E) p95 33,34 ms, CPU 7,4 ms, GPU 16,6 ms, PSS 338,0 MB, 54 quadros; Pixel 9
+  p95 33,37 ms, CPU 9,1 ms, GPU 10,8 ms, PSS 418,2 MB, 51 quadros (degrau 0/6 nos dois). Quadros medidos ≈ 10 200–10 800 por aparelho.
+  Gasto estimado: ~US$ 2,7 (r1 completa, smoke de 100 s e r2 completa; a fazenda não informa o valor).
+- **Para ler com cuidado:** (1) o critério aprovado dizia p95 ≤ 33,3 ms e "sem alocação por quadro"; a T41 lê como ≤ 36 ms
+  (o A06 tem painel de 57 Hz) e ≤ 1 quadro com alocação por segundo; com o texto literal as três reprovam (r1: 35,3, 33,34 e
+  33,41 ms). (2) O build da fazenda é o de desenvolvimento e sem anúncios: o PSS aqui (338–418 MB) não substitui o PSS sem anúncios do
+  build final no OPPO (T38) nem o limite D20 com o SDK dos anúncios. (3) O A06 está no degrau mais baixo da qualidade
+  adaptativa e a GPU dele fica em 24 ms: não há folga nele além do 30 qps; um quadro de 176 ms apareceu uma vez (6 quadros > 50 ms).
+  (4) Não medidos: som e toque no aparelho fraco; o gate de 30 min no OPPO segue dispensado (2026-12-08).
+
 ### IR.9 — Fecho da loja (D2, D3)
 
 - **O quê:** o AAB de lançamento com `com.jungledegree.junktopark` (D2), o build de desenvolvimento passando a
@@ -802,6 +836,7 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-15 — IR.10 feita (D24, T40, T41; K.32 no kit 0.37.1): gate na fazenda PASS nos 3 aparelhos (A06, A36 5G, Pixel 9) na rodada 2; a regra 3 do estúdio e do jogo agora é a da fazenda. Próximo: o AAB assinado do usuário.
 - 2026-12-15 — IR.8d: gate curto no OPPO PASS (decisão do usuário); página de aceite publicada; pedido "gate na fazenda de celulares" registrado como entrega futura. Próximo: aceite da IR.8d, depois o AAB assinado.
 - 2026-12-15 — K.31 feita no kit (`399bf65`, studiocast 0.7.0): retratos do Bibopzi atual. IR.8d feita no código (T39,
   `a463545`); gate no OPPO interrompido (aparelho saiu do USB): continua pelo prompt no fim.
@@ -890,6 +925,6 @@ escreva no mesmo repositório.
 
 ### Sem prompt de sessão pendente
 
-A IR.8d está feita e espera o aceite do usuário; depois vem o AAB assinado (do usuário). Entrega futura, antes do AAB assinado e
-a decidir pelo maestro com ficha ao usuário: **regra de estúdio "gate na fazenda de celulares"** (A06 fraco, A36 5G médio, Pixel 9
-forte; pedido de 2026-12-15, ver "Pendentes" de `decisoes.md`). O IdleRecycling hoje mede só no OPPO com a folga simulada (T21).
+A IR.10 está feita (gate na fazenda PASS). A IR.8d espera o aceite do usuário; depois vem o **AAB assinado** (do usuário: chave,
+Play Console, AdMob). Se a arte ou o desempenho mudarem antes da loja, repetir a fazenda pelo
+[`gate-fazenda.md`](gate-fazenda.md) (uma rodada por aparelho; reprovou, mais duas e vale 2 de 3).

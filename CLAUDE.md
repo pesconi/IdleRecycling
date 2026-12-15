@@ -14,20 +14,23 @@ em [`.claude/sessao.md`](.claude/sessao.md). O guia do estúdio para jogo novo m
 1. **Sem segredos no repositório:** nada de keystores, `signing.properties`, senhas, tokens, chaves, contas de
    serviço nem IDs reais de AdMob/Play. Nunca ler, imprimir nem versionar esses arquivos.
 2. **Nunca enviar nada ao Play Console nem ao AdMob**, nem clicar/aceitar termos neles. Isso é sempre do usuário.
-3. **Desempenho só é aprovado pelo gate 3× no aparelho de referência**, medido no jogo (limites do `CLAUDE.md` do
-   studiokit: CPU principal p95 ≤ 11 ms, GPU p95 ≤ 11 ms, p95 ≤ 33,3 ms a 30 fps, < 5% de quadros > 50 ms,
-   PSS ≤ 450 MB, sem alocação por quadro). O aparelho é confirmado na IR.3 (neste jogo, o OPPO CPH2791 pela D16;
-   é compartilhado com outros jogos: só instalar e remover o nosso app). Compilar ou rodar no Editor não aprova
-   desempenho. Arte bonita que não passa no gate não entra.
-   **Exceção deste jogo, só para a GPU (decisão D8 do usuário, 2026-12-07):** a qualidade se ajusta a cada celular.
-   No aparelho de referência, em qualidade máxima, GPU p95 ≤ 22 ms, confirmada por 30 min seguidos jogando sem
-   aquecer a ponto de cair de velocidade (se cair, o teto baixa, ex.: 16 ms, até passar); na qualidade mínima,
-   GPU p95 ≤ 11 ms (a folga 3× para celulares de entrada). Os degraus baixam primeiro a resolução da cena (piso 70%)
-   e depois sombras e contornos; o MSAA nunca é desligado e o HUD fica sempre na resolução cheia. Os demais limites
-   (CPU principal, quadro, picos, PSS, alocação) não mudam. Detalhes em [`docs/decisoes.md`](docs/decisoes.md).
-   **Aparelho (D16, 2026-12-08, substitui a D9):** o gate oficial roda no **OPPO CPH2791**; o Xiaomi saiu. Como o
-   OPPO é muito mais forte que um celular fraco, a folga é exigida nele por medida (T21 em [`docs/decisoes.md`](docs/decisoes.md)):
-   na qualidade mínima, a GPU medida com o relógio no máximo precisa caber com folga de ~9× nos 33,3 ms de um celular fraco.
+3. **Desempenho é aprovado na fazenda de celulares do Google, em 3 faixas (fraco, médio e forte)** — D24 do usuário,
+   2026-12-15, que substitui o gate 3× no OPPO ([`studiokit/docs/gate-fazenda.md`](../studiokit/docs/gate-fazenda.md); os modelos
+   são **dado** em `studiokit/.../Tools~/devicerun/farm-devices.json`: hoje A06 `a06-35`, A36 5G `a36xq-35`, Pixel 9 `tokay-35`).
+   Uma rodada por aparelho; reprovou = mais duas e vale 2 de 3; só nos marcos (antes da loja, e quando o plano pedir);
+   corrida de no máximo 10 min; a loja só avança depois de passar nos 3. **Critério deste jogo**, igual nos 3: 30 quadros
+   por segundo, quadro p95 ≤ 33,3 ms, < 5% de quadros > 50 ms, PSS ≤ 450 MB, sem alocação por quadro, o app não fecha; CPU e
+   GPU só registradas (os limites de ms abaixo são do OPPO); a qualidade adaptativa é livre para baixar. O build da fazenda é
+   o de desenvolvimento (a alocação só se mede nele), cujo PSS difere do de release: o PSS sem anúncios do build final
+   continua medido no OPPO (T38). Roteiro e comando em [`docs/gate-fazenda.md`](docs/gate-fazenda.md). Compilar ou rodar no
+   Editor não aprova desempenho. Arte bonita que não passa no gate não entra.
+   **O OPPO CPH2791 (D16)** fica para o que precisa de mão humana e para as medidas do dia a dia, com estes números como
+   alarme (é compartilhado com outros jogos: só instalar e remover o nosso app): CPU principal p95 ≤ 11 ms, GPU p95 ≤ 11 ms
+   na qualidade mínima, PSS ≤ 450 MB.
+   **Qualidade adaptativa (D8, 2026-12-07):** a qualidade se ajusta a cada celular. No OPPO, em qualidade máxima, GPU p95 ≤ 22 ms
+   (confirmada por 30 min seguidos jogando sem aquecer, dispensados em 2026-12-08); na mínima, GPU p95 ≤ 11 ms, com a folga de
+   celular fraco medida por carga simulada (T21 em [`docs/decisoes.md`](docs/decisoes.md)). Os degraus baixam primeiro a
+   resolução da cena (piso 70%) e depois sombras e contornos; o MSAA nunca é desligado e o HUD fica sempre na resolução cheia.
 4. **Padrão de arte do estúdio desde a primeira versão** ([`padrao-de-arte.md`](../studiokit/docs/padrao-de-arte.md)):
    nada da lista "low-cost" em nada mostrado ao usuário. Protótipo de formas simples só existe dentro de uma sessão,
    para medir; **nunca é mostrado nem entregue**. Antes de mostrar, conferir as capturas contra a lista.
