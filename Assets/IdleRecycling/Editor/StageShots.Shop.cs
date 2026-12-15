@@ -68,7 +68,7 @@ namespace JungleDegree.IdleRecycling.Editor
             int top = -1;
             foreach (Transform piece in safe)
             {
-                bool modal = piece.name == "ParkCard" || piece.name == "OfflineCard";
+                bool modal = piece.name == "ParkCard" || piece.name == "OfflineCard" || piece.name == "PieceModal";
                 if (piece.name == "Menu")
                 {
                     foreach (Transform screen in piece)

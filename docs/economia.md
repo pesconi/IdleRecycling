@@ -316,6 +316,16 @@ mundo não encurtar demais. Com a Prensa a maior espera está em 260 s (alvo: 7 
   rende as Sementes que o Lixão daria no ciclo *k* (10 no ciclo 0, 25 no 1, 62 no 2...). Nada se perde: quem já tinha
   limpado terrenos ganha Sementes por eles e continua de onde estava. Exemplo, o save do OPPO (terreno 3 antigo a 98%,
   níveis 50/51/52, 12 Bibopzis): Lixão ciclo 2 a 98%, os mesmos níveis e dinheiro, 35 Sementes (+70%), 2 parques.
+- **IR.15c (T52)**: o save passa a `IR3:` + laço + `/` + save do kit + `~` + **`P1`** (as peças da pintura). Formato do `P1`:
+  `P1:<fundo>:<peças>`; `<fundo>` é o índice da pintura escolhida de fundo (`-1` = nenhuma, `0..8`) e `<peças>` são **18
+  dígitos hexadecimais** (9 pinturas × 1 byte; cada byte tem 1 bit por peça, 8 peças). A pintura é o par (mundo, luz) do
+  `PaintingCatalog` (índice = mundo × 3 + luz; a semente é fixa, 1500 + índice); a luz vem da visita ao mundo (1ª manhã,
+  2ª entardecer, 3ª noite). Peça ganha = camadas limpas ÷ camadas por peça (`LineTuning.PaintingLayersPerPiece`: Lixão 1,
+  Praia 2, Ferro-velho 3); a ordem em que as peças aparecem é a fixa `5,2,6,1,4,7,0,3`. **Da 4ª visita em diante nenhuma
+  peça nova** (as nove pinturas são o álbum; o que vem depois é a IR.14). Validação ao carregar: versão `P1`, 3 partes,
+  texto de no máximo 48 caracteres e exatamente 18 hex; um texto de peças presente e malformado **recusa o save inteiro e
+  não muda nada**; valor numérico fora de faixa (fundo) vira o padrão. Um save sem a parte `~P1` carrega com 0 peças e sem
+  fundo. Sem migração (D27: save de teste descartável).
 
 ## 6. O que fica em aberto
 

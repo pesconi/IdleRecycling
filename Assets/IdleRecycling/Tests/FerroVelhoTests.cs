@@ -99,7 +99,8 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.AreEqual(3, session.Level(LineUpgrade.Helpers));
             Assert.AreEqual(5022d, session.Terrain.Progress, 1e-6);
             Assert.AreEqual(291232277.24010426d, session.Money, 1e-3);
-            Assert.AreEqual(PhoneSave + ";0", session.Save(savedAt), "written back the same, with the press (D22) appended at 0");
+            Assert.AreEqual(PhoneSave + ";0~P1:-1:000000000000000000", session.Save(savedAt),
+                "written back the same, with the press (D22) appended at 0 and the empty album (IR.15c)");
         }
 
         [Test]

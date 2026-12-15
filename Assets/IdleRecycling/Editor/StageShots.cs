@@ -83,8 +83,10 @@ namespace JungleDegree.IdleRecycling.Editor
             public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
                 bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null, SeedsMenu menu = SeedsMenu.None,
                 ShopTab tab = ShopTab.Hats, int specials = 0, int paint = 0, bool find = false, int world = 0, int machine = 0, int hat = 0,
-                int press = 0, int fix = 0, int hits = 0)
+                int press = 0, int fix = 0, int hits = 0, int pieces = -1, bool news = false)
             {
+                Pieces = pieces;
+                News = news;
                 Fix = fix;
                 Hits = hits;
                 World = world;
@@ -138,6 +140,10 @@ namespace JungleDegree.IdleRecycling.Editor
             /// <summary>IR.5b: the hat the crew wears (0 none; the shop's hats bought up to it).</summary>
             public int Hat { get; }
 
+            /// <summary>IR.15c: the pieces of the world's painting earned (-1 leaves the album empty), and whether the last one just came (its modal up).</summary>
+            public int Pieces { get; }
+            public bool News { get; }
+
             /// <summary>D22, with <see cref="Trouble.Repair"/>: the machine buried and the hits landed.</summary>
             public int Fix { get; }
             public int Hits { get; }
@@ -177,6 +183,13 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("equipe-tela", 31, 27, 24, 9, 0.5f, menu: SeedsMenu.Crew, specials: 1, hat: 2),
             new Pose("ajustes", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Settings),
             new Pose("painel-inicial", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Home),
+            // IR.15c: the painting's puzzle: the home panel with none, three and all eight pieces, the HUD's chip, the modal of a new piece and of the finished painting.
+            new Pose("pintura-0", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Home, pieces: 0),
+            new Pose("pintura-3", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Home, pieces: 3),
+            new Pose("pintura-8", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Home, pieces: 8),
+            new Pose("pintura-chip", 31, 27, 24, 6, 0.53f, pieces: 3),
+            new Pose("peca-nova", 31, 27, 24, 6, 0.53f, pieces: 4, news: true),
+            new Pose("pintura-completa", 35, 32, 28, 7, 0.9f, pieces: 8, news: true),
             // D19 (IR.5d): the three specials and the gear past the 8th, the machines in a paint of the shop; a find on the belt;
             // the shop's tabs.
             new Pose("equipe", 31, 27, 24, 9, 0.5f, specials: 7, paint: 1, press: 8),
@@ -542,6 +555,14 @@ namespace JungleDegree.IdleRecycling.Editor
                 session.Loop.TryBuy(SeedItem.Multiplier);
             }
 
+            if (pose.Pieces >= 0)
+            {
+                // The painting of this visit with the pieces earned; a modal pose holds the last one back for the HUD to announce.
+                int index = PaintingProgress.IndexOf(session.Loop.World, session.Loop.Cycle);
+                session.Paintings.TrySet(index < 0 ? PaintingCatalog.Index(session.Loop.World, PaintingLight.Night) : index,
+                    pose.News ? pose.Pieces - 1 : pose.Pieces, false);
+            }
+
             // D19: the specials and the paint, bought with the seeds they cost (the shop's shots spend the Lixão's own).
             if (pose.Specials != 0 || pose.Paint > 0)
             {
@@ -869,7 +890,16 @@ namespace JungleDegree.IdleRecycling.Editor
                     menu.Open(pose.Menu == SeedsMenu.Gallery ? MenuPage.Worlds : pose.Menu == SeedsMenu.Crew ? MenuPage.Crew : MenuPage.Settings);
                 }
 
+                hud.ClosePieceModal();
                 hud.Show(session, false);
+                if (pose.News)
+                {
+                    int shown = PaintingProgress.IndexOf(session.Loop.World, session.Loop.Cycle);
+                    session.Paintings.TrySet(shown < 0 ? PaintingCatalog.Index(session.Loop.World, PaintingLight.Night) : shown, pose.Pieces, true);
+                    hud.Show(session, false); // the last piece came: the modal opens
+                    hud.SettlePieceModal();
+                }
+
                 foreach (TextBinding binding in Canvas.GetComponentsInChildren<TextBinding>(true))
                 {
                     binding.Refresh(); // what LateUpdate does in play

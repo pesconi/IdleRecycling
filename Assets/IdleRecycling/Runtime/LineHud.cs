@@ -108,6 +108,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Button boostButton;
         [SerializeField] private TMP_Text boostLabel;
         [SerializeField] private string adTag = "";
+        [Tooltip("The painting's chip and its new-piece modal (IR.15c).")]
+        [SerializeField] private PaintingHud paintings;
         [Tooltip("The card on coming back (IR.6): what the line earned while away, the ad that doubles it and OK.")]
         [SerializeField] private GameObject offlineCard;
         [SerializeField] private TMP_Text offlineAmount;
@@ -221,6 +223,15 @@ namespace JungleDegree.IdleRecycling
         public event Action<Vector2> LotTapped;
 
         /// <summary>True while the "enquanto você estava fora" card is up.</summary>
+        /// <summary>Closes the new-piece modal if it is up (a capture moving to the next pose).</summary>
+        public void ClosePieceModal() => paintings.CloseModal();
+
+        /// <summary>Finishes the new-piece modal's reveal (a capture).</summary>
+        public void SettlePieceModal() => paintings.SettleModal();
+
+        /// <summary>True while the new-piece modal is up.</summary>
+        public bool PieceModalShown => paintings != null && paintings.ModalShown;
+
         public bool OfflineShown => offlineCard != null && offlineCard.activeSelf;
 
         public bool CardShown => card != null && card.activeSelf;
@@ -239,7 +250,7 @@ namespace JungleDegree.IdleRecycling
                 || speech == null || speechLine == null
                 || boostButton == null || boostLabel == null || offlineCard == null || offlineAmount == null || offlineLine == null
                 || offlineDouble == null || offlineClose == null || cardSeeds == null || cardNote == null || cardDouble == null
-                || missionStrip == null || missionLine == null || taps == null || fixedTexts == null
+                || missionStrip == null || missionLine == null || taps == null || fixedTexts == null || paintings == null || !paintings.IsValid
                 || repairPanel == null || repairTaps == null || repairTrack == null || repairZone == null || repairMarker == null
                 || repairGain == null || repairPips == null || repairPips.Length == 0 || board == null || board.Validate() != null)
             {
@@ -642,6 +653,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             boostFactor = session.BoostFactor;
+            paintings.Show(session);
             WriteMoney(session);
             stripAllowed = !partyRunning;
             ShowMission(session.Missions);

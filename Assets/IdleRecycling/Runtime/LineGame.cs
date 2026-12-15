@@ -41,6 +41,12 @@ namespace JungleDegree.IdleRecycling
         public const string CleanedArgument = "-irCleaned";
         /// <summary>A development build on layer N of the pile (D26 C): <c>-irLayer 5 0.15</c> shows layer 5 15% clean, the save left as it was.</summary>
         public const string LayerArgument = "-irLayer";
+        /// <summary>
+        /// A development build with a painting at a given number of pieces (IR.15c): <c>-irPainting 0 3</c> shows the Lixão's morning
+        /// painting with 3 of 8; a third word (<c>announce</c>) also raises the new-piece modal. The save is left as it was.
+        /// </summary>
+        public const string PaintingArgument = "-irPainting";
+        public const string AnnounceWord = "announce";
         public const string ButterfliesArgument = "-irButterflies";
         public const string RevealAtArgument = "-irRevealAt";
         public const string TroubleArgument = "-irTrouble";
@@ -109,6 +115,9 @@ namespace JungleDegree.IdleRecycling
         private bool autoplay;
         private bool farmRun;
         private float cleanedShown = -1f;
+        private int paintingShown = -1;
+        private int paintingPieces;
+        private bool paintingAnnounce;
         private int worldShown = -1;
         private bool butterfliesShown;
         private float partiesLeft;
@@ -227,6 +236,11 @@ namespace JungleDegree.IdleRecycling
 
             ShowWorld(); // after every applier's own first light (OnEnable)
             Refresh(false);
+            if (ShowPainting())
+            {
+                Refresh(false); // after the first one: the HUD has seen the pieces, and the announced one is news
+            }
+
             ComeBack(loadedSavedAt);
             if (!farmRun)
             {
@@ -278,6 +292,18 @@ namespace JungleDegree.IdleRecycling
                 }
             }
 
+            // -irPainting <painting 0..8> <pieces 0..8> [announce]: out of range, nothing happens (the save is never touched).
+            int painting = Array.IndexOf(arguments, PaintingArgument);
+            if (painting >= 0 && painting + 2 < arguments.Length
+                && int.TryParse(arguments[painting + 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int paintingIndex)
+                && int.TryParse(arguments[painting + 2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int pieces)
+                && paintingIndex >= 0 && paintingIndex < PaintingCatalog.Count && pieces >= 0 && pieces <= PaintingCatalog.PiecesPerPainting)
+            {
+                paintingShown = paintingIndex;
+                paintingPieces = pieces;
+                paintingAnnounce = painting + 3 < arguments.Length && arguments[painting + 3] == AnnounceWord;
+            }
+
             butterfliesShown = Array.IndexOf(arguments, ButterfliesArgument) >= 0;
             allWorlds = Array.IndexOf(arguments, AllWorldsArgument) >= 0;
             trouble = Array.IndexOf(arguments, TroubleArgument) >= 0;
@@ -324,6 +350,24 @@ namespace JungleDegree.IdleRecycling
             {
                 Debug.Log("[LineGame] terrain shown " + cleanedShown.ToString("0.00", CultureInfo.InvariantCulture) + " clean; the save is left as it was");
             }
+        }
+
+        /// <summary>A development build showing a painting at N pieces (<see cref="PaintingArgument"/>), never saved; true when it changed something.</summary>
+        private bool ShowPainting()
+        {
+            if (paintingShown < 0)
+            {
+                return false; // only a development build's argument sets it
+            }
+
+            int world = paintingShown / PaintingCatalog.Lights;
+            if (cleanedShown < 0f && session.Loop.World != world && !session.TryJumpTo(world))
+            {
+                return false;
+            }
+
+            Debug.Log("[LineGame] painting " + paintingShown + " shown with " + paintingPieces + " pieces; the save is left as it was");
+            return session.Paintings.TrySet(paintingShown, paintingPieces, paintingAnnounce);
         }
 
         /// <summary>
@@ -387,7 +431,7 @@ namespace JungleDegree.IdleRecycling
         /// </summary>
         private void Save()
         {
-            if (cleanedShown >= 0f || farmRun)
+            if (cleanedShown >= 0f || farmRun || paintingShown >= 0)
             {
                 return; // a development build showing another terrain, or a farm run, keeps the player's save (CleanedArgument)
             }
@@ -526,7 +570,7 @@ namespace JungleDegree.IdleRecycling
         /// </summary>
         private void ComeBack(long savedAtUtcTicks)
         {
-            if (savedAtUtcTicks <= 0L || cleanedShown >= 0f)
+            if (savedAtUtcTicks <= 0L || cleanedShown >= 0f || paintingShown >= 0)
             {
                 return;
             }

@@ -31,10 +31,12 @@ namespace JungleDegree.IdleRecycling.Economy
 
         private const char VersionSeparator = ':';
         private const char PartSeparator = '/';
+        private const char PaintingSeparator = '~';
 
         private readonly LineTuning tuning;
         private readonly IncrementalEconomy economy;
         private readonly WorldLoop loop;
+        private readonly PaintingProgress paintings = new PaintingProgress();
         private readonly IncrementalSnapshot snapshot;
         private readonly LineCrew crew;
         private readonly TimedMultiplier boost;
@@ -87,6 +89,9 @@ namespace JungleDegree.IdleRecycling.Economy
 
         /// <summary>The worlds, the seeds and their shop, the gallery (D18).</summary>
         public WorldLoop Loop => loop;
+
+        /// <summary>The pieces of the album's paintings earned so far (IR.15c).</summary>
+        public PaintingProgress Paintings => paintings;
         public LineCrew Crew => crew;
 
         /// <summary>
@@ -357,6 +362,7 @@ namespace JungleDegree.IdleRecycling.Economy
             double money = Math.Min(double.MaxValue, items * Rates.ValuePerItem * boost * crew.ValueFactor); // gold junk (D13)
             economy.Earn(LineTuning.MoneyCurrency, money);
             terrain.Add(items);
+            ObservePaintings();
             int areas = AreasCleaned();
             if (areas > areasCleaned)
             {
@@ -367,6 +373,14 @@ namespace JungleDegree.IdleRecycling.Economy
             }
 
             return money;
+        }
+
+        // The layers of the pile cleaned on this visit give the pieces of the painting of this world and visit (IR.15c).
+        private void ObservePaintings()
+        {
+            int world = loop.World;
+            paintings.Observe(world, loop.Cycle, PileLayers.Done(terrain.Fraction, tuning.WorldLayers(world)),
+                tuning.PaintingLayersPerPiece(world));
         }
 
         // Areas of the lot all clean (the trips' areas, in cleaning order).
@@ -438,6 +452,7 @@ namespace JungleDegree.IdleRecycling.Economy
             terrainCarry += terrain.Revision + 1; // the revision keeps growing across the replaced stage
             terrain = new StageProgress(tuning.CreateWorldGoal(loop.World, loop.Cycle)); // once per world, never per frame
             terrain.TryRestore(0, progress);
+            ObservePaintings();
             areasCleaned = AreasCleaned();
             StartCalm();
         }
@@ -538,14 +553,15 @@ namespace JungleDegree.IdleRecycling.Economy
             }
         }
 
-        /// <summary>The save text at <paramref name="nowUtcTicks"/>: <see cref="SaveVersion"/>, ':', the loop, '/' and the kit's codec text.</summary>
+        /// <summary>The save text at <paramref name="nowUtcTicks"/>: <see cref="SaveVersion"/>, ':', the loop, '/', the kit's codec text, '~' and the paintings' pieces (<see cref="PaintingProgress.Write"/>).</summary>
         public string Save(long nowUtcTicks)
         {
             economy.WriteTo(snapshot);
             snapshot.Stage = 0;
             snapshot.StageProgress = terrain.Progress;
             snapshot.SavedAtUtcTicks = Math.Max(0L, nowUtcTicks);
-            return SaveVersion + VersionSeparator + loop.Write() + PartSeparator + IncrementalSaveCodec.Write(snapshot);
+            return SaveVersion + VersionSeparator + loop.Write() + PartSeparator + IncrementalSaveCodec.Write(snapshot)
+                + PaintingSeparator + paintings.Write();
         }
 
         /// <summary>
@@ -556,10 +572,40 @@ namespace JungleDegree.IdleRecycling.Economy
         public bool TryLoad(string text, out long savedAtUtcTicks)
         {
             savedAtUtcTicks = 0L;
-            if (text == null || text.Length > IncrementalSaveCodec.MaxTextLength + WorldLoop.MaxTextLength + SaveVersion.Length + 2)
+            if (text == null || text.Length > IncrementalSaveCodec.MaxTextLength + WorldLoop.MaxTextLength + SaveVersion.Length + 2
+                + PaintingProgress.MaxTextLength + 1)
             {
                 return false;
             }
+
+            // The pieces ride after the line's text (IR.15c, '~' is in neither the loop's nor the codec's alphabet); a save
+            // without them (an older one) starts the album empty and gets the pieces its layers already give.
+            string paintingText = null;
+            int paintingAt = text.IndexOf(PaintingSeparator);
+            if (paintingAt >= 0)
+            {
+                paintingText = text.Substring(paintingAt + 1);
+                text = text.Substring(0, paintingAt);
+            }
+
+            if (paintingText != null && !PaintingProgress.IsWellFormed(paintingText))
+            {
+                return false;
+            }
+
+            if (!TryLoadLine(text, out savedAtUtcTicks))
+            {
+                return false;
+            }
+
+            paintings.TryRead(paintingText);
+            ObservePaintings();
+            return true;
+        }
+
+        private bool TryLoadLine(string text, out long savedAtUtcTicks)
+        {
+            savedAtUtcTicks = 0L;
 
             if (HasVersion(text, LegacySaveVersion))
             {

@@ -16,11 +16,10 @@ namespace JungleDegree.IdleRecycling
     {
         public const int ShortcutCount = 3;
 
-        [Tooltip("The painting space: the current world's postcard for now.")]
-        [SerializeField] private Image painting;
-        [Tooltip("A world without its postcard: the space is filled with this, never an empty hole.")]
-        [SerializeField] private Color paintingEmpty = new Color(0.82f, 0.76f, 0.7f, 1f);
-        [SerializeField] private string[] resources = Array.Empty<string>();
+        [Tooltip("The painting space (IR.15c): the painting of this world's visit, the pieces earned and the rest covered.")]
+        [SerializeField] private PaintingView painting;
+        [Tooltip("The painting the player chose for the background (PINTURA COMPLETA), faint behind the whole panel.")]
+        [SerializeField] private Image backdrop;
         [SerializeField] private TMP_Text worldName;
         [SerializeField] private TMP_Text layerTitle;
         [SerializeField] private TMP_Text layerNote;
@@ -40,6 +39,7 @@ namespace JungleDegree.IdleRecycling
 
         private readonly HudText seedsText = new HudText(32);
         private readonly HudText titleText = new HudText(64);
+        private readonly HudText nameText = new HudText(64);
         private readonly HudText noteText = new HudText(64);
         private readonly HudText barLine = new HudText(16);
         private readonly HudText missionText = new HudText(96);
@@ -50,7 +50,7 @@ namespace JungleDegree.IdleRecycling
         {
             if (painting == null || worldName == null || layerTitle == null || layerNote == null || barFill == null || barText == null
                 || seeds == null || mission == null || play == null || settings == null || album == null || shortcuts == null
-                || shortcuts.Length != ShortcutCount || resources == null || resources.Length != WorldsScreen.WorldNames.Length)
+                || shortcuts.Length != ShortcutCount || backdrop == null || !painting.IsValid)
             {
                 return "a piece of the home panel is missing";
             }
@@ -85,16 +85,25 @@ namespace JungleDegree.IdleRecycling
         public override void Refresh()
         {
             LineSession session = Menu.Session;
-            int world = Mathf.Clamp(session.Loop.World, 0, resources.Length - 1);
-            Sprite picture = Menu.Picture(resources[world]);
-            if (painting.sprite != picture)
+            PaintingProgress paintings = session.Paintings;
+            int world = Mathf.Clamp(session.Loop.World, 0, PaintingCatalog.Worlds - 1);
+            // The painting of this visit; after the third visit nothing new is earned (T52) and the night one stays up.
+            int shown = PaintingProgress.IndexOf(world, session.Loop.Cycle);
+            if (shown < 0)
             {
-                painting.sprite = picture;
-                painting.color = picture == null ? paintingEmpty : Color.white;
+                shown = PaintingCatalog.Index(world, PaintingLight.Night);
             }
 
+            painting.Show(Menu.Picture(PaintingCatalog.Resource(PaintingCatalog.At(shown))), paintings, shown);
+            backdrop.sprite = paintings.Chosen >= 0 ? Menu.Picture(PaintingCatalog.Resource(PaintingCatalog.At(paintings.Chosen))) : null;
+            backdrop.enabled = backdrop.sprite != null;
+
             seedsText.Clear().Append(Menu.SeedTag).Append(' ').AppendShort(Math.Floor(session.Loop.Seeds)).WriteTo(seeds);
-            worldName.text = LineGame.WorldName(session.Loop.World);
+            nameText.Clear();
+            nameText.Arg(0).Clear().Append(LineGame.WorldName(session.Loop.World));
+            nameText.Arg(1).Clear().Append(paintings.Count(shown));
+            nameText.Arg(2).Clear().Append(PaintingCatalog.PiecesPerPainting);
+            nameText.Format(GameTexts.Get("home.painting")).WriteTo(worldName);
 
             float cleaned = session.Terrain.Fraction;
             int layers = session.Tuning.WorldLayers(session.Loop.World);
@@ -129,7 +138,9 @@ namespace JungleDegree.IdleRecycling
 
         public override void ReleasePictures()
         {
-            painting.sprite = null;
+            painting.Release();
+            backdrop.sprite = null;
+            backdrop.enabled = false;
         }
     }
 }

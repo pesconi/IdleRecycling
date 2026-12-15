@@ -41,6 +41,8 @@ namespace JungleDegree.IdleRecycling.Editor
         private const float BarHeight = 64f;
         private const float ShortcutHeight = 120f;
         // The album painting is portrait 2:3 (IR.15b); the frame keeps that shape at the band's height and sits in the middle of the page.
+        // A 2:3 picture sized to cover the home page (the canvas is 1080 wide and its page up to 2520 + the veil's margins tall).
+        private static readonly Vector2 BackdropSize = new Vector2(1080f * 1.7f, 1080f * 1.7f * StageShots.PaintingHeight / StageShots.PaintingWidth);
         private static readonly Vector2 HomeFrame = new Vector2(444f * StageShots.PaintingWidth / StageShots.PaintingHeight, 444f);
         private static readonly Vector2 PostcardSize = new Vector2(720f, 340f);
 
@@ -132,6 +134,11 @@ namespace JungleDegree.IdleRecycling.Editor
             RectTransform page = UiBuilder.Stretch("Home", menu);
             var veil = page.gameObject.AddComponent<Image>();
             veil.color = UiRoleColors.WithAlpha(build.Colors.Veil, 0.97f);
+            // The painting the player chose for the background (IR.15c): faint, over the veil and under everything else, cropped to
+            // fill the page (a 2:3 picture sized to cover it).
+            Image backdrop = UiBuilder.Image("Backdrop", page, null, Middle, Vector2.zero, BackdropSize, UiRoleColors.WithAlpha(Color.white, 0.22f));
+            backdrop.preserveAspect = true;
+            backdrop.enabled = false;
             page.offsetMin = new Vector2(0f, -400f);
             page.offsetMax = new Vector2(0f, 400f);
             RectTransform content = UiBuilder.Stretch("Content", page);
@@ -155,6 +162,7 @@ namespace JungleDegree.IdleRecycling.Editor
             frame.sizeDelta = HomeFrame;
             Image painting = Picture("Picture", frame, Middle, Vector2.zero, HomeFrame);
             painting.preserveAspect = true;
+            PaintingView paintingView = StageHud.PaintingGrid(build.Ui, build.Colors, painting);
 
             float nameY = -140f - HomeFrame.y - 55f;
             TMP_Text worldName = build.Ui.Caption("WorldName", content, Top, new Vector2(0f, nameY), new Vector2(Inner, 90f),
@@ -214,13 +222,8 @@ namespace JungleDegree.IdleRecycling.Editor
 
             var home = page.gameObject.AddComponent<HomeScreen>();
             var data = new SerializedObject(home);
-            data.FindProperty("painting").objectReferenceValue = painting;
-            SerializedProperty resources = data.FindProperty("resources");
-            resources.arraySize = PaintingCatalog.Worlds;
-            for (int i = 0; i < PaintingCatalog.Worlds; i++)
-            {
-                resources.GetArrayElementAtIndex(i).stringValue = PaintingCatalog.Resource(PaintingCatalog.Cover(i));
-            }
+            data.FindProperty("painting").objectReferenceValue = paintingView;
+            data.FindProperty("backdrop").objectReferenceValue = backdrop;
 
             data.FindProperty("worldName").objectReferenceValue = worldName;
             data.FindProperty("layerTitle").objectReferenceValue = layerTitle;
