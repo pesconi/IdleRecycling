@@ -13,7 +13,7 @@ escreva no mesmo repositório.
   em `studiokit` K.32). Rodada 2 (a primeira com o roteiro certo): **A06** quadro p95 35,25 ms (painel de 57 Hz: 2 vsyncs), PSS
   370 MB, 51 quadros com alocação; **A36 5G** 33,34 ms, 338 MB, 54; **Pixel 9** 33,37 ms, 418 MB, 51; nenhum fechou; quadros > 50 ms
   ≤ 0,06%. O A06 só fecha a conta no degrau mais baixo da qualidade adaptativa (GPU p95 24 ms). Detalhes na seção IR.10.
-  **Próximo: IR.8e (ícone, pedido do usuário), depois o AAB assinado dele** (a loja avança: os 3 celulares passaram). **Pendente do usuário:** aceite da IR.8d, e
+  **IR.8e feita (2026-12-15), aceite pendente: ícone A (rosto) ou B (reciclagem) em https://claude.ai/artifact/7hVM8W1peheUGt2RkwUkJR (T42). Próximo: o AAB assinado, com o ícone escolhido** (a loja avança: os 3 celulares passaram). **Pendente do usuário:** aceite da IR.8d, e
   ler a T41 (o critério foi lido nos números: p95 ≤ 36 ms e alocação ≤ 1 quadro por segundo; ele pode rever).
 - **IR.8d feita (2026-12-15), aceite pendente** (T39, `a463545`; gate curto no OPPO PASS, decisão do usuário de 2026-12-15). Menu atrás
   de um botão ☰; loja, equipe e ícone com o robô atual (retratos do kit, K.31); os quatro ajustes da IR.9; gráficos da loja
@@ -796,7 +796,10 @@ escreva no mesmo repositório.
   do robô bem mais próximo e **versão B** com um símbolo de reciclagem, sem o personagem; cada uma conferida em 48, 72, 96 e 192 px.
   Vale para o ícone do app e o da loja (`Tools/store`).
 - **Aceite:** página de aceite com as duas versões nos 4 tamanhos; o usuário escolhe. Só depois o ícone da ficha da loja vai à Play.
-  Não entra na IR.10; ainda não aberta.
+  Não entra na IR.10.
+- **Resultado (2026-12-15), aceite pendente:** as duas versões geradas por código (`Tools/store/icon_face.py` + `store_icon.py`, T42),
+  vistas em 48/72/96/192 px; página de aceite: https://claude.ai/artifact/7hVM8W1peheUGt2RkwUkJR. Nada aplicado ao jogo ainda:
+  com a escolha, `store_icon.py ... apply a|b` + configure + ícone da ficha da loja (o envio à Play é do usuário).
 
 ### IR.10 — Gate de desempenho na fazenda de celulares (D24; antes do AAB assinado)
 
@@ -836,6 +839,7 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-15 — IR.8e feita, aceite pendente (T42): ícone em duas versões (A rosto do robô, B símbolo de reciclagem) gerado por código, conferido em 48/72/96/192 px; página de aceite; nada aplicado até o usuário escolher.
 - 2026-12-15 — IR.10 feita (D24, T40, T41; K.32 no kit 0.37.1): gate na fazenda PASS nos 3 aparelhos (A06, A36 5G, Pixel 9) na rodada 2; a regra 3 do estúdio e do jogo agora é a da fazenda. Próximo: o AAB assinado do usuário.
 - 2026-12-15 — IR.8d: gate curto no OPPO PASS (decisão do usuário); página de aceite publicada; pedido "gate na fazenda de celulares" registrado como entrega futura. Próximo: aceite da IR.8d, depois o AAB assinado.
 - 2026-12-15 — K.31 feita no kit (`399bf65`, studiocast 0.7.0): retratos do Bibopzi atual. IR.8d feita no código (T39,
@@ -925,6 +929,6 @@ escreva no mesmo repositório.
 
 ### Sem prompt de sessão pendente
 
-A IR.10 está feita (gate na fazenda PASS). A IR.8d espera o aceite do usuário; depois vem o **AAB assinado** (do usuário: chave,
+A IR.10 está feita (gate na fazenda PASS). A IR.8d e a IR.8e esperam o aceite do usuário (a IR.8e: escolher o ícone A ou B; aplicar com `Tools/store/store_icon.py ... apply a|b`, rodar configure e conferir no aparelho); depois vem o **AAB assinado** (do usuário: chave,
 Play Console, AdMob). Se a arte ou o desempenho mudarem antes da loja, repetir a fazenda pelo
 [`gate-fazenda.md`](gate-fazenda.md) (uma rodada por aparelho; reprovou, mais duas e vale 2 de 3).

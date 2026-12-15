@@ -441,7 +441,24 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
-### 2026-12-15 — Pedido do usuário — Ícone do app da IR.8d fraco: duas versões para escolher (entrega IR.8e) — registrado, não implementado
+### 2026-12-15 — T42 — Ícone do app e da loja: duas versões geradas por código, aplicar só depois da escolha (IR.8e) — técnica — decidida pelo maestro
+
+- **A (rosto):** a cabeça do Bibopzi laranja (cor da equipe, acento azul `2e4a7a`) renderizada de perto no Blender pelo código de
+  figura do kit (`Tools/store/icon_face.py`, 2048 px, fundo transparente), **sem o chapéu de palha** (a aba larga vira mancha bege
+  pequena e encolhe o rosto); fica a antena de mola e a faixa. Recorte e composição em `Tools/store/store_icon.py` sobre o fundo
+  verde-azulado com luz suave e o contorno de tinta `#261E33` do estúdio. Não reaproveita o quadro do jogo (retratos do kit têm
+  baixa resolução para recorte).
+- **B (reciclagem):** três setas em ciclo desenhadas em código (verde, faixa de brilho, contorno de tinta), mesmo fundo, sem personagem.
+- **Camadas adaptativas:** a frente ocupa 62% da tela (a máscara do Android mostra ~61–66% do centro).
+- **Escolha fácil:** `py -3.13 -I Tools/store/store_icon.py <face_base.png> <saída> apply a|b` copia a versão para
+  `Assets/IdleRecycling/Store/LauncherIcon*.png`; depois, `configure`. Nada foi aplicado: o ícone da IR.8d segue valendo até o usuário
+  escolher; `store_graphics.py` não foi mexido (seu ícone passa a vir de `store_icon.py` quando aceito).
+- **Leitura nos tamanhos** (vista nas imagens de 48/72/96/192, redondas e quadradas): A 192 e 96 nítidos (olhos, visor, antena, faixa);
+  72 ainda lê o rosto bravo e a antena; 48 lê olhos e antena, o visor vira mancha clara e a faixa azul se funde ao contorno.
+  B em todos os tamanhos lê as três setas e o contorno; em 48 o brilho interno some, sem virar borrão.
+- Nenhum arquivo do Unity foi mexido; a página de aceite é um artefato privado.
+
+### 2026-12-15 — Pedido do usuário — Ícone do app da IR.8d fraco: duas versões para escolher (entrega IR.8e) — implementado, aceite pendente (T42)
 
 Palavras do usuário, no chat do maestro: "sobre a IR.8d o ícone ta fraco, tem que colocar mais proxímo do rosto do robo, ou então
 algo nada a ver que só lembre o ato de reciclagem, esse atual vai virar apenas um borrão mal feito quando tiver menor." Pedido:
