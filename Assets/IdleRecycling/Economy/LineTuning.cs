@@ -170,6 +170,8 @@ namespace JungleDegree.IdleRecycling.Economy
         [SerializeField] private double[] worldTargetMinutes = { 15d, 45d, 120d };
         [Tooltip("Layers of each world's pile of junk (D26 C, IR.13): the goal cut in equal parts, cleaned from the top of the pile down.")]
         [SerializeField] private int[] worldLayers = { 8, 16, 24 };
+        [Tooltip("Layers of the pile one piece of a world's painting takes (IR.15b): the Lixão 1, the Praia 2, the Ferro-velho 3. A painting has PaintingCatalog.PiecesPerPainting pieces, so the world's layers are the pieces times this.")]
+        [SerializeField] private int[] paintingLayersPerPiece = { 1, 2, 3 };
 
         [Header("The world's machine (D18): each level makes every item worth more")]
         [SerializeField] private double worldMachineBaseCost = 600d;
@@ -355,6 +357,9 @@ namespace JungleDegree.IdleRecycling.Economy
 
         /// <summary>Layers of the pile of <paramref name="world"/> (see <see cref="PileLayers"/>).</summary>
         public int WorldLayers(int world) => worldLayers[world];
+
+        /// <summary>Layers of the pile a piece of the painting of <paramref name="world"/> takes (IR.15b).</summary>
+        public int PaintingLayersPerPiece(int world) => paintingLayersPerPiece[world];
         public double MoneyPerSeed => moneyPerSeed;
         public double SeedAdMultiplier => seedAdMultiplier;
         public double ShopMultiplierStep => shopMultiplierStep;
@@ -609,7 +614,7 @@ namespace JungleDegree.IdleRecycling.Economy
                 || worldMachines == null || worldMachines.Length != worldGoals.Length
                 || worldTantrums == null || worldTantrums.Length != worldGoals.Length
                 || !IsPositive(worldTargetMinutes) || worldTargetMinutes.Length != worldGoals.Length
-                || worldLayers == null || worldLayers.Length != worldGoals.Length || !LayersAreValid()
+                || worldLayers == null || worldLayers.Length != worldGoals.Length || !LayersAreValid() || !PieceLayersAreValid()
                 || !IsPositive(recordBands) || recordBands.Length > WorldLoop.MostBands
                 || !(replaySeedShare >= 0d && replaySeedShare <= 1d) || !IsFiniteAtLeast(recordBandSeedShare, 0d)
                 || !IsFiniteAtLeast(worldMachineValueStep, 0d) || !IsFiniteAtLeast(magnetValueStep, 0d)
@@ -696,6 +701,26 @@ namespace JungleDegree.IdleRecycling.Economy
             foreach (int layers in worldLayers)
             {
                 if (layers < 1 || layers > PileLayers.MostLayers)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // A painting has its pieces times the layers of one piece, and that is the world's layers: the album and the pile agree.
+        private bool PieceLayersAreValid()
+        {
+            if (paintingLayersPerPiece == null || paintingLayersPerPiece.Length != worldLayers.Length)
+            {
+                return false;
+            }
+
+            for (int world = 0; world < worldLayers.Length; world++)
+            {
+                if (paintingLayersPerPiece[world] < 1
+                    || paintingLayersPerPiece[world] * PaintingCatalog.PiecesPerPainting != worldLayers[world])
                 {
                     return false;
                 }

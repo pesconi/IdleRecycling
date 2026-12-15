@@ -111,6 +111,17 @@ menu.settings=AJUSTES
 home.layer=CAMADA {0} DE {1}
 home.note=CICLO {0} · +{1}/s
 home.album=ÁLBUM
+
+# Paintings of the album (IR.15b)
+painting.dump.morning=LIXÃO · MANHÃ
+painting.dump.dusk=LIXÃO · ENTARDECER
+painting.dump.night=LIXÃO · NOITE
+painting.beach.morning=PRAIA · MANHÃ
+painting.beach.dusk=PRAIA · ENTARDECER
+painting.beach.night=PRAIA · NOITE
+painting.scrapyard.morning=FERRO-VELHO · MANHÃ
+painting.scrapyard.dusk=FERRO-VELHO · ENTARDECER
+painting.scrapyard.night=FERRO-VELHO · NOITE
 shop.buy=COMPRAR
 shop.owned=SEU
 shop.locked=TRAVADO

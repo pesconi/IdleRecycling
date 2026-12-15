@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using JungleDegree.IdleRecycling.Economy;
 using JungleDegree.StudioKit.Editor;
 using JungleDegree.StudioKit.UI;
 using TMPro;
@@ -39,7 +40,8 @@ namespace JungleDegree.IdleRecycling.Editor
         private const float WorldStep = 500f;
         private const float BarHeight = 64f;
         private const float ShortcutHeight = 120f;
-        private static readonly Vector2 HomeFrame = new Vector2(Inner, 444f);
+        // The album painting is portrait 2:3 (IR.15b); the frame keeps that shape at the band's height and sits in the middle of the page.
+        private static readonly Vector2 HomeFrame = new Vector2(444f * StageShots.PaintingWidth / StageShots.PaintingHeight, 444f);
         private static readonly Vector2 PostcardSize = new Vector2(720f, 340f);
 
         /// <summary>Behind the figures of the pictures: the sky of the item's card.</summary>
@@ -152,7 +154,7 @@ namespace JungleDegree.IdleRecycling.Editor
             frame.anchoredPosition = new Vector2(0f, frameY);
             frame.sizeDelta = HomeFrame;
             Image painting = Picture("Picture", frame, Middle, Vector2.zero, HomeFrame);
-            painting.preserveAspect = false;
+            painting.preserveAspect = true;
 
             float nameY = -140f - HomeFrame.y - 55f;
             TMP_Text worldName = build.Ui.Caption("WorldName", content, Top, new Vector2(0f, nameY), new Vector2(Inner, 90f),
@@ -214,10 +216,10 @@ namespace JungleDegree.IdleRecycling.Editor
             var data = new SerializedObject(home);
             data.FindProperty("painting").objectReferenceValue = painting;
             SerializedProperty resources = data.FindProperty("resources");
-            resources.arraySize = PostcardPaths.Length;
-            for (int i = 0; i < PostcardPaths.Length; i++)
+            resources.arraySize = PaintingCatalog.Worlds;
+            for (int i = 0; i < PaintingCatalog.Worlds; i++)
             {
-                resources.GetArrayElementAtIndex(i).stringValue = ResourceName(PostcardPaths[i]);
+                resources.GetArrayElementAtIndex(i).stringValue = PaintingCatalog.Resource(PaintingCatalog.Cover(i));
             }
 
             data.FindProperty("worldName").objectReferenceValue = worldName;

@@ -111,6 +111,17 @@ menu.settings=SETTINGS
 home.layer=LAYER {0} OF {1}
 home.note=ROUND {0} · +{1}/s
 home.album=ALBUM
+
+# Paintings of the album (IR.15b)
+painting.dump.morning=THE DUMP · MORNING
+painting.dump.dusk=THE DUMP · DUSK
+painting.dump.night=THE DUMP · NIGHT
+painting.beach.morning=THE BEACH · MORNING
+painting.beach.dusk=THE BEACH · DUSK
+painting.beach.night=THE BEACH · NIGHT
+painting.scrapyard.morning=THE SCRAPYARD · MORNING
+painting.scrapyard.dusk=THE SCRAPYARD · DUSK
+painting.scrapyard.night=THE SCRAPYARD · NIGHT
 shop.buy=BUY
 shop.owned=OWNED
 shop.locked=LOCKED

@@ -708,6 +708,9 @@ namespace JungleDegree.IdleRecycling.Editor
             public Canvas Canvas { get; }
             public RectTransform CanvasRect { get; }
 
+            /// <summary>The world now on stage (its own light and palette).</summary>
+            public WorldSet World => scenery.Set;
+
             /// <summary>D25: the Bibopzis in repair as the game's board shows them, a moment after the hit (flash and pop on the way out).</summary>
             private void ShowBoard(LineSession session, bool park)
             {

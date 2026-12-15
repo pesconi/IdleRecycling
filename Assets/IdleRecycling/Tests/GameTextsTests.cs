@@ -19,7 +19,7 @@ namespace JungleDegree.IdleRecycling.Tests
     public sealed class GameTextsTests
     {
         // A text key as the code writes it: two or more dotted parts starting with one of the files' groups.
-        private static readonly Regex KeyLiteral = new Regex("\"((?:hud|upgrade|machine|banner|ad|offline|time|common|card|mission|word|world|toast|worlds|seeds|tab|paint|hat|special|villain|format|menu|home|shop|crew|settings)(?:\\.[a-z0-9_]+)+)\"");
+        private static readonly Regex KeyLiteral = new Regex("\"((?:painting|hud|upgrade|machine|banner|ad|offline|time|common|card|mission|word|world|toast|worlds|seeds|tab|paint|hat|special|villain|format|menu|home|shop|crew|settings)(?:\\.[a-z0-9_]+)+)\"");
 
         [Test]
         public void TheFilesPassTheKitsCheckWithTheGamesFont()
@@ -38,7 +38,7 @@ namespace JungleDegree.IdleRecycling.Tests
         {
             TextSet set = GameTexts.Set;
             var named = new HashSet<string>();
-            foreach (string folder in new[] { "Runtime", "Editor" })
+            foreach (string folder in new[] { "Runtime", "Editor", "Economy" })
             {
                 foreach (string file in Directory.GetFiles(Path.Combine(Application.dataPath, "IdleRecycling", folder), "*.cs"))
                 {
