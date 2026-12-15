@@ -28,6 +28,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D28 | IR.15: dashboard inicial, puzzle de progresso e álbum/fundo do mapa; o AAB assinado espera por ela (2026-12-15) | **decidida em 2026-12-15 como entrega de DESENHO primeiro** (usuário); escolha dele antes da implementação | AAB assinado |
 | D29 | Áudio com ferramentas externas: regra 5 trocada, teto de 15 € no total, IR.16 antes da loja (pedido de 2026-12-15) | **decidida em 2026-12-15: autorizada** (usuário, "Autorizo a IR.16") | IR.16 fase A feita; aceite pendente: gerar as faixas |
 | D30 | Memória (PSS) vira alarme: a fazenda de celulares nos 3 aparelhos aprova o desempenho (pedido de 2026-12-15; regra para todos os jogos mobile) | **decidida em 2026-12-15** (usuário: "Confirmo") | — (regra 3 reescrita; supera em parte a D20) |
+| D31 | Música do jogo: as 4 faixas novas do Stable Audio substituem as sintéticas (escuta cega, 2026-12-15) | **decidida em 2026-12-15** (usuário: a nova ganhou em 4 de 4: Lixão A, Praia B, Ferro-velho A, Tela inicial B) — **a entrada no jogo (fase C) espera a licença do plano Free por escrito (T49)** | — (fase C da IR.16) |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app (**superada em parte pela D30**: os 450 MiB são alarme, não bloqueio) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -2400,3 +2401,14 @@ usuário jogando no aparelho ao mesmo tempo), e a sessão parou de tocar no OPPO
 - **Validação:** simulador `check` PASS; Configure PASS; EditMode 178/178; `PASS engine isolation`; capturas finais pt/en em `C:\temp\idlerecycling\ir15e\shots` (3 proporções), conferidas contra a lista "low-cost".
 - **Ficha de produto para o aceite (não decidida aqui):** o fundo só aparece como faixa de pintura no lugar do céu, acima das colinas. **A** como está; **B** mostrar mais da pintura (baixar as colinas ou trocar o corte). Recomendação: **A agora** (zero risco de memória e de leitura do palco), B depois, junto com a IR.14.
 - **Ficou de fora da IR.15:** anúncio premiado (ficha à parte), mapa/mundos com o fundo, modo infinito (IR.14).
+
+### 2026-12-15 — D31 — Música: as faixas novas vencem a escuta cega — usuário (pelo maestro)
+
+Resultado da escuta cega (página privada, 12 s por mundo, volume igualado em −18 LUFS, nova contra atual): **a nova ganhou em 4 de 4 mundos** (Lixão: A era a nova; Praia: B; Ferro-velho: A; Tela inicial: B). Decisão: trocar a música sintética pelas 4 faixas do Stable Audio, **sujeita à condição da T49** (licença do plano Free por escrito: captura da página do plano mostrando uso comercial e/ou resposta do suporte, arquivadas e citadas em [`licencas.md`](licencas.md)). Antes disso nada entra em `Assets/`. Os efeitos sonoros continuam sintéticos até a segunda escuta (Kenney CC0).
+
+### 2026-12-15 — T50 — Música externa: laço por corte, uma faixa por vez, efeitos (IR.16 fase B) — técnica — decidida pelo maestro
+
+- **Laço por corte** nos pontos medidos ([`audio-analise.md`](audio-analise.md)): Lixão 21,991–51,991 s; Praia 23,590–67,227 s (r=0,92, a conferir de ouvido); Ferro-velho 3,600–80,400 s; Início 5,748–79,594 s; fusão igual-potência de 30 ms; sem gerar de novo (0 crédito).
+- **Uma faixa carregada por vez** (descomprimida estéreo chega a 13,6 MB; as 4 juntas ≈ 40 MB): Vorbis, *streaming* ou carga sob demanda; mono só se a escuta aceitar. Volume do jogo abaixo do teto das faixas (−14 LUFS, pico 0 dBFS).
+- **C2PA:** o bloco de 17.966 bytes de cada WAV fica no original; a conversão para Vorbis o descarta como efeito da conversão, sem remoção deliberada (T49 mantém a pergunta ao suporte).
+- **Efeitos:** continuam os sintéticos; alternativa CC0 da Kenney (Impact Sounds, Interface Sounds, Casino Audio), baixada só para fora do repositório. O site da Kenney recusa download por script (HTTP 403 e a navegação do painel foi negada): o usuário baixa os 3 zips pelo navegador dele.

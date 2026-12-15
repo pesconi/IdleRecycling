@@ -902,10 +902,19 @@ escreva no mesmo repositório.
 - **Fase A (feita em 2026-12-15, só documentos; nada em `Assets/` nem `Tools/`):** [`audio-inventario.md`](audio-inventario.md) (26 clipes, 8,0 MB, 4 músicas de 16–20 s, mesmo groove nos 3 mundos), [`audio-teste-escuta.md`](audio-teste-escuta.md) (roteiro e prompts; página privada no celular), [`gasto-ia.md`](gasto-ia.md), leitura de licença em [`licencas.md`](licencas.md) (a página do plano Free não foi legível: licença comercial e conversão sem a credencial C2PA dependem de captura e resposta do suporte, T49). **Gasto: 0,00 €.**
 - **Aceite da fase A:** o usuário gera as faixas (Lixão, Praia, Ferro-velho, tela inicial da IR.15; 2 cada) no plano Free e as salva na pasta; envia a pergunta ao suporte.
 - **Fase B (feita em 2026-12-15; escuta pendente do usuário):** 4 faixas de 90 s analisadas em [`audio-analise.md`](audio-analise.md): volume −14 LUFS, pico 0 dBFS, começam e terminam em fade (laço cortado: Lixão 30 s r=0,997; Praia 43,6 s r=0,92; Ferro-velho 76,8 s r=0,98; Início 73,8 s r=0,975); AAB não cresce [I]; memória: uma faixa por vez (~14 MB no pior). Página de escuta cega privada (nova × atual, 4 mundos). Efeitos: Kenney CC0 confirmado em `licencas.md`; Stable Audio trata SFX como etiqueta do pedido. **Aceite:** o usuário ouve e escolhe por mundo.
-- **Fase C (depois):** música por mundo com troca suave e respeito às opções de música/som (IR.8c), uma faixa carregada por vez ou *streaming* (PSS sem anúncios medido, alarme de 450 MiB, D30), zero alocação por quadro, sem `Instantiate`/`Destroy`; medida no OPPO e gate da fazenda se o desempenho mudar. Ferramentas reaproveitáveis viram `K.x` no `studiokit`.
+- **Decisão da música (D31, 2026-12-15):** a escuta cega deu 4 de 4 para as faixas novas. Entrada no jogo condicionada à licença do plano Free por escrito (T49).
+- **Fase C (integração; NÃO começar antes da licença por escrito):**
+  1. Licença: captura da página do plano Free (uso comercial) e/ou resposta do suporte → arquivar em `docs/` e citar em `licencas.md`; só então copiar para o repositório.
+  2. Preparar fora de `Assets/` (script em `Tools/audio/`, determinístico): cortar cada faixa no laço de T50, fusão de 30 ms, normalizar para volume de jogo abaixo do teto, exportar Vorbis (q ~0,45 estéreo; testar mono).
+  3. Importar com *streaming* ou carga sob demanda: **uma faixa carregada por vez**, troca suave entre mundos; zero alocação por quadro; sem `Instantiate`/`Destroy`; respeitar as opções de música e som da IR.8c.
+  4. Mexer só em `Audio/`, `LineAudio`, `StageAudio` e `WorldSet`; coordenar com a IR.15 (uma sessão escrevendo).
+  5. Medidas: PSS no OPPO sem anúncios (alarme 450 MiB, D30) e fazenda nos 3 aparelhos (D24); quadro p95 ≤ 33,3 ms e 0 alocação; tamanho do AAB; escuta de emenda do laço no aparelho.
+  6. Riscos: Praia com r=0,92 (emenda audível?); pico em 0 dBFS (clipe ao somar com efeitos); memória do Ferro-velho (13,6 MB); C2PA descartado na conversão; efeitos Kenney exigem os zips baixados pelo usuário.
+  7. Registrar fonte, licença e data de cada arquivo em `licencas.md` antes de entrar; gasto 0,00 €.
 - **Ordem:** antes da loja; depois ou junto da 15a, sem escrever nos mesmos arquivos (a IR.16 só mexe em `Audio/`, `LineAudio`, `StageAudio` e `WorldSet` na fase C).
 
 ## Histórico
+- 2026-12-15 — IR.16 fase B: escuta cega 4 de 4 para as faixas novas (D31), análise e laços (T50), página de escuta; fase C preparada no plano, condicionada à licença do plano Free; efeitos Kenney: download recusado a script, o usuário baixa os zips.
 - 2026-12-15 — IR.16 fase A feita (D29, T49): regra 5 trocada (teto 15 €), inventário do áudio, roteiro e página de teste de música no Stable Audio Free, licença lida; gasto 0,00 €; aceite pendente: o usuário gera as faixas.
 - 2026-12-15 — Aceites do usuário registrados: IR.11 ("Aprovo a IR.11") e IR.7, IR.8, IR.9, IR.8e ("Aprovo os quatro"); da IR.9 ficam do usuário a chave de envio, o AdMob e o Play Console, só depois da IR.15.
 - 2026-12-15 — Aceite da IR.8d ("Aprovo a IR.8d") e escolha da IR.12 ("C em duas entregas") registrados.

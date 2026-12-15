@@ -139,3 +139,6 @@ automática das páginas; citações curtas). Antes de qualquer faixa entrar, a 
   Sounds (130 arquivos), Interface Sounds (100), UI Audio (50), Digital Audio (60), Casino Audio (50, fichas e cartas), Sci-fi Sounds (70,
   motores), RPG Audio (50). Formato e tamanho de cada pacote só aparecem no download (ainda não baixado: depende de confirmação do usuário).
   Registrar o pacote exato e a data no momento de qualquer arquivo entrar.
+
+### Kenney: tentativa de download (2026-12-15)
+O usuário autorizou baixar Impact Sounds, Interface Sounds e Casino Audio (CC0) para fora do repositório. O site da Kenney entrega o link assinado pelo próprio botão, mas recusa o download por script (HTTP 403) e a navegação do painel foi negada; nada foi baixado e nenhuma restrição foi contornada. Os arquivos só entram depois de o usuário baixar os zips, de ler o `License.txt` de cada pacote e de registrar aqui pacote, data e arquivos usados.
