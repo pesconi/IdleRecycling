@@ -145,6 +145,18 @@ namespace JungleDegree.IdleRecycling
             return this;
         }
 
+        /// <summary>A gain a second (<see cref="GainNumber"/>): decimals under 10, the kit's short number from there, the language's mark.</summary>
+        public HudText AppendGain(double value)
+        {
+            int count = GainNumber.Format(value, number, GameTexts.Get("format.decimal")[0]);
+            for (int i = 0; i < count; i++)
+            {
+                Append(number[i]);
+            }
+
+            return this;
+        }
+
         /// <summary>Seconds of play as m:ss (h:mm:ss past an hour; past a year, a year); none (0 or less): a dash.</summary>
         public HudText AppendTime(double seconds)
         {

@@ -67,6 +67,60 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.AreEqual(0d, LineModel.Gain(tuning, economy, LineUpgrade.Helpers, WorldRun.Plain), 1e-9, "more Bibopzis add nothing past the machines");
         }
 
+        private static string Gain(double value, char mark = ',')
+        {
+            var buffer = new char[GainNumber.MaxLength];
+            return new string(buffer, 0, GainNumber.Format(value, buffer, mark));
+        }
+
+        [Test]
+        public void AGainUnderTenShowsDecimalsAndNeverReadsZeroWhenTheBuyHelps()
+        {
+            Assert.AreEqual("0,39", Gain(0.39));
+            Assert.AreEqual("0,29", Gain(0.29), "0,29 is not 0,28 by the float's error");
+            Assert.AreEqual("0,5", Gain(0.5), "the trailing zero goes");
+            Assert.AreEqual("0,05", Gain(0.05));
+            Assert.AreEqual("0,01", Gain(LineModel.SmallestGain), "the least gain a button shows");
+            Assert.AreEqual("0.37", Gain(0.3705, '.'), "English: a point; rounded down, never more than the buy gives");
+            Assert.AreEqual("2,4", Gain(2.46));
+            Assert.AreEqual("3", Gain(3.0));
+            Assert.AreEqual("9,9", Gain(9.99));
+            Assert.AreEqual("12", Gain(12.9), "from 10 on the kit's number, as before");
+            Assert.AreEqual("1,5K", Gain(1500d).Replace('.', ','));
+        }
+
+        [Test]
+        public void EveryButtonThatHelpsShowsAGainOfAtLeastOneCentOnThePhonesState()
+        {
+            // The captured state (IR.17): Lixão, hopper, belt and crusher at 3, two Bibopzis, press at 0.
+            economy.Earn(LineTuning.MoneyCurrency, 1e9);
+            for (int i = 0; i < 3; i++)
+            {
+                economy.TryBuy((int)LineUpgrade.Hopper);
+                economy.TryBuy((int)LineUpgrade.Belt);
+                economy.TryBuy((int)LineUpgrade.Crusher);
+            }
+
+            economy.TryBuy((int)LineUpgrade.Helpers);
+            LineRates rates = LineModel.Compute(tuning, economy, WorldRun.Plain);
+            int helping = 0;
+            for (int u = 0; u < LineTuning.UpgradeCount; u++)
+            {
+                double gain = LineModel.Gain(tuning, economy, (LineUpgrade)u, WorldRun.Plain);
+                if (LineModel.HelpsNothing(gain, rates.MoneyPerSecond))
+                {
+                    continue;
+                }
+
+                helping++;
+                string text = Gain(gain);
+                Assert.AreNotEqual("0", text, (LineUpgrade)u + " helps (" + gain + "/s) and must not read +0/s");
+                Assert.IsTrue(text[0] != '0' || text.Length > 1, text);
+            }
+
+            Assert.AreEqual(3, helping, "the hopper, the crusher and the press help; the belt and the Bibopzis do not (the hopper holds the line)");
+        }
+
         [Test]
         public void NoTwoMachinesEverTieAtTheBottom()
         {

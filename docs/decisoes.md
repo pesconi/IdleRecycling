@@ -2450,3 +2450,9 @@ Palavras do usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: nov
 - **Geração:** `line_sounds.py` deixa de gerar os 10; os outros 12 saem byte a byte iguais (`cmp`).
 - **Memória:** os 10 somam 316.376 B de WAV (0,30 MiB), contra 413.700 B dos antigos (−0,1 MiB); com a música no pior caso (T50, 13,6 MB) o áudio residente fica em ~13,9 MB. Mapa evento → clipe no `LineAudio` não mudou (mesmos nomes).
 - **Medidas:** ver a linha da IR.16d no plano (fazenda, 1 rodada `ir16d-r1`). OPPO: **não medido nesta entrega** para não trocar o app de teste da música, que o usuário ainda ouve (instruções no aceite).
+
+### 2026-12-15 — T57 — Ganho do botão de atualização com decimais, no jogo, sem mexer no kit (IR.17) — técnica — decidida pelo maestro
+- **Causa:** `IncrementalNumberFormat.Format` (kit, compartilhado) faz `Floor` para inteiro abaixo de 1000; ganhos de 0,3 a 0,6/s liam "+0/s" embora `LineModel.HelpsNothing` fosse falso. Economia, `HelpsNothing` e gargalo conferidos por sonda: sem erro.
+- **Decisão:** `GainNumber` no jogo (kit intocado). Abaixo de 10/s: 1 casa; abaixo de 1/s: 2 casas (truncado, nunca arredonda para cima); marca decimal do idioma (`format.decimal`); de 10 para cima, o kit como antes. Buffers do `HudText`, sem alocação.
+- **Ganho abaixo de 0,01/s:** continua "NÃO AJUDA" (`SmallestGain` = 0,01 já define isso em `HelpsNothing`). "<0,01/s" foi descartado porque o `<` abre uma tag no texto rico do TMP. Todo botão que ajuda mostra pelo menos "+0,01/s".
+- **Fora do escopo:** pt mostra "1.79K" com ponto em números grandes (o `AppendShort` não passa a marca ao kit); fica como melhoria futura.

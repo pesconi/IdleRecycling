@@ -738,7 +738,7 @@ namespace JungleDegree.IdleRecycling
                     text.Append(coinTag).Append(' ').AppendShort(session.Price(upgrade));
                     if (helps)
                     {
-                        text.Append("  <size=70%>+").AppendShort(gain * boostFactor).Append("/s</size>"); // with the ad's 2× while it runs (IR.6)
+                        text.Append("  <size=70%>+").AppendGain(gain * boostFactor).Append("/s</size>"); // with the ad's 2× while it runs (IR.6)
                     }
                     else
                     {
