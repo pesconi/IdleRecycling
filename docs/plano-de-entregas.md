@@ -915,7 +915,30 @@ escreva no mesmo repositório.
   - **Prompt da sessão da fase C:** "Entrega IR.16 fase C: integrar a música do Stable Audio (D31, T50; originais em `C:\temp\idlerecycling\audio-ia\copias\`, laços em `audio-analise.md`). Leia `docs/plano-de-entregas.md` (IR.16), `docs/audio-analise.md`, T49/T50 e a regra 5. Faça os passos 2 a 7 acima: Vorbis, uma faixa por vez, troca suave, opções da IR.8c, zero alocação, sem `Instantiate`/`Destroy`; meça OPPO e fazenda; confira a emenda da Praia de ouvido; só uma sessão escreve no repositório e a IR.15 não pode estar escrevendo em `Audio/`. Gasto 0,00 €."
 - **Ordem:** antes da loja; depois ou junto da 15a, sem escrever nos mesmos arquivos (a IR.16 só mexe em `Audio/`, `LineAudio`, `StageAudio` e `WorldSet` na fase C).
 
+### IR.16d — Integrar os efeitos escolhidos (D32, D33; depois da IR.16c; antes da loja)
+
+- **Decisão do usuário (escutas cegas 1 e 2, 2026-12-15):** entram 10 efeitos do Kenney (CC0); `Tantrum`, `Sold` e `Reward` mantêm o sintetizado (D32, D33). Só abre **depois da IR.16c** (música), que escreve em `Audio/`, `LineAudio`, `StageAudio` e `WorldSet`; uma sessão escrevendo por vez.
+- **Tabela evento → arquivo** (candidatos `_000`/numerados já ouvidos; fontes em `C:\temp\idlerecycling\sfx-kenney\<pacote>\Audio\`; zips em `C:\temp\idlerecycling\audio-ia\kenney_*.zip`):
+
+| Evento | Atual (s) | Pacote | Arquivo | Duração |
+|---|---|---|---|---|
+| `Bonk` | 0,29 | impact-sounds | `impactWood_medium_000.ogg` | 0,33 s |
+| `Refused` | 0,20 | impact-sounds | `impactTin_medium_000.ogg` | 0,16 s |
+| `DigOut` | 0,40 | impact-sounds | `impactMining_000.ogg` | 0,94 s |
+| `HammerOut` | 0,46 | impact-sounds | `impactMetal_heavy_000.ogg` | 0,17 s |
+| `Throw` | 1,35 | impact-sounds | `impactPunch_heavy_000.ogg` | 0,65 s |
+| `Click` | 0,08 | interface-sounds | `click_001.ogg` | 0,10 s |
+| `Buy` | 0,29 | interface-sounds | `confirmation_001.ogg` | 0,29 s |
+| `NewHelper` | 0,41 | interface-sounds | `maximize_004.ogg` | 0,42 s |
+| `NewModel` | 0,78 | interface-sounds | `maximize_005.ogg` | 0,53 s |
+| `Bloom` | 0,43 | casino-audio | `chips-stack-3.ogg` | 0,37 s |
+
+- **Prompt da sessão da IR.16d:** "Entrega IR.16d: integrar os 10 efeitos do Kenney escolhidos pelo usuário (D32, D33; tabela acima em `docs/plano-de-entregas.md`). Ordem: (1) `git fetch`, `git pull --ff-only`; confirme que a IR.16c está concluída e que nada mais escreve em `Audio/`. (2) **Licença antes do arquivo:** releia o `License.txt` de cada pacote (CC0; já registrado em `docs/licencas.md`) e acrescente lá, para cada arquivo que entra, nome, pacote, versão e data; só então copie o `.ogg` para `Assets/IdleRecycling/Audio/` com o `.meta`. Nenhum zip no repositório. (3) **Importação:** clipes curtos, `Decompress On Load`, mono (forçar mono no importador; efeitos curtos não precisam de estéreo), sem streaming; **igualar o volume** ao do efeito atual de cada evento (a escuta usou volume igualado pela página; use o RMS dos WAVs atuais como alvo e registre o ganho de cada um em `docs/audio-analise.md`); cortar o silêncio inicial e aplicar queda curta no fim se houver estalo. `DigOut` (0,94 s) pode ser cortado se o gesto for mais curto. (4) **Código:** troque só o mapa evento → clipe no `LineAudio`/`StageAudio` (e a geração de áudio do `StageAudio`/`Tools/audio/line_sounds.py` deixa de gerar os 10 WAVs substituídos; os WAVs de `Tantrum`, `Sold`, `Reward` e dos demais continuam). Sem `Instantiate`/`Destroy` em runtime; reaproveite os `AudioSource` do pool que já existe; zero alocação por quadro; sem `GetComponent`/LINQ por quadro. **Respeite as opções da IR.8c:** som silenciado e vibração desligada continuam valendo para os novos clipes (a vibração dos eventos que já vibram não muda). (5) **Memória:** some o tamanho descomprimido dos 10 clipes (mono 44,1 kHz 16 bits; estimativa dos 10 abaixo de 1 MiB) e registre; some também à da música (T50: uma faixa por vez, 13,6 MB no pior caso). (6) **Validação:** testes do projeto, build, `check` do simulador não muda (sem economia). Medida no OPPO (instalar e remover só o nosso app; PSS sem anúncios, CPU e GPU p95 contra o alarme de `CLAUDE.md`, regra 3) e, por ser marco do áudio inteiro, uma rodada na fazenda de celulares com o roteiro de `docs/gate-fazenda.md` (só se o plano pedir naquele ponto; senão, registre que falta). (7) **Aceite pelo ouvido:** o usuário joga no OPPO e confirma que os 10 efeitos soam bem em jogo (a escuta cega foi fora do jogo); peça o aceite com o passo exato. (8) Atualize `docs/audio-inventario.md`, `docs/licencas.md`, `docs/plano-de-entregas.md` (marcar a IR.16d e o Histórico) e `docs/decisoes.md` (T novo para o volume e a importação). Um commit por entrega: `game: integrate Kenney effects (IR.16d)`. Sem segredos; nada ao Play Console/AdMob."
+- **Fica sem mudar:** `Tantrum`, `Sold` e `Reward` (sintetizados); `Fanfare` e os ruídos contínuos de máquina (sem equivalente no Kenney); o dinheiro gasto em IA continua 0,00 € (os efeitos Kenney são gratuitos).
+- **Aceite:** os 10 efeitos tocam nos eventos certos, respeitam som silenciado e vibração, licenças registradas antes da entrada, medida do OPPO dentro do alarme e o usuário confirma pelo ouvido no aparelho.
+
 ## Histórico
+- 2026-12-15 — IR.16: escuta cega 2 dos efeitos, 5 de 7 novos (D33); `Sold` e `Reward` ficam sintetizados; nova entrega IR.16d (integrar os 10 efeitos) escrita, só depois da IR.16c.
 - 2026-12-15 — IR.16: escuta cega dos efeitos (Impact) 5 de 6 para os novos (D32); `Tantrum` fica sintetizado; escuta 2 pendente.
 - 2026-12-15 — IR.16 fase B: escuta cega 4 de 4 para as faixas novas (D31), análise e laços (T50), página de escuta; fase C preparada no plano, condicionada à licença do plano Free; efeitos Kenney: download recusado a script, o usuário baixa os zips.
 - 2026-12-15 — IR.16 fase A feita (D29, T49): regra 5 trocada (teto 15 €), inventário do áudio, roteiro e página de teste de música no Stable Audio Free, licença lida; gasto 0,00 €; aceite pendente: o usuário gera as faixas.
