@@ -10,7 +10,7 @@ escreva no mesmo repositório.
 ## Painel
 
 - **Dois pedidos do usuário (2026-12-15), lançamento sem pressa: o AAB assinado só sai depois da IR.12 e da IR.11** ("não temos pressa de
-  lançar, prefiro algo bem feito que renda pouco do que algo inacabado que não rende nada"). **IR.12 (D26, pendente, aberta agora):**
+  lançar, prefiro algo bem feito que renda pouco do que algo inacabado que não rende nada"). **IR.12 (D26, feita 2026-12-15, aceite pendente: escolher C em duas entregas, só camadas, D ou outra; página https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG):**
   desenho comparando duas direções para o progresso da limpeza ser perceptível (C híbrido: monte em camadas + modo infinito gerado;
   D só legibilidade), entrega só de desenho, nada muda no jogo. **IR.11 (D25, pendente, abre depois da IR.12):** Bibopzi atingido pelo
   chefe, só legibilidade (opção D da ficha, economia intacta). Prompt da IR.11 no fim deste arquivo.
@@ -842,6 +842,8 @@ escreva no mesmo repositório.
   marco, sem mexer em metas nem no save). Cada uma com imagens no padrão de arte, custo e risco (economia, save, memória, gate da fazenda).
 - **Aceite:** página de aceite privada com as duas lado a lado, capturas, custo/risco e a recomendação; o usuário escolhe (nova ficha).
   Só depois vem a entrega de código (IR.13).
+- **Resultado (2026-12-15, T45):** feita só como desenho; página https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG. Recomendação: C em duas entregas, IR.13 (monte em camadas e barra por
+  camada, sem mexer em economia nem save) e IR.14 (modo infinito, que muda economia e save e pede novo ok). Nenhum código de jogo mudou.
 
 ### IR.11 — Bibopzi atingido pelo chefe: legibilidade (D25; abre depois da IR.12)
 
@@ -870,6 +872,7 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-15 — IR.12 feita (T45), aceite pendente: propostas C (monte em camadas + fases infinitas) e D (só legibilidade) com capturas do motor, custo e risco; recomendação C em duas entregas (IR.13, IR.14). Nada do jogo mudou.
 - 2026-12-15 — D25 e D26 registradas (pedidos do usuário: legibilidade do Bibopzi atingido, IR.11; progresso da limpeza perceptível, IR.12). O AAB assinado espera as duas (lançamento sem pressa). IR.12 aberta (só desenho).
 - 2026-12-15 — IR.8e feita, aceite pendente (T42): ícone em duas versões (A rosto do robô, B símbolo de reciclagem) gerado por código, conferido em 48/72/96/192 px; página de aceite; nada aplicado até o usuário escolher.
 - 2026-12-15 — IR.10 feita (D24, T40, T41; K.32 no kit 0.37.1): gate na fazenda PASS nos 3 aparelhos (A06, A36 5G, Pixel 9) na rodada 2; a regra 3 do estúdio e do jogo agora é a da fazenda. Próximo: o AAB assinado do usuário.

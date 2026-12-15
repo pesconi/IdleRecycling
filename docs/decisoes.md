@@ -21,7 +21,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **decidida em 2026-12-14: A** | — (entrega IR.8c) |
 | D24 | Regra de estúdio: gate de desempenho na fazenda de celulares (fraco, médio e forte) para todos os jogos (pedido de 2026-12-15, ex-"D-fazenda") | **decidida em 2026-12-15: A** (usuário, pelo maestro) | — (entrega IR.10, antes do AAB assinado) |
 | D25 | Bibopzi atingido pelo chefe: legibilidade (pedido de 2026-12-15) | **decidida em 2026-12-15: D** (usuário, "D1 - opção D") | — (entrega IR.11, abre depois da IR.12; o AAB assinado espera) |
-| D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **desenho aprovado em 2026-12-15 ("fazer a recomendação")**; a escolha entre C e D vem depois da página de aceite da IR.12 | — (IR.12 é só desenho; a de código é a IR.13, ainda sem número fechado) |
+| D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **desenho feito (IR.12, T45); escolha pendente: C em duas entregas (recomendado), só camadas, D ou outra**; página de aceite: https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG | — (IR.12 é só desenho; a de código é a IR.13, ainda sem número fechado) |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -467,6 +467,26 @@ individual, economia intacta." Entrega **IR.11** (prompt em `plano-de-entregas.m
 
 Palavras do usuário, na página https://claude.ai/artifact/Un6WzK822jrNiRT5F6tmqL: "C1". **Aprovado:** o ícone C1 (setas verde-limão→esmeralda
 sobre violeta profundo, rosto do robô à frente) vale para o app e para a loja; a C2 fica descartada. Aplicação em T44.
+
+### 2026-12-15 — T45 — Progresso da limpeza: desenho das propostas C e D, imagens do motor e conta de custo (IR.12) — técnica — decidida pelo maestro
+
+- **Feito (só desenho; nenhum código de jogo, economia, save nem `LineTuning` mudou):** capturas pelo motor real (um script de Editor
+  temporário, já removido) com um monte de ~970 peças reais do mundo empilhadas em camadas (Lixão 8, Ferro-velho 24), o vilão descendo
+  com o monte e a faixa/coluna de camadas montadas por cima; para a D, a faixa de 32 marcas e "faltam X itens · ~tempo" sobre capturas
+  existentes. Cartão de "Nova fase" para o modo infinito. Aceite: https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG.
+- **Conta de cadência** (jogador casual, minutos ativos; `dotnet run --project Tools/economy-sim -- check`: Lixão 11,2, Praia 44,4,
+  Ferro-velho 99,5): marca visível hoje a cada ~12 min por área no Ferro-velho; D a cada ~3 min (8 áreas × 4 etapas); C a cada ~4 min
+  (24 camadas; Lixão 8 camadas de ~1,4 min, Praia 16 de ~2,8 min). C e D não aumentam as horas de jogo; só as fases infinitas aumentam.
+- **Simulador** (`-- --set cycleGoalGrowth=N`, nada gravado; só o ciclo 1): 10 → 0,9× (falha o alvo 1–4), 14 → 1,1×, 20 → 1,6× (atual),
+  28 → 2,2× (passa), 40 → 3,0×, 60 → 4,3× (falha). Tempo da fase proporcional ao crescimento; as fases seguintes são estimativa [I].
+- **Custo e risco:** D: economia, save e memória nenhuma; gate da fazenda só texto em cache sem alocação. C camadas: economia e save
+  nenhuma (as camadas só dividem a fração limpa já existente), memória +1 a 3 MiB [I] contra folga de ~20–34 MiB, e o risco principal é
+  desenho (~970 peças instanciadas em vez de 80; o A06 já roda no degrau mais baixo, GPU p95 24 ms) → peças simples em lote e nova
+  rodada dos 3 aparelhos. C infinito: muda economia e save (campos novos com padrão, versão do formato, mapeamento ciclo→fase), refaz
+  os alvos do simulador e exige formatação de números até ~1e15 e conferência de limite [I]; só reaproveita a arte dos 3 mundos já
+  carregados (T26, 450 MiB).
+- **Recomendação:** C em duas entregas: IR.13 (monte em camadas + barra/coluna, inclui o que a D mostra, sem economia nem save), IR.14
+  (modo infinito, que pede novo ok antes de tocar economia e save). D fica como atalho barato.
 
 ### 2026-12-15 — T44 — Ícone C1 aplicado ao app e à arte da loja (IR.8e 3) — técnica — decidida pelo maestro
 
