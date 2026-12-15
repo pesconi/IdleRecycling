@@ -9,6 +9,12 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.8d feita no código (2026-12-15), falta só o gate no OPPO** (T39, `a463545`). Menu atrás de um botão ☰; loja, equipe e
+  ícone com o robô atual (retratos do kit, K.31); os quatro ajustes da IR.9; gráficos da loja e ícone do app refeitos. EditMode
+  145/145, isolamento e economia PASS, capturas conferidas nos 2 idiomas. **Gate oficial interrompido:** o OPPO saiu do USB na
+  3ª rodada de release (o jogo não falhou). **Para continuar:** aparelho destravado e no cabo, parado ~25 min; o prompt no fim
+  retoma o gate. O kit ganhou a K.31 (retratos do Bibopzi atual, `studiokit` 399bf65, studiocast 0.7.0) para esta entrega.
+
 - **IR.9 feita (2026-12-15), aceite pendente: o pacote da loja** (T37, T38). Save migrado para
   `com.jungledegree.junktopark.dev`, AAB de conferência, privacidade, declarações, gráficos nos 2 idiomas e
   [passo a passo](loja/passo-a-passo.md). **O gate oficial não foi medido** (OPPO travado): é do aceite da IR.8d.
@@ -768,6 +774,14 @@ escreva no mesmo repositório.
 - **Depois dela:** refazer os gráficos da loja (`Tools/store/store_graphics.py`); só então o usuário gera o AAB assinado.
 - **Aceite:** validação do perfil verde; capturas nos 2 idiomas conferidas; **gate oficial no OPPO, 3×, com PSS sem anúncios
   ≤ 450 MiB** (T38, adiado da IR.9), sobre um AAB de conferência novo; OPPO destravado e parado ~25 min.
+- **Resultado parcial (2026-12-15, T39):** feito como em T39. Configure PASS, EditMode 145/145, isolamento e economia `check` PASS,
+  capturas nos 2 idiomas conferidas (menu, loja, equipe, mundos, ícone). AAB de conferência novo (59,4 MB) em
+  `C:\temp\idlerecycling\ir8d`. **Gate no OPPO só começou** (save copiado em `C:\temp\idlerecycling\save-backup-ir8d`, md5
+  `a891a3cdf781d91c63975fbc545dcf92`; app de desenvolvimento novo instalado por cima, save intacto): AAB de conferência com
+  anúncios PSS 465/463/453 MiB (limite de 450 vale sem anúncios; **falta medir o PSS sem anúncios**), release máxima GPU p95
+  13,8–14,4 ms e CPU principal p95 ≤ 8,9 ms nas janelas estáveis. Faltam: a rodada `c` e a mínima, as cenas pesadas por mundo,
+  a carga 32 e o PSS sem anúncios. O aparelho ficou com os apps de conferência instalados (`junktopark` e `.measure`): o fim do
+  gate os remove.
 
 ### IR.9 — Fecho da loja (D2, D3)
 
@@ -787,6 +801,8 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-15 — K.31 feita no kit (`399bf65`, studiocast 0.7.0): retratos do Bibopzi atual. IR.8d feita no código (T39,
+  `a463545`); gate no OPPO interrompido (aparelho saiu do USB): continua pelo prompt no fim.
 - 2026-12-15 — IR.9 feita (T37, T38): save migrado, AAB de conferência, gráficos e privacidade; gate adiado para a IR.8d;
   aceite pendente. Pedido do usuário vira a IR.8d. Próximo: IR.8d.
 - 2026-12-14 — IR.9 bloco 1 (T37): identidade da loja, build do AAB, privacidade e passo a passo; IR.8c aceita.
@@ -870,25 +886,22 @@ escreva no mesmo repositório.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.8d (menu atrás de um ícone e o Bibopzi atual)
+### Prompt da IR.8d, parte final (o gate no OPPO)
 
 ```text
-IR.8d — Menu atrás de um ícone e o Bibopzi atual na loja, no IdleRecycling ("Junk to Park"), sobre o studiokit. Pedido do
-usuário (2026-12-15): "ao invés de ter trocentos botoes, poderiamos ter um ícone pequeno que quando o usuário clicasse
-abrisse o menu com as opções, o desenho do bibopzi usado na loja não é o modelo atual que temos, é um modelo antigo que já
-esta em desuso."
+IR.8d, parte final — gate oficial no OPPO do IdleRecycling ("Junk to Park"). O código da IR.8d está commitado (a463545: menu
+atrás do botão, retratos do Bibopzi atual, ajustes da IR.9) e validado; falta SÓ medir no aparelho, depois fechar.
 
-Repositório: C:\projects\games\IdleRecycling (siga CLAUDE.md e .claude/sessao.md).
-LEIA PRIMEIRO: docs/decisoes.md (D23 e o ajuste de 2026-12-15, T36, T37, T38); a seção "IR.8d" deste plano.
-
-O QUÊ: (1) trocar a barra de 4 abas por um ícone pequeno que abre o menu (Mundos, Loja, Equipe, Ajustes); (2) loja, equipe e
-ícone da loja com o modelo atual do Bibopzi (descobrir qual é no studiokit; se faltar no kit, entrega K.x lá); (3) os
-problemas vistos na IR.9 listados na seção; (4) refazer os gráficos da loja (StageShots.CaptureAndQuit + IconAndQuit na
-mesma pasta, Tools/store/store_graphics.py) e olhar as imagens; (5) AAB de conferência novo e o gate oficial no OPPO (3x
-CPU/GPU, PSS sem anúncios <= 450 MiB; scripts em C:\temp\idlerecycling\ir9\gate, nunca rodados; o OPPO precisa estar
-destravado: peça logo no começo). Save: o app do usuário é com.jungledegree.junktopark.dev; nunca pm clear nem -irFresh.
-
-NUNCA: enviar nada ao Play Console nem ao AdMob, aceitar termos, ler ou versionar keystore/senhas/IDs reais.
-
-ACEITE: validação verde; capturas nos 2 idiomas; gate PASS; página de aceite para o usuário.
+Repositório: C:\projects\games\IdleRecycling (siga CLAUDE.md e .claude/sessao.md). Leia a seção "IR.8d" e T38/T39 em docs/.
+O QUE FAZER: com o OPPO (serial 3B161Q017KU00000) destravado e no cabo, rode `bash C:\temp\idlerecycling\ir8d\gate\gate.sh` (no
+Git Bash, separado do shell: nohup, ~25 min; NUNCA compile no Unity enquanto roda). Os APKs/AAB novos já estão em
+C:\temp\idlerecycling\ir8d (JunkToParkDev.apk, JunkToParkMeasure.apk, JunkToPark-CHECK.apks); o save já está copiado em
+C:\temp\idlerecycling\save-backup-ir8d (nunca apague save-backup-*). Antes: `adb devices`; o aparelho ficou com os apps
+com.jungledegree.junktopark e .measure instalados (o fim do gate os remove; remova só esses). Critério (T38, CLAUDE.md): GPU p95
+máxima <= 22 ms, mínima <= 11 ms com folga ~9x pela carga 32 (T21), CPU principal p95 <= 11 ms, < 5% de quadros > 50 ms, sem
+alocação por quadro, PSS SEM anúncios <= 450 MiB (a linha pssdev-w*; os números com anúncios são só informação). Registre os
+números no plano (Resultado da IR.8d) e em decisoes.md, publique a página de aceite com as capturas de
+C:\temp\idlerecycling\ir8d\graficos e ir8d\shots (nos 2 idiomas) e feche com /maestro fechar. Nunca pm clear nem -irFresh; só o
+nosso app; nada no Play Console nem no AdMob; sem keystore/senhas/IDs reais.
+Última linha: MAESTRO: CONCLUIDA IR.8d - ACEITE PENDENTE: <o que o usuário precisa fazer> (ou CONTINUAR / PRECISA DO USUARIO).
 ```
