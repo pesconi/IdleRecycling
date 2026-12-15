@@ -13,6 +13,7 @@ escreva no mesmo repositório.
   `com.jungledegree.junktopark.dev`, AAB de conferência, privacidade, declarações, gráficos nos 2 idiomas e
   [passo a passo](loja/passo-a-passo.md). **O gate oficial não foi medido** (OPPO travado): é do aceite da IR.8d.
   **Próximo: IR.8d** (menu atrás de um ícone e o Bibopzi atual na loja; prompt no fim), depois o AAB assinado do usuário.
+  Página de aceite (privada): <https://claude.ai/artifact/PNGc7hGEfPX4SzLSFMv9yj>.
   **Pendente do usuário:** conferir o progresso no app "Junk to Park Dev" e remover o antigo; publicar a página de
   privacidade; criar a chave; AdMob.
 
