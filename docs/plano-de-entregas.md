@@ -10,7 +10,7 @@ escreva no mesmo repositório.
 ## Painel
 
 - **Ordem decidida (2026-12-15, D26–D28): IR.13 (monte em camadas; feita, aceite pendente) → IR.14 (modo infinito; pede ok antes de economia/save) →
-  IR.15 desenho (dashboard, puzzle, álbum) → escolha do usuário → implementação da IR.15 → loja (AAB assinado).** D27: save dos aparelhos de
+  IR.15 desenho (dashboard, puzzle, álbum; **desenho aceito, escolha A em 2026-12-15**) → implementação da IR.15 (15a–15e, a abrir) → loja (AAB assinado).** D27: save dos aparelhos de
   teste descartável até a primeira versão publicada (regra 10 ajustada). IR.11 feita (`b1835da`), **ACEITA em 2026-12-15** ("Aprovo a IR.11").
 - **Dois pedidos do usuário (2026-12-15), lançamento sem pressa: o AAB assinado só sai depois da IR.12 e da IR.11** ("não temos pressa de
   lançar, prefiro algo bem feito que renda pouco do que algo inacabado que não rende nada"). **IR.12 (D26, feita 2026-12-15, escolha FEITA: "C em duas entregas", 2026-12-15; antes: página https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG):**
@@ -888,7 +888,7 @@ escreva no mesmo repositório.
 - Prompt no fim deste arquivo. O AAB assinado só sai depois dela.
 - **Desenho feito (2026-12-15, só documentos; T48):** [`ir15-dashboard-puzzle.md`](ir15-dashboard-puzzle.md), imagens em `docs/ir15/`, página de
   aceite privada. Quatro caminhos: base (só dashboard), **A** pintura do parque (9 pinturas, peças das camadas da IR.13), **B** álbum sem fim
-  (precisa da IR.14), **C** mural dos feitos. Recomendação: A agora, B depois da IR.14. **Aceite pendente: escolha do usuário** e as perguntas da
+  (precisa da IR.14), **C** mural dos feitos. Recomendação: A agora, B depois da IR.14. **Escolha FEITA em 2026-12-15 (usuário: "escolho a A na IR.15"): A; id de pintura (mundo, variante, semente) no save para o B entrar depois da IR.14. 15a–15e a abrir; nada implementado.** **Aceite pendente: escolha do usuário** e as perguntas da
   página. Implementação em 5 blocos (15a–15e) só depois da escolha; o AAB assinado só depois dela.
 
 ## Histórico

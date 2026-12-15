@@ -523,7 +523,7 @@ D25, opção D ("D1 - opção D"): só legibilidade; economia, duração do cons
 
 - **Feito (só desenho; nenhum código de jogo, economia, save nem `LineTuning` mudou):** quatro caminhos (base só dashboard; A pintura do
   parque; B álbum sem fim; C mural dos feitos), mockups por script a partir de capturas e postais reais do motor, documento
-  [`ir15-dashboard-puzzle.md`](ir15-dashboard-puzzle.md), página de aceite privada. Escolha de produto pendente com o usuário.
+  [`ir15-dashboard-puzzle.md`](ir15-dashboard-puzzle.md), página de aceite privada. **Escolha FEITA em 2026-12-15 (usuário: "escolho a A na IR.15"): A, pintura do parque**, com a id de pintura (mundo, variante, semente) no save para o B entrar depois da IR.14; implementação 15a–15e a abrir, as 6 perguntas de detalhe da página ainda sem resposta.
 - **Decisões técnicas:** (1) painel inicial é sobreposição do palco já carregado, não cena nova (memória); (2) pintura = textura comprimida
   carregada só com painel/álbum aberto (padrão T35); (3) id de pintura = (mundo, variante, semente) e save versionado `P1`, para o B entrar
   sem trocar formato; (4) peças por camada em `LineTuning` (Lixão 1, Praia 2, Ferro-velho 3 camadas por peça de 8), sem economia nova.
