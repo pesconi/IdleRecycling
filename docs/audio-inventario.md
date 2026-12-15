@@ -66,7 +66,7 @@ usuário quer melhorar. (3) Ainda não há faixa para a tela inicial da IR.15 (h
 - **Projeto:** 26 WAVs, 8,0 MB no total (música 6,2 MB; efeitos 1,8 MB), medido na pasta `Assets/IdleRecycling/Audio`.
 - **No APK/AAB:** Vorbis q0,45 mono costuma ficar 5–10× menor que o WAV **[I, da medição do BlowsPerMinute; o AAB deste jogo ainda não
   existe]**. A conferir na fase B com um build real.
-- **Memória (PSS):** sem anúncios, 416–444 MiB no OPPO (limite 450). O áudio atual cabe nesse número; qualquer faixa nova
+- **Memória (PSS):** sem anúncios, 416–444 MiB no OPPO (alarme 450, D30). O áudio atual cabe nesse número; qualquer faixa nova
   (maiores, por mundo, em estéreo) precisa **ser medida de novo**. Música por mundo só em *streaming* ou com 1 faixa carregada por vez.
 - **Aprovações já dadas ao som atual:** IR.7 (som completo, OPPO PASS) e gate da fazenda IR.10 (A06, A36 5G, Pixel 9, PASS).
   Trocar a música obriga a repetir a medida no OPPO e, se o desempenho mudar, o gate da fazenda.

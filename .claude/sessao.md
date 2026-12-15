@@ -59,8 +59,7 @@ repositório: `CLAUDE.md`.
 - Decisões: `docs/decisoes.md` (pendentes em: seção "Pendentes" do mesmo arquivo).
 - Revisor: fable
 - Qualidade: além do padrão de `decisao.md` seção 5 — padrão de arte do estúdio desde a primeira versão (nada
-  "low-cost" mostrado; formas simples só para medir dentro da sessão); desempenho só aprovado pelo gate 3× no aparelho
-  de referência; nada de `Instantiate`/`Destroy` em runtime; zero alocação por quadro; economia só por `LineTuning`
+  "low-cost" mostrado; formas simples só para medir dentro da sessão); desempenho só aprovado pela fazenda de celulares nos 3 aparelhos (D24; a memória é alarme, não limite, D30); nada de `Instantiate`/`Destroy` em runtime; zero alocação por quadro; economia só por `LineTuning`
   com o `check` do simulador PASS; reuso só pelo pacote (mudança no kit = entrega `K.x` no `studiokit`); `.meta`
   sempre junto.
 - Canal: celular, com fichas autossuficientes (`~/.claude/skills/maestro/decisao.md`) e uma notificação a cada
@@ -124,7 +123,7 @@ repositório: `CLAUDE.md`.
 - 2026-12-09 (IR.5e): sessão filha não grava em `.claude/` (nem a retomada): ela usa a pasta de notas compartilhada
   e o maestro copia. Séries longas no aparelho: tarefas em segundo plano do Bash morrem após ~35 min, use
   `nohup bash x.sh > x.out 2>&1 < /dev/null & disown`. `adb shell cat /sys/...` também precisa de
-  `MSYS_NO_PATHCONV=1`. PSS sempre em MiB (`TOTAL PSS` ÷ 1024; KB ÷ 1000 dá ~3% a mais). Na rodada `-irGpuLoad 32` a
+  `MSYS_NO_PATHCONV=1`. PSS sempre em MiB (`TOTAL PSS` ÷ 1024; KB ÷ 1000 dá ~3% a mais); o PSS é alarme (450 MiB no OPPO sem anúncios), não bloqueio (D30). Na rodada `-irGpuLoad 32` a
   CPU principal inclui as 31 passadas extras: a folga de CPU da T21 se lê nas janelas 2–5 da mínima sem carga. O OPPO
   chegou a sair do USB depois de um build do Unity (não só o adb reiniciado): confira `adb devices` antes de medir.
 - 2026-12-14 (IR.8c): no aparelho, o cartão "enquanto você estava fora" aparece após ~1 min fora e cobre a barra de
@@ -137,4 +136,5 @@ repositório: `CLAUDE.md`.
   (python em segundo plano, sem buffer: espere o arquivo ter a linha `exit`). O roteiro da corrida **não pode usar `-irTrouble`**
   (deixa a fábrica enterrada e sem renda): use a última máquina do mundo sobre o terreno sendo limpo e as borboletas. Antes de uma
   rodada cheia, uma corrida curta de um aparelho só (`--seconds 120`, ~US$ 0,15) com captura mostra se o roteiro anda.
+  Memória (D30, 2026-12-15): não ponha `pss_max_mb` em `--criteria`; registre o PSS de cada faixa e compare com a última rodada.
   Python editando arquivo do repositório: abra com `newline=''` (senão o CRLF do Windows reescreve o arquivo inteiro).

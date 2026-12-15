@@ -6,8 +6,10 @@ Os três aparelhos vêm de `studiokit/com.jungledegree.studiokit/Tools~/deviceru
 
 ## Critério deste jogo (igual nos três)
 
-30 quadros por segundo (`--fps 30`), quadro p95 ≤ 33,3 ms, < 5% de quadros > 50 ms, PSS ≤ 450 MB, sem alocação por quadro,
-o app não fecha. CPU e GPU só registradas. A qualidade adaptativa é livre para baixar. **Lido nos números (T41):** quadro p95
+30 quadros por segundo (`--fps 30`), quadro p95 ≤ 33,3 ms, < 5% de quadros > 50 ms, sem alocação por quadro, o app não fecha
+nem morre por falta de memória. CPU e GPU só registradas. **Memória (D30, 2026-12-15): alarme, não bloqueio** — o PSS
+(`pss_max_mb`) é registrado em cada rodada, fora do `--criteria`, e pode variar por faixa pela qualidade adaptativa; referência
+de alarme: o que a fazenda mediu na última rodada (IR.13: A06 408, A36 343, Pixel 9 431 MiB) e 450 MiB no OPPO sem anúncios. A qualidade adaptativa é livre para baixar. **Lido nos números (T41):** quadro p95
 ≤ 36 ms (o teto de 30 qps dá 33,3–33,4 ms e o painel de 57 Hz do A06 dá 35,1 ms por quadro de 2 vsyncs) e alocação em ≤ 1
 quadro por segundo medido, nenhum quadro > 256 KiB (o padrão que o jogo já tinha no OPPO).
 
@@ -36,7 +38,7 @@ python C:\Projects\games\studiokit\com.jungledegree.studiokit\Tools~\devicerun\d
   --app C:\temp\idlerecycling\ir10\app-dev.apk --test C:\temp\devicerun\devicerun-test.apk `
   --package com.jungledegree.junktopark.dev --devices weak,medium,strong --fps 30 --warmup 60 --seconds 420 --shots 90+300 `
   --label ir10-r1 --out C:\temp\idlerecycling\ir10\farm-r1 `
-  --criteria "frame_p95_ms<=36,over_50_pct<5,pss_max_mb<=450,alloc_frames<=360,alloc_max_frame_bytes<=262144,crashed==0"
+  --criteria "frame_p95_ms<=36,over_50_pct<5,alloc_frames<=360,alloc_max_frame_bytes<=262144,crashed==0"
 ```
 
 Reprovou em um aparelho: `--devices <faixa>` só nele, `--label ir10-r2`, depois `r3`; vale 2 de 3. No máximo 3 rodadas por

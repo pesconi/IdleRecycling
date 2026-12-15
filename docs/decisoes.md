@@ -27,7 +27,8 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D27 | Save dos aparelhos de teste é descartável até a primeira versão na loja (2026-12-15) | **decidida em 2026-12-15** (usuário) | — |
 | D28 | IR.15: dashboard inicial, puzzle de progresso e álbum/fundo do mapa; o AAB assinado espera por ela (2026-12-15) | **decidida em 2026-12-15 como entrega de DESENHO primeiro** (usuário); escolha dele antes da implementação | AAB assinado |
 | D29 | Áudio com ferramentas externas: regra 5 trocada, teto de 15 € no total, IR.16 antes da loja (pedido de 2026-12-15) | **decidida em 2026-12-15: autorizada** (usuário, "Autorizo a IR.16") | IR.16 fase A feita; aceite pendente: gerar as faixas |
-| D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
+| D30 | Memória (PSS) vira alarme: a fazenda de celulares nos 3 aparelhos aprova o desempenho (pedido de 2026-12-15; regra para todos os jogos mobile) | **decidida em 2026-12-15** (usuário: "Confirmo") | — (regra 3 reescrita; supera em parte a D20) |
+| D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app (**superada em parte pela D30**: os 450 MiB são alarme, não bloqueio) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
 A ficha D3 de rascunho desta sessão (A/B/C/D) não foi ao usuário: o maestro levou a própria ficha, e a resposta está
@@ -447,6 +448,12 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-15 — D30 — Memória (PSS) deixa de ser limite fixo e vira alarme; a fazenda nos 3 aparelhos aprova — usuário
+
+Palavras do usuário: "esse limite de 450 é legal e entendo, mas é algo estipulado por nós e que já tratamos em outros locais para ser diferente, ao invés de ser um valor fixo estamos atrás de rodar o aplicativo com qualidade em modelos distintos (fraco, médio, forte) isso que é o que importa no fim do dia." **Texto confirmado** ("Confirmo, altere a regra 3 não somente para esse projeto, mas como regra para todos os jogos mobile"): "Na regra 3, o PSS ≤ 450 MiB deixa de ser limite fixo e vira alarme. O jogo é aprovado pela fazenda de celulares nos 3 aparelhos (app não fecha, sem morte por falta de memória, 30 qps, quadro p95 ≤ 33,3 ms e menos de 5% de quadros acima de 50 ms), e o uso de memória pode variar por faixa de aparelho pela qualidade adaptativa."
+
+**Efeito:** supera em parte a D20 (a D20 e a T40 fixavam 450 MiB como bloqueio; o histórico delas fica). A regra 3 do `CLAUDE.md`, o [`gate-fazenda.md`](gate-fazenda.md) (o `--criteria` perde `pss_max_mb<=450`) e o perfil do maestro foram reescritos; o PSS segue medido e registrado em cada rodada, com alarme de 450 MiB no OPPO sem anúncios e, por faixa, o último medido na fazenda (IR.13: A06 408, A36 343, Pixel 9 431 MiB). O OPPO segue para a mão humana, o dia a dia e a medida do build final com anúncios reais (T38; o celular fraco pode matar o app por memória só com o SDK de anúncios). A regra do estúdio (`studiokit/docs/gate-fazenda.md`, piso de estúdio com `pss_max_mb<=450`) é reescrita pela entrega K.mem do `studiokit`, que não é desta sessão.
 
 ### 2026-12-15 — D29 — Áudio feito com ferramentas externas, com teto de 15 € no total do jogo; a IR.16 entra antes da loja — usuário (pelo maestro)
 

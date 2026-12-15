@@ -27,7 +27,7 @@ atalhos MUNDOS / LOJA / EQUIPE / ÁLBUM (A, B). O menu ☰ de hoje passa a ser e
 - Nenhum protótipo de formas simples é mostrado; as peças bloqueadas aparecem como silhuetas escuras com "?".
 
 ## Custo e risco (números com [I] são estimativa, não medida)
-- **Memória (PSS sem anúncios no OPPO 441–445 MiB, limite 450):** a pintura só existe na memória com o painel/álbum aberto, em textura
+- **Memória (PSS sem anúncios no OPPO 441–445 MiB, alarme 450, D30):** a pintura só existe na memória com o painel/álbum aberto, em textura
   comprimida pequena (ASTC 768×1152 ≈ 0,2 MB [I]); sem compressão seriam 4–6 MB: proibido. O painel é sobreposição do palco já carregado,
   não uma cena nova. Meta: ≤ +1 MiB com o painel aberto, 0 durante o jogo. A medir no OPPO antes do aceite da implementação.
 - **Gate da fazenda:** o painel e o álbum são UI estática (sem alocação por quadro); rodar de novo os 3 aparelhos no marco antes da loja.

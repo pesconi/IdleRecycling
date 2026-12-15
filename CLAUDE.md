@@ -19,14 +19,19 @@ em [`.claude/sessao.md`](.claude/sessao.md). O guia do estúdio para jogo novo m
    são **dado** em `studiokit/.../Tools~/devicerun/farm-devices.json`: hoje A06 `a06-35`, A36 5G `a36xq-35`, Pixel 9 `tokay-35`).
    Uma rodada por aparelho; reprovou = mais duas e vale 2 de 3; só nos marcos (antes da loja, e quando o plano pedir);
    corrida de no máximo 10 min; a loja só avança depois de passar nos 3. **Critério deste jogo**, igual nos 3: 30 quadros
-   por segundo, quadro p95 ≤ 33,3 ms, < 5% de quadros > 50 ms, PSS ≤ 450 MB, sem alocação por quadro, o app não fecha; CPU e
-   GPU só registradas (os limites de ms abaixo são do OPPO); a qualidade adaptativa é livre para baixar. O build da fazenda é
-   o de desenvolvimento (a alocação só se mede nele), cujo PSS difere do de release: o PSS sem anúncios do build final
-   continua medido no OPPO (T38). Roteiro e comando em [`docs/gate-fazenda.md`](docs/gate-fazenda.md). Compilar ou rodar no
+   por segundo, quadro p95 ≤ 33,3 ms, < 5% de quadros > 50 ms, sem alocação por quadro, o app não fecha nem morre por falta de
+   memória; CPU e GPU só registradas (os limites de ms abaixo são do OPPO); a qualidade adaptativa é livre para baixar.
+   **Memória é alarme, não limite fixo (D30, 2026-12-15, regra do estúdio para os jogos mobile):** o PSS é medido e
+   registrado em cada rodada e o jogo é aprovado pela fazenda nos 3 aparelhos; o uso de memória pode variar por faixa de
+   aparelho pela qualidade adaptativa. Referências de alarme: 450 MiB no OPPO sem anúncios; por faixa, o que a fazenda mediu
+   na última rodada (IR.13: A06 408, A36 343, Pixel 9 431 MiB). Passou da referência: investigar e registrar, sem bloquear.
+   O build da fazenda é o de desenvolvimento (a alocação só se mede nele), cujo PSS difere do de release e sem anúncios: o PSS
+   do build final com os anúncios reais continua medido no OPPO (T38; celular fraco pode matar o app por memória só com o SDK
+   de anúncios, então o fraco é conferido com ele antes da loja). Roteiro e comando em [`docs/gate-fazenda.md`](docs/gate-fazenda.md). Compilar ou rodar no
    Editor não aprova desempenho. Arte bonita que não passa no gate não entra.
    **O OPPO CPH2791 (D16)** fica para o que precisa de mão humana e para as medidas do dia a dia, com estes números como
    alarme (é compartilhado com outros jogos: só instalar e remover o nosso app): CPU principal p95 ≤ 11 ms, GPU p95 ≤ 11 ms
-   na qualidade mínima, PSS ≤ 450 MB.
+   na qualidade mínima, PSS 450 MiB sem anúncios (alarme, D30).
    **Qualidade adaptativa (D8, 2026-12-07):** a qualidade se ajusta a cada celular. No OPPO, em qualidade máxima, GPU p95 ≤ 22 ms
    (confirmada por 30 min seguidos jogando sem aquecer, dispensados em 2026-12-08); na mínima, GPU p95 ≤ 11 ms, com a folga de
    celular fraco medida por carga simulada (T21 em [`docs/decisoes.md`](docs/decisoes.md)). Os degraus baixam primeiro a
