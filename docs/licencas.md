@@ -180,3 +180,26 @@ funde a emenda em 30 ms (potência igual), mistura para mono, ajusta o nível (a
 
 Gasto: 0,00 € (plano Free; ver [`gasto-ia.md`](gasto-ia.md)).
 
+## Efeitos do jogo vindos da Kenney (CC0; IR.16d, 2026-12-15)
+
+Dez efeitos escolhidos pelo usuário em escuta às cegas (D32, D33) entraram no jogo, **no lugar** dos sintetizados de mesmo nome.
+Fontes: os três pacotes acima (CC0, `License.txt` lido; crédito não obrigatório). Cada arquivo é decodificado, cortado (silêncio do
+início e do fim, fade de 6 ms), mixado em mono e nivelado por [`Tools/audio/effects_pack.py`](../Tools/audio/effects_pack.py) a partir de
+[`Tools/audio/effects_kenney.json`](../Tools/audio/effects_kenney.json) (determinístico), e gravado em WAV 16 bits 44,1 kHz com o nome do
+efeito (o validador do kit exige WAV). Dependência de construção, fora do jogo: `soundfile 0.13.1` num venv em `C:\temp\idlerecycling\ir16d\venv`.
+
+| Arquivo no jogo | Pacote (versão) | Arquivo de origem | Data |
+|---|---|---|---|
+| `Bonk.wav` | Impact Sounds 1.0 | `impactWood_medium_000.ogg` | 2026-12-15 |
+| `Refused.wav` | Impact Sounds 1.0 | `impactTin_medium_000.ogg` | 2026-12-15 |
+| `DigOut.wav` | Impact Sounds 1.0 | `impactMining_000.ogg` | 2026-12-15 |
+| `HammerOut.wav` | Impact Sounds 1.0 | `impactMetal_heavy_000.ogg` | 2026-12-15 |
+| `Throw.wav` | Impact Sounds 1.0 | `impactPunch_heavy_000.ogg` | 2026-12-15 |
+| `Click.wav` | Interface Sounds 1.0 | `click_001.ogg` | 2026-12-15 |
+| `Buy.wav` | Interface Sounds 1.0 | `confirmation_001.ogg` | 2026-12-15 |
+| `NewHelper.wav` | Interface Sounds 1.0 | `maximize_004.ogg` | 2026-12-15 |
+| `NewModel.wav` | Interface Sounds 1.0 | `maximize_005.ogg` | 2026-12-15 |
+| `Bloom.wav` | Casino Audio 1.1 | `chips-stack-3.ogg` | 2026-12-15 |
+
+Os demais efeitos (`Sold`, `Grumble`, `Fanfare`, `Tantrum`, `Tide`, `Wave`, `Gurgle`, `Scrap*`, `ShakeDry`, `Reward`) continuam feitos aqui
+(seção "Sons do jogo"); nessa seção, as dez linhas acima passam a valer só para o nome do arquivo, cuja origem agora é esta.

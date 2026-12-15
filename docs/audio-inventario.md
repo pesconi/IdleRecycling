@@ -32,32 +32,32 @@ Observações: (1) **os três mundos usam o mesmo groove**; só a camada muda, e
 (T28 deixou isso para depois do lançamento). (2) Laços de 16–20 s repetem dezenas de vezes por hora de jogo: é o ponto que o
 usuário quer melhorar. (3) Ainda não há faixa para a tela inicial da IR.15 (hoje o menu toca o `ParkLoop`).
 
-## Efeitos (22 clipes)
+## Efeitos (22 clipes; os 10 do Kenney entraram na IR.16d, ver `licencas.md` e `audio-analise.md`)
 
 | Arquivo | Quando toca (gatilho no código) | Vol. | WAV (B) |
 |---|---|---|---|
 | `Sold` | fardo vendido (papel Moeda, intervalo mínimo 0,12 s) | 0,55 | 17.682 |
-| `Click` | todo toque de interface (papéis ButtonClick e ButtonBack) | 0,7 | 7.098 |
-| `Buy` | melhoria comprada (também portão bom) | 0,8 | 25.620 |
-| `Refused` | toque que o dinheiro não paga (portão ruim, perda) | 0,6 | 17.682 |
-| `NewModel` | máquina troca de modelo | 0,9 | 68.790 |
-| `NewHelper` | chega um Bibopzi ajudante | 0,85 | 36.204 |
+| `Click` | todo toque de interface (papéis ButtonClick e ButtonBack) | 1,0 | 8.866 |
+| `Buy` | melhoria comprada (também portão bom) | 0,8 | 25.420 |
+| `Refused` | toque que o dinheiro não paga (portão ruim, perda) | 1,0 | 14.042 |
+| `NewModel` | máquina troca de modelo | 0,91 | 46.050 |
+| `NewHelper` | chega um Bibopzi ajudante | 1,0 | 35.420 |
 | `Reward` | prêmio de anúncio ou achado (papel AdReward) | 0,85 | 46.462 |
 | `Fanfare` | parque revelado (vitória) | 0,9 | 134.988 |
-| `Bloom` | área que floresce (festa da área, IR.4b) | 0,8 | 37.968 |
-| `Bonk` | lixo cai num Bibopzi (IR.4c) | 0,75 | 25.620 |
+| `Bloom` | área que floresce (festa da área, IR.4b) | 1,0 | 33.006 |
+| `Bonk` | lixo cai num Bibopzi (IR.4c) | 1,0 | 29.386 |
 | `Grumble` | Montão (Lixão) perde o ânimo; também papel Derrota | 0,85 | 69.710 |
 | `Tantrum` | aviso da birra do Montão (Lixão) | 0,85 | 282.284 |
-| `Throw` | arremesso do Montão | 0,8 | 118.782 |
+| `Throw` | arremesso do Montão | 1,0 | 48.012 |
 | `Tide` | aviso da birra do Marolão (Praia) | 0,85 | 282.284 |
 | `Wave` | onda do Marolão quebra | 0,85 | 191.764 |
 | `Gurgle` | Marolão perde o ânimo | 0,85 | 78.540 |
 | `ScrapRumble` | aviso da birra do Ferrugão (Ferro-velho) | 0,85 | 282.284 |
 | `ScrapRoll` | sucata rola e bate | 0,85 | 141.824 |
 | `ScrapGrumble` | Ferrugão perde o ânimo | 0,85 | 79.630 |
-| `DigOut` | "desentupir!" no Lixão (máquina solta) | 0,8 | 35.322 |
+| `DigOut` | "desentupir!" no Lixão (máquina solta) | 0,85 | 61.782 |
 | `ShakeDry` | "desentupir!" na Praia | 0,8 | 39.732 |
-| `HammerOut` | "desentupir!" no Ferro-velho | 0,8 | 40.614 |
+| `HammerOut` | "desentupir!" no Ferro-velho | 1,0 | 14.832 |
 
 `Buy`, `NewModel`, `NewHelper`, `Throw`, `Wave`, `ScrapRoll`, `DigOut`, `ShakeDry` e `HammerOut` também vibram o aparelho.
 
@@ -66,6 +66,7 @@ usuário quer melhorar. (3) Ainda não há faixa para a tela inicial da IR.15 (h
 - **Projeto:** 26 WAVs, 8,0 MB no total (música 6,2 MB; efeitos 1,8 MB), medido na pasta `Assets/IdleRecycling/Audio`.
 - **No APK/AAB:** Vorbis q0,45 mono costuma ficar 5–10× menor que o WAV **[I, da medição do BlowsPerMinute; o AAB deste jogo ainda não
   existe]**. A conferir na fase B com um build real.
+- **Efeitos do Kenney (IR.16d):** os 10 clipes somam 316.376 B de WAV (mono 44,1 kHz 16 bits; 0,30 MiB), contra 413.700 B dos sintetizados que trocaram: **−0,1 MiB** descomprimido. Com a música no pior caso (uma faixa por vez, 13,6 MB, T50), o áudio residente continua ~13,9 MB.
 - **Memória (PSS):** sem anúncios, 416–444 MiB no OPPO (alarme 450, D30). O áudio atual cabe nesse número; qualquer faixa nova
   (maiores, por mundo, em estéreo) precisa **ser medida de novo**. Música por mundo só em *streaming* ou com 1 faixa carregada por vez.
 - **Aprovações já dadas ao som atual:** IR.7 (som completo, OPPO PASS) e gate da fazenda IR.10 (A06, A36 5G, Pixel 9, PASS).

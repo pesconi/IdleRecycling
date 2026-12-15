@@ -75,3 +75,28 @@ Escuta cega 2 (atual contra novo, 7 eventos): https://claude.ai/artifact/8PvDcy9
 | Camada ou pintura que floresce (`Bloom`, 0,43) | `chips-stack-3` | 0,37 s | Casino |
 
 Alternativas: moeda `chips-collide-1..4` (0,22–0,26 s), `chip-lay-2/3`; clique `select_003..5` (0,38 s), `toggle_001` (0,14 s), `tick_004`; prêmio `confirmation_004` (0,49 s) ou `question_001`; recusa `error_001/002` (0,16 s), `error_008` (0,14 s). `click_002..005` têm 0,01 s (curtos demais). Sem equivalente: `Fanfare` (parque revelado, 1,53 s), os ruídos de máquina e as ondas. As três sinais curtos de interface podem ser trocados sem mexer na música.
+
+## Efeitos do Kenney no jogo: corte e ganho de cada clipe (IR.16d, 2026-12-15)
+
+Comando: `C:\temp\idlerecycling\ir16d\venv\Scripts\python Tools/audio/effects_pack.py Assets/IdleRecycling/Audio` (dados em
+[`effects_kenney.json`](../Tools/audio/effects_kenney.json); venv só de construção, com `soundfile 0.13.1`, numpy e scipy). Alvo: o RMS que o
+efeito sintetizado tinha **depois da normalização de pico da Unity** (era assim que tocava). Ganho = o que leva ao alvo, limitado pelo pico
+(teto −1 dBFS, com limitador suave que deixa até +3 dB acima). Onde o alvo não se alcança, o volume do evento (`StageAudio`) sobe até 1,0.
+Importação com a normalização **desligada** (`StageAudio.KeepLevel`), para o nível do arquivo valer.
+
+| Clipe | Origem | Duração (origem → jogo) | Ganho aplicado / pedido (dB) | RMS no arquivo (alvo) dBFS | Volume antes → agora |
+|---|---|---|---|---|---|
+| `Bonk` | impactWood_medium_000 | 0,333 → 0,333 s | +3,0 / +4,8 | −20,3 (−17,8) | 0,75 → 1,0 |
+| `Refused` | impactTin_medium_000 | 0,159 → 0,159 s | +3,0 / +13,3 | −18,7 (−7,6) | 0,6 → 1,0 |
+| `DigOut` | impactMining_000 | 0,937 → 0,700 s (corte) | +3,1 / +3,4 | −16,4 (−15,9) | 0,8 → 0,85 |
+| `HammerOut` | impactMetal_heavy_000 | 0,168 → 0,168 s | +2,9 / +7,1 | −18,5 (−13,4) | 0,8 → 1,0 |
+| `Throw` | impactPunch_heavy_000 | 0,649 → 0,544 s | +3,0 / +5,4 | −14,6 (−11,8) | 0,8 → 1,0 |
+| `Click` | click_001 | 0,100 → 0,100 s | +3,4 / +10,9 | −24,0 (−15,6) | 0,7 → 1,0 |
+| `Buy` | confirmation_001 | 0,290 → 0,288 s | 0,0 / 0,0 | −11,3 (−11,3) | 0,8 → 0,8 |
+| `NewHelper` | maximize_004 | 0,418 → 0,401 s | +2,9 / +5,5 | −12,3 (−9,5) | 0,85 → 1,0 |
+| `NewModel` | maximize_005 | 0,526 → 0,522 s | +1,5 / +1,5 | −15,1 (−15,0) | 0,9 → 0,91 |
+| `Bloom` | chips-stack-3 | 0,374 → 0,374 s | +3,2 / +19,4 | −26,5 (−10,1) | 0,8 → 1,0 |
+
+Limite: sons de ataque curto e silêncio depois (`Refused`, `Click`, `Bloom`) têm pico alto e RMS baixo; igualar o RMS pediria ganho que
+estoura o pico. Eles ficam abaixo do efeito antigo em energia média, apesar do pico igual; se soar baixo no ouvido, o ajuste é o ganho
+em `effects_kenney.json` (mais limitador) ou trocar por outro candidato da escuta.

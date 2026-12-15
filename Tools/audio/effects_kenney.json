@@ -1,0 +1,21 @@
+{
+  "source_dir": "C:/temp/idlerecycling/sfx-kenney",
+  "start_threshold_db": -55,
+  "end_threshold_db": -55,
+  "preroll_ms": 1,
+  "fade_ms": 6,
+  "peak_ceiling_db": -1.0,
+  "soft_limit_extra_db": 3.0,
+  "effects": [
+    {"name": "Bonk", "old_volume": 0.75,      "pack": "impact-sounds",    "file": "impactWood_medium_000",   "target_rms_db": -17.8},
+    {"name": "Refused", "old_volume": 0.6,   "pack": "impact-sounds",    "file": "impactTin_medium_000",    "target_rms_db": -7.6},
+    {"name": "DigOut", "old_volume": 0.8,    "pack": "impact-sounds",    "file": "impactMining_000",        "target_rms_db": -15.9, "max_ms": 700},
+    {"name": "HammerOut", "old_volume": 0.8, "pack": "impact-sounds",    "file": "impactMetal_heavy_000",   "target_rms_db": -13.4},
+    {"name": "Throw", "old_volume": 0.8,     "pack": "impact-sounds",    "file": "impactPunch_heavy_000",   "target_rms_db": -11.8},
+    {"name": "Click", "old_volume": 0.7,     "pack": "interface-sounds", "file": "click_001",               "target_rms_db": -15.6},
+    {"name": "Buy", "old_volume": 0.8,       "pack": "interface-sounds", "file": "confirmation_001",        "target_rms_db": -11.3},
+    {"name": "NewHelper", "old_volume": 0.85, "pack": "interface-sounds", "file": "maximize_004",            "target_rms_db": -9.5},
+    {"name": "NewModel", "old_volume": 0.9,  "pack": "interface-sounds", "file": "maximize_005",            "target_rms_db": -15.0},
+    {"name": "Bloom", "old_volume": 0.8,     "pack": "casino-audio",     "file": "chips-stack-3",           "target_rms_db": -10.1}
+  ]
+}
