@@ -8,8 +8,7 @@ namespace JungleDegree.IdleRecycling.Editor
     /// <summary>
     /// The game's sounds (IR.4) as the kit's audio theme: the clips written by <c>Tools/audio/line_sounds.py</c> (by
     /// synthesis, registered in docs/licencas.md), imported with the kit's release settings (<see cref="AudioClipImport"/>),
-    /// mapped to the kit's roles (a sale, a tap, the fanfare; the dump's groove as the run music and the park's loop as the
-    /// menu music) and to the game's extra sounds (<see cref="LineAudio.Extras"/>).
+    /// mapped to the kit's roles (a sale, a tap, the fanfare) and to the game's extra sounds (<see cref="LineAudio.Extras"/>).
     /// </summary>
     public static class StageAudio
     {
@@ -21,14 +20,20 @@ namespace JungleDegree.IdleRecycling.Editor
         public const string Click = "Click";
         public const string Fanfare = "Fanfare";
         public const string Reward = "Reward";
-        public const string DumpMusic = "DumpGroove";
-        public const string ParkMusic = "ParkLoop";
 
-        /// <summary>The worlds' layers over the groove (IR.5b, IR.5c), per world in the tuning's order (none on the dump): each
-        /// world's prefab holds its own (WorldSet), so only the shown world's is loaded.</summary>
-        public const string BeachLayer = "BeachBed";
-        public const string ScrapLayer = "ScrapBed";
-        public static readonly string[] WorldLayers = { null, BeachLayer, ScrapLayer };
+        /// <summary>
+        /// The music (IR.16c, D31): the Stable Audio tracks cut into loops by <c>Tools/audio/music_pack.py</c>. One per world,
+        /// in the tuning's order, each held by that world's prefab (WorldSet), so only the shown world's is loaded; and the
+        /// home panel's, which plays under the panel and on the park's card (LineAudio).
+        /// </summary>
+        public const string HomeMusic = "MusicHome";
+        public static readonly string[] WorldMusic = { "MusicDump", "MusicBeach", "MusicScrap" };
+
+        /// <summary>How loud each track plays, as data (the files carry about -20 LUFS with 3 dB of headroom): the worlds' in
+        /// the tuning's order, then the home panel's. Tuned by ear against the effects.</summary>
+        public const float WorldMusicVolume = 0.5f;
+        public const float HomeMusicVolume = 0.5f;
+        public const float MusicFadeSeconds = 1.2f;
 
         /// <summary>Every clip of the game, effects then music.</summary>
         public static readonly string[] Clips =
@@ -36,14 +41,13 @@ namespace JungleDegree.IdleRecycling.Editor
             Sold, Click, Fanfare, LineAudio.Buy, LineAudio.NewModel, LineAudio.NewHelper, LineAudio.Grumble, LineAudio.Refused,
             LineAudio.Tantrum, LineAudio.Throw, LineAudio.Bonk, LineAudio.Bloom, LineAudio.Tide, LineAudio.Wave, LineAudio.Gurgle,
             LineAudio.ScrapRumble, LineAudio.ScrapRoll, LineAudio.ScrapGrumble, LineAudio.DigOut, LineAudio.ShakeDry, LineAudio.HammerOut, Reward,
-            DumpMusic, ParkMusic, BeachLayer, ScrapLayer,
+            WorldMusic[0], WorldMusic[1], WorldMusic[2], HomeMusic,
         };
 
-        public static bool IsMusic(string clip) => clip == DumpMusic || clip == ParkMusic || clip == BeachLayer || clip == ScrapLayer;
+        public static bool IsMusic(string clip) => clip == HomeMusic || Array.IndexOf(WorldMusic, clip) >= 0;
 
-        /// <summary>World <paramref name="world"/>'s layer over the groove (null: none), for its prefab.</summary>
-        public static UnityEngine.AudioClip WorldLayer(int world) =>
-            world < WorldLayers.Length && WorldLayers[world] != null ? Load(WorldLayers[world]) : null;
+        /// <summary>World <paramref name="world"/>'s music, for its prefab.</summary>
+        public static UnityEngine.AudioClip MusicOf(int world) => Load(WorldMusic[world]);
 
         /// <summary>Null when every clip is there, imported for release and registered; otherwise what is wrong.</summary>
         public static string Problem()
@@ -51,15 +55,18 @@ namespace JungleDegree.IdleRecycling.Editor
             return AudioClipImport.TryValidate(Folder, Clips, IsMusic, LicencesPath, HowToMake, out string error) ? null : error;
         }
 
-        /// <summary>Fills the theme of <paramref name="audio"/>: roles, extra sounds and the two loops.</summary>
+        /// <summary>Fills the theme of <paramref name="audio"/>: roles and extra sounds, and the music's two sources and home track.</summary>
         public static void Configure(LineAudio audio)
         {
             var serialized = new SerializedObject(audio);
             SerializedProperty theme = serialized.FindProperty("theme");
             theme.FindPropertyRelative("enabled").boolValue = true;
-            theme.FindPropertyRelative("menuMusic").objectReferenceValue = Load(ParkMusic);
-            theme.FindPropertyRelative("runMusic").objectReferenceValue = Load(DumpMusic);
-            theme.FindPropertyRelative("musicVolume").floatValue = 0.4f;
+            // The kit's theme demands a track for each phase and plays it on its one source; the line's music is LineAudio's own
+            // (crossfades by world and panel), so the kit's source gets the home clip, which is resident anyway, at volume 0.
+            UnityEngine.AudioClip kitClip = Load(HomeMusic);
+            theme.FindPropertyRelative("menuMusic").objectReferenceValue = kitClip;
+            theme.FindPropertyRelative("runMusic").objectReferenceValue = kitClip;
+            theme.FindPropertyRelative("musicVolume").floatValue = 0f;
             theme.FindPropertyRelative("voiceLimit").intValue = 6;
 
             (GameSound role, string clip, float volume, float interval)[] roles =
@@ -124,18 +131,24 @@ namespace JungleDegree.IdleRecycling.Editor
                 entry.FindPropertyRelative("vibrationAmplitude").intValue = 120;
             }
 
-            UnityEngine.AudioSource source = audio.GetComponent<UnityEngine.AudioSource>();
-            if (source == null)
+            // Two sources so one track fades out under the next one's fade-in; each holds a clip only while it plays it.
+            UnityEngine.AudioSource[] sources = audio.GetComponents<UnityEngine.AudioSource>();
+            SerializedProperty music = serialized.FindProperty("music");
+            music.arraySize = 2;
+            for (int i = 0; i < 2; i++)
             {
-                source = audio.gameObject.AddComponent<UnityEngine.AudioSource>();
+                UnityEngine.AudioSource source = i < sources.Length ? sources[i] : audio.gameObject.AddComponent<UnityEngine.AudioSource>();
+                source.playOnAwake = false;
+                source.loop = true;
+                source.clip = null; // the clip comes with the world shown (WorldSet) or the home panel
+                source.volume = 0f;
+                source.spatialBlend = 0f;
+                music.GetArrayElementAtIndex(i).objectReferenceValue = source;
             }
 
-            source.playOnAwake = false;
-            source.loop = true;
-            source.clip = null; // the layer comes with the world shown (WorldSet)
-            source.spatialBlend = 0f;
-            serialized.FindProperty("layer").objectReferenceValue = source;
-            serialized.FindProperty("layerVolume").floatValue = 0.5f;
+            serialized.FindProperty("homeMusic").objectReferenceValue = Load(HomeMusic);
+            serialized.FindProperty("homeVolume").floatValue = HomeMusicVolume;
+            serialized.FindProperty("fadeSeconds").floatValue = MusicFadeSeconds;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             string problem = Problem();
             if (problem != null)
@@ -151,8 +164,34 @@ namespace JungleDegree.IdleRecycling.Editor
 
         private static UnityEngine.AudioClip Load(string clip)
         {
-            return AudioClipImport.Load($"{Folder}/{clip}.wav", IsMusic(clip), HowToMake)
+            string path = $"{Folder}/{clip}.wav";
+            UnityEngine.AudioClip loaded = AudioClipImport.Load(path, IsMusic(clip), HowToMake)
                 ?? throw new InvalidOperationException(clip + " did not import");
+            if (IsMusic(clip))
+            {
+                KeepLevel(path);
+            }
+
+            return loaded;
+        }
+
+        // Unity's import normalizes a mono clip to its peak; the music's level is the file's and the data's (music_pack.py), so it stays as made.
+        private static void KeepLevel(string path)
+        {
+            var importer = (AudioImporter)AssetImporter.GetAtPath(path);
+            var serialized = new SerializedObject(importer);
+            SerializedProperty normalize = serialized.FindProperty("m_Normalize") ?? serialized.FindProperty("normalize");
+            if (normalize == null)
+            {
+                throw new InvalidOperationException($"audio import: {path} has no normalize property.");
+            }
+
+            if (normalize.boolValue)
+            {
+                normalize.boolValue = false;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                importer.SaveAndReimport();
+            }
         }
     }
 }

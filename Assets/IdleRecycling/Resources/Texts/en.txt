@@ -145,6 +145,7 @@ settings.off.plural=OFF
 settings.privacy_ads=AD PRIVACY
 settings.privacy_policy=PRIVACY POLICY
 settings.version=JUNK TO PARK · JUNGLE DEGREE · VERSION {0}
+settings.music_credit=MUSIC MADE WITH AI (STABLE AUDIO)
 paint.own=FACTORY COLORS
 paint.mint=MINT
 paint.tile=TERRACOTTA

@@ -145,6 +145,7 @@ settings.off.plural=DESLIGADOS
 settings.privacy_ads=PRIVACIDADE DOS ANÚNCIOS
 settings.privacy_policy=POLÍTICA DE PRIVACIDADE
 settings.version=JUNK TO PARK · JUNGLE DEGREE · VERSÃO {0}
+settings.music_credit=MÚSICA GERADA POR IA (STABLE AUDIO)
 paint.own=CORES DA FÁBRICA
 paint.mint=MENTA
 paint.tile=TELHA

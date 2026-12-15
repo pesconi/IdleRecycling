@@ -9,7 +9,7 @@ namespace JungleDegree.IdleRecycling
 {
     /// <summary>
     /// The worlds' own scenery (D18, IR.5b), one world in memory at a time (IR.5c): each world's own objects (ground,
-    /// backdrop, apron, the revival of its park, its villain and bed, its machine on the line, its layer of sound) are a
+    /// backdrop, apron, the revival of its park, its villain and bed, its machine on the line, its music) are a
     /// prefab in <c>Resources/Worlds</c> with a <see cref="WorldSet"/> on its root. Showing a world loads its prefab under the
     /// lot, destroys the one shown before and lets Unity unload what nothing points at any more (the other worlds' meshes,
     /// textures and sound), then applies the world's light and palette through the scene's appliers. This only happens on a

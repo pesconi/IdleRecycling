@@ -647,6 +647,10 @@ namespace JungleDegree.IdleRecycling.Editor
             build.Fixed(policyLabel, "settings.privacy_policy");
             TMP_Text version = build.Ui.Caption("Version", card, Bottom, new Vector2(0f, 70f), new Vector2(Inner, 52f), StageHud.LineSize,
                 build.Colors.Ink, true);
+            // The music is AI-generated (D31): the credit says so, in the language chosen, above the version line.
+            TMP_Text musicCredit = build.Ui.Caption("MusicCredit", card, Bottom, new Vector2(0f, 126f), new Vector2(Inner, 52f), StageHud.LineSize,
+                build.Colors.Ink, true);
+            build.Fixed(musicCredit, "settings.music_credit");
             data.FindProperty("privacyAds").objectReferenceValue = privacy;
             data.FindProperty("policy").objectReferenceValue = policy;
             data.FindProperty("policyUrl").stringValue = GameIdentity.PrivacyPolicyUrl;

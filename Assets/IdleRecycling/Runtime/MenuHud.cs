@@ -77,6 +77,8 @@ namespace JungleDegree.IdleRecycling
         /// <summary>A screen is up.</summary>
         public bool IsOpen => open >= 0;
         public bool IsHomeOpen => home.gameObject.activeSelf;
+        /// <summary>The home panel is up, or a screen opened from it (the home's music plays under both).</summary>
+        public bool InHome => IsHomeOpen || (open >= 0 && backToHome);
         public MenuPage Page => (MenuPage)Math.Max(0, open);
 
         public T Screen<T>() where T : MenuScreen

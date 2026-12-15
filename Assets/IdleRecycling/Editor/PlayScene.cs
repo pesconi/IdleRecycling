@@ -426,7 +426,7 @@ namespace JungleDegree.IdleRecycling.Editor
 
         /// <summary>
         /// The worlds' own scenery (D18; one world in memory at a time, IR.5c): each world's root gets its <see cref="WorldSet"/>
-        /// (villain, revival, light, palette, the backdrop's ink, its layer of sound, its machine and its sweep), and the
+        /// (villain, revival, light, palette, the backdrop's ink, its music, its machine and its sweep), and the
         /// scene's <see cref="WorldScenery"/> names each world's prefab (the roots become prefabs at the end of the build,
         /// <see cref="SaveWorlds"/>) with the lot and the scene's appliers.
         /// </summary>
@@ -449,7 +449,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 set.FindProperty("light").objectReferenceValue = look.Lights[w];
                 set.FindProperty("palette").objectReferenceValue = look.Palettes[w];
                 SetObjects(set.FindProperty("ink"), worldInk[w]);
-                set.FindProperty("layer").objectReferenceValue = StageAudio.WorldLayer(w);
+                set.FindProperty("music").objectReferenceValue = StageAudio.MusicOf(w);
+                set.FindProperty("musicVolume").floatValue = StageAudio.WorldMusicVolume;
                 set.FindProperty("machine").intValue = LineMachines.MachineOf(tuning.WorldMachineOf(w));
                 SetObjects(set.FindProperty("machineModels"), worldMachines[w].models ?? new GameObject[0]);
                 SetObjects(set.FindProperty("spinners"), worldMachines[w].spinners ?? new Transform[0]);

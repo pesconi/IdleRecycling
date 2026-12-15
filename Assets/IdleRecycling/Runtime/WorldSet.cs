@@ -8,8 +8,7 @@ namespace JungleDegree.IdleRecycling
     /// Everything only one world has (D18; memory per world, IR.5c), on the root of that world's prefab
     /// (<c>Resources/Worlds</c>): its ground, backdrop and apron, the revival of its park, its villain and the villain's bed,
     /// its own machine on the line in its four models (the Praia's washer, the Ferro-velho's magnet) with the piece that
-    /// spins, the backdrop's ink the quality's lowest steps leave out, its light and palette, and the layer of sound over the
-    /// groove. <see cref="WorldScenery"/> loads it when its world is shown and unloads it when another is: the other worlds'
+    /// spins, the backdrop's ink the quality's lowest steps leave out, its light and palette, and its music. <see cref="WorldScenery"/> loads it when its world is shown and unloads it when another is: the other worlds'
     /// art and sound are never in memory. Nothing here points outside the prefab (the builder checks it).
     /// </summary>
     public sealed class WorldSet : MonoBehaviour
@@ -20,8 +19,10 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private ToonPalette palette;
         [Tooltip("The backdrop's ink: off on the quality's simple-outline steps.")]
         [SerializeField] private Renderer[] ink = Array.Empty<Renderer>();
-        [Tooltip("Looped over the line's groove while it works (none: the groove alone).")]
-        [SerializeField] private AudioClip layer;
+        [Tooltip("The world's music, looped while the line works (IR.16c); it leaves memory with the world.")]
+        [SerializeField] private AudioClip music;
+        [Tooltip("How loud it plays: the track's own level as data, tuned by ear against the effects.")]
+        [SerializeField, Range(0f, 1f)] private float musicVolume = 0.5f;
 
         [Header("The world's own machine (none: the Lixão)")]
         [Tooltip("The machine's index on the line (LineMachines.Washer, LineMachines.Magnet), -1 for none.")]
@@ -47,7 +48,8 @@ namespace JungleDegree.IdleRecycling
         public ToonVinylLook Light => light;
         public ToonPalette Palette => palette;
         public Renderer[] Ink => ink;
-        public AudioClip Layer => layer;
+        public AudioClip Music => music;
+        public float MusicVolume => musicVolume;
         public int Machine => machine;
         public GameObject[] MachineModels => machineModels;
         public Transform[] Spinners => spinners;
@@ -61,6 +63,11 @@ namespace JungleDegree.IdleRecycling
             if (villain == null || revival == null || light == null || palette == null || ink == null)
             {
                 return "a world needs its villain, revival, light and palette";
+            }
+
+            if (music == null)
+            {
+                return "a world needs its music";
             }
 
             if (machine >= 0 && (machineModels == null || machineModels.Length != LineMachines.LastModel + 1

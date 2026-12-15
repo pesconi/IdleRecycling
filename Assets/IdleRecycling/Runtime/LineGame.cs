@@ -491,6 +491,7 @@ namespace JungleDegree.IdleRecycling
         {
             float dt = Time.deltaTime;
             activeSeconds += dt;
+            sound.SetHome(menu.InHome);
             double sold = LinePlay.Step(dt, session, party, BeltSpeed(machines.Shown(1)), crew, tantrum, buried, flow, machines, truck);
             ShowTantrum();
             ShowRepairBoard(dt);
@@ -821,7 +822,7 @@ namespace JungleDegree.IdleRecycling
             buried.SetWorld(world);
             finds.SetWorld(world);
             hud.SetVillain(lines);
-            sound.SetWorld(tuning.TantrumOf(world), set.Layer);
+            sound.SetWorld(tuning.TantrumOf(world), set.Music, set.MusicVolume);
         }
 
         /// <summary>How much faster everything on the line moves with the belt's model <paramref name="beltModel"/> (0 to 3).</summary>

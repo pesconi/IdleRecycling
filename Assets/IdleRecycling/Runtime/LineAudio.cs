@@ -5,8 +5,9 @@ using UnityEngine;
 namespace JungleDegree.IdleRecycling
 {
     /// <summary>
-    /// The line's sounds through the kit's <see cref="GameAudio"/> (voices, mute switch, pauses): the workshop groove while
-    /// the line works (the run music), the lighter park loop on the park's card (the menu music), the kit's roles for a sale,
+    /// The line's sounds through the kit's <see cref="GameAudio"/> (voices, mute switch, pauses): the music (IR.16c, D31:
+    /// the world's own track while the line works, the home track under the home panel and on the park's card, crossfaded by
+    /// two sources of this component, not by the kit's single music source), the kit's roles for a sale,
     /// a tap and the park's fanfare, and the game's extra sounds (purchase, new model, new Bibopzi, the villain's grumble,
     /// a refused tap, the dig-out of a buried machine in each world's voice (IR.7), the villain's tantrum of D4: its warning, its throw and the bonk of junk on a Bibopzi, and the rustle of an
     /// area turning to park, IR.4b). The phase the kit's audio follows is this component's: playing, won (the fanfare), then the park.
@@ -39,10 +40,13 @@ namespace JungleDegree.IdleRecycling
             { Buy, NewModel, NewHelper, Grumble, Refused, Tantrum, Throw, Bonk, Bloom, Tide, Wave, Gurgle, ScrapRumble, ScrapRoll, ScrapGrumble, DigOut, ShakeDry, HammerOut };
 
         [SerializeField] private ThemeAudio theme = new ThemeAudio();
-        [Tooltip("The layer over the groove comes with each world (WorldSet, IR.5c: only the shown world's sound is loaded); its volume.")]
-        [SerializeField, Range(0f, 1f)] private float layerVolume = 0.5f;
-        [Tooltip("The source the layer plays from (looped; the kit's switch for music and its pauses apply).")]
-        [SerializeField] private AudioSource layer;
+        [Tooltip("The two sources the music plays from, looped: one fades out as the other fades in (the kit's switch for music applies).")]
+        [SerializeField] private AudioSource[] music = new AudioSource[2];
+        [Tooltip("The home panel's track (it plays under the panel and on the park's card) and its volume; each world's own comes with it (WorldSet).")]
+        [SerializeField] private AudioClip homeMusic;
+        [SerializeField, Range(0f, 1f)] private float homeVolume = 0.5f;
+        [Tooltip("Seconds a track takes to fade in or out when the music changes.")]
+        [SerializeField, Min(0.05f)] private float fadeSeconds = 1.2f;
 
         private RunPhase phase = RunPhase.Playing;
         private int buy = -1;
@@ -64,7 +68,11 @@ namespace JungleDegree.IdleRecycling
         private int shakeDry = -1;
         private int hammerOut = -1;
         private TantrumKind kind;
-        private AudioClip worldLayer;
+        private AudioClip worldMusic;
+        private float worldVolume;
+        private bool inHome;
+        private readonly float[] aim = new float[2];
+        private bool fading;
 
         public override RunPhase CurrentPhase => phase;
 
@@ -72,6 +80,12 @@ namespace JungleDegree.IdleRecycling
 
         private void Awake()
         {
+            if (music == null || music.Length != 2 || music[0] == null || music[1] == null || homeMusic == null)
+            {
+                Debug.LogError("[LineAudio] the music needs its two sources and the home track", this);
+                return;
+            }
+
             if (!theme.TryValidate(out string error))
             {
                 Debug.LogError("[LineAudio] " + error, this);
@@ -97,7 +111,7 @@ namespace JungleDegree.IdleRecycling
             digOut = theme.FindExtraSound(DigOut);
             shakeDry = theme.FindExtraSound(ShakeDry);
             hammerOut = theme.FindExtraSound(HammerOut);
-            GameAudio.SettingsChanged += ShowLayer;
+            GameAudio.SettingsChanged += ShowMusic;
         }
 
         public void Sold() => GameAudio.Play(GameSound.Coin);
@@ -114,7 +128,7 @@ namespace JungleDegree.IdleRecycling
         public void Tap() => GameAudio.Play(GameSound.ButtonClick);
         public void Rewarded() => GameAudio.Play(GameSound.AdReward);
 
-        /// <summary>The park is revealed: the fanfare, then the park's loop.</summary>
+        /// <summary>The park is revealed: the fanfare, then the home track.</summary>
         public void Park()
         {
             SetPhase(RunPhase.Won);
@@ -122,14 +136,27 @@ namespace JungleDegree.IdleRecycling
         }
 
         /// <summary>
-        /// The world played now (D18): its <paramref name="layer"/> over the groove while the line works (from the world's own
-        /// objects, so it leaves memory with them), and its villain's sounds by the kind of its tantrum.
+        /// The world played now (D18): its <paramref name="track"/> at <paramref name="volume"/> while the line works (from the
+        /// world's own objects, so it leaves memory with them), and its villain's sounds by the kind of its tantrum.
         /// </summary>
-        public void SetWorld(TantrumKind tantrumKind, AudioClip layer)
+        public void SetWorld(TantrumKind tantrumKind, AudioClip track, float volume)
         {
             kind = tantrumKind;
-            worldLayer = layer;
-            ShowLayer();
+            worldMusic = track;
+            worldVolume = volume;
+            ShowMusic();
+        }
+
+        /// <summary>The home panel (the one the game opens on, and what it opens from) is up: its track plays under it.</summary>
+        public void SetHome(bool open)
+        {
+            if (inHome == open)
+            {
+                return;
+            }
+
+            inHome = open;
+            ShowMusic();
         }
 
         // The villain's sound of the world's kind: the Montão's, the Marolão's (wave), the Ferrugão's (rolling scrap).
@@ -138,40 +165,108 @@ namespace JungleDegree.IdleRecycling
 
         private void OnDestroy()
         {
-            GameAudio.SettingsChanged -= ShowLayer;
+            GameAudio.SettingsChanged -= ShowMusic;
         }
 
-        // The world's layer plays with the groove (the line working), never over the park's loop, and not with music off.
-        private void ShowLayer()
+        // What plays now: nothing with music off or while the fanfare plays; the home track under the home panel and on the park's
+        // card; the world's track while the line works.
+        private void ShowMusic()
         {
-            if (layer == null)
+            if (music == null || music.Length != 2 || music[0] == null)
             {
                 return;
             }
 
-            AudioClip clip = worldLayer;
-            bool on = clip != null && phase == RunPhase.Playing && !GameAudio.MusicMuted;
-            if (!on)
+            AudioClip wanted = null;
+            float volume = 0f;
+            if (!GameAudio.MusicMuted && phase != RunPhase.Won)
             {
-                layer.Stop();
-                layer.clip = clip; // never keeps the world shown before's sound (it leaves memory with the world)
-                return;
+                bool home = inHome || phase == RunPhase.Menu;
+                wanted = home ? homeMusic : worldMusic;
+                volume = home ? homeVolume : worldVolume;
             }
 
-            layer.volume = layerVolume;
-            if (layer.clip != clip)
+            int slot = -1;
+            for (int i = 0; wanted != null && i < music.Length; i++)
             {
-                layer.Stop();
-                layer.clip = clip;
+                if (music[i].clip == wanted)
+                {
+                    slot = i;
+                }
             }
 
-            if (!layer.isPlaying)
+            if (wanted != null && slot < 0)
             {
-                layer.Play();
+                slot = FreeSlot();
+                music[slot].Stop();
+                music[slot].clip = wanted;
+                music[slot].volume = 0f;
+                music[slot].Play();
             }
+
+            for (int i = 0; i < music.Length; i++)
+            {
+                aim[i] = i == slot ? volume : 0f;
+            }
+
+            if (slot >= 0 && !music[slot].isPlaying)
+            {
+                music[slot].Play();
+            }
+
+            fading = true;
         }
 
-        /// <summary>Back to work on a new terrain: the workshop groove.</summary>
+        // The source with no clip, else the quieter of the two (a quick change over a fade in progress).
+        private int FreeSlot()
+        {
+            if (music[0].clip == null)
+            {
+                return 0;
+            }
+
+            if (music[1].clip == null)
+            {
+                return 1;
+            }
+
+            return music[0].volume <= music[1].volume ? 0 : 1;
+        }
+
+        // Moves each source to its aim at the fade's pace, and lets go of a clip once its source is silent (so a world's track can leave memory).
+        private void Update()
+        {
+            if (!fading)
+            {
+                return;
+            }
+
+            float step = Time.unscaledDeltaTime / fadeSeconds;
+            bool moving = false;
+            for (int i = 0; i < music.Length; i++)
+            {
+                AudioSource source = music[i];
+                if (source.clip == null)
+                {
+                    continue;
+                }
+
+                source.volume = Mathf.MoveTowards(source.volume, aim[i], step);
+                if (aim[i] <= 0f && source.volume <= 0f)
+                {
+                    source.Stop();
+                    source.clip = null;
+                }
+                else if (!Mathf.Approximately(source.volume, aim[i]))
+                {
+                    moving = true;
+                }
+            }
+
+            fading = moving;
+        }
+
+        /// <summary>Back to work on a new terrain: the world's music.</summary>
         public void Work() => SetPhase(RunPhase.Playing);
 
         private void SetPhase(RunPhase next)
@@ -183,7 +278,7 @@ namespace JungleDegree.IdleRecycling
 
             phase = next;
             RaisePhaseChanged(next);
-            ShowLayer();
+            ShowMusic();
         }
     }
 }
