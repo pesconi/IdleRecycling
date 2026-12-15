@@ -46,6 +46,7 @@ namespace JungleDegree.IdleRecycling
         }
 
         [SerializeField] private TMP_Text money;
+        [SerializeField] private RepairBoard board;
         [SerializeField] private RectTransform barFill;
         [Tooltip("Width of the fill at 0% (a round dot), in the bar's units.")]
         [SerializeField] private float barDot = 32f;
@@ -232,7 +233,7 @@ namespace JungleDegree.IdleRecycling
                 || offlineDouble == null || offlineClose == null || cardSeeds == null || cardNote == null || cardDouble == null
                 || missionStrip == null || missionLine == null || taps == null || fixedTexts == null
                 || repairPanel == null || repairTaps == null || repairTrack == null || repairZone == null || repairMarker == null
-                || repairGain == null || repairPips == null || repairPips.Length == 0)
+                || repairGain == null || repairPips == null || repairPips.Length == 0 || board == null || board.Validate() != null)
             {
                 return "a HUD piece is missing";
             }
@@ -464,6 +465,12 @@ namespace JungleDegree.IdleRecycling
                 at.x = Mathf.Clamp(at.x, -repairSide, repairSide);
                 repairPanel.anchoredPosition = at;
             }
+        }
+
+        /// <summary>The Bibopzis in repair (D25): their clocks over the lot and their strip.</summary>
+        public void ShowRepairBoard(RepairWatch watch, Vector2[] screenPoints, int[] looks, Camera canvasCamera, float deltaTime)
+        {
+            board.Show(watch, screenPoints, looks, canvasCamera, deltaTime);
         }
 
         /// <summary>

@@ -404,6 +404,7 @@ namespace JungleDegree.IdleRecycling
             activeSeconds += dt;
             double sold = LinePlay.Step(dt, session, party, BeltSpeed(machines.Shown(1)), crew, tantrum, buried, flow, machines, truck);
             ShowTantrum();
+            ShowRepairBoard(dt);
             if (!party)
             {
                 session.TickFinds(dt);
@@ -751,6 +752,10 @@ namespace JungleDegree.IdleRecycling
             crew.SetMouth(flow.Mouth + Vector3.up * machines.Lift(0));
         }
 
+        private readonly RepairWatch repairWatch = new RepairWatch(RepairBoard.Slots);
+        private readonly Vector2[] repairPoints = new Vector2[RepairBoard.Slots];
+        private readonly int[] repairLooks = new int[RepairBoard.Slots];
+
         /// <summary>
         /// The tantrum and what it left on the villain, the HUD and in sound (D4, D13, D14): what changed since the last frame;
         /// the banner's seconds once a second; the dig-out button over the buried machine; the villain's lines in its balloon.
@@ -810,6 +815,25 @@ namespace JungleDegree.IdleRecycling
             }
 
             hud.ShowTrouble(phase, bibopzis.Covering, buriedShown, bibopzis.Repair.Open, goldLeft, session.Tuning.GoldValue, repairing);
+        }
+
+        /// <summary>
+        /// The Bibopzis away in repair (D25, IR.11): every frame, since the clocks follow the figures; nothing but arrays made once.
+        /// </summary>
+        private void ShowRepairBoard(float deltaTime)
+        {
+            int shown = party ? 0 : Mathf.Min(Mathf.Min(session.Helpers, crew.Shown), repairWatch.Capacity);
+            repairWatch.Refresh(session.Crew, shown);
+            for (int i = 0; i < shown; i++)
+            {
+                if (repairWatch.InRepair(i))
+                {
+                    repairPoints[i] = view.WorldToScreenPoint(crew.Spot(i));
+                    repairLooks[i] = RepairBoard.LookOf(crew.WornHat, crew.BodyOf(i));
+                }
+            }
+
+            hud.ShowRepairBoard(repairWatch, repairPoints, repairLooks, null, deltaTime);
         }
 
         /// <summary>The villain says the line of text key <paramref name="key"/> in its balloon (over its head, or its flower bed's in the park).</summary>

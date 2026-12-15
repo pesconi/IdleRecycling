@@ -166,6 +166,8 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("dourado", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Gold, VillainLines.Montao.Missed[0]),
             new Pose("soterrada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Montao.Hit[0]),
             new Pose("conserto", 31, 27, 24, 6, 0.5f, false, 0f, true, -1, Trouble.Workshop, press: 8),
+            // D25 (IR.11): a full crew, the heap just fallen: the clocks and the strip of the ones struck.
+            new Pose("golpe", 31, 27, 24, 8, 0.5f, false, 0f, true, -1, Trouble.Buried, press: 8),
             // D22: the repair minigame over the buried funnel, belt and crusher, one in each world.
             new Pose("desentupir", 25, 22, 19, 4, 0.2f, trouble: Trouble.Repair, fix: 0),
             new Pose("praia-secando", 25, 22, 19, 4, 0.2f, trouble: Trouble.Repair, fix: 1, hits: 1, world: 1, machine: 12),
@@ -706,6 +708,24 @@ namespace JungleDegree.IdleRecycling.Editor
             public Canvas Canvas { get; }
             public RectTransform CanvasRect { get; }
 
+            /// <summary>D25: the Bibopzis in repair as the game's board shows them, a moment after the hit (flash and pop on the way out).</summary>
+            private void ShowBoard(LineSession session, bool park)
+            {
+                var watch = new RepairWatch(RepairBoard.Slots);
+                var points = new Vector2[RepairBoard.Slots];
+                var looks = new int[RepairBoard.Slots];
+                int shown = park ? 0 : Math.Min(Math.Min(session.Helpers, crew.Shown), RepairBoard.Slots);
+                watch.Refresh(session.Crew, shown);
+                for (int i = 0; i < shown; i++)
+                {
+                    // The play's hit Bibopzi limps to its place at the workshop, where the clock follows it; the stage shows that place.
+                    points[i] = Camera.WorldToScreenPoint(session.Crew.InRepair(i) ? crew.WorkshopPlace(i) : crew.Spot(i));
+                    looks[i] = RepairBoard.LookOf(crew.WornHat, crew.BodyOf(i));
+                }
+
+                hud.ShowRepairBoard(watch, points, looks, Camera, 0.25f);
+            }
+
             /// <summary>Poses every view as the game would show <paramref name="pose"/>.</summary>
             public void Show(Pose pose)
             {
@@ -827,6 +847,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 hud.ShowTrouble(phase, bibopzis.Covering, buriedMachine, bibopzis.Repair.Open, pose.Park ? 0d : bibopzis.GoldLeft,
                     session.Tuning.GoldValue, repairing);
                 hud.ShowRepair(bibopzis.Repair);
+                ShowBoard(session, pose.Park);
                 hud.HideCard();
                 menu.Close();
                 menu.Bind(session, game.OpenWorlds);

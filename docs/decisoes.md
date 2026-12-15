@@ -20,7 +20,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D22 | Prensa evolutiva e minijogo do conserto | **decidida em 2026-12-09: aprovada** (registrada em 2026-12-10) | — (entrega IR.8b) |
 | D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **decidida em 2026-12-14: A** | — (entrega IR.8c) |
 | D24 | Regra de estúdio: gate de desempenho na fazenda de celulares (fraco, médio e forte) para todos os jogos (pedido de 2026-12-15, ex-"D-fazenda") | **decidida em 2026-12-15: A** (usuário, pelo maestro) | — (entrega IR.10, antes do AAB assinado) |
-| D25 | Bibopzi atingido pelo chefe: legibilidade (pedido de 2026-12-15) | **decidida em 2026-12-15: D** (usuário, "D1 - opção D") | — (entrega IR.11, abre depois da IR.12; o AAB assinado espera) |
+| D25 | Bibopzi atingido pelo chefe: legibilidade (pedido de 2026-12-15) | **decidida em 2026-12-15: D** (usuário, "D1 - opção D") | feita (IR.11, T46); aceite pendente |
 | D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **desenho feito (IR.12, T45); escolha pendente: C em duas entregas (recomendado), só camadas, D ou outra**; página de aceite: https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG | — (IR.12 é só desenho; a de código é a IR.13, ainda sem número fechado) |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
@@ -467,6 +467,25 @@ individual, economia intacta." Entrega **IR.11** (prompt em `plano-de-entregas.m
 
 Palavras do usuário, na página https://claude.ai/artifact/Un6WzK822jrNiRT5F6tmqL: "C1". **Aprovado:** o ícone C1 (setas verde-limão→esmeralda
 sobre violeta profundo, rosto do robô à frente) vale para o app e para a loja; a C2 fica descartada. Aplicação em T44.
+
+### 2026-12-15 — T46 — Legibilidade do Bibopzi atingido: relógio, aro e faixa de retratos (IR.11) — técnica — decidida pelo maestro
+
+D25, opção D ("D1 - opção D"): só legibilidade; economia, duração do conserto, anúncio e minijogo intactos.
+
+- **Lógica pura** `RepairWatch` (`Economy`, sem tipos Unity, testada em EditMode): lê o `LineCrew` (`InRepair`, `RepairLeft`,
+  `RepairLength`) e entrega por Bibopzi: ativo, recém-atingido, segundos que faltam e fração. Só lê; não muda nada da economia.
+- **View** `RepairBoard` (`Runtime`): pool pré-alocado de 8 marcadores sobre a cena e 8 chips na faixa; nenhum `Instantiate`/`Destroy`,
+  zero alocação por quadro (arrays planos e um `Update` do HUD). O HUD é montado pelo Editor (`StageHud.Board.cs`), serializado por nome.
+- **Posição:** o relógio fica preso ao ponto da oficina onde o Bibopzi conserta (`WorkshopPlace`), ou ao posto se ainda não chegou.
+  A conversão usa a câmera do canvas (nula no jogo, que é overlay; a câmera da cena na vitrine do Editor). Relógios que se sobrepõem
+  se afastam para o meio da tela (`Apart`) para os números continuarem legíveis.
+- **Retratos:** as 20 cabeças (5 tipos × 4 aparências) são geradas por código do estúdio em 128 px ASTC (~8 KB cada) em
+  `Resources/Crew` (`StageShots.Heads.cs`, `PASS crew heads 20`); a faixa fica abaixo do aviso, no céu livre, sem colidir.
+- **Validação:** Configure PASS, EditMode 149/149, isolamento PASS, economia `check` PASS, capturas 4 formatos × en/pt.
+  **PSS no OPPO, sem anúncios** (`-irNoAds -irCleaned 1 -irQuality max`, 46 s, APK de desenvolvimento): 441 / 441 / 445 MiB nos 3
+  mundos, 439 com `-irTrouble`. O APK de medição com anúncios deu ~488–493 MiB (referência: com anúncios, T38 já dava mais que sem).
+- **Fazenda de celulares:** não repetida (só interface e ~160 KB de textura); repete-se no gate antes da loja (D24).
+- Página de aceite: https://claude.ai/artifact/P2UD1G79c9Uc7L9kZkn1wp
 
 ### 2026-12-15 — T45 — Progresso da limpeza: desenho das propostas C e D, imagens do motor e conta de custo (IR.12) — técnica — decidida pelo maestro
 

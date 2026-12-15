@@ -12,8 +12,7 @@ escreva no mesmo repositório.
 - **Dois pedidos do usuário (2026-12-15), lançamento sem pressa: o AAB assinado só sai depois da IR.12 e da IR.11** ("não temos pressa de
   lançar, prefiro algo bem feito que renda pouco do que algo inacabado que não rende nada"). **IR.12 (D26, feita 2026-12-15, aceite pendente: escolher C em duas entregas, só camadas, D ou outra; página https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG):**
   desenho comparando duas direções para o progresso da limpeza ser perceptível (C híbrido: monte em camadas + modo infinito gerado;
-  D só legibilidade), entrega só de desenho, nada muda no jogo. **IR.11 (D25, pendente, abre depois da IR.12):** Bibopzi atingido pelo
-  chefe, só legibilidade (opção D da ficha, economia intacta). Prompt da IR.11 no fim deste arquivo.
+  D só legibilidade), entrega só de desenho, nada muda no jogo. **IR.11 (D25, feita 2026-12-15, aceite pendente: olhar a página https://claude.ai/artifact/P2UD1G79c9Uc7L9kZkn1wp e aprovar ou pedir ajuste de tamanho, cor ou posição):** Bibopzi atingido pelo chefe, só legibilidade (aro no golpe, relógio sobre cada atingido, faixa de retratos com contagem); economia intacta.
 
 - **IR.10 feita (2026-12-15): gate de desempenho na fazenda de celulares, PASS nos 3 aparelhos** (D24, T40, T41; regra do estúdio
   em `studiokit` K.32). Rodada 2 (a primeira com o roteiro certo): **A06** quadro p95 35,25 ms (painel de 57 Hz: 2 vsyncs), PSS
@@ -845,7 +844,7 @@ escreva no mesmo repositório.
 - **Resultado (2026-12-15, T45):** feita só como desenho; página https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG. Recomendação: C em duas entregas, IR.13 (monte em camadas e barra por
   camada, sem mexer em economia nem save) e IR.14 (modo infinito, que muda economia e save e pede novo ok). Nenhum código de jogo mudou.
 
-### IR.11 — Bibopzi atingido pelo chefe: legibilidade (D25; abre depois da IR.12)
+### IR.11 — Bibopzi atingido pelo chefe: legibilidade (D25; feita 2026-12-15, aceite pendente)
 
 - **Origem:** pedido do usuário em 2026-12-15 ([`decisoes.md`](decisoes.md), D25): o robô atingido fica perdido na tela e a faixa
   "N no conserto" não dá controle. Escolha: opção D da ficha ("D1 - opção D"), **só legibilidade, economia intacta**.
@@ -962,21 +961,8 @@ escreva no mesmo repositório.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.11 (abrir só depois da IR.12 concluída; uma sessão escrevendo por vez)
-
-```text
-Entrega IR.11 — Bibopzi atingido pelo chefe: só legibilidade (D25, opção D do usuário). Economia, duração do conserto, anúncio e
-minijogo NÃO mudam. Rode /maestro abrir; leia CLAUDE.md, a seção IR.11 e a D25 em docs/decisoes.md, e T12/T20/T34 (birra, oficina,
-conserto). Problema (palavras do usuário, 2026-12-15): o robô atingido pelo chefe fica perdido na tela, não dá para notar o que
-acontece, e a faixa "N BIBOPZIS NO CONSERTO" não dá controle. FAÇA: (1) destaque no momento do impacto (o jogador vê quem foi
-atingido); (2) marcador com relógio sobre cada Bibopzi atingido, com o tempo que falta; (3) faixa com os retratos do kit (K.31,
-studiocast) e a contagem individual de cada um. Padrão de arte do estúdio, textos nos 2 idiomas, 4 formatos, zero alocação por quadro,
-sem Instantiate/Destroy em runtime (pool). Validação: configure, EditMode, isolamento, economy-sim check PASS; capturas; memória e
-gate da fazenda (docs/gate-fazenda.md) se a arte mudar; página de aceite privada. Commit docs+game "game: ... (IR.11)".
-```
-
 ### Sem prompt de sessão pendente
 
-A IR.10 está feita (gate na fazenda PASS). A IR.8d e a IR.8e esperam o aceite do usuário (a IR.8e: escolher o ícone A ou B; aplicar com `Tools/store/store_icon.py ... apply a|b`, rodar configure e conferir no aparelho); depois vem o **AAB assinado** (do usuário: chave,
+A IR.11 está feita (aceite pendente). A IR.10 está feita (gate na fazenda PASS). A IR.8d e a IR.8e esperam o aceite do usuário (a IR.8e: escolher o ícone A ou B; aplicar com `Tools/store/store_icon.py ... apply a|b`, rodar configure e conferir no aparelho); depois vem o **AAB assinado** (do usuário: chave,
 Play Console, AdMob). Se a arte ou o desempenho mudarem antes da loja, repetir a fazenda pelo
 [`gate-fazenda.md`](gate-fazenda.md) (uma rodada por aparelho; reprovou, mais duas e vale 2 de 3).

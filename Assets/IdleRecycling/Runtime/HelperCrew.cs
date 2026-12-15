@@ -396,6 +396,19 @@ namespace JungleDegree.IdleRecycling
         /// <summary>Bibopzi <paramref name="index"/>'s paint: a special's own, or the crew's.</summary>
         public Color PaintOf(int index)
         {
+            int bit = SpecialBitOf(index);
+            return bit >= 0 ? ShopLooks.SpecialColors[bit] : paint;
+        }
+
+        /// <summary>The body of Bibopzi <paramref name="index"/> in the shop's pictures: 0 the crew's colour, <c>k + 1</c> special <c>k</c>'s.</summary>
+        public int BodyOf(int index) => SpecialBitOf(index) + 1;
+
+        /// <summary>The hat the crew wears (0: none).</summary>
+        public int WornHat => wornHat;
+
+        // The special (bit) that is Bibopzi <paramref name="index"/>, in the order the specials are in the crew; -1 for a plain one.
+        private int SpecialBitOf(int index)
+        {
             int slot = 0;
             for (int bit = 0; bit < LineTuning.SpecialCount; bit++)
             {
@@ -406,13 +419,13 @@ namespace JungleDegree.IdleRecycling
 
                 if (slot == index)
                 {
-                    return ShopLooks.SpecialColors[bit];
+                    return bit;
                 }
 
                 slot++;
             }
 
-            return paint;
+            return -1;
         }
 
         /// <summary>The park's party: every Bibopzi cheers where it is (false: back to work).</summary>

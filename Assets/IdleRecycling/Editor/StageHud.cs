@@ -21,7 +21,7 @@ namespace JungleDegree.IdleRecycling.Editor
     /// bar's place at 100%), the park's card, a toast, and at the top the villain's tantrum: its banner and the "proteger"
     /// button in the danger colour (D4, IR.4c). The game writes them through <see cref="LineHud"/> (IR.4). Three text sizes only.
     /// </summary>
-    public static class StageHud
+    public static partial class StageHud
     {
         public const string PillPath = "Assets/IdleRecycling/Art/UI/Pill.png";
 
@@ -209,6 +209,7 @@ namespace JungleDegree.IdleRecycling.Editor
             (RectTransform speech, TMP_Text speechLine) = Speech(ui, safe, colors);
             (GameObject strip, TMP_Text stripLine) = MissionStrip(ui, safe, fonts);
             RepairPieces repair = Repair(ui, safe, colors, fonts);
+            RepairBoard board = Board(ui, safe, colors, fonts);
             (Button boost, TMP_Text boostLabel) = ui.PillButton("Boost", safe, bottom, new Vector2(BoostX, moneyY),
                 new Vector2(BoostWidth, MoneyHeight), colors.Reward, adIcon + " 2×", (int)ButtonSize, true);
             boostLabel.spriteAsset = fonts.Icons;
@@ -219,6 +220,7 @@ namespace JungleDegree.IdleRecycling.Editor
             var hud = root.AddComponent<LineHud>();
             var data = new SerializedObject(hud);
             data.FindProperty("money").objectReferenceValue = money;
+            data.FindProperty("board").objectReferenceValue = board;
             data.FindProperty("barFill").objectReferenceValue = fillRect;
             data.FindProperty("barDot").floatValue = BarHeight - 16f;
             data.FindProperty("barLine").objectReferenceValue = line;
