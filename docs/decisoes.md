@@ -501,6 +501,18 @@ D25, opção D ("D1 - opção D"): só legibilidade; economia, duração do cons
 - **Fazenda de celulares:** não repetida (só interface e ~160 KB de textura); repete-se no gate antes da loja (D24).
 - Página de aceite: https://claude.ai/artifact/P2UD1G79c9Uc7L9kZkn1wp
 
+### 2026-12-15 — T48 — Dashboard inicial e puzzle de progresso: desenho das propostas, mockups e conta de custo (IR.15) — técnica — decidida pelo maestro
+
+- **Feito (só desenho; nenhum código de jogo, economia, save nem `LineTuning` mudou):** quatro caminhos (base só dashboard; A pintura do
+  parque; B álbum sem fim; C mural dos feitos), mockups por script a partir de capturas e postais reais do motor, documento
+  [`ir15-dashboard-puzzle.md`](ir15-dashboard-puzzle.md), página de aceite privada (https://claude.ai/artifact/B8w8ABuUR9qJF3x7fotHG9). Escolha de produto pendente com o usuário.
+- **Decisões técnicas:** (1) painel inicial é sobreposição do palco já carregado, não cena nova (memória); (2) pintura = textura comprimida
+  carregada só com painel/álbum aberto (padrão T35); (3) id de pintura = (mundo, variante, semente) e save versionado `P1`, para o B entrar
+  sem trocar formato; (4) peças por camada em `LineTuning` (Lixão 1, Praia 2, Ferro-velho 3 camadas por peça de 8), sem economia nova.
+- **Conta [I]:** 9 pinturas ≈ 7,7 h ativas (11+44+100 min por volta, 3 voltas); textura ≈ 0,2 MB comprimida contra folga de ~6–20 MiB; gate
+  da fazenda a repetir no marco da loja. Nada medido no aparelho nesta entrega.
+- **Recomendação:** A agora (id já pronta para B), B depois da IR.14; C não.
+
 ### 2026-12-15 — T45 — Progresso da limpeza: desenho das propostas C e D, imagens do motor e conta de custo (IR.12) — técnica — decidida pelo maestro
 
 - **Feito (só desenho; nenhum código de jogo, economia, save nem `LineTuning` mudou):** capturas pelo motor real (um script de Editor

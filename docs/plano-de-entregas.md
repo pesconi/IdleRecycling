@@ -884,9 +884,14 @@ escreva no mesmo repositório.
 ### IR.15 — Dashboard inicial, puzzle de progresso e motivo para jogar além dos 3 mundos (D28; DESENHO primeiro)
 
 - Prompt no fim deste arquivo. O AAB assinado só sai depois dela.
+- **Desenho feito (2026-12-15, só documentos; T48):** [`ir15-dashboard-puzzle.md`](ir15-dashboard-puzzle.md), imagens em `docs/ir15/`, página de
+  aceite privada (https://claude.ai/artifact/B8w8ABuUR9qJF3x7fotHG9). Quatro caminhos: base (só dashboard), **A** pintura do parque (9 pinturas, peças das camadas da IR.13), **B** álbum sem fim
+  (precisa da IR.14), **C** mural dos feitos. Recomendação: A agora, B depois da IR.14. **Aceite pendente: escolha do usuário** e as perguntas da
+  página. Implementação em 5 blocos (15a–15e) só depois da escolha; o AAB assinado só depois dela.
 
 ## Histórico
 
+- 2026-12-15 — IR.15 desenhada (T48): 4 caminhos (base, A pintura, B álbum sem fim, C mural), mockups, custo e risco, página de aceite; escolha do usuário pendente.
 - 2026-12-15 — D26 decidida ("C em duas entregas"), D27 (save descartável) e D28 (IR.15) registradas; IR.13 aberta; IR.11 feita (`b1835da`), aceite pendente.
 
 - 2026-12-15 — IR.12 feita (T45), aceite pendente: propostas C (monte em camadas + fases infinitas) e D (só legibilidade) com capturas do motor, custo e risco; recomendação C em duas entregas (IR.13, IR.14). Nada do jogo mudou.
