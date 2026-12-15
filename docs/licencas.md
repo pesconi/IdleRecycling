@@ -72,11 +72,8 @@ amostras, sem áudio de terceiros, sem serviço de fora, sementes fixas. Duas ex
   solta), `ShakeDry.wav` (Praia: a máquina sacode a água, gotas espirrando), `HammerOut.wav` (Ferro-velho: três
   marteladas na chapa e o painel voltando) — e `Reward.wav` (prêmio de anúncio ou achado: arpejo maior em notas
   quadradas sobre um sopro, sem sino); gerados em 2026-12-09, os 22 anteriores saíram com os mesmos bytes (md5 igual).
-- Músicas: `DumpGroove.wav` (groove de oficina no lixão, ré menor, 96 bpm) e `ParkLoop.wav` (parque, sol maior,
-  108 bpm), em laço sem emenda. Da IR.5b: `BeachBed.wav` (camada da Praia sobre o groove: o mar respirando em ondas
-  longas, os acordes de ré menor do groove longos e macios, sem batida, e de vez em quando uma gaivota; 16 s em laço com
-  emenda cruzada). Da IR.5c: `ScrapBed.wav` (camada do Ferro-velho: vento na sucata, um zumbido grave em ré e lá, batidas
-  e correntes ao longe, sem batida; 16 s em laço com emenda cruzada).
+- Músicas: as quatro que o jogo tinha por síntese (`DumpGroove`, `ParkLoop`, `BeachBed`, `ScrapBed`) saíram na IR.16c, trocadas
+  pelas faixas do Stable Audio abaixo; `line_sounds.py` escreve só os efeitos.
 
 ## Ferramentas externas de áudio (D29, IR.16 fase A) — leitura de 2026-12-15
 
@@ -156,3 +153,30 @@ Pacote "Impact Sounds (1.0)", criado e distribuído por Kenney (www.kenney.nl), 
 - **Interface Sounds (1.0)**, Kenney (www.kenney.nl), criação 11-02-2020; `License.txt` lido: **CC0** (creativecommons.org/publicdomain/zero/1.0/). 100 `.ogg` em `C:\temp\idlerecycling\sfx-kenney\interface-sounds\Audio\` (fora do repositório).
 - **Casino Audio (1.1)**, Kenney Vleugels (Kenney.nl); `License.txt` lido: **CC0**, "You may use these assets in personal and commercial projects". 55 `.ogg` (inclui `Preview.ogg`) em `C:\temp\idlerecycling\sfx-kenney\casino-audio\Audio\`.
 - Baixados pelo usuário em kenney.nl e extraídos pela sessão do maestro; zips em `C:\temp\idlerecycling\audio-ia\kenney_*.zip`. Nenhum arquivo entrou no jogo; ao entrar, registrar aqui nome do arquivo e data.
+
+## Músicas do jogo (Stable Audio, plano Free; IR.16 fase C, 2026-12-15)
+
+Quatro faixas geradas pelo próprio usuário no Stable Audio (Stability AI), escolhidas por ele em escuta às cegas contra as
+sintetizadas (D31). **Feitas por IA; o jogo não as apresenta como feitas à mão** (a tela de ajustes diz "música gerada por
+IA (Stable Audio)", em pt e en). Regra do estúdio: [`ferramentas-de-ia.md`](../../studiokit/docs/ferramentas-de-ia.md), seção 7.
+Uso comercial: confirmado pelo usuário em 2026-12-15 (ver acima; a prova ainda é dele anexar). Os originais (90 s, estéreo,
+44,1 kHz) ficam fora do repositório, em `C:\temp\idlerecycling\audio-ia\` e `...\copias\`.
+
+**C2PA:** cada original traz o bloco C2PA depois dos dados de áudio. O suporte da Stability (2026-12-15) disse que editar não é
+remoção intencional; os arquivos do jogo são WAV novos, escritos só com as amostras de áudio, e a Unity os converte para Vorbis
+no import. Nada aqui procura, copia ou apaga o bloco de propósito, e ninguém deve fazê-lo.
+
+**Como saem:** [`Tools/audio/music_pack.py`](../Tools/audio/music_pack.py) com os pontos de [`music_tracks.json`](../Tools/audio/music_tracks.json)
+(`py -3.13 -I Tools/audio/music_pack.py Assets/IdleRecycling/Audio`): corta o laço nos pontos de [`audio-analise.md`](audio-analise.md),
+funde a emenda em 30 ms (potência igual), mistura para mono, ajusta o nível (alvo −19 LUFS integrados, teto de pico −3 dBFS, medido por
+[`loudness.py`](../Tools/audio/loudness.py), BS.1770) e grava WAV de 16 bits a 44,1 kHz; mesmos bytes em duas rodadas.
+
+| Arquivo | Onde toca | Original (prompt, 2026-12-15) | Laço |
+|---|---|---|---|
+| `MusicDump.wav` | Lixão | "Relaxing instrumental loop for a casual idle game, 96 BPM, warm marimba melody, soft acoustic pizzicato bass, light muted metallic percussion like a friendly workshop, steady gentle groove that never gets tiring, no vocals, no drum fills, seamless loop, constant energy from start to end" | 21,991–51,991 s do original: 30,0 s |
+| `MusicBeach.wav` | Praia | "Relaxing instrumental loop for a casual idle game, 88 BPM, ukulele chords, soft steel drum melody, brushed percussion, airy pad like a calm sea breeze, steady gentle groove that never gets tiring, no vocals, no drum fills, seamless loop, constant energy from start to end" | 23,590–67,227 s: 43,6 s (r=0,92; salto da emenda 0,002 em escala 1, sem estalo medido) |
+| `MusicScrap.wav` | Ferro-velho | "Relaxing instrumental loop for a casual idle game, 100 BPM, vibraphone melody, clean electric guitar short plucks, dry electric bass, tiny anvil taps as percussion, slightly stubborn but friendly mood, steady groove that never gets tiring, no vocals, no drum fills, seamless loop, constant energy from start to end" | 3,600–80,400 s: 76,8 s |
+| `MusicHome.wav` | painel inicial e cartão do parque | "Warm welcoming instrumental loop for a casual mobile game home screen, 104 BPM, acoustic guitar, glockenspiel, soft hand claps, warm pad, hopeful and cozy, steady gentle groove, no vocals, no drum fills, seamless loop, constant energy from start to end" | 5,748–79,594 s: 73,8 s |
+
+Gasto: 0,00 € (plano Free; ver [`gasto-ia.md`](gasto-ia.md)).
+

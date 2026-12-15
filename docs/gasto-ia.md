@@ -11,3 +11,4 @@ pedir o ok com o valor. Só o usuário sobe o teto. Mês de plano e crédito com
 | Data | Ferramenta/modelo | Para quê | Estimado antes (€) | Real depois (€) | Acumulado (€) | Teto (€) | Observação |
 |---|---|---|---|---|---|---|---|
 | 2026-12-15 | — (abertura do registro, IR.16 fase A) | D29 autorizada pelo usuário; nada gasto | 0,00 | 0,00 | 0,00 | 15,00 | Teste de escuta no plano Free do Stable Audio, conta do próprio usuário (sem custo). Nenhuma conta criada nem plano pago pela sessão. |
+| 2026-12-15 | Stable Audio (plano Free, conta do usuário) | 4 faixas de música integradas ao jogo (IR.16 fase C) | 0,00 | 0,00 | 0,00 | 15,00 | Faixas geradas pelo usuário na fase B; a fase C só corta, normaliza e integra. Nenhuma chamada paga. |
