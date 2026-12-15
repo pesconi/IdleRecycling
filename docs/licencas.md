@@ -151,3 +151,8 @@ Palavras do usuário: "Uso comercial já estava confirmado, não se preocupe com
 
 ### Kenney Impact Sounds 1.0 (lido em 2026-12-15)
 Pacote "Impact Sounds (1.0)", criado e distribuído por Kenney (www.kenney.nl), criação 19-12-2019; baixado pelo usuário em kenney.nl/assets/impact-sounds; extraído em `C:\temp\idlerecycling\sfx-kenney\impact-sounds\` (fora do repositório; 130 arquivos `.ogg` estéreo 44,1 kHz em `Audio\`). `License.txt` lido: **Creative Commons Zero (CC0)**, "free to use in personal, educational and commercial projects"; dar crédito à Kenney "is not mandatory". Nenhum arquivo entrou no jogo ainda; ao entrar, registrar aqui o nome do arquivo e a data. Interface Sounds e Casino Audio: ainda não baixados.
+
+### Kenney Interface Sounds 1.0 e Casino Audio 1.1 (lidos em 2026-12-15)
+- **Interface Sounds (1.0)**, Kenney (www.kenney.nl), criação 11-02-2020; `License.txt` lido: **CC0** (creativecommons.org/publicdomain/zero/1.0/). 100 `.ogg` em `C:\temp\idlerecycling\sfx-kenney\interface-sounds\Audio\` (fora do repositório).
+- **Casino Audio (1.1)**, Kenney Vleugels (Kenney.nl); `License.txt` lido: **CC0**, "You may use these assets in personal and commercial projects". 55 `.ogg` (inclui `Preview.ogg`) em `C:\temp\idlerecycling\sfx-kenney\casino-audio\Audio\`.
+- Baixados pelo usuário em kenney.nl e extraídos pela sessão do maestro; zips em `C:\temp\idlerecycling\audio-ia\kenney_*.zip`. Nenhum arquivo entrou no jogo; ao entrar, registrar aqui nome do arquivo e data.

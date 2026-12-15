@@ -59,3 +59,19 @@ Todos `.ogg` estéreo 44,1 kHz; duração lida do cabeçalho Ogg. O pacote tem 5
 | Desentupir, Praia (`ShakeDry`) | 0,45 | `impactWood_light` / `impactPlank_medium` | — | fora da escuta; sem candidato forte |
 
 Fora do Impact (esperam Interface Sounds e Casino Audio): moeda (`Sold`), clique (`Click`), prêmio (`Reward`, `Fanfare`), compra (`Buy`), festa de camada e pintura (`Bloom`, `NewModel`, `NewHelper`). Máquinas contínuas (`ScrapRoll`, `Grumble`) não têm equivalente no Impact. Ogg já é Vorbis, então entra no Unity sem reencode; tamanho do trio de golpes: poucos KB cada (5–12 KB) [lido dos arquivos].
+
+## Efeitos: candidatos do Interface Sounds e Casino Audio (CC0; 2026-12-15)
+
+Escuta cega 2 (atual contra novo, 7 eventos): https://claude.ai/artifact/8PvDcy9UmzdxhC9aHWTz6R. Duração lida do cabeçalho Ogg; formato `.ogg` (Interface: mono ou estéreo, Casino: estéreo; 44,1 kHz).
+
+| Evento (atual, s) | Candidato | Duração | Pacote |
+|---|---|---|---|
+| Moeda, fardo vendido (`Sold`, 0,20) | `chip-lay-1` | 0,17 s | Casino |
+| Clique de interface (`Click`, 0,08) | `click_001` | 0,10 s | Interface |
+| Compra (`Buy`, 0,29) | `confirmation_001` | 0,29 s | Interface |
+| Prêmio (`Reward`, 0,53) | `confirmation_002` | 0,54 s | Interface |
+| Peça nova, ajudante (`NewHelper`, 0,41) | `maximize_004` | 0,42 s | Interface |
+| Peça nova, modelo (`NewModel`, 0,78) | `maximize_005` | 0,53 s | Interface |
+| Camada ou pintura que floresce (`Bloom`, 0,43) | `chips-stack-3` | 0,37 s | Casino |
+
+Alternativas: moeda `chips-collide-1..4` (0,22–0,26 s), `chip-lay-2/3`; clique `select_003..5` (0,38 s), `toggle_001` (0,14 s), `tick_004`; prêmio `confirmation_004` (0,49 s) ou `question_001`; recusa `error_001/002` (0,16 s), `error_008` (0,14 s). `click_002..005` têm 0,01 s (curtos demais). Sem equivalente: `Fanfare` (parque revelado, 1,53 s), os ruídos de máquina e as ondas. As três sinais curtos de interface podem ser trocados sem mexer na música.
