@@ -3,6 +3,10 @@
 A sessão nunca entra no Play Console nem no AdMob, não aceita termos e não vê chave, senha nem ID real. Faça na ordem; os
 comandos são para o PowerShell, na pasta `C:\projects\games\IdleRecycling`.
 
+> **Antes do passo 4:** o AAB assinado só deve ser gerado depois da entrega IR.8d (menu atrás de um ícone e o Bibopzi atual
+> na loja, pedido de 2026-12-15), que também roda o teste de desempenho do build final no celular (ainda não medido). Os
+> passos 1 a 3 podem ser feitos já.
+
 ## 1. Publicar a página de privacidade
 
 Copie a pasta [`site/junk-to-park/`](site/junk-to-park/privacy/index.html) para a raiz do site do estúdio (ao lado da do
@@ -36,7 +40,8 @@ powershell -ExecutionPolicy Bypass -File Tools\store\build-signed-aab.ps1 -Keyst
 ```
 
 Ele pede as senhas sem mostrá-las e grava `C:\temp\idlerecycling\loja\JunkToPark-1.0-1.aab`. No fim mostra quem assinou: se
-aparecer "Android Debug", não envie. O arquivo `CHECK` gerado pela sessão é só para medir e **nunca** deve ser enviado.
+aparecer "Android Debug", não envie. Se o build falhar ou a janela for fechada no meio, não faça commit de nada: os seus IDs
+podem ter ficado em arquivos do projeto (peça à sessão para restaurá-los). O arquivo `CHECK` gerado pela sessão é só para medir e **nunca** deve ser enviado.
 
 ## 5. Play Console
 

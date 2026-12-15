@@ -34,13 +34,13 @@ SCREENSHOTS = [
     ("02-birra", "birra-16x9"),
     ("03-praia", "praia-meio-16x9"),
     ("04-ferro-velho", "ferro-sucata-16x9"),
-    ("05-parque", "praia-revelada-16x9"),
+    ("05-parque", "praia-loja-16x9"),
     ("06-mundos", "mundos-16x9"),
     ("07-chapeus", "loja-chapeus-16x9"),
 ]
 
 # The feature graphic: the beach's revealed park, the lot with its villain (a double-size crop, so it stays sharp).
-FEATURE = "praia-revelada-crop-lot"
+FEATURE = "praia-loja-crop-lot"
 
 # The icon (D2: the Bibopzis on it): StageShots' own square frame, a Bibopzi in a straw hat carrying a box toward the
 # camera with the villain behind (the whole 2048x2048 frame).

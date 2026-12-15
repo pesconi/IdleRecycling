@@ -50,12 +50,12 @@ country's.
 **Purchases.** The game has no purchases with real money.
 
 **Children.** The game is made for people aged 13 and over and is not directed to children. Ads are requested with a
-general-audience content rating.
+content rating no higher than PG (parental guidance).
 
 **Changes and contact.** We will announce changes by updating this page and the date below. Questions:
 pesconi@jungledegree.com.
 
-Last updated: 14 December 2026.
+Last updated: 15 December 2026.
 
 ---
 
@@ -103,10 +103,10 @@ o jogo; você também pode escrever para pesconi@jungledegree.com. Pode ainda re
 **Compras.** O jogo não tem compras com dinheiro real.
 
 **Crianças.** O jogo é feito para maiores de 13 anos e não se destina a crianças. Os anúncios são pedidos com classificação
-de conteúdo para público geral.
+de conteúdo de no máximo PG (orientação dos pais).
 
 **Mudanças e contato.** Avisaremos de mudanças atualizando esta página e a data abaixo. Dúvidas: pesconi@jungledegree.com.
 
-Última atualização: 14 de dezembro de 2026.
+Última atualização: 15 de dezembro de 2026.
 
 ---

@@ -440,6 +440,29 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-15 — T38 — O gate oficial do AAB fica para o fim da IR.8d (IR.9) — técnica — decidida pelo maestro
+
+A IR.9 tentou o gate no OPPO e a tela travou com senha antes da primeira rodada: **nada foi medido, sem PASS nem FAIL**. A
+IR.8d (pedido de 2026-12-15) vem antes do AAB assinado e muda menu, loja e equipe, então o gate oficial (3× CPU/GPU e PSS
+sem anúncios ≤ 450 MiB) é do build final: **o AAB assinado não é enviado sem ele**. A IR.9 não mudou o que se desenha (só
+identidade, endereço da política e o build da loja). Último número no aparelho: o alarme da IR.8c (PASS). Scripts prontos,
+ainda nunca rodados: `C:\temp\idlerecycling\ir9\gate\gate.sh` e `run.sh`; o APK de medida (release) ignora
+`-irCleaned`/`-irWorld`, então a cena pesada usa o de desenvolvimento com `-irCleaned`.
+
+Ainda da IR.9: o destaque saía com o balão do vilão cortado, e a captura do parque com ele sob a faixa da missão; as duas
+passaram a usar a pose sem balão `praia-loja` (`StageShots`). O script de assinatura agora restaura os arquivos dos IDs de
+anúncio mesmo se o build falhar ou for interrompido, e a política diz a classificação real dos anúncios (PG).
+
+### 2026-12-15 — D23, ajuste — Menu atrás de um ícone e o Bibopzi atual na loja — usuário (pelo maestro)
+
+Palavras do usuário, no chat do maestro: "Sobre a IR.8C, ao invés de ter trocentos botoes, poderiamos ter um ícone pequeno
+que quando o usuário clicasse abrisse o menu com as opções, o desenho do bibopzi usado na loja não é o modelo atual que
+temos, é um modelo antigo que já esta em desuso."
+
+Vira a entrega **IR.8d**, depois da IR.9 e antes de o usuário gerar o AAB assinado: (1) a barra de quatro abas dá lugar a um
+ícone pequeno que abre o menu com Mundos, Loja, Equipe e Ajustes (leitura do maestro); (2) a loja e a equipe mostram o
+modelo atual do Bibopzi (descobrir qual é no `studiokit`; se faltar no kit, entrega `K.x`).
+
 ### 2026-12-14 — T37 — Identidade da loja, migração do save e o AAB (IR.9) — técnica — decidida pelo maestro
 
 - **Identidade (D2):** o projeto fica sempre com a de desenvolvimento, `com.jungledegree.junktopark.dev` ("Junk to Park
@@ -454,6 +477,18 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
   medir no aparelho; nunca enviado.
 - **Estatística de hardware da Unity desligada** (`submitAnalytics: 0`): não cabe na política de privacidade.
 - **Teste fechado da Play:** não deve ser exigido, porque a conta do estúdio é de organização ([`loja/declaracoes.md`](loja/declaracoes.md)).
+- **Migração conferida no OPPO (2026-12-15):** o save é só o `shared_prefs/<pacote>.v2.playerprefs.xml` (711 bytes). Cópia em
+  `C:\temp\idlerecycling\save-backup-ir9\` (md5 `5cf68624b68519e56b9efff5adebd47e`, igual ao do aparelho), gravada como
+  `com.jungledegree.junktopark.dev.v2.playerprefs.xml` no app novo (mesmo md5). Aberto pelo ícone: Praia, Funil 111,
+  Esteira 107, Triturador 108, Prensa 68, Lavadora 75, Mochila 5, 70 sementes, 41,5T salvos mais o ganho offline, como no
+  save. O app antigo continua instalado.
+- **AAB de conferência conferido (2026-12-15, `bundletool` 1.17.2):** `com.jungledegree.junktopark`, versão 1.0 (código 1),
+  `minSdk` 26, `targetSdk` 36, sem `debuggable`; 59,5 MB no arquivo, download de 57,9–58,0 MB (`get-size total`); 16 KB
+  `PASS` (`page_size_check.py`); permissões como em `declaracoes.md`. O build suja `ProjectSettings.asset` e
+  `AndroidResolverDependencies.xml` (o script do usuário os restaura).
+- **Telemetria e consentimento (lido no kit e no logcat):** o SDK de anúncios, e com ele a telemetria (T31), só começa depois
+  do passo de consentimento da UMP. Vale também quando a pessoa recusa (anúncio não personalizado), o que
+  `privacidade.md` já cobre por interesse legítimo.
 
 ### 2026-12-14 — Aceite da IR.8c (menu e loja) — aprovada — usuário (pelo maestro)
 

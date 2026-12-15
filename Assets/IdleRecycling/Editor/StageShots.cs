@@ -189,6 +189,8 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("praia-encharcada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Marolao.Hit[0], world: 1, machine: 12),
             new Pose("praia-parque", 35, 32, 28, 7, 1f, true, world: 1, machine: 24),
             new Pose("praia-revelada", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Marolao.Park, world: 1, machine: 24),
+            // The store's park (IR.9): the same revived beach without the balloon, which the feature graphic's crop would cut.
+            new Pose("praia-loja", 35, 32, 28, 7, 1f, true, 0f, false, world: 1, machine: 24),
             new Pose("praia-tarde", 100, 100, 100, 39, 0.3f, world: 1, machine: 100, press: 100),
             // IR.5c (D18): the Ferro-velho, its magnet, the Ferrugão and his rolling scrap, the dented machine, the yard revived.
             new Pose("ferro-antes", 0, 0, 0, 0, 0f, world: 2),

@@ -9,9 +9,12 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **IR.9 em andamento (2026-12-14), bloco 1 feito** (T37): identidade `com.jungledegree.junktopark(.dev)`, build do AAB com
-  os IDs de anúncio por arquivo local, página de privacidade, declarações e passo a passo em [`loja/`](loja/passo-a-passo.md).
-  **Falta:** migrar o save no OPPO, o AAB de conferência com o gate, os gráficos e a página de aceite.
+- **IR.9 feita (2026-12-15), aceite pendente: o pacote da loja** (T37, T38). Save migrado para
+  `com.jungledegree.junktopark.dev`, AAB de conferência, privacidade, declarações, gráficos nos 2 idiomas e
+  [passo a passo](loja/passo-a-passo.md). **O gate oficial não foi medido** (OPPO travado): é do aceite da IR.8d.
+  **Próximo: IR.8d** (menu atrás de um ícone e o Bibopzi atual na loja; prompt no fim), depois o AAB assinado do usuário.
+  **Pendente do usuário:** conferir o progresso no app "Junk to Park Dev" e remover o antigo; publicar a página de
+  privacidade; criar a chave; AdMob.
 
 - **IR.8c feita (2026-12-14): menu e loja na proposta A** (D23, T36). Barra de quatro abas (MUNDOS, LOJA, EQUIPE,
   AJUSTES), loja em vitrine com a figura do item antes de comprar, equipe com quem trabalha e o chapéu, ajustes de
@@ -22,7 +25,7 @@ escreva no mesmo repositório.
 - **Antes da loja, dois pedidos do usuário (2026-12-10):** **IR.8b** prensa evolutiva (5ª melhoria; prensa, fardo e
   caminhão mudando de modelo) e minijogo do conserto, aprovados em 2026-12-09 (D22) e perdidos na troca de maestro; e
   **IR.8c** menu e loja com o que se compra à vista (ficha D23 com propostas de tela). Ordem: ~~IR.8a~~ → ~~IR.8b~~ →
-  ~~IR.8c~~ → **IR.9**.
+  ~~IR.8c~~ → ~~IR.9~~ → **IR.8d** (pedido de 2026-12-15) → o AAB assinado do usuário.
 - **IR.8b aceita (2026-12-14): a Prensa e o minijogo do conserto** (T32–T35). A Prensa é melhoria nova
   (+5% por nível no valor) e ela, o fardo e o caminhão trocam de modelo nos níveis 10, 25 e 50; o conserto das birras
   virou toque no tempo certo (3 acertos). Os mundos 2 e 3 ficaram mais curtos (casual: Praia 49 → 44 min, Ferro-velho
@@ -176,7 +179,7 @@ escreva no mesmo repositório.
   os limites da T21 (a folga do celular fraco é medida no relógio cheio com `-irGpuLoad`). O Xiaomi saiu.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; D2 e D3 antes da loja.
-- **Aceites pendentes:** IR.8c (página no item acima); IR.8 (sem resposta registrada). IR.8b aceita em 2026-12-14. IR.5c, IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** IR.9 (as ações do usuário no passo a passo da loja); IR.8 (sem resposta registrada). IR.8b e IR.8c aceitas em 2026-12-14. IR.5c, IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -753,6 +756,18 @@ escreva no mesmo repositório.
 - **Resultado (2026-12-14):** proposta A no jogo (T36): `MenuHud` e uma tela por aba no lugar do `SeedsHud`; figuras dos
   itens geradas pelo jogo (`Resources/Shop`). Validação verde; OPPO: alarme PASS (GPU p95 17,1 ms na máxima e 6,8 ms na mínima, CPU principal ≤ 9,4 ms); PSS sem anúncios 431–444 MiB nas repetições (uma leitura 451) e até 450 MiB com o menu aberto, folga pequena; progresso conferido depois de instalar e abrir pelo ícone. Aceite pendente: página https://claude.ai/artifact/Sm6bPt3LaAxpZYaMSg3w6G, responder "Aprovo a IR.8c".
 
+### IR.8d — Menu atrás de um ícone e o Bibopzi atual na loja (pedido de 2026-12-15; antes do AAB assinado)
+
+- **O quê:** ajuste da D23 pedido pelo usuário ([`decisoes.md`](decisoes.md), 2026-12-15): (1) no lugar da barra de quatro
+  abas, um ícone pequeno que abre o menu com Mundos, Loja, Equipe e Ajustes (leitura do maestro); (2) a loja e a equipe
+  mostram o modelo atual do Bibopzi, não o antigo (descobrir qual é o atual no `studiokit`; se faltar no kit, `K.x`).
+- **Também (vistos na IR.9):** o ícone da loja tem o Bibopzi borrado e serrilhado (lista low-cost: refazer com o modelo atual,
+  nítido); na captura dos mundos, "RECORDE -" parece campo vazio; a captura dos chapéus mostra "SEM CHAPÉU" com os demais
+  travados (mostrar um chapéu vestido); "NÃO AJUDA AGORA" fica miúdo demais.
+- **Depois dela:** refazer os gráficos da loja (`Tools/store/store_graphics.py`); só então o usuário gera o AAB assinado.
+- **Aceite:** validação do perfil verde; capturas nos 2 idiomas conferidas; **gate oficial no OPPO, 3×, com PSS sem anúncios
+  ≤ 450 MiB** (T38, adiado da IR.9), sobre um AAB de conferência novo; OPPO destravado e parado ~25 min.
+
 ### IR.9 — Fecho da loja (D2, D3)
 
 - **O quê:** o AAB de lançamento com `com.jungledegree.junktopark` (D2), o build de desenvolvimento passando a
@@ -763,9 +778,16 @@ escreva no mesmo repositório.
   `docs/loja/`, gráficos de `store_graphics.py` nos dois idiomas) pronto para o usuário enviar.
 - **Exige o usuário:** keystore e assinatura, contas e envio ao Play Console e ao AdMob (sempre dele); o teste fechado
   de 12 testadores por 14 dias se a conta da Play exigir (ele ainda não tem testadores).
+- **Resultado (2026-12-15, T37, T38):** identidade `com.jungledegree.junktopark(.dev)`; save migrado e conferido no OPPO; AAB
+  de conferência conferido (59,5 MB no arquivo, download 58 MB, versão 1.0 código 1, 16 KB PASS); privacidade, declarações,
+  passo a passo e fichas prontos (`check_listing` PASS); gráficos nos 2 idiomas em `C:\temp\idlerecycling\loja\graficos`;
+  revisão de segurança com os 2 achados corrigidos; configure, EditMode 145/145, isolamento e economia PASS. **Não feito:** o
+  gate oficial (OPPO travado; passou para a IR.8d, T38).
 
 ## Histórico
 
+- 2026-12-15 — IR.9 feita (T37, T38): save migrado, AAB de conferência, gráficos e privacidade; gate adiado para a IR.8d;
+  aceite pendente. Pedido do usuário vira a IR.8d. Próximo: IR.8d.
 - 2026-12-14 — IR.9 bloco 1 (T37): identidade da loja, build do AAB, privacidade e passo a passo; IR.8c aceita.
 - 2026-12-14 — IR.8c feita (T36): menu e loja na proposta A; aceite pendente. Próximo: IR.9.
 - 2026-12-14 — D23 decidida: proposta A (barra de abas e loja em vitrine).
@@ -847,28 +869,25 @@ escreva no mesmo repositório.
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.9 (fecho da loja)
+### Prompt da IR.8d (menu atrás de um ícone e o Bibopzi atual)
 
 ```text
-IR.9 — Fecho da loja (D2, D3), no IdleRecycling ("Junk to Park"), sobre o studiokit 0.37.0. A IR.8c (menu e loja, T36)
-foi a última entrega: a página da política de privacidade feita aqui vai em `SettingsScreen.policyUrl` (o botão dos
-ajustes está escondido enquanto vazio).
+IR.8d — Menu atrás de um ícone e o Bibopzi atual na loja, no IdleRecycling ("Junk to Park"), sobre o studiokit. Pedido do
+usuário (2026-12-15): "ao invés de ter trocentos botoes, poderiamos ter um ícone pequeno que quando o usuário clicasse
+abrisse o menu com as opções, o desenho do bibopzi usado na loja não é o modelo atual que temos, é um modelo antigo que já
+esta em desuso."
 
-Repositório: C:\projects\games\IdleRecycling (siga AGENTS.md/CLAUDE.md e o perfil .claude/sessao.md de lá).
-LEIA PRIMEIRO: docs/decisoes.md D2, D3, D20, D21, T28, T30, T31 (a telemetria do plugin de anúncios envia dados:
-declarar no formulário de segurança de dados e na privacidade); a seção "IR.9" deste plano; no studiokit,
-Tools~/store/README.md (AAB assinado, página de privacidade, tamanho da página).
+Repositório: C:\projects\games\IdleRecycling (siga CLAUDE.md e .claude/sessao.md).
+LEIA PRIMEIRO: docs/decisoes.md (D23 e o ajuste de 2026-12-15, T36, T37, T38); a seção "IR.8d" deste plano.
 
-O QUÊ: AAB de lançamento com com.jungledegree.junktopark (D2); o APK de desenvolvimento passa a
-com.jungledegree.junktopark.dev só com a migração do save de com.jungledegree.idlerecycling.dev, registrada numa T nova e
-conferida no OPPO pelo ícone (o save do usuário não pode se perder); IDs reais de anúncio só por arquivo local fora do
-repositório (nunca versionados); página de privacidade e respostas do formulário de segurança de dados pelas
-ferramentas do kit; gate oficial do AAB no OPPO (perfil); pacote da loja pronto: ficha docs/loja/ (listing_check PASS),
-gráficos de Tools/store/store_graphics.py nos dois idiomas (StageShots.CaptureAndQuit + IconAndQuit na mesma pasta).
+O QUÊ: (1) trocar a barra de 4 abas por um ícone pequeno que abre o menu (Mundos, Loja, Equipe, Ajustes); (2) loja, equipe e
+ícone da loja com o modelo atual do Bibopzi (descobrir qual é no studiokit; se faltar no kit, entrega K.x lá); (3) os
+problemas vistos na IR.9 listados na seção; (4) refazer os gráficos da loja (StageShots.CaptureAndQuit + IconAndQuit na
+mesma pasta, Tools/store/store_graphics.py) e olhar as imagens; (5) AAB de conferência novo e o gate oficial no OPPO (3x
+CPU/GPU, PSS sem anúncios <= 450 MiB; scripts em C:\temp\idlerecycling\ir9\gate, nunca rodados; o OPPO precisa estar
+destravado: peça logo no começo). Save: o app do usuário é com.jungledegree.junktopark.dev; nunca pm clear nem -irFresh.
 
-NUNCA: enviar nada ao Play Console nem ao AdMob, aceitar termos, ler ou versionar keystore/senhas. A assinatura e o
-envio são do usuário: deixe o passo exato para ele (comando do signed-aab.ps1 e a lista do que subir).
+NUNCA: enviar nada ao Play Console nem ao AdMob, aceitar termos, ler ou versionar keystore/senhas/IDs reais.
 
-ACEITE: validação do perfil verde; AAB gerado e conferido (tamanho, id, versão); migração do save conferida no OPPO;
-gate PASS; página de aceite com o que o usuário precisa fazer na Play, passo a passo.
+ACEITE: validação verde; capturas nos 2 idiomas; gate PASS; página de aceite para o usuário.
 ```

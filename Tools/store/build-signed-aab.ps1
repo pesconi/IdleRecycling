@@ -27,6 +27,17 @@ if (-not (Test-Path $ids -PathType Leaf)) { throw "The AdMob IDs file was not fo
 $buildTouched = @("ProjectSettings/ProjectSettings.asset", "ProjectSettings/AndroidResolverDependencies.xml",
     "Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset", "Assets/IdleRecycling/Settings/AdUnits.asset")
 
-& $kit -Project $project -Keystore $Keystore -Alias $Alias -OutDir $OutDir -Unity $Unity -Name "JunkToPark" `
-    -BuildMethod "JungleDegree.IdleRecycling.Editor.StoreBuild.BuildAndQuit" -OutputArgument "-idleRecyclingAab" `
-    -EnvPrefix "JUNKTOPARK" -PassMarker "[IdleRecycling] PASS store bundle" -BuildTouched $buildTouched
+# The build writes your AdMob IDs into two versioned files, and the kit puts them back only when it succeeds: put them back
+# here too, so a build that fails or is interrupted (Ctrl+C) never leaves real IDs in the repository.
+$idFiles = @($buildTouched | Where-Object { $_ -like "Assets/*" })
+$idFilesClean = @($idFiles | Where-Object { -not (git -C $project status --porcelain -- $_) })
+try {
+    & $kit -Project $project -Keystore $Keystore -Alias $Alias -OutDir $OutDir -Unity $Unity -Name "JunkToPark" `
+        -BuildMethod "JungleDegree.IdleRecycling.Editor.StoreBuild.BuildAndQuit" -OutputArgument "-idleRecyclingAab" `
+        -EnvPrefix "JUNKTOPARK" -PassMarker "[IdleRecycling] PASS store bundle" -BuildTouched $buildTouched
+}
+finally {
+    foreach ($path in $idFilesClean) {
+        if (git -C $project status --porcelain -- $path) { git -C $project checkout -- $path }
+    }
+}
