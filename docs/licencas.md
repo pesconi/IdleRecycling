@@ -77,3 +77,52 @@ amostras, sem áudio de terceiros, sem serviço de fora, sementes fixas. Duas ex
   longas, os acordes de ré menor do groove longos e macios, sem batida, e de vez em quando uma gaivota; 16 s em laço com
   emenda cruzada). Da IR.5c: `ScrapBed.wav` (camada do Ferro-velho: vento na sucata, um zumbido grave em ré e lá, batidas
   e correntes ao longe, sem batida; 16 s em laço com emenda cruzada).
+
+## Ferramentas externas de áudio (D29, IR.16 fase A) — leitura de 2026-12-15
+
+**Estado: nenhum arquivo externo entrou no jogo.** A regra 5 do `CLAUDE.md` passou a permitir ferramenta externa com teto de 15,00 €
+([`gasto-ia.md`](gasto-ia.md)) e licença lida na fonte. As linhas abaixo são o que as páginas oficiais diziam em 2026-12-15 (leitura
+automática das páginas; citações curtas). Antes de qualquer faixa entrar, a linha do arquivo vai aqui com o plano, a data e a prova.
+
+### Stable Audio (Stability AI), música em laço
+
+- **Termos de Serviço** (`stability.ai/terms-of-service`, "Effective: September 30, 2026"): §4(a) "you own the Output (to the extent
+  permitted by applicable law)", sujeito ao cumprimento dos Termos; as mesmas saídas podem sair parecidas para outras pessoas. Sem exigência
+  de crédito nem limite de faturamento nos Termos. §3(b)(9) proíbe "represent or imply" que uma saída foi feita por humano. §3(b)(10)
+  proíbe "knowingly remove, obscure, disable, or circumvent" marca d'água, credencial de conteúdo ou informação de procedência, "except
+  as expressly permitted by Stability, the applicable documentation, or applicable law". Os Termos não falam de cortar, repetir nem converter
+  o áudio gerado. §4(c): a Stability pode usar o conteúdo para melhorar o serviço, com opção de recusar.
+- **Licença Comunitária** (`stability.ai/community-license-agreement`, "Last Updated: July 5, 2024") e `stability.ai/license`: grátis para quem
+  fatura **menos de US$ 1 milhão por ano**; "You own any outputs"; "Powered by Stability AI" só quando se distribui os *modelos*. É a licença
+  dos **pesos abertos** (rodar o modelo em casa); **não** é o contrato do plano do site. A página lista "Stable Audio 3.0" e "Small & Small SFX"
+  (pesos abertos, otimizado para celular).
+- **stableaudio.com (plano Free):** as páginas `/pricing` e `/terms` não trouxeram texto legível para a leitura automática (só o título);
+  `/plans`, `/faq` e `/terms-of-use` deram 404. **Não li, portanto, na fonte, que o plano Free tem licença comercial.** A única evidência é a
+  captura de tela do usuário no BlowsPerMinute ("Commercial license" e "Unlimited downloads" no Free; 50 créditos por mês, 4 por minuto de
+  mix), que a sessão não viu. **Condição para entrar no jogo:** captura da página do plano feita pelo usuário (`plano-free.png`) e/ou a
+  resposta do suporte (texto sugerido em [`audio-teste-escuta.md`](audio-teste-escuta.md)), arquivadas e citadas aqui.
+- **Credencial de conteúdo (C2PA):** os Termos não usam a sigla, mas o §3(b)(10) a cobre. No BlowsPerMinute cada WAV gerado traz um bloco
+  `C2PA` de 17.966 B (medido lá). Cortar, repetir e converter para Ogg Vorbis na Unity produz um arquivo **sem** o bloco; a Unity não o copia **[I]**.
+  Caminho adotado (T49): guardar os originais intactos fora do repositório; perguntar ao suporte (a pergunta já cobre "converter e perder
+  a credencial"); só usar no jogo se a resposta ou o texto oficial permitir; creditar "música gerada por IA" nos créditos do jogo; nunca
+  dizer que é feita à mão. Se não houver permissão, a alternativa é rodar o modelo de pesos abertos localmente, o que pede outra leitura de licença.
+
+### Efeitos sonoros curtos: alternativas lidas (nada baixado)
+
+- **Kenney** (`kenney.nl/support`): "all game assets on the asset pages are public domain licensed (CC0)"; "Attribution is not required".
+  Pacotes de áudio lidos: *Impact Sounds* (130 arquivos, CC0, 2019), *Interface Sounds* (100, CC0, 2020), *UI Audio* (50, CC0, 2012); outros
+  (*Music Jingles*, *Digital Audio*, *RPG Audio*, *Casino Audio*, *Sci-fi Sounds*) listados, licença de cada um ainda não lida.
+  Melhor encaixe (grátis, sem crédito). A conferir ao baixar: o arquivo de licença dentro de cada pacote e se os sons servem.
+- **Sonniss GameAudioGDC** (`sonniss.com/gameaudiogdc`): grátis, "royalty free and commercially usable", "No attribution is required";
+  pode ir "as part of your finished game, film, app", mas **não** revendido como efeitos sonoros avulsos; treino de IA proibido. O pacote
+  de 2026 tem página própria, não lida.
+- **Freesound** (`freesound.org/help/faq/`): licença por som. Só **CC0** serve sem crédito; CC BY exige crédito do autor; CC BY-NC não vale
+  para jogo com anúncios. Cada som usado tem a própria linha aqui.
+- **Pixabay** (`pixabay.com/service/terms`, atualizado em 2026-10-20): sem crédito, mas "cannot sell or distribute Content ... on a
+  Standalone basis"; os Termos não dizem se arquivo dentro do app conta. **Não usar** sem resposta por escrito.
+- **OpenGameArt:** página retornou 403; não lida; não usar.
+- **ElevenLabs, efeitos** (`elevenlabs.io/sound-effects` e `/pricing`): plano Free só uso pessoal; uso comercial só em plano pago
+  (Starter US$ 6 por mês, US$ 1 no primeiro mês; 30 mil créditos; efeito = 200 créditos por geração ou 40 por segundo). As duas páginas
+  divergem na contagem (150 gerações no Starter na primeira) e os Termos de uso não foram lidos. O estúdio proíbe música da ElevenLabs em
+  jogo até confirmação escrita ([`ferramentas-de-ia.md`](../../studiokit/docs/ferramentas-de-ia.md) seção 5). Mês de plano entra inteiro no
+  teto. Só se o teste mostrar que os efeitos de hoje são o problema e as alternativas CC0 não servirem.

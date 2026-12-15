@@ -9,6 +9,7 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.16 (D29, 2026-12-15): áudio com ferramentas externas, antes da loja.** Pedido do usuário: o som sintético "ficou em uma qualidade de jogos antigos anos 80"; autorizada com teto de 15 € no total do jogo (regra 5 do `CLAUDE.md` trocada; [`gasto-ia.md`](gasto-ia.md), acumulado 0,00 €). **Fase A feita (2026-12-15, só documentos):** inventário, roteiro e página de teste, licença lida. **Aceite pendente do usuário:** gerar as faixas no Stable Audio (plano Free, conta dele) e salvar os WAV em `C:\temp\idlerecycling\audio-ia\`; depois, fase B (escuta cega) e fase C (ligação, OPPO, fazenda). Roda sem escrever nos mesmos arquivos da 15a.
 - **Ordem decidida (2026-12-15, D26–D28): IR.13 (monte em camadas; feita e ACEITA em 2026-12-15) → IR.15 desenho (aceito, A) → implementação da IR.15 (15a–15e) → IR.14 (modo infinito; pede ok antes de economia/save; "fica para depois da IR.15") → loja (AAB assinado). [ordem anterior, superada:
   IR.15 desenho (dashboard, puzzle, álbum; **desenho aceito, escolha A em 2026-12-15**) → implementação da IR.15 (15a–15e, a abrir) → loja (AAB assinado).]** D27: save dos aparelhos de
   teste descartável até a primeira versão publicada (regra 10 ajustada). IR.11 feita (`b1835da`), **ACEITA em 2026-12-15** ("Aprovo a IR.11").
@@ -891,7 +892,17 @@ escreva no mesmo repositório.
   (precisa da IR.14), **C** mural dos feitos. Recomendação: A agora, B depois da IR.14. **Escolha FEITA em 2026-12-15 (usuário: "escolho a A na IR.15"): A; id de pintura (mundo, variante, semente) no save para o B entrar depois da IR.14. 15a–15e a abrir; nada implementado.** As 6 respostas de detalhe foram **aprovadas em 2026-12-15** (usuário: "aprovo as 6 respostas da IR.15"): (1) caminho A, com id de pintura (mundo, variante, semente) no save; (2) o fundo escolhido vale no painel e atrás do palco (fundo do mapa/mundos fica para depois); (3) o painel substitui o menu ☰, e as 4 abas viram atalhos MUNDOS/LOJA/EQUIPE/ÁLBUM; (4) o jogo abre no painel a cada abertura, com um toque em JOGAR e ganho offline mantido; (5) 8 peças por pintura; (6) anúncio premiado fora da IR.15 (ficha à parte, se o usuário quiser). Prompts prontos no fim do arquivo; abrem depois que a IR.13 terminar (uma sessão escrevendo por vez) e antes da IR.14. **Aceite pendente: escolha do usuário** e as perguntas da
   página. Implementação em 5 blocos (15a–15e) só depois da escolha; o AAB assinado só depois dela.
 
+### IR.16 — Áudio com ferramentas externas (D29; fases A, B e C; antes da loja)
+
+- **Pedido (2026-12-15, usuário):** "o audio estava sendo gerado por nós e isso fez ficar em uma qualidade jogos antigos anos 80... veja o que estou fazendo no blowsPerMinute e veja como podemos alterar isso para cá." Autorização: "Autorizo a IR.16". Regra 5 trocada; teto 15 € no total; licença lida e registrada antes de qualquer arquivo entrar. Ver D29 e T49 em [`decisoes.md`](decisoes.md).
+- **Fase A (feita em 2026-12-15, só documentos; nada em `Assets/` nem `Tools/`):** [`audio-inventario.md`](audio-inventario.md) (26 clipes, 8,0 MB, 4 músicas de 16–20 s, mesmo groove nos 3 mundos), [`audio-teste-escuta.md`](audio-teste-escuta.md) (roteiro e prompts; página privada no celular), [`gasto-ia.md`](gasto-ia.md), leitura de licença em [`licencas.md`](licencas.md) (a página do plano Free não foi legível: licença comercial e conversão sem a credencial C2PA dependem de captura e resposta do suporte, T49). **Gasto: 0,00 €.**
+- **Aceite da fase A:** o usuário gera as faixas (Lixão, Praia, Ferro-velho, tela inicial da IR.15; 2 cada) no plano Free e as salva na pasta; envia a pergunta ao suporte.
+- **Fase B (depois):** medir cada faixa (laço sem emenda, volume, tamanho, Vorbis, PSS) e página de escuta cega novo × atual; o usuário escolhe.
+- **Fase C (depois):** música por mundo com troca suave e respeito às opções de música/som (IR.8c), uma faixa carregada por vez ou *streaming* (PSS ≤ 450 MiB sem anúncios), zero alocação por quadro, sem `Instantiate`/`Destroy`; medida no OPPO e gate da fazenda se o desempenho mudar. Ferramentas reaproveitáveis viram `K.x` no `studiokit`.
+- **Ordem:** antes da loja; depois ou junto da 15a, sem escrever nos mesmos arquivos (a IR.16 só mexe em `Audio/`, `LineAudio`, `StageAudio` e `WorldSet` na fase C).
+
 ## Histórico
+- 2026-12-15 — IR.16 fase A feita (D29, T49): regra 5 trocada (teto 15 €), inventário do áudio, roteiro e página de teste de música no Stable Audio Free, licença lida; gasto 0,00 €; aceite pendente: o usuário gera as faixas.
 - 2026-12-15 — Aceites do usuário registrados: IR.11 ("Aprovo a IR.11") e IR.7, IR.8, IR.9, IR.8e ("Aprovo os quatro"); da IR.9 ficam do usuário a chave de envio, o AdMob e o Play Console, só depois da IR.15.
 - 2026-12-15 — Aceite da IR.8d ("Aprovo a IR.8d") e escolha da IR.12 ("C em duas entregas") registrados.
 - 2026-12-15 — IR.13 feita (T47) e ACEITA ("Aprovo IR.13, modo infinito fica para depois da IR.15"): monte de 960 peças em camadas por mundo, HUD por camada; OPPO mínima GPU p95 9,6 ms, PSS 421–426 MiB; fazenda D24 PASS nos 3 (A06, A36 5G, Pixel 9). Ordem nova: IR.15 (15a–15e) → IR.14 → loja.

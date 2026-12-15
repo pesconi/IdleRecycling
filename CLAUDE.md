@@ -34,8 +34,14 @@ em [`.claude/sessao.md`](.claude/sessao.md). O guia do estúdio para jogo novo m
 4. **Padrão de arte do estúdio desde a primeira versão** ([`padrao-de-arte.md`](../studiokit/docs/padrao-de-arte.md)):
    nada da lista "low-cost" em nada mostrado ao usuário. Protótipo de formas simples só existe dentro de uma sessão,
    para medir; **nunca é mostrado nem entregue**. Antes de mostrar, conferir as capturas contra a lista.
-5. **Sem IA externa na arte nem no som:** imagens, modelos e áudio saem de código do estúdio (fábricas do kit),
-   repetível; fonte, som ou imagem de terceiros só com a licença registrada.
+5. **Ferramentas externas (IA ou bibliotecas) para arte e som são permitidas, com teto e licença (D29, 2026-12-15; regra do
+   estúdio [`ferramentas-de-ia.md`](../studiokit/docs/ferramentas-de-ia.md)):** o **teto é de 15 euros no total do jogo**
+   (não por uso), registrado em [`docs/gasto-ia.md`](docs/gasto-ia.md), uma linha por uso; **estimar antes de cada chamada paga**;
+   passou de 70% (10,50 €): avisar no mesmo relato; chamada que passaria de 100%: parar e pedir o ok; **só o usuário sobe o
+   teto**. **A licença é lida na fonte e registrada em [`docs/licencas.md`](docs/licencas.md) antes de qualquer arquivo entrar**
+   no jogo; nenhuma chave, conta ou `.env` no repositório; nada copiado de obra existente (sem nome de artista, música ou
+   personagem nos pedidos); o que é gerado por IA não se apresenta como feito à mão. O que já sai de código do estúdio
+   (fábricas do kit) continua repetível. Conta, assinatura ou compra: só o usuário.
 6. **Reuso só pelo pacote.** Nunca copiar C# ou assets de outro jogo (jogo de corrida, Runner vs Tower, match-3),
    nem os Bibopzis: o personagem do estúdio vem do kit (K.v4f). O que faltar no kit vira entrega `K.x` no `studiokit`,
    com o aceite de lá. O kit nunca cita este jogo; a lista de termos do jogo para o validador de isolamento fica aqui
