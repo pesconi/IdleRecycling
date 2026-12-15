@@ -145,3 +145,6 @@ O usuário autorizou baixar Impact Sounds, Interface Sounds e Casino Audio (CC0)
 
 ### Stability: resposta do suporte sobre a C2PA (2026-12-15)
 Fonte: e-mail do suporte da Stability (Joshua Lopez, stability.ai), 2026-12-15, 19:58, visto em captura pelo usuário. Citação: "Our terms of service prohibit intentional removal of the C2PA watermark. Editing your audio does not constitute intentional removal." Conclusão: cortar e converter para Vorbis é permitido; remover o bloco de propósito não. A resposta não cobre uso comercial no plano Free: segue por confirmar.
+
+### Stable Audio (Free): uso comercial confirmado pelo usuário (2026-12-15)
+Palavras do usuário: "Uso comercial já estava confirmado, não se preocupe com isso." Confirmado pelo usuário em 2026-12-15 para todos os jogos; a fonte original não foi vista pelo maestro nem por esta sessão. Regra do estúdio: `studiokit/docs/ferramentas-de-ia.md`. **Prova a anexar pelo usuário (captura do plano ou e-mail):** ________ (arquivo/data).

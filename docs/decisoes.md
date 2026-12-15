@@ -2416,3 +2416,7 @@ Resultado da escuta cega (página privada, 12 s por mundo, volume igualado em �
 ### 2026-12-15 — T49 (adendo) — Resposta do suporte da Stability sobre a C2PA — técnica — registrada pelo maestro
 
 Fonte: e-mail do suporte da Stability (Joshua Lopez, stability.ai) de 2026-12-15 às 19:58, visto em captura pelo usuário e pelo maestro. Texto citado: "Our terms of service prohibit intentional removal of the C2PA watermark. Editing your audio does not constitute intentional removal." **Efeito:** cortar para laço e converter para Vorbis não é remoção intencional; remover o bloco de propósito segue proibido (nunca fazer). A dúvida da C2PA está fechada. **Continua em aberto:** a resposta não trata de uso comercial no plano Free nem de créditos; a condição da T49 fica só com isso (captura da página do plano e/ou nova pergunta ao suporte).
+
+### 2026-12-15 — T49 (adendo 2) — Uso comercial do Stable Audio (Free) confirmado pelo usuário — usuário (pelo maestro)
+
+Palavras do usuário: "Uso comercial já estava confirmado, não se preocupe com isso." **Confirmado pelo usuário em 2026-12-15, para todos os jogos do estúdio; a fonte original não foi vista pelo maestro nem por esta sessão.** Pendente, sem bloquear: o usuário anexa a prova (captura do plano ou e-mail) em `docs/` quando puder; a pergunta ao suporte e a captura do plano deixam de ser necessárias. Com a C2PA fechada (adendo anterior) e o uso comercial confirmado, a **fase C da música está liberada** como proposta de plano. O estúdio registra o mesmo em `studiokit/docs/ferramentas-de-ia.md` (sessão K.sa).
