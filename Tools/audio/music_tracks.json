@@ -1,0 +1,13 @@
+{
+  "_comment": "The game's music (IR.16c, D31, T50, T51): one entry per track. start/end are the loop's cut points in the 90 s original, in seconds (found by the correlation search of docs/audio-analise.md); fuse_ms is the seam's equal-power crossfade; target_lufs the loudness the file carries (Unity's normalize is off for music, so this is what plays); peak_ceiling_db caps the gain. Sources are outside the repository.",
+  "source_dir": "C:/temp/idlerecycling/audio-ia/copias",
+  "target_lufs": -19.0,
+  "peak_ceiling_db": -3.0,
+  "fuse_ms": 30,
+  "tracks": [
+    {"name": "MusicDump",   "source": "lixao.wav",       "start": 21.991, "end": 51.991, "bpm": 96},
+    {"name": "MusicBeach",  "source": "praia.wav",       "start": 23.590, "end": 67.227, "bpm": 88},
+    {"name": "MusicScrap",  "source": "ferro-velho.wav", "start": 3.600,  "end": 80.400, "bpm": 100},
+    {"name": "MusicHome",   "source": "inicio.wav",      "start": 5.748,  "end": 79.594, "bpm": 104}
+  ]
+}

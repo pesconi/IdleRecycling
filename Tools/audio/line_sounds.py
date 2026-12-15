@@ -1,5 +1,5 @@
 """The game's sounds (IR.4; the tantrum's three in IR.4c; the beach's in IR.5b; the scrapyard's in IR.5c; the dig-outs and the reward in IR.7), by synthesis on the kit's blocks (studiokit Tools~/audio/synth.py): math only, fixed seeds,
-the same bytes every run. Tone of the art sheet (D1): a workshop groove on the dump, lighter in the park, no bells and no
+the same bytes every run. Tone of the art sheet (D1): effects only (the music is Stable Audio's, music_pack.py, IR.16c); no bells and no
 xylophone (13+). Written into Assets/IdleRecycling/Audio (registered in docs/licencas.md).
 
     py -3.13 -I Tools/audio/line_sounds.py Assets/IdleRecycling/Audio
@@ -16,7 +16,7 @@ KIT_AUDIO = os.environ.get("STUDIOKIT_AUDIO") or os.path.normpath(
     os.path.join(HERE, "..", "..", "..", "studiokit", "com.jungledegree.studiokit", "Tools~", "audio"))
 sys.path.insert(0, KIT_AUDIO)
 import synth  # noqa: E402
-from synth import (SR, TAU, bandpass, clank, driven_kick, env_ad, env_adsr, growl_bass, hiss, lowpass, midi, noise, normalize, place,  # noqa: E402
+from synth import (SR, TAU, bandpass, clank, driven_kick, env_ad, env_adsr, growl_bass, hiss, lowpass, midi, noise, place,  # noqa: E402
                    saw, square, stab, swept_lowpass, sweep_phase, t_axis, tick)
 
 
@@ -207,33 +207,6 @@ def gurgle():
     return out
 
 
-def beach_bed(seconds=16.0, overlap=1.0):
-    """
-    The beach's layer over the line's groove (D18): the surf breathing in long swells, the D minor chords of the groove
-    held long and soft (no beat, so it sits with the groove at any moment), and now and then a gull. Rendered with a
-    second's overlap and crossfaded at the seam, so it loops clean.
-    """
-    total = seconds + overlap
-    out = np.zeros(int(total * SR))
-    t = t_axis(total)
-    swells = 0.35 + 0.65 * np.sin(np.pi * t / 4.0) ** 2
-    surf = lowpass(noise(total, 1231), 900.0) * swells + synth.highpass(noise(total, 1232), 3000.0) * swells ** 3 * 0.3
-    place(out, surf, 0.0, 0.5)
-    chords = [(50, 53, 57), (46, 50, 53), (53, 57, 60), (48, 52, 55)]  # Dm, Bb, F, C: the groove's D minor
-    for i, chord in enumerate(chords + chords[:1]):
-        place(out, synth.pad([midi(n) for n in chord], 4.6, 1100.0), i * 4.0, 0.16)
-    for start in (5.2, 11.7):
-        for k in range(2):
-            call = lowpass(square(sweep_phase(midi(88), midi(81), 0.22, 1.6), 5), 3800.0) * env_ad(0.22, 0.01, 9.0)
-            place(out, call, start + k * 0.3, 0.07)
-    n = int(seconds * SR)
-    m = int(overlap * SR)
-    loop = out[:n].copy()
-    ramp = np.linspace(0.0, 1.0, m)
-    loop[:m] = loop[:m] * ramp + out[n:n + m] * (1.0 - ramp)
-    return normalize(loop, synth.MUSIC_PEAK_DB - 6.0)
-
-
 # ---------------------------------------------------------------- the scrapyard
 
 def creak(seconds, seed, f0, f1, rate0, rate1):
@@ -306,37 +279,6 @@ def scrap_roll():
     return out
 
 
-def scrap_bed(seconds=16.0, overlap=1.0):
-    """
-    The scrapyard's layer over the line's groove: wind whistling through the scrap in long gusts, a slow low hum on the
-    groove's D and A (no beat, tuned to repeat whole every 16 s), and now and then a distant clank or a chain rattling.
-    Rendered with a second's overlap and crossfaded at the seam, like the beach's, so it loops clean.
-    """
-    total = seconds + overlap
-    out = np.zeros(int(total * SR))
-    t = t_axis(total)
-    gusts = 0.3 + 0.7 * np.sin(np.pi * t / 4.0) ** 2 * (0.6 + 0.4 * np.sin(np.pi * t / 8.0) ** 2)
-    wind = synth.bandpass(noise(total, 1401), 250.0, 1400.0) * gusts + synth.bandpass(noise(total, 1402), 1800.0, 3200.0) * gusts ** 3 * 0.25
-    place(out, wind, 0.0, 0.55)
-    swell = 0.7 + 0.3 * np.sin(TAU * t / 8.0)
-    hum = lowpass(saw(TAU * (1175.0 / 16.0) * t, 10) * 0.6 + saw(TAU * (1760.0 / 16.0) * t, 8) * 0.3, 420.0) * swell
-    place(out, hum, 0.0, 0.16)
-    rng = np.random.default_rng(1410)
-    for k, start in enumerate((1.6, 3.9, 6.3, 8.2, 10.7, 12.4, 14.6)):
-        if k % 2 == 0:
-            far = lowpass(clank(rng.uniform(220.0, 520.0), 0.25, 1420 + k, 22.0, 0.6), 1600.0)
-            place(out, far, start + rng.uniform(-0.2, 0.2), 0.1)
-        else:
-            far = lowpass(rattle(1440 + 20 * k, 0.55, 8, rng.uniform(900.0, 1500.0)), 2400.0)
-            place(out, far, start + rng.uniform(-0.2, 0.2), 0.08)
-    n = int(seconds * SR)
-    m = int(overlap * SR)
-    loop = out[:n].copy()
-    ramp = np.linspace(0.0, 1.0, m)
-    loop[:m] = loop[:m] * ramp + out[n:n + m] * (1.0 - ramp)
-    return normalize(loop, synth.MUSIC_PEAK_DB - 6.0)
-
-
 def dig_out():
     """The dump's "desentupir!" (IR.7): two shovel scrapes through junk and a pop as the machine comes free, then a rising blip."""
     out = np.zeros(int(0.5 * SR))
@@ -393,31 +335,12 @@ def reward():
     return out
 
 
-# The dump: a workshop groove in D minor at 96 bpm, metal clanks for hats, a fat square bass and a stab answer.
-DUMP = dict(
-    tonic=38, bpm=96, prog=[0, 0, 8, 10, 0, 0, 5, 7],
-    kick=["x.....x...x.....", "x.....x...x...x."], clap=["....x.......x..."],
-    clank=["..x...x...x.X.x.", "..x...x...x...X."], hat=["x.x.x.x.x.x.x.x."], clank_pitch=470.0,
-    bass=["0--.0-.30--.0-7-"], bass_kind="square", bass_cutoff=620.0, bass_gain=0.55,
-    stab=["..........x.....", "................"], stab_gain=0.22,
-    pad_gain=0.0, duck=0.45, duck_tau=0.12, room=0.14, drive=1.4)
-
-# The park: lighter and open, G major at 108 bpm (I-V-vi-IV, written on its relative E minor), soft pad, a square
-# arpeggio, no clank.
-PARK = dict(
-    tonic=40, bpm=108, prog=[3, 10, 0, 8],
-    kick=["x.......x.......", "x.......x...x..."], hat=["..x...x...x...x."],
-    bass=["0-.....0-..7....", "0-....0-..5-...."], bass_kind="saw", bass_cutoff=480.0, bass_gain=0.42,
-    arp=["0.1.2.1.0.1.2.4.", "0.2.1.2.4.2.1.2."], arp_sound=synth.square_lead, arp_base=24, arp_gain=0.08,
-    pad_gain=0.34, pad_cutoff=1400.0, duck=0.3, duck_tau=0.16, room=0.24, drive=1.15)
-
 EFFECTS = {"Sold": sold, "Click": click, "Buy": buy, "NewModel": new_model, "NewHelper": new_helper,
            "Grumble": grumble, "Refused": refused, "Fanfare": fanfare, "Tantrum": tantrum, "Throw": throw, "Bonk": bonk,
            "Bloom": bloom, "Tide": tide, "Wave": wave, "Gurgle": gurgle,
            "ScrapGrumble": scrap_grumble, "ScrapRumble": scrap_rumble, "ScrapRoll": scrap_roll,
            "DigOut": dig_out, "ShakeDry": shake_dry, "HammerOut": hammer_out, "Reward": reward}
-MUSIC = {"DumpGroove": lambda: synth.pattern_loop(DUMP), "ParkLoop": lambda: synth.pattern_loop(PARK), "BeachBed": beach_bed,
-         "ScrapBed": scrap_bed}
+MUSIC = {}  # the music is Stable Audio's, cut and levelled by Tools/audio/music_pack.py (IR.16c)
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
