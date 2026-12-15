@@ -34,6 +34,7 @@ SCREENSHOTS = [
     ("05-parque", "praia-loja-16x9"),
     ("06-mundos", "mundos-16x9"),
     ("07-chapeus", "loja-chapeus-16x9"),
+    ("08-album", "album-pintura-16x9"),
 ]
 
 # The feature graphic: the beach's revealed park, the lot with its villain (a double-size crop, so it stays sharp).

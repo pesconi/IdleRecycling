@@ -40,6 +40,8 @@ earn Seeds and play it again faster, with a permanent bonus that grows every tim
 MAKE THE CREW YOURS
 - Hats for the Bibopzis, paints and special items in the shop.
 - A gallery of every park you have restored, with your record times.
+- An album of nine paintings: win the pieces as you play, complete a painting and use it as your background.
+- Calm music for each world, with sounds and music you can switch off in Settings.
 
 Short sessions or long ones: check in, upgrade, watch the junk disappear.
 

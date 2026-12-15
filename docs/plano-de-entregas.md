@@ -233,10 +233,10 @@ Ordem (D34): IR.17/17b → o que está abaixo → teste fechado → IR.14 só co
 
 **Do agente**
 - **Save malformado `~P1:` (T54): FEITO na IR.18 (T59)** — o trecho malformado cai em álbum vazio e o resto do save fica.
-- **Gate da fazenda D24 de marco** nos 3 aparelhos (A06, A36 5G, Pixel 9) com o build final, e a **medida do build final com anúncios reais no OPPO** (T38; só instalar e remover o nosso app).
-- **Revisão de segurança e `/simplify` finais** no que mudou desde a IR.15e.
+- **Gate da fazenda D24 de marco: FEITO na IR.19 (T60)** — PASS nos 3 aparelhos na 1ª rodada; **medida T38 no OPPO: FEITA** com o SDK real e anúncios de teste (PSS acima do alarme, sem bloqueio); falta só, se o usuário quiser, a medida do AAB assinado com os IDs reais.
+- **Revisão de segurança e `/simplify` finais: FEITOS na IR.19** (um defeito real em `GainNumber`, corrigido).
 - **Nota do Firebase Test Lab:** desligamento em 2027-09-30; a migração do gate para o Developer Device Platform é pendência do estúdio, não bloqueia a loja.
-- **Textos e arte da ficha:** já existem `docs/loja/ficha/en-US.md` e `pt-BR.md` (conferidos por `Tools/store/check_listing.py`) e os gráficos de `Tools/store/store_graphics.py`; refazer os gráficos e conferir os textos se algo do jogo mudou (painel, pinturas, música) antes do envio. A página de privacidade está em `docs/loja/site/junk-to-park/`.
+- **Textos e arte da ficha:** já existem `docs/loja/ficha/en-US.md` e `pt-BR.md` (conferidos por `Tools/store/check_listing.py`) e os gráficos de `Tools/store/store_graphics.py`; **FEITO na IR.19:** textos com álbum e música, gráficos refeitos (8 capturas, a nova é `08-album`) em `C:\temp\idlerecycling\ir19\graficos`; copiar para `loja\graficos` na hora de subir. A página de privacidade está em `docs/loja/site/junk-to-park/`.
 
 **Somente do usuário** (a sessão nunca entra no Play Console nem no AdMob, nem aceita termos; detalhes no `passo-a-passo.md`)
 - Publicar a página de privacidade no site do estúdio (passo 1).
@@ -968,6 +968,7 @@ Ordem (D34): IR.17/17b → o que está abaixo → teste fechado → IR.14 só co
 - **Fica para depois (fora do escopo, kit intocado):** em pt, números com K/M (ex.: "1.79K") saem com ponto porque `HudText.AppendShort` não passa a marca decimal do idioma ao kit.
 
 ## Histórico
+- 2026-12-15 — IR.19: gate de marco da loja. Revisão final achou e corrigiu um defeito em `GainNumber` (9,999999999 virava ":"); ficha com álbum e música e 8ª captura `08-album`; **fazenda D24 PASS nos 3 aparelhos na 1ª rodada**; T38 no OPPO com SDK real (anúncios de teste): CPU 8,3 ms, GPU 17,5 ms (máx.) / 9,5 ms (mín.), PSS 485–521 MiB (alarme D30, sem bloqueio) (T60)
 - 2026-12-15 — IR.18: parte `~P1:` malformada, truncada, com hex inválido ou fundo fora da faixa cai em álbum vazio e mantém o resto do save (T59, pendência da T54); testes 193/193, configure, isolamento e `check` PASS; economia intocada.- 2026-12-15 — IR.17b: `AppendShort` passa a marca decimal do idioma (pt "1,79K", en "1.79K"), todos os textos de número passam por ele (T58); testes 181/181, configure, isolamento e simulador PASS; APK dev instalado no OPPO (sem captura: o aparelho estava em uso); aceite pendente do usuário.
 - 2026-12-15 — D34: IR.14 (modo infinito) ADIADA a pedido do usuário ("Sim, adiar"); retoma com dados do teste fechado; seção "Caminho até a loja" escrita; só documentos, gasto 0.
 - 2026-12-15 — IR.17: ganho do botão de atualização com decimais abaixo de 10/s (T57); era formato, economia sem erro; testes 180/180, `check` PASS; aceite pendente no OPPO.
@@ -1082,7 +1083,7 @@ Ordem (D34): IR.17/17b → o que está abaixo → teste fechado → IR.14 só co
 
 ### Sem prompt de sessão pendente
 
-A IR.13 está feita e aceita (fazenda D24 PASS). **Próximo: IR.17/17b e depois a loja (ver "Caminho até a loja"); a IR.14 (modo infinito, muda economia e save) está ADIADA (D34) até haver dados do teste fechado e pede o ok do usuário.**
+A IR.13 está feita e aceita (fazenda D24 PASS). **IR.17/17b, IR.18 e IR.19 feitas; o que resta da loja é só do usuário (ver "Caminho até a loja"); a IR.14 (modo infinito, muda economia e save) está ADIADA (D34) até haver dados do teste fechado e pede o ok do usuário.**
 
 A IR.11 está feita e aceita. A IR.10 está feita (gate na fazenda PASS). A IR.8e foi aceita (ícone C1) e a IR.8d também foi aceita; depois vem o **AAB assinado** (do usuário: chave,
 Play Console, AdMob). Se a arte ou o desempenho mudarem antes da loja, repetir a fazenda pelo

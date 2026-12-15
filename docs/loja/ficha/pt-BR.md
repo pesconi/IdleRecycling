@@ -38,6 +38,8 @@ Sementes e jogue de novo mais rápido, com um bônus para sempre que cresce a ca
 A EQUIPE COM A SUA CARA
 - Chapéus para os Bibopzis, pinturas e itens especiais na loja.
 - Uma galeria com todos os parques que você recuperou e os seus recordes.
+- Um álbum de nove pinturas: ganhe as peças enquanto joga, complete uma pintura e use como fundo do jogo.
+- Música tranquila para cada mundo, com sons e música que você desliga nos Ajustes.
 
 Sessões curtas ou longas: passe, melhore e veja o lixo sumir.
 
