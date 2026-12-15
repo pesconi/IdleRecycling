@@ -148,3 +148,6 @@ Fonte: e-mail do suporte da Stability (Joshua Lopez, stability.ai), 2026-12-15, 
 
 ### Stable Audio (Free): uso comercial confirmado pelo usuário (2026-12-15)
 Palavras do usuário: "Uso comercial já estava confirmado, não se preocupe com isso." Confirmado pelo usuário em 2026-12-15 para todos os jogos; a fonte original não foi vista pelo maestro nem por esta sessão. Regra do estúdio: `studiokit/docs/ferramentas-de-ia.md`. **Prova a anexar pelo usuário (captura do plano ou e-mail):** ________ (arquivo/data).
+
+### Kenney Impact Sounds 1.0 (lido em 2026-12-15)
+Pacote "Impact Sounds (1.0)", criado e distribuído por Kenney (www.kenney.nl), criação 19-12-2019; baixado pelo usuário em kenney.nl/assets/impact-sounds; extraído em `C:\temp\idlerecycling\sfx-kenney\impact-sounds\` (fora do repositório; 130 arquivos `.ogg` estéreo 44,1 kHz em `Audio\`). `License.txt` lido: **Creative Commons Zero (CC0)**, "free to use in personal, educational and commercial projects"; dar crédito à Kenney "is not mandatory". Nenhum arquivo entrou no jogo ainda; ao entrar, registrar aqui o nome do arquivo e a data. Interface Sounds e Casino Audio: ainda não baixados.

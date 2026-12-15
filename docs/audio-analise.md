@@ -43,3 +43,19 @@ Página privada com 12 s por mundo (6 s do fim do laço + 6 s do começo: o pont
 contra a atual, volume igualado em −18 LUFS. A "atual" é uma aproximação: Lixão = DumpGroove; Praia = DumpGroove + BeachBed;
 Ferro-velho = DumpGroove + ScrapBed; Tela inicial = ParkLoop (camadas somadas em volume igual, mono duplicado, laço de 20 s).
 Os trechos são só para a escuta; nada entra em `Assets/`.
+
+## Efeitos: candidatos do Kenney Impact Sounds (CC0; 2026-12-15, fase B)
+
+Todos `.ogg` estéreo 44,1 kHz; duração lida do cabeçalho Ogg. O pacote tem 5 variações (`_000` a `_004`) de cada som. Escuta cega (nova contra atual, volume igualado na página): https://claude.ai/artifact/9hyN2WPgXjWUg5g3kw1Hvq
+
+| Evento do jogo | Atual (WAV, s) | Candidato (`_000`) | Duração | Observação |
+|---|---|---|---|---|
+| Lixo cai num Bibopzi (`Bonk`) | 0,29 | `impactWood_medium_000` | 0,33 s | alternativas: `impactSoft_medium`, `impactPlank_medium` (0,78 s) |
+| Toque recusado (`Refused`) | 0,20 | `impactTin_medium_000` | 0,16 s | alternativa: `impactGeneric_light` (0,14 s) |
+| Desentupir, Lixão (`DigOut`) | 0,40 | `impactMining_000` | 0,94 s | longo; cortar no jogo se preciso |
+| Desentupir, Ferro-velho (`HammerOut`) | 0,46 | `impactMetal_heavy_000` | 0,17 s | alternativas: `impactMetal_medium`, `impactPlate_heavy` (0,49 s) |
+| Arremesso do Montão (`Throw`) | 1,35 | `impactPunch_heavy_000` | 0,65 s | alternativa: `impactSoft_heavy` (0,51 s) |
+| Aviso da birra (`Tantrum`) | 3,20 | `impactBell_heavy_000` não; escolhido `impactPlate_heavy_000` | 0,49 s | o atual é longo (3,2 s); ver se um golpe curto serve |
+| Desentupir, Praia (`ShakeDry`) | 0,45 | `impactWood_light` / `impactPlank_medium` | — | fora da escuta; sem candidato forte |
+
+Fora do Impact (esperam Interface Sounds e Casino Audio): moeda (`Sold`), clique (`Click`), prêmio (`Reward`, `Fanfare`), compra (`Buy`), festa de camada e pintura (`Bloom`, `NewModel`, `NewHelper`). Máquinas contínuas (`ScrapRoll`, `Grumble`) não têm equivalente no Impact. Ogg já é Vorbis, então entra no Unity sem reencode; tamanho do trio de golpes: poucos KB cada (5–12 KB) [lido dos arquivos].
