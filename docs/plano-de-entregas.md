@@ -9,8 +9,8 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **Ordem decidida (2026-12-15, D26–D28): IR.13 (monte em camadas; feita, aceite pendente) → IR.14 (modo infinito; pede ok antes de economia/save) →
-  IR.15 desenho (dashboard, puzzle, álbum; **desenho aceito, escolha A em 2026-12-15**) → implementação da IR.15 (15a–15e, a abrir) → loja (AAB assinado).** D27: save dos aparelhos de
+- **Ordem decidida (2026-12-15, D26–D28): IR.13 (monte em camadas; feita e ACEITA em 2026-12-15) → IR.15 desenho (aceito, A) → implementação da IR.15 (15a–15e) → IR.14 (modo infinito; pede ok antes de economia/save; "fica para depois da IR.15") → loja (AAB assinado). [ordem anterior, superada:
+  IR.15 desenho (dashboard, puzzle, álbum; **desenho aceito, escolha A em 2026-12-15**) → implementação da IR.15 (15a–15e, a abrir) → loja (AAB assinado).]** D27: save dos aparelhos de
   teste descartável até a primeira versão publicada (regra 10 ajustada). IR.11 feita (`b1835da`), **ACEITA em 2026-12-15** ("Aprovo a IR.11").
 - **Dois pedidos do usuário (2026-12-15), lançamento sem pressa: o AAB assinado só sai depois da IR.12 e da IR.11** ("não temos pressa de
   lançar, prefiro algo bem feito que renda pouco do que algo inacabado que não rende nada"). **IR.12 (D26, feita 2026-12-15, escolha FEITA: "C em duas entregas", 2026-12-15; antes: página https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG):**
@@ -201,7 +201,7 @@ escreva no mesmo repositório.
   os limites da T21 (a folga do celular fraco é medida no relógio cheio com `-irGpuLoad`). O Xiaomi saiu.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; D2 e D3 antes da loja.
-- **Aceites pendentes:** IR.13, IR.15 (escolha); da IR.9 só as ações do usuário (chave de envio, AdMob, Play Console; depois da IR.15). IR.7, IR.8, IR.9 e IR.8e aceitas em 2026-12-15 ("Aprovo os quatro"), a IR.11 também ("Aprovo a IR.11"). IR.8b e IR.8c aceitas em 2026-12-14. IR.5c, IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** (nenhum de entrega; IR.13 aceita em 2026-12-15, "Aprovo IR.13"); da IR.9 só as ações do usuário (chave de envio, AdMob, Play Console; depois da IR.15). IR.7, IR.8, IR.9 e IR.8e aceitas em 2026-12-15 ("Aprovo os quatro"), a IR.11 também ("Aprovo a IR.11"). IR.8b e IR.8c aceitas em 2026-12-14. IR.5c, IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -872,14 +872,14 @@ escreva no mesmo repositório.
   revisão de segurança com os 2 achados corrigidos; configure, EditMode 145/145, isolamento e economia PASS. **Não feito:** o
   gate oficial (OPPO travado; passou para a IR.8d, T38).
 
-### IR.13 — Monte de lixo em camadas, limpeza de cada camada clara (D26 opção C, parte 1 de 2; feita em 2026-12-15, aceite pendente)
+### IR.13 — Monte de lixo em camadas, limpeza de cada camada clara (D26 opção C, parte 1 de 2; feita em 2026-12-15, ACEITA em 2026-12-15)
 
 - **O quê:** em cada mundo o monte grande em camadas (~24 no Ferro-velho; número por mundo no desenho T45); cada camada com barra e marco, o monte baixa de forma visível, HUD "CAMADA 5 · 15%" sem tempo estimado. Metas existentes só se dividem em camadas; `LineTuning` como dado; `check` PASS. Save descartável (D27).
 - **Aceite:** capturas de várias camadas nos 4 formatos e 2 idiomas; EditMode, isolamento e economia PASS; PSS e GPU no OPPO (PSS ≤ 450 MiB); gate da fazenda (regra "Custo"); página de aceite.
 - **Resultado (2026-12-15, T47):** monte de 960 peças em camadas (Lixão 8, Praia 16, Ferro-velho 24), barra e linha "CAMADA n/total · %" por camada, aviso "CAMADA n LIMPA!", sem tempo estimado; economia intacta (`check` PASS); atalho `-irLayer N [fração]`. EditMode 152/152, isolamento e economia PASS. OPPO (dev, máxima): PSS 420/441/441 MiB, GPU p95 ~16,5 ms. **Pendente:** qualidade mínima no OPPO (aparelho saiu do USB) e fazenda D24 (`gcloud auth login` do usuário). Página: https://claude.ai/artifact/9nCc8GKZG1LjpSZckMtsZS
 
 
-### IR.14 — Modo infinito (D26 parte 2; depois da IR.13)
+### IR.14 — Modo infinito (D26 parte 2; depois da IR.15, decisão do usuário de 2026-12-15)
 
 - Fases geradas por semente, curtas e crescentes depois do mundo 3 (T45). Muda economia e save: **pede o ok do usuário antes** (confirmar no aceite da IR.13).
 
@@ -894,7 +894,7 @@ escreva no mesmo repositório.
 ## Histórico
 - 2026-12-15 — Aceites do usuário registrados: IR.11 ("Aprovo a IR.11") e IR.7, IR.8, IR.9, IR.8e ("Aprovo os quatro"); da IR.9 ficam do usuário a chave de envio, o AdMob e o Play Console, só depois da IR.15.
 - 2026-12-15 — Aceite da IR.8d ("Aprovo a IR.8d") e escolha da IR.12 ("C em duas entregas") registrados.
-- 2026-12-15 — IR.13 feita (T47), aceite pendente: monte de 960 peças em camadas por mundo, HUD por camada; faltam mínima no OPPO e fazenda (gcloud auth).
+- 2026-12-15 — IR.13 feita (T47) e ACEITA ("Aprovo IR.13, modo infinito fica para depois da IR.15"): monte de 960 peças em camadas por mundo, HUD por camada; OPPO mínima GPU p95 9,6 ms, PSS 421–426 MiB; fazenda D24 PASS nos 3 (A06, A36 5G, Pixel 9). Ordem nova: IR.15 (15a–15e) → IR.14 → loja.
 
 
 - 2026-12-15 — IR.15 desenhada (T48): 4 caminhos (base, A pintura, B álbum sem fim, C mural), mockups, custo e risco, página de aceite; escolha do usuário pendente.
@@ -992,7 +992,7 @@ escreva no mesmo repositório.
 
 ### Sem prompt de sessão pendente
 
-A IR.13 está feita (aceite pendente; falta a medida na qualidade mínima e a fazenda). **Próxima: IR.14 (modo infinito), só depois do ok do usuário** (muda economia e save).
+A IR.13 está feita e aceita (fazenda D24 PASS). **Próxima: implementação da IR.15 (15a–15e); a IR.14 (modo infinito, muda economia e save) fica para depois dela e pede o ok do usuário.**
 
 A IR.11 está feita e aceita. A IR.10 está feita (gate na fazenda PASS). A IR.8e foi aceita (ícone C1) e a IR.8d também foi aceita; depois vem o **AAB assinado** (do usuário: chave,
 Play Console, AdMob). Se a arte ou o desempenho mudarem antes da loja, repetir a fazenda pelo

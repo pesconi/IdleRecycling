@@ -7,6 +7,8 @@ Formato: data — id — título — opção — quem decidiu. O texto aprovado 
 
 ## Pendentes
 
+
+**Pendência futura do estúdio (2026-12-15, sem agir agora):** o Firebase Test Lab, usado pela fazenda de celulares (D24), será desligado em 2027-09-30; migrar o gate para o Developer Device Platform antes disso (aviso do `gcloud`).
 A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a ficha fica abaixo como histórico). Já se sabe que vão ao usuário, cada uma na sua hora:
 
 | Id | Assunto | Quando | Bloqueia |
@@ -21,9 +23,10 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **decidida em 2026-12-14: A** | — (entrega IR.8c) |
 | D24 | Regra de estúdio: gate de desempenho na fazenda de celulares (fraco, médio e forte) para todos os jogos (pedido de 2026-12-15, ex-"D-fazenda") | **decidida em 2026-12-15: A** (usuário, pelo maestro) | — (entrega IR.10, antes do AAB assinado) |
 | D25 | Bibopzi atingido pelo chefe: legibilidade (pedido de 2026-12-15) | **decidida em 2026-12-15: D** (usuário, "D1 - opção D") | feita (IR.11, T46); **aceita em 2026-12-15** ("Aprovo a IR.11") |
-| D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **decidida em 2026-12-15: "C em duas entregas"** (usuário); IR.13 camadas, IR.14 infinito (a IR.14 pede o ok do usuário antes de mexer em economia e save, confirmado no aceite da IR.13) | feita (IR.13, T47); IR.14 espera o ok do usuário |
+| D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **decidida em 2026-12-15: "C em duas entregas"** (usuário); IR.13 camadas, IR.14 infinito (a IR.14 pede o ok do usuário antes de mexer em economia e save, confirmado no aceite da IR.13) | feita (IR.13, T47), **IR.13 aceita em 2026-12-15** ("Aprovo IR.13"); IR.14 fica para depois da IR.15 e pede o ok antes |
 | D27 | Save dos aparelhos de teste é descartável até a primeira versão na loja (2026-12-15) | **decidida em 2026-12-15** (usuário) | — |
 | D28 | IR.15: dashboard inicial, puzzle de progresso e álbum/fundo do mapa; o AAB assinado espera por ela (2026-12-15) | **decidida em 2026-12-15 como entrega de DESENHO primeiro** (usuário); escolha dele antes da implementação | AAB assinado |
+| D29 | Áudio com ferramentas externas: regra 5 trocada, teto de 15 € no total, IR.16 antes da loja (pedido de 2026-12-15) | **decidida em 2026-12-15: autorizada** (usuário, "Autorizo a IR.16") | IR.16 fase A feita; aceite pendente: gerar as faixas |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -445,6 +448,30 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-15 — D29 — Áudio feito com ferramentas externas, com teto de 15 € no total do jogo; a IR.16 entra antes da loja — usuário (pelo maestro)
+
+Palavras do usuário: "o audio estava sendo gerado por nós e isso fez ficar em uma qualidade jogos antigos anos 80... veja o que estou fazendo no blowsPerMinute e veja como podemos alterar isso para cá." Depois de o maestro propor trocar a regra 5 e fixar o teto de 15 euros: "Autorizo a IR.16". **Aprovado:** (1) a regra 5 do `CLAUDE.md` deixa de proibir IA externa na arte e no som e passa a ser a regra do estúdio ([`ferramentas-de-ia.md`](../../studiokit/docs/ferramentas-de-ia.md)): **teto de 15 € no total do jogo**, estimar antes de cada chamada paga, aviso acima de 70% (10,50 €), parar e pedir ok acima de 100%, só o usuário sobe o teto, licença lida na fonte e registrada antes de qualquer arquivo entrar, nenhuma chave no repositório, nada copiado de obra existente; registro em [`gasto-ia.md`](gasto-ia.md) (acumulado 0,00 €); (2) a regra 6 (nada copiado de outro jogo) segue; (3) nova entrega **IR.16**, antes da loja, em três fases: A documentos e preparo do teste (feita), B análise e escuta cega novo × atual (depois que o usuário puser os WAVs na pasta), C ligação no jogo e medidas. **Isto não aprova nenhuma faixa nem efeito:** o que entra no jogo depende da escuta cega, da licença registrada e do ok dele. **Pendente do usuário (fase A):** gerar as faixas no plano Free do Stable Audio, na conta dele, pelo roteiro de [`audio-teste-escuta.md`](audio-teste-escuta.md), salvar em `C:\temp\idlerecycling\audio-ia\`, e enviar ao suporte a pergunta sobre uso comercial e conversão (condição T49 abaixo).
+
+### 2026-12-15 — T49 — Áudio externo: como testar, o que a licença deixa em aberto e o que o jogo exige (IR.16 fase A) — técnica — decidida pelo maestro
+
+Decisões técnicas (sem dinheiro, sem produto novo):
+
+- **Teste só no plano Free do Stable Audio, na conta do usuário, custo 0,00 €.** A sessão não cria conta nem entra na conta dele. 4 faixas × 2
+  tentativas, prompts sem voz e sem nome de obra, original guardado intacto. Roteiro e página privada: [`audio-teste-escuta.md`](audio-teste-escuta.md).
+- **Licença (fonte: [`licencas.md`](licencas.md), leitura de 2026-12-15):** os Termos da Stability dão ao usuário a propriedade da saída (§4(a)) e
+  proíbem remover "knowingly" a credencial de conteúdo (§3(b)(10)), sem falar de cortar ou converter. **Não consegui ler na fonte a página do plano Free**
+  (a licença comercial dele só aparece numa captura de tela do usuário no outro jogo). **Condição para uma faixa entrar no jogo:** captura da página do plano
+  e/ou resposta do suporte (texto pronto em `audio-teste-escuta.md`), arquivadas e citadas em `licencas.md`; créditos do jogo dizem "música gerada por IA".
+  Sem isso, a fase C não começa. Não é ficha agora: a decisão de risco só existe se o suporte negar ou calar; aí volta ao usuário (plano pago ou modelo local).
+- **Efeitos sonoros:** os 22 efeitos sintéticos ficam até a escuta mostrar o contrário. Se o Free não tiver efeitos, a alternativa é Kenney (CC0, sem crédito;
+  conferir o arquivo de licença de cada pacote ao baixar). ElevenLabs só com plano pago, mês inteiro no teto, e nunca música (regra do estúdio).
+- **Exigências técnicas para a fase C:** música por mundo com troca suave, respeitando música/som silenciados da IR.8c; **uma faixa carregada por vez**
+  ou *streaming*, para o PSS sem anúncios ficar ≤ 450 MiB (hoje 416–444); zero alocação por quadro, sem `Instantiate`/`Destroy` (um `AudioSource` fixo por
+  papel, troca de clipe por cruzamento de volumes); medir no OPPO e repetir o gate da fazenda se o desempenho mudar. Laço sem emenda é conferido por script
+  na fase B (deriva da grade de tempo, picos, volume), não de ouvido.
+- **Regra 6 (nada copiado de outro jogo):** do BlowsPerMinute só se leram documentos. Ferramentas reaproveitáveis (preparo de laço, importação Vorbis com
+  descompressão ao carregar, tratamento da credencial) viram entrega `K.x` do `studiokit`, pedida ao maestro (nota em `side-session-notes`); não se copia C# nem arquivo de lá.
+
 ### 2026-12-15 — D28 — IR.15: dashboard inicial, puzzle de progresso e motivo para jogar além dos 3 mundos; o AAB assinado só depois dela — usuário (pelo maestro)
 
 Palavras do usuário: "a IR.15 tem que ser entregue para só depois lançarmos". **Aprovado:** nova entrega IR.15 — dashboard inicial ao abrir o jogo, com a fase atual e acesso a configurações, mapas e loja, mais um progresso que libera peças de um puzzle; o puzzle completo vai a um álbum ou vira fundo escolhível do mapa; motivo para jogar além dos 3 mundos. Aprovada como entrega de **DESENHO primeiro** (propostas para o usuário escolher); depois a implementação. Ordem: IR.13, IR.14, IR.15 desenho, escolha do usuário, implementação, loja (AAB assinado). Prompt da IR.15 no fim do plano.
@@ -495,7 +522,7 @@ sobre violeta profundo, rosto do robô à frente) vale para o app e para a loja;
 - **Desempenho (decisão e medida):** as peças vão em lotes instanciados por tipo (uma passada por mundo, sem `Instantiate`/`Destroy`, sem alocação
   por quadro); os lotes só são refeitos quando a limpeza muda (flag de sujo). Só sombras de peças baixas (<0,3 m). OPPO (build de desenvolvimento, máxima,
   `-irLayer 1`, Lixão/Praia/Ferro-velho): GPU p95 16,4–16,6 ms (limite 22), CPU principal p95 ≤ 8,3 ms, PSS 420/441/441 MiB (limite 450), 0 quadro > 50 ms.
-  Comandos em `C:\temp\idlerecycling\ir13\run.sh`. **Não medidos:** mínima no OPPO (o aparelho saiu do USB) e a fazenda (o `gcloud` pede
+  Comandos em `C:\temp\idlerecycling\ir13\run.sh`. **Medidos depois (2026-12-15):** mínima no OPPO (Ferro-velho, 130 s): GPU p95 9,6 ms (limite 11), CPU principal p95 9,6 ms, PSS 421–426 MiB; fazenda D24 (`ir13-r1`, 420 s por aparelho): A06 PASS (quadro p95 35,3 ms, PSS 408 MiB), A36 5G PASS (33,3 ms, 343 MiB), Pixel 9 PASS (33,4 ms, 431 MiB), alocação 51–52 quadros. Antes não medidos: a fazenda (o `gcloud` pede
   `gcloud auth login`, que é do usuário).
 - **Save de teste:** argumento `-irLayer N [fração]` (com `-irWorld`), validado (N dentro das camadas do mundo, fração 0–1, entrada ruim é ignorada),
   põe o jogo na camada N sem tocar no save.
