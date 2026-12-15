@@ -41,7 +41,10 @@ namespace JungleDegree.IdleRecycling.Editor
 
         /// <summary>What the still HUD shows: a few coins, the first sliver of the lot cleaned.</summary>
         public const double StageMoney = 8d;
-        public const float StageCleaned = 0.12f;
+        public const int StageLayers = 8;
+        public const int StageLayer = 1;
+        public const float StageLayerShare = 0.4f;
+        public const float StageCleaned = (StageLayer + StageLayerShare) / StageLayers;
 
         /// <summary>The game's colours by role: the studio's, with the sheet's green for the main action.</summary>
         public static UiRoleColors Colors => new UiRoleColors { Primary = UiRoleColors.Hex(0x3dbe6b), Ink = StageLook.Ink };
@@ -175,7 +178,7 @@ namespace JungleDegree.IdleRecycling.Editor
             ClayUi.MakePill(fill, pill, BarHeight - 16f);
             RectTransform fillRect = fill.rectTransform;
             fillRect.anchorMin = new Vector2(0f, 0f);
-            fillRect.anchorMax = new Vector2(StageCleaned, 1f);
+            fillRect.anchorMax = new Vector2(StageLayerShare, 1f);
             fillRect.offsetMin = new Vector2(8f, 8f);
             fillRect.offsetMax = new Vector2(Mathf.Max(0f, BarHeight - 16f - 8f), -8f); // never thinner than a round dot
             ClayUi.AddGloss(fillRect, pill, BarHeight - 16f);
@@ -184,7 +187,7 @@ namespace JungleDegree.IdleRecycling.Editor
             Image plate = ui.Plate("CleanPlate", safe, bottom, new Vector2(0f, plateY), new Vector2(CapsuleWidth, PlateHeight), 0.55f);
             TMP_Text line = ui.Caption("CleanLine", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(CapsuleWidth - 40f, PlateHeight - 8f), LineSize, Color.white, false);
-            line.text = Sample("hud.cleaned", Mathf.RoundToInt(StageCleaned * 100f));
+            line.text = Sample("hud.layer", StageLayer + 1, StageLayers, Mathf.RoundToInt(StageLayerShare * 100f));
 
             float moneyY = plateY + PlateHeight * 0.5f + ScreenFit.Gap + MoneyHeight * 0.5f;
             // The sheet's money capsule: the kit's ink plate, nearly opaque, white numbers with the ink outline.

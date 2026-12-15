@@ -153,9 +153,9 @@ namespace JungleDegree.IdleRecycling.Editor
         public static readonly Pose[] Poses =
         {
             new Pose("antes", 0, 0, 0, 0, 0f),
-            new Pose("quarto", 24, 21, 18, 4, 0.25f, press: 6),
-            new Pose("meio", 31, 27, 24, 6, 0.5f, press: 8),
-            new Pose("tres-quartos", 33, 30, 26, 7, 0.75f, press: 10),
+            new Pose("quarto", 24, 21, 18, 4, 0.28f, press: 6),
+            new Pose("meio", 31, 27, 24, 6, 0.53f, press: 8),
+            new Pose("tres-quartos", 33, 30, 26, 7, 0.78f, press: 10),
             new Pose("fim", 35, 32, 28, 7, 1f, press: 10),
             new Pose("parque", 35, 32, 28, 7, 1f, true, press: 10),
             new Pose("revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Montao.Park, press: 10),
@@ -929,7 +929,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 villain = set.Villain;
                 revival = set.Revival;
                 machines.AttachWorld(set);
-                areas.SetWorld(world);
+                areas.SetWorld(world, session.Tuning.WorldLayers(world));
                 flow.SetWorld(world);
                 tantrum.SetWorld(world, session.Tuning.TantrumOf(world), set);
                 buried.SetWorld(world);

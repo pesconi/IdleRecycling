@@ -39,6 +39,8 @@ namespace JungleDegree.IdleRecycling
         public const string FreshArgument = "-irFresh";
         public const string AutoplayArgument = "-irAutoplay";
         public const string CleanedArgument = "-irCleaned";
+        /// <summary>A development build on layer N of the pile (D26 C): <c>-irLayer 5 0.15</c> shows layer 5 15% clean, the save left as it was.</summary>
+        public const string LayerArgument = "-irLayer";
         public const string ButterfliesArgument = "-irButterflies";
         public const string RevealAtArgument = "-irRevealAt";
         public const string TroubleArgument = "-irTrouble";
@@ -251,6 +253,26 @@ namespace JungleDegree.IdleRecycling
                 && index >= 0 && index < tuning.WorldCount)
             {
                 worldShown = index;
+            }
+
+            // -irLayer N [share]: the world (-irWorld, the Lixão by default) with its layer N (1 = the first) cleaned up to share (half by default).
+            int layer = Array.IndexOf(arguments, LayerArgument);
+            if (layer >= 0 && layer + 1 < arguments.Length && int.TryParse(arguments[layer + 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int number))
+            {
+                int shownWorld = worldShown >= 0 ? worldShown : 0;
+                int layers = tuning.WorldLayers(shownWorld);
+                float share = 0.5f;
+                if (layer + 2 < arguments.Length && float.TryParse(arguments[layer + 2], NumberStyles.Float, CultureInfo.InvariantCulture, out float given)
+                    && given >= 0f && given <= 1f)
+                {
+                    share = given;
+                }
+
+                if (number >= 1 && number <= layers)
+                {
+                    worldShown = shownWorld;
+                    cleanedShown = (number - 1 + share) / layers;
+                }
             }
 
             butterfliesShown = Array.IndexOf(arguments, ButterfliesArgument) >= 0;
@@ -721,7 +743,7 @@ namespace JungleDegree.IdleRecycling
             revival = set.Revival;
             machines.AttachWorld(set);
             lines = VillainLines.For(world);
-            areas.SetWorld(world);
+            areas.SetWorld(world, tuning.WorldLayers(world));
             flow.SetWorld(world);
             tantrum.SetWorld(world, tuning.TantrumOf(world), set);
             buried.SetWorld(world);

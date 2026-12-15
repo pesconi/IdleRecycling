@@ -4,14 +4,16 @@ using UnityEngine;
 namespace JungleDegree.IdleRecycling
 {
     /// <summary>
-    /// The lot as areas whose look follows the cleaning (decision A1): each area holds its loose junk (bottles, cans, boxes,
-    /// bags, tires, planks lying around, as data: look, place, turn, size and the moment it leaves), and as the terrain is
-    /// cleaned the areas clear one after another, piece by piece (<see cref="TerrainCleanup"/>). Everything is in flat
-    /// arrays drawn in batches by look, with a contact shadow per piece; no component per area or per piece. The art of a
-    /// clean area (grass, flowers, the pond: IR.4b) reads <see cref="AreaState"/> and adds its own layer here.
+    /// The pile of junk of the lot, in layers (D26 C, IR.13): a heap of a thousand loose pieces (bottles, cans, boxes, bags,
+    /// tires, planks as data: look, place, turn, size and the moment each leaves) whose top comes off first. The world's
+    /// cleaning is cut into equal layers (<see cref="PileLayers"/>); every piece belongs to the layer its <see cref="Piece.rank"/>
+    /// falls in and leaves during that layer's cleaning with a short shrink (<see cref="TerrainCleanup"/>), so the heap
+    /// visibly lowers layer by layer. Everything is flat arrays drawn in instanced batches by look, with a contact shadow
+    /// for the pieces on the ground; no component per piece, and the batches are rebuilt only when the cleaning moves.
     /// </summary>
     public sealed class TerrainAreas : MonoBehaviour
     {
+        /// <summary>A round spot of the field (centre and radius), the unit the grass of the revival grows in.</summary>
         [Serializable]
         public struct Area
         {
@@ -23,9 +25,8 @@ namespace JungleDegree.IdleRecycling
         public struct Piece
         {
             public int look;
-            public int area;
-            [Tooltip("When it leaves, 0 to 1 of its area's cleaning.")]
-            [Range(0f, 1f)] public float order;
+            [Tooltip("When it leaves, 0 (first, the top of the heap) to 1 (last, the ground) of the whole cleaning.")]
+            [Range(0f, 1f)] public float rank;
             public Vector3 position;
             public Quaternion rotation;
             [Min(0.01f)] public float scale;
@@ -33,8 +34,6 @@ namespace JungleDegree.IdleRecycling
             public float shadow;
         }
 
-        [Tooltip("The areas in the order they are cleaned.")]
-        [SerializeField] private Area[] areas = Array.Empty<Area>();
         [Tooltip("Per world (WorldLooks): bottle, can, box, bag, tire, plank (the line's junk lying on the ground); the Praia's own after.")]
         [SerializeField] private InstancedLook[] looks = Array.Empty<InstancedLook>();
         [Tooltip("The worlds the looks are grouped by (D18).")]
@@ -46,21 +45,19 @@ namespace JungleDegree.IdleRecycling
 
         private InstancedBatches batches;
         private InstancedBatches shadows;
-        private float[] areaStates;
         private float[] pieceScales;
+        private int[] pieceLayers;
+        private float[] pieceOrders;
+        private float[] layerStates;
         private float cleaned = -1f;
         private int lookOffset;
+        private int layerCount = 1;
+        private bool stale = true;
 
-        public int AreaCount => areas.Length;
         public int PieceCount => pieces.Length;
-        public Area AreaAt(int index) => areas[index];
 
-        /// <summary>How clean an area is now (0 dirty, 1 clean).</summary>
-        public float AreaState(int area)
-        {
-            Prepare();
-            return areaStates[area];
-        }
+        /// <summary>Layers of the pile now (the world's, see <see cref="SetWorld"/>).</summary>
+        public int LayerCount => layerCount;
 
         /// <summary>Pieces still showing (any part of them).</summary>
         public int PiecesLeft
@@ -104,9 +101,9 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (areas == null || areas.Length == 0 || looks == null || looks.Length == 0 || pieces == null)
+            if (looks == null || looks.Length == 0 || pieces == null || pieces.Length == 0)
             {
-                return "the lot needs areas, looks and pieces";
+                return "the lot needs looks and pieces";
             }
 
             string grouped = WorldLooks.Validate(looks.Length, worlds);
@@ -126,9 +123,9 @@ namespace JungleDegree.IdleRecycling
 
             foreach (Piece piece in pieces)
             {
-                if (piece.look < 0 || piece.look >= WorldLooks.PerWorld(looks.Length, worlds) || piece.area < 0 || piece.area >= areas.Length)
+                if (piece.look < 0 || piece.look >= WorldLooks.PerWorld(looks.Length, worlds) || !(piece.rank >= 0f && piece.rank <= 1f))
                 {
-                    return "a piece names a look or an area that does not exist";
+                    return "a piece names a look that does not exist or a rank outside 0 to 1";
                 }
             }
 
@@ -166,15 +163,37 @@ namespace JungleDegree.IdleRecycling
 
             batches = new InstancedBatches(looks, most, gameObject.layer);
             shadows = new InstancedBatches(new[] { shadow }, Mathf.Max(1, pieces.Length), gameObject.layer);
-            areaStates = new float[areas.Length];
             pieceScales = new float[pieces.Length];
+            pieceLayers = new int[pieces.Length];
+            pieceOrders = new float[pieces.Length];
+            layerStates = new float[PileLayers.MostLayers];
+            Layer(layerCount);
             SetCleaned(0f);
         }
 
-        /// <summary>Shows world <paramref name="world"/>'s junk (D18: the same places, its own looks).</summary>
-        public void SetWorld(int world)
+        /// <summary>Shows world <paramref name="world"/>'s junk (D18: the same heap, its own looks) cut into <paramref name="layers"/> layers.</summary>
+        public void SetWorld(int world, int layers)
         {
+            Prepare();
             lookOffset = WorldLooks.Offset(world, looks.Length, worlds);
+            Layer(layers);
+            stale = true;
+            float again = cleaned;
+            cleaned = -1f;
+            SetCleaned(again < 0f ? 0f : again);
+        }
+
+        // Which layer each piece belongs to and where in the layer's cleaning it leaves.
+        private void Layer(int layers)
+        {
+            layerCount = Mathf.Clamp(layers, 1, PileLayers.MostLayers);
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                float scaled = Mathf.Clamp01(pieces[i].rank) * layerCount;
+                int layer = Mathf.Min(layerCount - 1, (int)scaled);
+                pieceLayers[i] = layer;
+                pieceOrders[i] = scaled - layer;
+            }
         }
 
         /// <summary>Shows the lot cleaned this far (0 to 1).</summary>
@@ -187,14 +206,19 @@ namespace JungleDegree.IdleRecycling
             }
 
             cleaned = fraction;
-            for (int i = 0; i < areas.Length; i++)
+            for (int i = 0; i < layerCount; i++)
             {
-                areaStates[i] = TerrainCleanup.AreaState(fraction, i, areas.Length);
+                layerStates[i] = TerrainCleanup.AreaState(fraction, i, layerCount);
             }
 
             for (int i = 0; i < pieces.Length; i++)
             {
-                pieceScales[i] = TerrainCleanup.PieceScale(areaStates[pieces[i].area], pieces[i].order);
+                float scale = TerrainCleanup.PieceScale(layerStates[pieceLayers[i]], pieceOrders[i]);
+                if (scale != pieceScales[i])
+                {
+                    pieceScales[i] = scale;
+                    stale = true;
+                }
             }
         }
 
@@ -215,6 +239,19 @@ namespace JungleDegree.IdleRecycling
         public void Frame(Camera camera)
         {
             Prepare();
+            if (stale)
+            {
+                Gather();
+                stale = false;
+            }
+
+            shadows.Draw(camera);
+            batches.Draw(camera);
+        }
+
+        // The instances change only when the cleaning moved a piece: the batches keep them from one frame to the next.
+        private void Gather()
+        {
             batches.Clear();
             shadows.Clear();
             for (int i = 0; i < pieces.Length; i++)
@@ -232,9 +269,6 @@ namespace JungleDegree.IdleRecycling
                     shadows.Add(0, new Vector3(piece.position.x, shadowHeight, piece.position.z), Quaternion.identity, piece.shadow * scale);
                 }
             }
-
-            shadows.Draw(camera);
-            batches.Draw(camera);
         }
     }
 }

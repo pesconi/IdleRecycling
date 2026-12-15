@@ -21,7 +21,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **decidida em 2026-12-14: A** | — (entrega IR.8c) |
 | D24 | Regra de estúdio: gate de desempenho na fazenda de celulares (fraco, médio e forte) para todos os jogos (pedido de 2026-12-15, ex-"D-fazenda") | **decidida em 2026-12-15: A** (usuário, pelo maestro) | — (entrega IR.10, antes do AAB assinado) |
 | D25 | Bibopzi atingido pelo chefe: legibilidade (pedido de 2026-12-15) | **decidida em 2026-12-15: D** (usuário, "D1 - opção D") | feita (IR.11, T46); aceite pendente |
-| D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **decidida em 2026-12-15: "C em duas entregas"** (usuário); IR.13 camadas, IR.14 infinito (a IR.14 pede o ok do usuário antes de mexer em economia e save, confirmado no aceite da IR.13) | — (IR.13 em andamento) |
+| D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **decidida em 2026-12-15: "C em duas entregas"** (usuário); IR.13 camadas, IR.14 infinito (a IR.14 pede o ok do usuário antes de mexer em economia e save, confirmado no aceite da IR.13) | feita (IR.13, T47); IR.14 espera o ok do usuário |
 | D27 | Save dos aparelhos de teste é descartável até a primeira versão na loja (2026-12-15) | **decidida em 2026-12-15** (usuário) | — |
 | D28 | IR.15: dashboard inicial, puzzle de progresso e álbum/fundo do mapa; o AAB assinado espera por ela (2026-12-15) | **decidida em 2026-12-15 como entrega de DESENHO primeiro** (usuário); escolha dele antes da implementação | AAB assinado |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
@@ -482,6 +482,24 @@ individual, economia intacta." Entrega **IR.11** (prompt em `plano-de-entregas.m
 Palavras do usuário, na página https://claude.ai/artifact/Un6WzK822jrNiRT5F6tmqL: "C1". **Aprovado:** o ícone C1 (setas verde-limão→esmeralda
 sobre violeta profundo, rosto do robô à frente) vale para o app e para a loja; a C2 fica descartada. Aplicação em T44.
 
+### 2026-12-15 — T47 — Monte de lixo em camadas, limpeza de cada camada clara (IR.13) — técnica — decidida pelo maestro
+
+- **Feito:** o monte de cada mundo é uma pilha de 960 peças (antes ~80), gerada no Editor de uma semente fixa (`PlayScene.Junk`), e a meta de
+  limpeza que já existia em `LineTuning` é só **dividida em camadas iguais** (`worldLayers` = Lixão 8, Praia 16, Ferro-velho 24;
+  `PileLayers` faz a conta, pura e testada, e vale também no simulador). A economia não mudou: `economy-sim check` PASS, sem número novo em `docs/economia.md`.
+- **Como o monte baixa:** cada peça tem um `rank` (0 = topo, sai primeiro; 1 = chão, sai por último) pela ordem de altura misturada com a altura
+  relativa, e a peça sai quando a limpeza passa do rank dela. As peças são mais densas perto do chão, então o monte encolhe como um morro
+  (sem virar rosca com o centro vazio, o que a 1ª versão fazia); cada camada tira o mesmo número de peças.
+- **HUD:** a barra mostra só a camada atual e a linha diz "CAMADA 5/8 · 23%" (pt/en); ao fechar uma camada, "CAMADA n LIMPA!" por 2,2 s, só quando
+  a camada sobe de uma em uma durante o jogo (não ao abrir nem ao pular). Sem tempo estimado, como o usuário pediu. Chave `hud.cleaned` saiu (teste exige uso de toda chave).
+- **Desempenho (decisão e medida):** as peças vão em lotes instanciados por tipo (uma passada por mundo, sem `Instantiate`/`Destroy`, sem alocação
+  por quadro); os lotes só são refeitos quando a limpeza muda (flag de sujo). Só sombras de peças baixas (<0,3 m). OPPO (build de desenvolvimento, máxima,
+  `-irLayer 1`, Lixão/Praia/Ferro-velho): GPU p95 16,4–16,6 ms (limite 22), CPU principal p95 ≤ 8,3 ms, PSS 420/441/441 MiB (limite 450), 0 quadro > 50 ms.
+  Comandos em `C:\temp\idlerecycling\ir13\run.sh`. **Não medidos:** mínima no OPPO (o aparelho saiu do USB) e a fazenda (o `gcloud` pede
+  `gcloud auth login`, que é do usuário).
+- **Save de teste:** argumento `-irLayer N [fração]` (com `-irWorld`), validado (N dentro das camadas do mundo, fração 0–1, entrada ruim é ignorada),
+  põe o jogo na camada N sem tocar no save.
+
 ### 2026-12-15 — T46 — Legibilidade do Bibopzi atingido: relógio, aro e faixa de retratos (IR.11) — técnica — decidida pelo maestro
 
 D25, opção D ("D1 - opção D"): só legibilidade; economia, duração do conserto, anúncio e minijogo intactos.
@@ -505,7 +523,7 @@ D25, opção D ("D1 - opção D"): só legibilidade; economia, duração do cons
 
 - **Feito (só desenho; nenhum código de jogo, economia, save nem `LineTuning` mudou):** quatro caminhos (base só dashboard; A pintura do
   parque; B álbum sem fim; C mural dos feitos), mockups por script a partir de capturas e postais reais do motor, documento
-  [`ir15-dashboard-puzzle.md`](ir15-dashboard-puzzle.md), página de aceite privada (https://claude.ai/artifact/B8w8ABuUR9qJF3x7fotHG9). Escolha de produto pendente com o usuário.
+  [`ir15-dashboard-puzzle.md`](ir15-dashboard-puzzle.md), página de aceite privada. Escolha de produto pendente com o usuário.
 - **Decisões técnicas:** (1) painel inicial é sobreposição do palco já carregado, não cena nova (memória); (2) pintura = textura comprimida
   carregada só com painel/álbum aberto (padrão T35); (3) id de pintura = (mundo, variante, semente) e save versionado `P1`, para o B entrar
   sem trocar formato; (4) peças por camada em `LineTuning` (Lixão 1, Praia 2, Ferro-velho 3 camadas por peça de 8), sem economia nova.

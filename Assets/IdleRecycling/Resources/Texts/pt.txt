@@ -5,7 +5,8 @@
 format.decimal=,
 
 # A barra do terreno, o dinheiro e as melhorias
-hud.cleaned=TERRENO LIMPO {0}%
+hud.layer=CAMADA {0}/{1} · {2}%
+hud.layer_done=CAMADA {0} LIMPA!
 hud.view_park=VER O PARQUE
 hud.protect=PROTEGER!
 hud.max=MÁX

@@ -180,6 +180,14 @@ namespace JungleDegree.IdleRecycling
         private float toastLeft;
         private float speechLeft;
         private float barShown = -1f;
+        private int layerWorld = -1;
+        private int layersDone;
+        private int layerCount = 1;
+        private int layerIndex;
+        private int layerPercent;
+        private int layerFlashed;
+        private float layerFlashLeft;
+        private const float LayerFlashSeconds = 2.2f;
         private double rateShown;
         private int pulsing = -1;
         private float pulseClock;
@@ -639,16 +647,31 @@ namespace JungleDegree.IdleRecycling
             ShowMission(session.Missions);
             ShowStrip();
 
+            // The bar is the layer being cleaned (D26 C, IR.13): its own fill and "LAYER n/N · p%"; a finished layer is announced for a moment.
             float cleaned = session.Terrain.Fraction;
-            if (cleaned != barShown)
+            int world = session.Loop.World;
+            int layers = session.Tuning.WorldLayers(world);
+            int done = PileLayers.Done(cleaned, layers);
+            if (world == layerWorld && done == layersDone + 1 && done < layers)
             {
-                barShown = cleaned;
-                barFill.anchorMax = new Vector2(cleaned, 1f);
-                barFill.offsetMax = new Vector2(Mathf.Lerp(barDot, 0f, cleaned) - 8f, barFill.offsetMax.y);
+                layerFlashLeft = LayerFlashSeconds;
+                layerFlashed = done;
             }
 
-            barText.Arg(0).Clear().Append(Mathf.FloorToInt(cleaned * 100f));
-            barText.Clear().Format(GameTexts.Get("hud.cleaned")).WriteTo(barLine);
+            layerWorld = world;
+            layersDone = done;
+            float within = (float)PileLayers.Within(cleaned, layers);
+            if (within != barShown)
+            {
+                barShown = within;
+                barFill.anchorMax = new Vector2(within, 1f);
+                barFill.offsetMax = new Vector2(Mathf.Lerp(barDot, 0f, within) - 8f, barFill.offsetMax.y);
+            }
+
+            layerCount = layers;
+            layerIndex = PileLayers.Index(cleaned, layers);
+            layerPercent = PileLayers.Percent(cleaned, layers);
+            WriteLayerLine();
 
             LineRates rates = session.Rates;
             ArrangeBottomRow(session.Run.HasMachine);
@@ -979,10 +1002,30 @@ namespace JungleDegree.IdleRecycling
             ShowStrip();
         }
 
+        /// <summary>The bar's line: "LAYER n/N · p%", or "LAYER n CLEAN!" for a moment when one has just been finished.</summary>
+        private void WriteLayerLine()
+        {
+            bool flash = layerFlashLeft > 0f;
+            barText.Clear();
+            barText.Arg(0).Clear().Append(flash ? layerFlashed : layerIndex + 1);
+            barText.Arg(1).Clear().Append(layerCount);
+            barText.Arg(2).Clear().Append(layerPercent);
+            barText.Format(GameTexts.Get(flash ? "hud.layer_done" : "hud.layer")).WriteTo(barLine);
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;
             gainPool.Tick(dt);
+            if (layerFlashLeft > 0f)
+            {
+                layerFlashLeft -= dt;
+                if (layerFlashLeft <= 0f)
+                {
+                    WriteLayerLine();
+                }
+            }
+
             if (toastLeft > 0f)
             {
                 toastLeft -= dt;

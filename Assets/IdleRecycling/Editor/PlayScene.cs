@@ -326,8 +326,17 @@ namespace JungleDegree.IdleRecycling.Editor
             ("item_plank", Vector3.zero, 0.03f, 0.5f),
         };
 
-        public const int JunkPerArea = 10;
+        /// <summary>The heap of junk (IR.13): its pieces, seed, ground centre, half-axes (x, z), height, how the depth is spread (more near the surface) and height noise (metres).</summary>
+        public const int PilePieces = 960;
         public const int JunkSeed = 4242;
+        public static readonly Vector3 PileCenter = new Vector3(0.2f, 0f, -3.0f);
+        public static readonly Vector2 PileRadius = new Vector2(3.3f, 2.7f);
+        public const float PileHeight = 1.8f;
+        public const float PileDepthBias = 1.6f;
+        public const float PileNoise = 0.3f;
+
+        /// <summary>Which junk look (index into <see cref="JunkLooks"/>) each draw of the heap picks: more bottles, cans and bags than tires.</summary>
+        private static readonly int[] PileMix = { 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 5, 5 };
 
         public const string ParticlesFolder = StageLook.Folder;
 
@@ -1242,52 +1251,47 @@ namespace JungleDegree.IdleRecycling.Editor
             return root.GetComponent<LineFlow>();
         }
 
-        /// <summary>The loose junk of every area: <see cref="JunkPerArea"/> pieces each, from a fixed seed, on the field (above <see cref="FieldEdge"/>).</summary>
+        /// <summary>
+        /// The heap of loose junk (IR.13): <see cref="PilePieces"/> pieces from a fixed seed, packed from the surface to the ground of a
+        /// mound on the field (above <see cref="FieldEdge"/>), the higher a piece lies the sooner it leaves: its rank is its place
+        /// in the order of height, so every layer of the cleaning takes the same number of pieces off the top.
+        /// </summary>
         public static List<TerrainAreas.Piece> Junk()
         {
             var random = new System.Random(JunkSeed);
-            var pieces = new List<TerrainAreas.Piece>();
-            for (int area = 0; area < Areas.Length; area++)
+            var drafts = new List<(float height, TerrainAreas.Piece piece)>();
+            for (int j = 0; j < PilePieces; j++)
             {
-                TerrainAreas.Area at = Areas[area];
-                var orders = new List<float>();
-                for (int j = 0; j < JunkPerArea; j++)
+                int lookIndex = PileMix[random.Next(PileMix.Length)];
+                (string _, Vector3 lie, float lift, float shadow) = JunkLooks[lookIndex];
+                double angle = random.NextDouble() * Math.PI * 2d;
+                double reach = Math.Sqrt(random.NextDouble());
+                float x = PileCenter.x + (float)(Math.Cos(angle) * reach) * PileRadius.x;
+                float z = PileCenter.z + (float)(Math.Sin(angle) * reach) * PileRadius.y;
+                float surface = PileHeight * (1f - Mathf.Pow((float)reach, 1.7f));
+                float low = Mathf.Pow((float)random.NextDouble(), PileDepthBias); // 0 = ground, 1 = surface: denser near the ground, so a lowered heap stays full
+                float scale = (lookIndex == 4 ? 1.1f : 0.9f) + (float)random.NextDouble() * 0.5f;
+                float height = surface * low;
+                Quaternion tilt = Quaternion.Euler(((float)random.NextDouble() - 0.5f) * 70f, (float)random.NextDouble() * 360f,
+                    ((float)random.NextDouble() - 0.5f) * 70f);
+                bool onGround = height < 0.3f;
+                drafts.Add((height + low * PileHeight * 0.5f + ((float)random.NextDouble() - 0.5f) * PileNoise, new TerrainAreas.Piece
                 {
-                    orders.Add((j + 0.5f) / JunkPerArea);
-                }
+                    look = lookIndex,
+                    position = new Vector3(x, 0.05f + height + lift * scale, Mathf.Min(z, FieldEdge - 0.05f)),
+                    rotation = tilt * Quaternion.Euler(lie),
+                    scale = scale,
+                    shadow = onGround ? shadow : 0f,
+                }));
+            }
 
-                for (int j = 0; j < JunkPerArea; j++)
-                {
-                    int lookIndex = (j + area) % JunkLooks.Length;
-                    Vector3 place = Vector3.zero;
-                    for (int tries = 0; tries < 20; tries++)
-                    {
-                        double angle = random.NextDouble() * Math.PI * 2d;
-                        double reach = Math.Sqrt(random.NextDouble()) * at.radius;
-                        place = at.center + new Vector3((float)(Math.Cos(angle) * reach), 0f, (float)(Math.Sin(angle) * reach));
-                        if (place.z < FieldEdge)
-                        {
-                            break;
-                        }
-                    }
-
-                    int pick = random.Next(orders.Count);
-                    float order = orders[pick];
-                    orders.RemoveAt(pick);
-                    float scale = 1f + (float)random.NextDouble() * 0.4f;
-                    (string _, Vector3 lie, float lift, float shadow) = JunkLooks[lookIndex];
-                    float yaw = (float)random.NextDouble() * 360f;
-                    pieces.Add(new TerrainAreas.Piece
-                    {
-                        look = lookIndex,
-                        area = area,
-                        order = order,
-                        position = new Vector3(place.x, 0.05f + lift * scale, place.z),
-                        rotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(lie),
-                        scale = scale,
-                        shadow = shadow,
-                    });
-                }
+            drafts.Sort((a, b) => b.height.CompareTo(a.height)); // the highest first
+            var pieces = new List<TerrainAreas.Piece>(drafts.Count);
+            for (int i = 0; i < drafts.Count; i++)
+            {
+                TerrainAreas.Piece piece = drafts[i].piece;
+                piece.rank = (i + 0.5f) / drafts.Count;
+                pieces.Add(piece);
             }
 
             return pieces;
@@ -1299,14 +1303,6 @@ namespace JungleDegree.IdleRecycling.Editor
             var root = new GameObject("Areas", typeof(TerrainAreas));
             root.transform.SetParent(lot, false);
             var areas = new SerializedObject(root.GetComponent<TerrainAreas>());
-            SerializedProperty areaList = areas.FindProperty("areas");
-            areaList.arraySize = Areas.Length;
-            for (int i = 0; i < Areas.Length; i++)
-            {
-                areaList.GetArrayElementAtIndex(i).FindPropertyRelative("center").vector3Value = Areas[i].center;
-                areaList.GetArrayElementAtIndex(i).FindPropertyRelative("radius").floatValue = Areas[i].radius;
-            }
-
             SerializedProperty looks = areas.FindProperty("looks");
             int kinds = JunkLooks.Length;
             looks.arraySize = kinds * LotWorlds.All.Length;
@@ -1327,8 +1323,7 @@ namespace JungleDegree.IdleRecycling.Editor
             {
                 SerializedProperty piece = pieces.GetArrayElementAtIndex(i);
                 piece.FindPropertyRelative("look").intValue = junk[i].look;
-                piece.FindPropertyRelative("area").intValue = junk[i].area;
-                piece.FindPropertyRelative("order").floatValue = junk[i].order;
+                piece.FindPropertyRelative("rank").floatValue = junk[i].rank;
                 piece.FindPropertyRelative("position").vector3Value = junk[i].position;
                 piece.FindPropertyRelative("rotation").quaternionValue = junk[i].rotation;
                 piece.FindPropertyRelative("scale").floatValue = junk[i].scale;

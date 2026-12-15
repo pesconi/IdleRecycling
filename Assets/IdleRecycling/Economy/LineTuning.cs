@@ -168,6 +168,8 @@ namespace JungleDegree.IdleRecycling.Economy
         [SerializeField] private TantrumKind[] worldTantrums = { TantrumKind.Throw, TantrumKind.Wave, TantrumKind.Roll };
         [Tooltip("Minutes of active play each world is made for (D18: ~15, ~45, ~2 h): the record's bands are shares of it.")]
         [SerializeField] private double[] worldTargetMinutes = { 15d, 45d, 120d };
+        [Tooltip("Layers of each world's pile of junk (D26 C, IR.13): the goal cut in equal parts, cleaned from the top of the pile down.")]
+        [SerializeField] private int[] worldLayers = { 8, 16, 24 };
 
         [Header("The world's machine (D18): each level makes every item worth more")]
         [SerializeField] private double worldMachineBaseCost = 600d;
@@ -350,6 +352,9 @@ namespace JungleDegree.IdleRecycling.Economy
 
         /// <summary>The worlds of the game as data (the game shows the ones whose art is ready, D18).</summary>
         public int WorldCount => worldGoals.Length;
+
+        /// <summary>Layers of the pile of <paramref name="world"/> (see <see cref="PileLayers"/>).</summary>
+        public int WorldLayers(int world) => worldLayers[world];
         public double MoneyPerSeed => moneyPerSeed;
         public double SeedAdMultiplier => seedAdMultiplier;
         public double ShopMultiplierStep => shopMultiplierStep;
@@ -604,6 +609,7 @@ namespace JungleDegree.IdleRecycling.Economy
                 || worldMachines == null || worldMachines.Length != worldGoals.Length
                 || worldTantrums == null || worldTantrums.Length != worldGoals.Length
                 || !IsPositive(worldTargetMinutes) || worldTargetMinutes.Length != worldGoals.Length
+                || worldLayers == null || worldLayers.Length != worldGoals.Length || !LayersAreValid()
                 || !IsPositive(recordBands) || recordBands.Length > WorldLoop.MostBands
                 || !(replaySeedShare >= 0d && replaySeedShare <= 1d) || !IsFiniteAtLeast(recordBandSeedShare, 0d)
                 || !IsFiniteAtLeast(worldMachineValueStep, 0d) || !IsFiniteAtLeast(magnetValueStep, 0d)
@@ -683,6 +689,20 @@ namespace JungleDegree.IdleRecycling.Economy
         }
 
         private static bool IsFiniteAtLeast(double value, double least) => value >= least && !double.IsInfinity(value);
+
+        // The layers of a pile: at least 1 and at most MostLayers (the view's data holds that many).
+        private bool LayersAreValid()
+        {
+            foreach (int layers in worldLayers)
+            {
+                if (layers < 1 || layers > PileLayers.MostLayers)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
 
         private static bool IsPositive(double[] values)
         {

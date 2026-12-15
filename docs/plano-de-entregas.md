@@ -9,7 +9,7 @@ escreva no mesmo repositório.
 
 ## Painel
 
-- **Ordem decidida (2026-12-15, D26–D28): IR.13 (monte em camadas; EM ANDAMENTO) → IR.14 (modo infinito; pede ok antes de economia/save) →
+- **Ordem decidida (2026-12-15, D26–D28): IR.13 (monte em camadas; feita, aceite pendente) → IR.14 (modo infinito; pede ok antes de economia/save) →
   IR.15 desenho (dashboard, puzzle, álbum) → escolha do usuário → implementação da IR.15 → loja (AAB assinado).** D27: save dos aparelhos de
   teste descartável até a primeira versão publicada (regra 10 ajustada). IR.11 feita (`b1835da`), aceite pendente: https://claude.ai/artifact/P2UD1G79c9Uc7L9kZkn1wp .
 - **Dois pedidos do usuário (2026-12-15), lançamento sem pressa: o AAB assinado só sai depois da IR.12 e da IR.11** ("não temos pressa de
@@ -872,10 +872,12 @@ escreva no mesmo repositório.
   revisão de segurança com os 2 achados corrigidos; configure, EditMode 145/145, isolamento e economia PASS. **Não feito:** o
   gate oficial (OPPO travado; passou para a IR.8d, T38).
 
-### IR.13 — Monte de lixo em camadas, limpeza de cada camada clara (D26 opção C, parte 1 de 2; em andamento)
+### IR.13 — Monte de lixo em camadas, limpeza de cada camada clara (D26 opção C, parte 1 de 2; feita em 2026-12-15, aceite pendente)
 
 - **O quê:** em cada mundo o monte grande em camadas (~24 no Ferro-velho; número por mundo no desenho T45); cada camada com barra e marco, o monte baixa de forma visível, HUD "CAMADA 5 · 15%" sem tempo estimado. Metas existentes só se dividem em camadas; `LineTuning` como dado; `check` PASS. Save descartável (D27).
 - **Aceite:** capturas de várias camadas nos 4 formatos e 2 idiomas; EditMode, isolamento e economia PASS; PSS e GPU no OPPO (PSS ≤ 450 MiB); gate da fazenda (regra "Custo"); página de aceite.
+- **Resultado (2026-12-15, T47):** monte de 960 peças em camadas (Lixão 8, Praia 16, Ferro-velho 24), barra e linha "CAMADA n/total · %" por camada, aviso "CAMADA n LIMPA!", sem tempo estimado; economia intacta (`check` PASS); atalho `-irLayer N [fração]`. EditMode 152/152, isolamento e economia PASS. OPPO (dev, máxima): PSS 420/441/441 MiB, GPU p95 ~16,5 ms. **Pendente:** qualidade mínima no OPPO (aparelho saiu do USB) e fazenda D24 (`gcloud auth login` do usuário). Página: https://claude.ai/artifact/9nCc8GKZG1LjpSZckMtsZS
+
 
 ### IR.14 — Modo infinito (D26 parte 2; depois da IR.13)
 
@@ -885,11 +887,13 @@ escreva no mesmo repositório.
 
 - Prompt no fim deste arquivo. O AAB assinado só sai depois dela.
 - **Desenho feito (2026-12-15, só documentos; T48):** [`ir15-dashboard-puzzle.md`](ir15-dashboard-puzzle.md), imagens em `docs/ir15/`, página de
-  aceite privada (https://claude.ai/artifact/B8w8ABuUR9qJF3x7fotHG9). Quatro caminhos: base (só dashboard), **A** pintura do parque (9 pinturas, peças das camadas da IR.13), **B** álbum sem fim
+  aceite privada. Quatro caminhos: base (só dashboard), **A** pintura do parque (9 pinturas, peças das camadas da IR.13), **B** álbum sem fim
   (precisa da IR.14), **C** mural dos feitos. Recomendação: A agora, B depois da IR.14. **Aceite pendente: escolha do usuário** e as perguntas da
   página. Implementação em 5 blocos (15a–15e) só depois da escolha; o AAB assinado só depois dela.
 
 ## Histórico
+- 2026-12-15 — IR.13 feita (T47), aceite pendente: monte de 960 peças em camadas por mundo, HUD por camada; faltam mínima no OPPO e fazenda (gcloud auth).
+
 
 - 2026-12-15 — IR.15 desenhada (T48): 4 caminhos (base, A pintura, B álbum sem fim, C mural), mockups, custo e risco, página de aceite; escolha do usuário pendente.
 - 2026-12-15 — D26 decidida ("C em duas entregas"), D27 (save descartável) e D28 (IR.15) registradas; IR.13 aberta; IR.11 feita (`b1835da`), aceite pendente.
@@ -985,6 +989,8 @@ escreva no mesmo repositório.
 ## Prompt da próxima sessão
 
 ### Sem prompt de sessão pendente
+
+A IR.13 está feita (aceite pendente; falta a medida na qualidade mínima e a fazenda). **Próxima: IR.14 (modo infinito), só depois do ok do usuário** (muda economia e save).
 
 A IR.11 está feita (aceite pendente). A IR.10 está feita (gate na fazenda PASS). A IR.8d e a IR.8e esperam o aceite do usuário (a IR.8e: escolher o ícone A ou B; aplicar com `Tools/store/store_icon.py ... apply a|b`, rodar configure e conferir no aparelho); depois vem o **AAB assinado** (do usuário: chave,
 Play Console, AdMob). Se a arte ou o desempenho mudarem antes da loja, repetir a fazenda pelo

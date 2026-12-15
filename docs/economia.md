@@ -340,3 +340,8 @@ todos dentro). Só conferir, sem escrever: `dotnet run --project Tools/economy-s
 mexer no jogo (não grava nada): `dotnet run --project Tools/economy-sim -- --set cycleGoalGrowth=25` (qualquer campo
 do `LineTuning`; listas com `;`, ex.: `--set "worldGoals=24000;450000;2500000"`). A saída é determinística: a mesma
 entrada dá os mesmos CSV.
+
+## Camadas do monte (IR.13, T47)
+
+A economia não mudou. A meta de limpeza de cada mundo (a fração que já existia) é dividida em camadas iguais para mostrar o progresso:
+Lixão 8, Praia 16, Ferro-velho 24 (`LineTuning.worldLayers`). `economy-sim check` PASS.
