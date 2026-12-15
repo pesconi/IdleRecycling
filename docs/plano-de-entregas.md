@@ -911,10 +911,12 @@ escreva no mesmo repositório.
   5. Medidas: PSS no OPPO sem anúncios (alarme 450 MiB, D30) e fazenda nos 3 aparelhos (D24); quadro p95 ≤ 33,3 ms e 0 alocação; tamanho do AAB; escuta de emenda do laço no aparelho.
   6. Riscos: Praia com r=0,92 (emenda audível?); pico em 0 dBFS (clipe ao somar com efeitos); memória do Ferro-velho (13,6 MB); C2PA: não remover de propósito (a conversão não conta); efeitos Kenney exigem os zips baixados pelo usuário.
   7. Registrar fonte, licença e data de cada arquivo em `licencas.md` antes de entrar; gasto 0,00 €.
+  - **Efeitos (D32, 2026-12-15):** escuta 1 (Impact): novo ganhou em 5 de 6; entram `Bonk`, `Refused`, `DigOut`, `HammerOut`, `Throw`; **`Tantrum` mantém o sintetizado**. Escuta 2 (Interface e Casino, 7 eventos) aguarda o usuário.
   - **Prompt da sessão da fase C:** "Entrega IR.16 fase C: integrar a música do Stable Audio (D31, T50; originais em `C:\temp\idlerecycling\audio-ia\copias\`, laços em `audio-analise.md`). Leia `docs/plano-de-entregas.md` (IR.16), `docs/audio-analise.md`, T49/T50 e a regra 5. Faça os passos 2 a 7 acima: Vorbis, uma faixa por vez, troca suave, opções da IR.8c, zero alocação, sem `Instantiate`/`Destroy`; meça OPPO e fazenda; confira a emenda da Praia de ouvido; só uma sessão escreve no repositório e a IR.15 não pode estar escrevendo em `Audio/`. Gasto 0,00 €."
 - **Ordem:** antes da loja; depois ou junto da 15a, sem escrever nos mesmos arquivos (a IR.16 só mexe em `Audio/`, `LineAudio`, `StageAudio` e `WorldSet` na fase C).
 
 ## Histórico
+- 2026-12-15 — IR.16: escuta cega dos efeitos (Impact) 5 de 6 para os novos (D32); `Tantrum` fica sintetizado; escuta 2 pendente.
 - 2026-12-15 — IR.16 fase B: escuta cega 4 de 4 para as faixas novas (D31), análise e laços (T50), página de escuta; fase C preparada no plano, condicionada à licença do plano Free; efeitos Kenney: download recusado a script, o usuário baixa os zips.
 - 2026-12-15 — IR.16 fase A feita (D29, T49): regra 5 trocada (teto 15 €), inventário do áudio, roteiro e página de teste de música no Stable Audio Free, licença lida; gasto 0,00 €; aceite pendente: o usuário gera as faixas.
 - 2026-12-15 — Aceites do usuário registrados: IR.11 ("Aprovo a IR.11") e IR.7, IR.8, IR.9, IR.8e ("Aprovo os quatro"); da IR.9 ficam do usuário a chave de envio, o AdMob e o Play Console, só depois da IR.15.
