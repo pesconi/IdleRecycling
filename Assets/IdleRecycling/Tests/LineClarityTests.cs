@@ -85,6 +85,7 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.AreEqual("2,4", Gain(2.46));
             Assert.AreEqual("3", Gain(3.0));
             Assert.AreEqual("9,9", Gain(9.99));
+            Assert.AreEqual("9,9", Gain(9.999999999), "the float nudge never carries a hair under ten over to a character that is no digit");
             Assert.AreEqual("12", Gain(12.9), "from 10 on the kit's number, as before");
             Assert.AreEqual("1,5K", Gain(1500d).Replace('.', ','));
         }

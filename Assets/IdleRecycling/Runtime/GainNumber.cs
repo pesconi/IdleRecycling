@@ -31,6 +31,7 @@ namespace JungleDegree.IdleRecycling
             bool small = value < 1d;
             long scale = small ? 100L : 10L;
             long fixedPoint = value > 0d ? (long)Math.Floor(value * scale + 1e-7) : 0L; // the 1e-7 keeps 0,29 from reading 0,28
+            fixedPoint = Math.Min(fixedPoint, 10L * scale - 1L); // the nudge must not carry 9,99999999 over to a ten, which is no digit
             long whole = fixedPoint / scale;
             long fraction = fixedPoint % scale;
             int length = 0;
