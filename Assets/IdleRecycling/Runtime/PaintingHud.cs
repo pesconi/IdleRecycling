@@ -43,11 +43,6 @@ namespace JungleDegree.IdleRecycling
         /// <summary>The modal's root, for the builder to order it among the HUD's cards.</summary>
         public GameObject ModalRoot => modal;
 
-        public bool ModalShown => modal != null && modal.activeSelf;
-
-        /// <summary>The painting the modal shows, or -1.</summary>
-        public int ModalPainting => ModalShown ? modalIndex : -1;
-
         public bool IsValid
         {
             get

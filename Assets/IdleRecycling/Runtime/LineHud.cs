@@ -224,16 +224,13 @@ namespace JungleDegree.IdleRecycling
         /// <summary>A finger went down on the lot, not on a control (screen pixels; D19).</summary>
         public event Action<Vector2> LotTapped;
 
-        /// <summary>True while the "enquanto você estava fora" card is up.</summary>
         /// <summary>Closes the new-piece modal if it is up (a capture moving to the next pose).</summary>
         public void ClosePieceModal() => paintings.CloseModal();
 
         /// <summary>Finishes the new-piece modal's reveal (a capture).</summary>
         public void SettlePieceModal() => paintings.SettleModal();
 
-        /// <summary>True while the new-piece modal is up.</summary>
-        public bool PieceModalShown => paintings != null && paintings.ModalShown;
-
+        /// <summary>True while the "enquanto você estava fora" card is up.</summary>
         public bool OfflineShown => offlineCard != null && offlineCard.activeSelf;
 
         public bool CardShown => card != null && card.activeSelf;

@@ -8,9 +8,9 @@ namespace JungleDegree.IdleRecycling
 {
     /// <summary>
     /// The home panel (IR.15a, the user's choice of 2026-12-15): it comes up at every launch over the factory, which keeps
-    /// running, and replaces the corner's list. Painting space at the top (today the world's postcard, which 15b/15c fill with
-    /// the park's pieces), the seeds, the settings, the layer being cleaned with its bar, JOGAR, the shortcuts to the worlds,
-    /// the shop, the crew and the album (IR.15d), and the mission. The postcard is held only while the panel is up.
+    /// running, and replaces the corner's list. Painting space at the top (the painting of this visit with its pieces earned and the
+    /// rest covered, IR.15c), the seeds, the settings, the layer being cleaned with its bar, JOGAR, the shortcuts to the worlds,
+    /// the shop, the crew and the album (IR.15d), and the mission. The images are held only while the panel is up.
     /// </summary>
     public sealed class HomeScreen : MenuScreen
     {

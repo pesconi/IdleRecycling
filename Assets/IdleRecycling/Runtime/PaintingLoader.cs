@@ -19,9 +19,6 @@ namespace JungleDegree.IdleRecycling
 
         private static readonly Dictionary<string, Entry> Entries = new Dictionary<string, Entry>(16);
 
-        /// <summary>The number of different images held (a test reads it).</summary>
-        public static int Held => Entries.Count;
-
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset() => Entries.Clear();
 
@@ -64,8 +61,6 @@ namespace JungleDegree.IdleRecycling
     {
         private string resource;
         private Sprite sprite;
-
-        public Sprite Sprite => sprite;
 
         /// <summary>Holds <paramref name="next"/> (null: nothing) and returns its image; the same name again costs nothing.</summary>
         public Sprite Set(string next)

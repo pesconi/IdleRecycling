@@ -42,9 +42,6 @@ namespace JungleDegree.IdleRecycling
         private readonly HudText line = new HudText(48);
         private int viewing = -1;
 
-        /// <summary>The painting open big, or -1 (a capture reads it).</summary>
-        public int Viewing => viewing;
-
         public override string Validate()
         {
             if (cells == null || cells.Length != PaintingCatalog.Count || grid == null || summary == null || viewer == null
