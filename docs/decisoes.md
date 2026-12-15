@@ -441,6 +441,28 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-15 — Resposta do usuário à página de aceite do ícone (A/B) — reprovou as duas; pede C (IR.8e 2)
+
+Palavras do usuário: "Nenhum dos dois, ambos sem vida, talvez os dois juntos? o símbolo por trás dele sabe?" Pedido: **versão C** = o rosto do
+robô (cabeça próxima, como na A) com o símbolo de reciclagem grande **atrás**; o ponto central é **vida** (nada chapado). Conferir em 48/72/96/192 px.
+Implementação e escolhas em T43 (abaixo).
+
+### 2026-12-15 — T43 — Ícone C: rosto do robô sobre o símbolo de reciclagem, com vida, duas variações (IR.8e 2) — técnica — decidida pelo maestro
+
+- **Gerador:** `Tools/store/icon_c.py` (vizinho de `store_icon.py`; reusa o contorno e a face renderizada pelo kit, `icon_face.py`). Só Pillow, repetível.
+  `py -3.13 -I Tools/store/icon_c.py <face_base.png> <saída> [apply c1|c2]` escreve `<saída>/c1` e `/c2` (launcher/back/front 1024, store-512,
+  sizes 48/72/96/192) e `test-c1.png`/`test-c2.png` (4 tamanhos × máscara quadrada e redonda × fundo claro e escuro). `apply` copia para os
+  `LauncherIcon*.png` do Unity só depois do aceite; nada foi aplicado.
+- **Vida (o ponto do pedido):** cabeça sem o corpo (recorte sob o queixo, ombros removidos) em 78% da tela, com luz suave de cima, sombra embaixo,
+  luz de contorno quente e brilho (bloom) nas placas claras dos olhos; setas grandes atrás com degradê diagonal, chanfro (luz/sombra) e contorno de tinta;
+  **sombra projetada da cabeça sobre as setas**; fundo escuro com brilho quente atrás da cabeça e raios de luz (não o teal chapado).
+- **C1:** setas verde-limão→esmeralda sobre violeta profundo. **C2:** setas ciano→azul sobre vinho (a cabeça laranja se destaca das setas frias).
+  Uma C2 inicial com setas amarelo-laranja foi descartada: a cabeça laranja se fundia às setas.
+- **Leitura:** em 192/96 lê-se rosto (olhos, sobrancelhas, faixa, antena) e as três setas; em 72 e 48 o rosto (olhos e sobrancelhas) segue legível e as
+  setas aparecem como duas pontas e o arco; nas máscaras redondas as pontas das setas ficam perto da borda mas inteiras. Conferido nas capturas,
+  não no aparelho. Camadas adaptativas: frente em 62% da tela.
+- **Aceite:** https://claude.ai/artifact/Un6WzK822jrNiRT5F6tmqL (A/B de referência e C1/C2 nos 4 tamanhos). Depois da escolha: `apply c1|c2` + configure + ícone da loja.
+
 ### 2026-12-15 — T42 — Ícone do app e da loja: duas versões geradas por código, aplicar só depois da escolha (IR.8e) — técnica — decidida pelo maestro
 
 - **A (rosto):** a cabeça do Bibopzi laranja (cor da equipe, acento azul `2e4a7a`) renderizada de perto no Blender pelo código de
