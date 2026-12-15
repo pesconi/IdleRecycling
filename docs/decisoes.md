@@ -21,7 +21,9 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **decidida em 2026-12-14: A** | — (entrega IR.8c) |
 | D24 | Regra de estúdio: gate de desempenho na fazenda de celulares (fraco, médio e forte) para todos os jogos (pedido de 2026-12-15, ex-"D-fazenda") | **decidida em 2026-12-15: A** (usuário, pelo maestro) | — (entrega IR.10, antes do AAB assinado) |
 | D25 | Bibopzi atingido pelo chefe: legibilidade (pedido de 2026-12-15) | **decidida em 2026-12-15: D** (usuário, "D1 - opção D") | feita (IR.11, T46); aceite pendente |
-| D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **desenho feito (IR.12, T45); escolha pendente: C em duas entregas (recomendado), só camadas, D ou outra**; página de aceite: https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG | — (IR.12 é só desenho; a de código é a IR.13, ainda sem número fechado) |
+| D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **decidida em 2026-12-15: "C em duas entregas"** (usuário); IR.13 camadas, IR.14 infinito (a IR.14 pede o ok do usuário antes de mexer em economia e save, confirmado no aceite da IR.13) | — (IR.13 em andamento) |
+| D27 | Save dos aparelhos de teste é descartável até a primeira versão na loja (2026-12-15) | **decidida em 2026-12-15** (usuário) | — |
+| D28 | IR.15: dashboard inicial, puzzle de progresso e álbum/fundo do mapa; o AAB assinado espera por ela (2026-12-15) | **decidida em 2026-12-15 como entrega de DESENHO primeiro** (usuário); escolha dele antes da implementação | AAB assinado |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -442,6 +444,18 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-15 — D28 — IR.15: dashboard inicial, puzzle de progresso e motivo para jogar além dos 3 mundos; o AAB assinado só depois dela — usuário (pelo maestro)
+
+Palavras do usuário: "a IR.15 tem que ser entregue para só depois lançarmos". **Aprovado:** nova entrega IR.15 — dashboard inicial ao abrir o jogo, com a fase atual e acesso a configurações, mapas e loja, mais um progresso que libera peças de um puzzle; o puzzle completo vai a um álbum ou vira fundo escolhível do mapa; motivo para jogar além dos 3 mundos. Aprovada como entrega de **DESENHO primeiro** (propostas para o usuário escolher); depois a implementação. Ordem: IR.13, IR.14, IR.15 desenho, escolha do usuário, implementação, loja (AAB assinado). Prompt da IR.15 no fim do plano.
+
+### 2026-12-15 — D27 — Save dos aparelhos de teste é descartável até a primeira versão na loja — usuário (pelo maestro)
+
+Palavras do usuário: "esquece meu save atual, é um jogo em desenvolvimento o save que está lá pode ser apagado ou gerado de forma a testar a parte específica que estamos trabalhando" e "save é irrelevante no OPPO, pode brincar com isso como quiser". **Aprovado:** vale aqui a regra do estúdio `studiokit/docs/save-em-desenvolvimento.md` (K.dev-save): sem backup antes de reinstalar; formato e chaves do save podem mudar sem migração; save de teste gerado à vontade (a validação de entrada continua). A regra 10 do `CLAUDE.md` ganhou a exceção; a regra de preservar com migração volta antes da primeira versão publicada (inclusive teste fechado). O OPPO é compartilhado: só o nosso app.
+
+### 2026-12-15 — D26 (resposta) — "C em duas entregas" — usuário (pelo maestro)
+
+Resposta à página https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG: "C em duas entregas". **Aprovado:** IR.13 (monte de lixo em camadas, barra por camada, sem mexer na economia) e IR.14 (modo infinito). Sobre a interface: "Não precisa mostrar o tempo que vai levar pra limpar pro usuário, só precisa ser claro a limpeza de cada camada, talvez mostrar algo como 15% da camada 5 limpa. É só uma ideia, se não fizer sentido ignore." O HUD mostra camada e fração, **sem tempo estimado**. A IR.14 pede o ok do usuário antes de mexer em economia e save (confirmar no aceite da IR.13).
 
 ### 2026-12-15 — D26 — Progresso da limpeza perceptível: desenho de duas direções antes de qualquer código (IR.12) — "fazer a recomendação" — usuário (pelo maestro)
 

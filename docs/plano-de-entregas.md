@@ -9,6 +9,9 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **Ordem decidida (2026-12-15, D26–D28): IR.13 (monte em camadas; EM ANDAMENTO) → IR.14 (modo infinito; pede ok antes de economia/save) →
+  IR.15 desenho (dashboard, puzzle, álbum) → escolha do usuário → implementação da IR.15 → loja (AAB assinado).** D27: save dos aparelhos de
+  teste descartável até a primeira versão publicada (regra 10 ajustada). IR.11 feita (`b1835da`), aceite pendente: https://claude.ai/artifact/P2UD1G79c9Uc7L9kZkn1wp .
 - **Dois pedidos do usuário (2026-12-15), lançamento sem pressa: o AAB assinado só sai depois da IR.12 e da IR.11** ("não temos pressa de
   lançar, prefiro algo bem feito que renda pouco do que algo inacabado que não rende nada"). **IR.12 (D26, feita 2026-12-15, aceite pendente: escolher C em duas entregas, só camadas, D ou outra; página https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG):**
   desenho comparando duas direções para o progresso da limpeza ser perceptível (C híbrido: monte em camadas + modo infinito gerado;
@@ -869,7 +872,22 @@ escreva no mesmo repositório.
   revisão de segurança com os 2 achados corrigidos; configure, EditMode 145/145, isolamento e economia PASS. **Não feito:** o
   gate oficial (OPPO travado; passou para a IR.8d, T38).
 
+### IR.13 — Monte de lixo em camadas, limpeza de cada camada clara (D26 opção C, parte 1 de 2; em andamento)
+
+- **O quê:** em cada mundo o monte grande em camadas (~24 no Ferro-velho; número por mundo no desenho T45); cada camada com barra e marco, o monte baixa de forma visível, HUD "CAMADA 5 · 15%" sem tempo estimado. Metas existentes só se dividem em camadas; `LineTuning` como dado; `check` PASS. Save descartável (D27).
+- **Aceite:** capturas de várias camadas nos 4 formatos e 2 idiomas; EditMode, isolamento e economia PASS; PSS e GPU no OPPO (PSS ≤ 450 MiB); gate da fazenda (regra "Custo"); página de aceite.
+
+### IR.14 — Modo infinito (D26 parte 2; depois da IR.13)
+
+- Fases geradas por semente, curtas e crescentes depois do mundo 3 (T45). Muda economia e save: **pede o ok do usuário antes** (confirmar no aceite da IR.13).
+
+### IR.15 — Dashboard inicial, puzzle de progresso e motivo para jogar além dos 3 mundos (D28; DESENHO primeiro)
+
+- Prompt no fim deste arquivo. O AAB assinado só sai depois dela.
+
 ## Histórico
+
+- 2026-12-15 — D26 decidida ("C em duas entregas"), D27 (save descartável) e D28 (IR.15) registradas; IR.13 aberta; IR.11 feita (`b1835da`), aceite pendente.
 
 - 2026-12-15 — IR.12 feita (T45), aceite pendente: propostas C (monte em camadas + fases infinitas) e D (só legibilidade) com capturas do motor, custo e risco; recomendação C em duas entregas (IR.13, IR.14). Nada do jogo mudou.
 - 2026-12-15 — D25 e D26 registradas (pedidos do usuário: legibilidade do Bibopzi atingido, IR.11; progresso da limpeza perceptível, IR.12). O AAB assinado espera as duas (lançamento sem pressa). IR.12 aberta (só desenho).
@@ -966,3 +984,7 @@ escreva no mesmo repositório.
 A IR.11 está feita (aceite pendente). A IR.10 está feita (gate na fazenda PASS). A IR.8d e a IR.8e esperam o aceite do usuário (a IR.8e: escolher o ícone A ou B; aplicar com `Tools/store/store_icon.py ... apply a|b`, rodar configure e conferir no aparelho); depois vem o **AAB assinado** (do usuário: chave,
 Play Console, AdMob). Se a arte ou o desempenho mudarem antes da loja, repetir a fazenda pelo
 [`gate-fazenda.md`](gate-fazenda.md) (uma rodada por aparelho; reprovou, mais duas e vale 2 de 3).
+
+### Prompt da IR.15 (DESENHO primeiro; só depois da IR.13 e da IR.14)
+
+Entrega IR.15 (D28): desenhe, sem implementar, propostas para (1) um dashboard inicial ao abrir o jogo, com a fase atual e acesso a configurações, mapas e loja; (2) um progresso que libera peças de um puzzle, cujo puzzle completo vai a um álbum ou vira fundo escolhível do mapa; (3) um motivo para jogar além dos 3 mundos. Capturas pelo motor no padrão de arte, custo e risco (memória ≤ 450 MiB, save, gate da fazenda) e recomendação; página de aceite privada para o usuário escolher. Só depois da escolha vem a implementação, e só depois dela o AAB assinado.
