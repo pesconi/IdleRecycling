@@ -13,7 +13,7 @@ escreva no mesmo repositório.
   IR.15 desenho (dashboard, puzzle, álbum) → escolha do usuário → implementação da IR.15 → loja (AAB assinado).** D27: save dos aparelhos de
   teste descartável até a primeira versão publicada (regra 10 ajustada). IR.11 feita (`b1835da`), **ACEITA em 2026-12-15** ("Aprovo a IR.11").
 - **Dois pedidos do usuário (2026-12-15), lançamento sem pressa: o AAB assinado só sai depois da IR.12 e da IR.11** ("não temos pressa de
-  lançar, prefiro algo bem feito que renda pouco do que algo inacabado que não rende nada"). **IR.12 (D26, feita 2026-12-15, aceite pendente: escolher C em duas entregas, só camadas, D ou outra; página https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG):**
+  lançar, prefiro algo bem feito que renda pouco do que algo inacabado que não rende nada"). **IR.12 (D26, feita 2026-12-15, escolha FEITA: "C em duas entregas", 2026-12-15; antes: página https://claude.ai/artifact/KtqrYWpqUSu9HLUo4QKwtG):**
   desenho comparando duas direções para o progresso da limpeza ser perceptível (C híbrido: monte em camadas + modo infinito gerado;
   D só legibilidade), entrega só de desenho, nada muda no jogo. **IR.11 (D25, feita 2026-12-15, ACEITA em 2026-12-15 ("Aprovo a IR.11"; página https://claude.ai/artifact/P2UD1G79c9Uc7L9kZkn1wp e aprovar ou pedir ajuste de tamanho, cor ou posição):** Bibopzi atingido pelo chefe, só legibilidade (aro no golpe, relógio sobre cada atingido, faixa de retratos com contagem); economia intacta.
 
@@ -23,7 +23,7 @@ escreva no mesmo repositório.
   ≤ 0,06%. O A06 só fecha a conta no degrau mais baixo da qualidade adaptativa (GPU p95 24 ms). Detalhes na seção IR.10.
   **IR.8e feita (2026-12-15), **ACEITA em 2026-12-15 ("Aprovo os quatro"; usuário escolheu C1, T44)**; antes: A e B reprovadas; escolher ícone C1 ou C2 em https://claude.ai/artifact/Un6WzK822jrNiRT5F6tmqL (T43). Próximo: o AAB assinado, com o ícone escolhido** (a loja avança: os 3 celulares passaram). **Pendente do usuário:** aceite da IR.8d, e
   ler a T41 (o critério foi lido nos números: p95 ≤ 36 ms e alocação ≤ 1 quadro por segundo; ele pode rever).
-- **IR.8d feita (2026-12-15), aceite pendente** (T39, `a463545`; gate curto no OPPO PASS, decisão do usuário de 2026-12-15). Menu atrás
+- **IR.8d feita (2026-12-15), ACEITA em 2026-12-15 ("Aprovo a IR.8d")** (T39, `a463545`; gate curto no OPPO PASS, decisão do usuário de 2026-12-15). Menu atrás
   de um botão ☰; loja, equipe e ícone com o robô atual (retratos do kit, K.31); os quatro ajustes da IR.9; gráficos da loja
   e ícone refeitos. PSS sem anúncios 416/430/427 MiB; máxima GPU p95 15,3 ms; mínima 5,1 ms; carga 32 ~0,5 ms por passada.
   Página de aceite (privada): <https://claude.ai/artifact/PJWnrQ4CDFj71WxL9kGkDy>. **Pendente do usuário:** aprovar a IR.8d pelas
@@ -201,7 +201,7 @@ escreva no mesmo repositório.
   os limites da T21 (a folga do celular fraco é medida no relógio cheio com `-irGpuLoad`). O Xiaomi saiu.
 - **O que vai exigir o usuário:** o OPPO conectado e desbloqueado, com a tela sem
   apagar, em toda entrega; D2 e D3 antes da loja.
-- **Aceites pendentes:** IR.12 (escolha), IR.13, IR.15 (escolha), IR.8d; da IR.9 só as ações do usuário (chave de envio, AdMob, Play Console; depois da IR.15). IR.7, IR.8, IR.9 e IR.8e aceitas em 2026-12-15 ("Aprovo os quatro"), a IR.11 também ("Aprovo a IR.11"). IR.8b e IR.8c aceitas em 2026-12-14. IR.5c, IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
+- **Aceites pendentes:** IR.13, IR.15 (escolha); da IR.9 só as ações do usuário (chave de envio, AdMob, Play Console; depois da IR.15). IR.7, IR.8, IR.9 e IR.8e aceitas em 2026-12-15 ("Aprovo os quatro"), a IR.11 também ("Aprovo a IR.11"). IR.8b e IR.8c aceitas em 2026-12-14. IR.5c, IR.5b, IR.5d e IR.5a aceitas em 2026-12-09; IR.6, IR.4h e IR.4b aceitas em 2026-12-08; IR.4c, IR.4d, IR.4e e IR.4f aceitas em 2026-12-07; a IR.4g não muda o que o
   usuário vê na máxima.
 - **Feitas:** ~~IR.1~~ projeto Unity sobre o kit, regras, plano e curva de economia dos terrenos 1–3 com simulador
   (2026-12-06). ~~IR.2~~ ficha de arte com 9 prévias por código do estúdio e a ficha D1 ao usuário (2026-12-06).
@@ -893,6 +893,7 @@ escreva no mesmo repositório.
 
 ## Histórico
 - 2026-12-15 — Aceites do usuário registrados: IR.11 ("Aprovo a IR.11") e IR.7, IR.8, IR.9, IR.8e ("Aprovo os quatro"); da IR.9 ficam do usuário a chave de envio, o AdMob e o Play Console, só depois da IR.15.
+- 2026-12-15 — Aceite da IR.8d ("Aprovo a IR.8d") e escolha da IR.12 ("C em duas entregas") registrados.
 - 2026-12-15 — IR.13 feita (T47), aceite pendente: monte de 960 peças em camadas por mundo, HUD por camada; faltam mínima no OPPO e fazenda (gcloud auth).
 
 
@@ -993,7 +994,7 @@ escreva no mesmo repositório.
 
 A IR.13 está feita (aceite pendente; falta a medida na qualidade mínima e a fazenda). **Próxima: IR.14 (modo infinito), só depois do ok do usuário** (muda economia e save).
 
-A IR.11 está feita e aceita. A IR.10 está feita (gate na fazenda PASS). A IR.8e foi aceita (ícone C1) e a IR.8d espera o aceite; depois vem o **AAB assinado** (do usuário: chave,
+A IR.11 está feita e aceita. A IR.10 está feita (gate na fazenda PASS). A IR.8e foi aceita (ícone C1) e a IR.8d também foi aceita; depois vem o **AAB assinado** (do usuário: chave,
 Play Console, AdMob). Se a arte ou o desempenho mudarem antes da loja, repetir a fazenda pelo
 [`gate-fazenda.md`](gate-fazenda.md) (uma rodada por aparelho; reprovou, mais duas e vale 2 de 3).
 
