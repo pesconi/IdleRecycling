@@ -95,8 +95,21 @@ namespace JungleDegree.IdleRecycling.Economy
         /// <summary>The file's name (no folder, no extension) the image is written and loaded under.</summary>
         public static string FileName(PaintingId id) => "Painting_" + WorldFiles[id.World] + "_" + LightFiles[(int)id.Light];
 
-        /// <summary>The name <c>Resources.Load</c> takes for the painting.</summary>
+        /// <summary>The name <c>Resources.Load</c> takes for the painting (full size).</summary>
         public static string Resource(PaintingId id) => Folder + "/" + FileName(id);
+
+        /// <summary>The name of the painting's half-size image (T53): the album's thumbnails and, on the lower steps of the quality, every use.</summary>
+        public static string SmallResource(PaintingId id) => Folder + "/" + FileName(id) + SmallSuffix;
+
+        /// <summary>The image to load for the painting: the half-size one when <paramref name="small"/> (the device's quality step asks for it).</summary>
+        public static string Resource(PaintingId id, bool small) => small ? SmallResource(id) : Resource(id);
+
+        /// <summary>The end of a half-size image's file name (T53).</summary>
+        public const string SmallSuffix = "_Small";
+
+        /// <summary>The whole image's size in pixels (the small one is half of it): the background covers the view from its shape.</summary>
+        public const int PixelWidth = 768;
+        public const int PixelHeight = 1152;
 
         /// <summary>The painting shown for a world while nothing of the album is earned: its morning.</summary>
         public static PaintingId Cover(int world) => At(Index(world, PaintingLight.Morning));

@@ -37,6 +37,21 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
+        public void TheHalfSizeImageHasItsOwnPathAndTheQualityPicksBetweenThem()
+        {
+            PaintingId id = PaintingCatalog.At(4);
+            Assert.AreEqual("Paintings/Painting_Praia_Dusk_Small", PaintingCatalog.SmallResource(id));
+            Assert.AreEqual(PaintingCatalog.Resource(id), PaintingCatalog.Resource(id, false));
+            Assert.AreEqual(PaintingCatalog.SmallResource(id), PaintingCatalog.Resource(id, true));
+            var names = new System.Collections.Generic.HashSet<string>();
+            for (int i = 0; i < PaintingCatalog.Count; i++)
+            {
+                Assert.IsTrue(names.Add(PaintingCatalog.Resource(PaintingCatalog.At(i))));
+                Assert.IsTrue(names.Add(PaintingCatalog.SmallResource(PaintingCatalog.At(i))), "a file of its own");
+            }
+        }
+
+        [Test]
         public void IndexesOutsideTheListAreRefused()
         {
             Assert.AreEqual(-1, PaintingCatalog.Index(-1, PaintingLight.Morning));

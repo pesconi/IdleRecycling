@@ -20,15 +20,18 @@ namespace JungleDegree.IdleRecycling
         public bool sparseGround;
         [UnityEngine.Tooltip("The park's card is shown without the veil that darkens the screen behind it (a full-screen layer at the HUD's full resolution).")]
         public bool plainCard;
+        [UnityEngine.Tooltip("The paintings (the album's, the background behind the stage) are loaded at half size: the weak tiers keep less in memory (T53).")]
+        public bool smallPaintings;
 
         public QualityTier(float renderScale, bool simpleShadows = false, bool simpleOutlines = false, bool sparseGround = false,
-            bool plainCard = false)
+            bool plainCard = false, bool smallPaintings = false)
         {
             this.renderScale = renderScale;
             this.simpleShadows = simpleShadows;
             this.simpleOutlines = simpleOutlines;
             this.sparseGround = sparseGround;
             this.plainCard = plainCard;
+            this.smallPaintings = smallPaintings;
         }
     }
 
@@ -287,7 +290,7 @@ namespace JungleDegree.IdleRecycling
                 QualityTier above = tiers[i - 1];
                 if (tier.renderScale > above.renderScale || (above.simpleShadows && !tier.simpleShadows)
                     || (above.simpleOutlines && !tier.simpleOutlines) || (above.sparseGround && !tier.sparseGround)
-                    || (above.plainCard && !tier.plainCard))
+                    || (above.plainCard && !tier.plainCard) || (above.smallPaintings && !tier.smallPaintings))
                 {
                     return $"step {i} is better than step {i - 1}";
                 }

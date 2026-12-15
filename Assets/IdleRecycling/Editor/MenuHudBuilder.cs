@@ -36,6 +36,8 @@ namespace JungleDegree.IdleRecycling.Editor
         private const float CardBottom = 16f;
         private const float HeaderY = -90f;
         private const float ThumbSize = 170f;
+        private static readonly Vector2 AlbumCell = new Vector2(230f, 345f);
+        private static readonly Vector2 AlbumBig = new Vector2(560f, 840f);
         private const float ThumbStep = 188f;
         private const float WorldStep = 500f;
         private const float BarHeight = 64f;
@@ -103,6 +105,7 @@ namespace JungleDegree.IdleRecycling.Editor
             pages[(int)MenuPage.Shop] = Shop(build, screens[(int)MenuPage.Shop], seed);
             pages[(int)MenuPage.Crew] = Crew(build, screens[(int)MenuPage.Crew]);
             pages[(int)MenuPage.Settings] = Settings(build, screens[(int)MenuPage.Settings]);
+            pages[(int)MenuPage.Album] = Album(build, screens[(int)MenuPage.Album]);
 
             var hud = root.AddComponent<MenuHud>();
             var data = new SerializedObject(hud);
@@ -527,6 +530,89 @@ namespace JungleDegree.IdleRecycling.Editor
             SetThumbs(data.FindProperty("hats"), hats);
             data.ApplyModifiedPropertiesWithoutUndo();
             return page;
+        }
+
+        // The album (IR.15d): the grid of the nine paintings (the worlds in rows, the lights in columns) and, over it, the viewer of
+        // one painting with the button that makes it the background. Both are built once; the screen switches between them.
+        private static MenuScreen Album(Pieces build, Sheet screen)
+        {
+            RectTransform card = screen.Card;
+            RectTransform grid = UiBuilder.Stretch("Grid", card);
+            TMP_Text summary = build.Ui.Caption("Summary", grid, Top, new Vector2(0f, -170f), new Vector2(Inner, 60f), StageHud.LineSize,
+                build.Colors.Ink, true);
+            var cells = new AlbumScreen.Cell[PaintingCatalog.Count];
+            const float step = 310f;
+            for (int i = 0; i < cells.Length; i++)
+            {
+                int row = i / PaintingCatalog.Lights;
+                int column = i % PaintingCatalog.Lights;
+                float x = (column - 1) * step;
+                float y = -(405f + row * 415f); // the top row starts under the header and the summary
+                Image ring = UiBuilder.Image("Chosen" + i, grid, build.Pill, Top, new Vector2(x, y), new Vector2(AlbumCell.x + 20f, AlbumCell.y + 20f),
+                    build.Colors.Primary);
+                ClayUi.MakePill(ring, build.Pill, 60f);
+                ring.raycastTarget = false;
+                ring.gameObject.SetActive(false);
+                (Button button, PaintingView view) = AlbumPicture(build, "Painting" + i, grid, new Vector2(x, y), AlbumCell, 50f);
+                TMP_Text tag = build.Ui.Caption("Tag" + i, grid, Top, new Vector2(x, y - AlbumCell.y * 0.5f - 34f), new Vector2(step - 10f, 56f),
+                    StageHud.LineSize, build.Colors.Ink, true);
+                tag.enableAutoSizing = true;
+                tag.fontSizeMin = StageHud.LineSize * 0.6f;
+                cells[i] = new AlbumScreen.Cell { button = button, view = view, chosen = ring.gameObject, tag = tag };
+            }
+
+            RectTransform viewer = UiBuilder.Stretch("Viewer", card);
+            TMP_Text viewerTitle = build.Ui.Caption("Name", viewer, Top, new Vector2(0f, -190f), new Vector2(Inner, 80f), StageHud.MoneySize,
+                build.Colors.Ink, true);
+            (Button bigButton, PaintingView viewerView) = AlbumPicture(build, "Big", viewer, new Vector2(0f, -250f - AlbumBig.y * 0.5f), AlbumBig, 70f);
+            bigButton.interactable = false;
+            TMP_Text note = build.Ui.Caption("Pieces", viewer, Top, new Vector2(0f, -250f - AlbumBig.y - 50f), new Vector2(Inner, 60f),
+                StageHud.ButtonSize, build.Colors.Ink, true);
+            (Button use, TMP_Text useLabel) = build.Ui.PillButton("Use", viewer, Top, new Vector2(0f, -250f - AlbumBig.y - 100f),
+                new Vector2(Inner - 160f, 130f), build.Colors.Primary, GameTexts.Get("piece.use"), (int)StageHud.ButtonSize);
+            (Button back, TMP_Text backLabel) = build.Ui.PillButton("Back", viewer, Top, new Vector2(0f, -250f - AlbumBig.y - 250f),
+                new Vector2(420f, 110f), build.Colors.Unavailable, GameTexts.Get("album.back"), (int)StageHud.LineSize, true);
+            viewer.gameObject.SetActive(false);
+
+            var page = screen.Page.gameObject.AddComponent<AlbumScreen>();
+            var data = new SerializedObject(page);
+            SerializedProperty list = data.FindProperty("cells");
+            list.arraySize = cells.Length;
+            for (int i = 0; i < cells.Length; i++)
+            {
+                SerializedProperty entry = list.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("button").objectReferenceValue = cells[i].button;
+                entry.FindPropertyRelative("view").objectReferenceValue = cells[i].view;
+                entry.FindPropertyRelative("chosen").objectReferenceValue = cells[i].chosen;
+                entry.FindPropertyRelative("tag").objectReferenceValue = cells[i].tag;
+            }
+
+            data.FindProperty("grid").objectReferenceValue = grid.gameObject;
+            data.FindProperty("summary").objectReferenceValue = summary;
+            data.FindProperty("viewer").objectReferenceValue = viewer.gameObject;
+            data.FindProperty("viewerTitle").objectReferenceValue = viewerTitle;
+            data.FindProperty("viewerView").objectReferenceValue = viewerView;
+            data.FindProperty("viewerNote").objectReferenceValue = note;
+            data.FindProperty("use").objectReferenceValue = use;
+            data.FindProperty("useLabel").objectReferenceValue = useLabel;
+            data.FindProperty("back").objectReferenceValue = back;
+            data.FindProperty("backLabel").objectReferenceValue = backLabel;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            return page;
+        }
+
+        // A painting's rounded frame with its picture, the covers of the pieces not earned and a button over all of it.
+        private static (Button, PaintingView) AlbumPicture(Pieces build, string name, RectTransform parent, Vector2 position, Vector2 size, float round)
+        {
+            Image frame = UiBuilder.Image(name, parent, build.Pill, Top, position, size, Color.white);
+            ClayUi.MakePill(frame, build.Pill, round);
+            ClayUi.AddInkLine(frame, build.Colors.Ink, 4f);
+            frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            var button = frame.gameObject.AddComponent<Button>();
+            button.targetGraphic = frame;
+            Image picture = Picture("Picture", frame.rectTransform, Middle, Vector2.zero, size);
+            picture.preserveAspect = false;
+            return (button, StageHud.PaintingGrid(build.Ui, build.Colors, picture));
         }
 
         private static MenuScreen Settings(Pieces build, Sheet screen)

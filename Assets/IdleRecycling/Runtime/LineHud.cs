@@ -218,6 +218,8 @@ namespace JungleDegree.IdleRecycling
         public event Action BoostPressed;
         public event Action OfflineDoublePressed;
         public event Action OfflineClosePressed;
+        /// <summary>"VER NO ÁLBUM" on a finished painting's modal (IR.15d).</summary>
+        public event Action AlbumRequested;
         public event Action SeedsDoublePressed;
         /// <summary>A finger went down on the lot, not on a control (screen pixels; D19).</summary>
         public event Action<Vector2> LotTapped;
@@ -305,6 +307,7 @@ namespace JungleDegree.IdleRecycling
             boostButton.onClick.AddListener(() => BoostPressed?.Invoke());
             offlineDouble.onClick.AddListener(() => OfflineDoublePressed?.Invoke());
             offlineClose.onClick.AddListener(() => OfflineClosePressed?.Invoke());
+            paintings.AlbumRequested += () => AlbumRequested?.Invoke();
             cardDouble.onClick.AddListener(() => SeedsDoublePressed?.Invoke());
             taps.Tapped += point => LotTapped?.Invoke(point);
             repairTaps.Tapped += _ => RepairTapped?.Invoke();

@@ -23,6 +23,10 @@ namespace JungleDegree.IdleRecycling.Editor
         public const int PaintingWidth = 768;
         public const int PaintingHeight = 1152;
 
+        /// <summary>The half-size image (T53): the album's thumbnails and, on the weak quality steps, every use of a painting.</summary>
+        public const int SmallPaintingWidth = PaintingWidth / 2;
+        public const int SmallPaintingHeight = PaintingHeight / 2;
+
         private const int PaintingSupersample = 2;
 
         // Nearer than the game's width fit, so the lot fills a portrait frame; the middle of the park, between the pond and the line.
@@ -48,6 +52,7 @@ namespace JungleDegree.IdleRecycling.Editor
                     }
                 }
 
+                MakeSmallPaintings();
                 Debug.Log("[IdleRecycling] PASS paintings " + PaintingCatalog.Count);
                 EditorApplication.Exit(0);
             }
@@ -56,6 +61,59 @@ namespace JungleDegree.IdleRecycling.Editor
                 Debug.LogException(exception);
                 Debug.LogError("[IdleRecycling] FAIL paintings");
                 EditorApplication.Exit(1);
+            }
+        }
+
+        /// <summary>Only the half-size images, from the paintings already on disk (T53).</summary>
+        public static void SmallPaintingsAndQuit()
+        {
+            try
+            {
+                MakeSmallPaintings();
+                Debug.Log("[IdleRecycling] PASS small paintings " + PaintingCatalog.Count);
+                EditorApplication.Exit(0);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                Debug.LogError("[IdleRecycling] FAIL small paintings");
+                EditorApplication.Exit(1);
+            }
+        }
+
+        // Each painting brought down to half its size with a bilinear blit (the full image has no mips, so this is the one reduction).
+        private static void MakeSmallPaintings()
+        {
+            for (int i = 0; i < PaintingCatalog.Count; i++)
+            {
+                PaintingId id = PaintingCatalog.At(i);
+                string source = PaintingFolder + "/" + PaintingCatalog.FileName(id) + ".png";
+                string path = PaintingFolder + "/" + PaintingCatalog.FileName(id) + PaintingCatalog.SmallSuffix + ".png";
+                var full = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
+                try
+                {
+                    if (!ImageConversion.LoadImage(full, File.ReadAllBytes(source)))
+                    {
+                        throw new InvalidOperationException("cannot read " + source);
+                    }
+
+                    // The PNG is sRGB: the blit goes through an sRGB target so the reduction averages in the same space as the full image.
+                    full.filterMode = FilterMode.Bilinear;
+                    var small = RenderTexture.GetTemporary(SmallPaintingWidth, SmallPaintingHeight, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                    Graphics.Blit(full, small);
+                    Texture2D image = Read(small, new RectInt(0, 0, small.width, small.height));
+                    RenderTexture.ReleaseTemporary(small);
+                    File.WriteAllBytes(path, image.EncodeToPNG());
+                    UnityEngine.Object.DestroyImmediate(image);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(full);
+                }
+
+                AssetDatabase.ImportAsset(path);
+                ImportPainting(path);
+                Debug.Log("[IdleRecycling] PASS small painting " + path);
             }
         }
 
@@ -84,6 +142,13 @@ namespace JungleDegree.IdleRecycling.Editor
             UnityEngine.Object.DestroyImmediate(image);
 
             AssetDatabase.ImportAsset(path);
+            ImportPainting(path);
+            Debug.Log("[IdleRecycling] PASS painting " + path);
+        }
+
+        // A painting is a sprite loaded on demand, ASTC compressed, no mips and not readable: shown at about its own size, one at a time.
+        private static void ImportPainting(string path)
+        {
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
@@ -102,7 +167,6 @@ namespace JungleDegree.IdleRecycling.Editor
             };
             importer.SetPlatformTextureSettings(compressed);
             importer.SaveAndReimport();
-            Debug.Log("[IdleRecycling] PASS painting " + path);
         }
 
         // The hour's light over the world on stage: copies of the world's own look and palette, moved toward the hour's

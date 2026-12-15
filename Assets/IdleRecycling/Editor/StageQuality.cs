@@ -17,9 +17,9 @@ namespace JungleDegree.IdleRecycling.Editor
             new QualityTier(0.9f),
             new QualityTier(0.8f),
             new QualityTier(QualityLadder.RenderScaleFloor),
-            new QualityTier(QualityLadder.RenderScaleFloor, simpleOutlines: true),
-            new QualityTier(QualityLadder.RenderScaleFloor, simpleShadows: true, simpleOutlines: true),
-            new QualityTier(QualityLadder.RenderScaleFloor, simpleShadows: true, simpleOutlines: true, sparseGround: true, plainCard: true),
+            new QualityTier(QualityLadder.RenderScaleFloor, simpleOutlines: true, smallPaintings: true),
+            new QualityTier(QualityLadder.RenderScaleFloor, simpleShadows: true, simpleOutlines: true, smallPaintings: true),
+            new QualityTier(QualityLadder.RenderScaleFloor, simpleShadows: true, simpleOutlines: true, sparseGround: true, plainCard: true, smallPaintings: true),
         };
 
         /// <summary>
@@ -55,6 +55,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 tier.FindPropertyRelative("simpleOutlines").boolValue = Tiers[i].simpleOutlines;
                 tier.FindPropertyRelative("sparseGround").boolValue = Tiers[i].sparseGround;
                 tier.FindPropertyRelative("plainCard").boolValue = Tiers[i].plainCard;
+                tier.FindPropertyRelative("smallPaintings").boolValue = Tiers[i].smallPaintings;
             }
 
             SerializedProperty steering = serialized.FindProperty("steering");

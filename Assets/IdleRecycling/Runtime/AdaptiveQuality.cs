@@ -151,6 +151,7 @@ namespace JungleDegree.IdleRecycling
             StageDetail.SimpleOutlines = false;
             StageDetail.SimpleShadows = false;
             StageDetail.SparseGround = false;
+            StageDetail.SmallPaintings = false;
         }
 
         private void Apply()
@@ -163,6 +164,7 @@ namespace JungleDegree.IdleRecycling
             StageDetail.SimpleOutlines = tier.simpleOutlines;
             StageDetail.SimpleShadows = tier.simpleShadows;
             StageDetail.SparseGround = tier.sparseGround;
+            StageDetail.SmallPaintings = tier.smallPaintings;
             changes++;
             if (!farmRun || deviceRun.SessionSeconds < deviceRun.Settings.WarmupSeconds)
             {
@@ -224,11 +226,11 @@ namespace JungleDegree.IdleRecycling
         {
             QualityTier tier = ladder.Current;
             return string.Format(CultureInfo.InvariantCulture,
-                "t={0:0} tier={1}/{2}{3} scale={4:0.00} shadows={5} outlines={6} ground={11} card={12} signal={7} gpu p95={8:0.0} frame p95={9:0.0} upHold={10:0}",
+                "t={0:0} tier={1}/{2}{3} scale={4:0.00} shadows={5} outlines={6} ground={11} card={12} paintings={13} signal={7} gpu p95={8:0.0} frame p95={9:0.0} upHold={10:0}",
                 Time.realtimeSinceStartup, ladder.Tier, ladder.LowestTier, ladder.Pinned ? " pinned" : string.Empty, tier.renderScale,
                 tier.simpleShadows ? "simple" : "full", tier.simpleOutlines ? "simple" : "full",
                 !timings ? "frame (no timing stats)" : ladder.GpuSignal ? "gpu" : "frame", ladder.LastGpuP95, ladder.LastFrameP95,
-                ladder.UpHoldSeconds, tier.sparseGround ? "sparse" : "full", tier.plainCard ? "plain" : "veiled");
+                ladder.UpHoldSeconds, tier.sparseGround ? "sparse" : "full", tier.plainCard ? "plain" : "veiled", tier.smallPaintings ? "small" : "full");
         }
 
         /// <summary>
@@ -293,5 +295,8 @@ namespace JungleDegree.IdleRecycling
 
         /// <summary>The revived lot's grass tufts and flower beds are not drawn (IR.4b, the last step: the density step).</summary>
         public static bool SparseGround { get; set; }
+
+        /// <summary>The paintings (album, background behind the stage) are loaded at half size: the weak steps keep less in memory (T53).</summary>
+        public static bool SmallPaintings { get; set; }
     }
 }

@@ -38,6 +38,8 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.AreEqual(QualityLadder.RenderScaleFloor, lowest.renderScale, "the least step stops at the floor");
             Assert.IsTrue(lowest.simpleShadows && lowest.simpleOutlines && lowest.sparseGround && lowest.plainCard);
             Assert.IsFalse(StageQuality.Tiers[StageQuality.Tiers.Length - 2].sparseGround, "only the last step thins the ground cover");
+            Assert.IsTrue(lowest.smallPaintings, "the weak steps load the paintings at half size (T53)");
+            Assert.IsFalse(StageQuality.Tiers[0].smallPaintings, "the best step loads them whole");
             // The largest step up must not take a window just under the room over the budget (no oscillation by design).
             for (int i = 1; i < StageQuality.Tiers.Length; i++)
             {

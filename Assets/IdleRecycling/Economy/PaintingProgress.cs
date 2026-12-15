@@ -21,7 +21,8 @@ namespace JungleDegree.IdleRecycling.Economy
         public const int MaxTextLength = 48;
 
         private const char Separator = ':';
-        private const int NoChoice = -1;
+        /// <summary>The value of <see cref="Chosen"/> with no painting chosen: no background.</summary>
+        public const int NoChoice = -1;
 
         // The order the pieces of a painting show up in the puzzle, so the picture does not fill from one corner:
         // earned piece n takes the slot Slots[n] of the 4×2 grid.

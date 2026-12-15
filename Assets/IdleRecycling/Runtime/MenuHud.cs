@@ -9,25 +9,28 @@ using UnityEngine.UI;
 
 namespace JungleDegree.IdleRecycling
 {
-    /// <summary>The menu's four screens (D23), reached from the home panel's shortcuts and gear.</summary>
+    /// <summary>The menu's five screens (D23, the album IR.15d), reached from the home panel's shortcuts and gear.</summary>
     public enum MenuPage
     {
         Worlds,
         Shop,
         Crew,
         Settings,
+        Album,
     }
 
     /// <summary>
     /// The game's menu (D23; the home panel replaces the corner's list, IR.15a), built by the Editor from the kit's pieces: the
-    /// home panel (<see cref="HomeScreen"/>), which comes up at every launch, the four screens (<see cref="MenuScreen"/>)
+    /// home panel (<see cref="HomeScreen"/>), which comes up at every launch, the five screens (<see cref="MenuScreen"/>)
     /// over the factory, which keeps running, and the seeds' button left of the money, a shortcut to the shop. A screen opened
     /// from the home panel gives it back when it closes; JOGAR, "X" and the phone's back close what is up one step at a time.
     /// The pictures stay in memory only while the menu is up.
     /// </summary>
     public sealed class MenuHud : MonoBehaviour
     {
-        public static readonly string[] PageNames = { "menu.worlds", "menu.shop", "menu.crew", "menu.settings" };
+        private const int PageCount = 5;
+
+        public static readonly string[] PageNames = { "menu.worlds", "menu.shop", "menu.crew", "menu.settings", "menu.album" };
 
         [SerializeField] private Button seedsButton;
         [SerializeField] private TMP_Text seedsLabel;
@@ -35,9 +38,9 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("The labels that only change with the language, with their text keys.")]
         [SerializeField] private TextBinding fixedTexts;
         [SerializeField] private HomeScreen home;
-        [SerializeField] private MenuScreen[] screens = new MenuScreen[4];
-        [SerializeField] private Button[] closeButtons = new Button[4];
-        [SerializeField] private TMP_Text[] seedCounts = new TMP_Text[4];
+        [SerializeField] private MenuScreen[] screens = new MenuScreen[PageCount];
+        [SerializeField] private Button[] closeButtons = new Button[PageCount];
+        [SerializeField] private TMP_Text[] seedCounts = new TMP_Text[PageCount];
         [SerializeField] private Color available = Color.green;
         [SerializeField] private Color unavailable = Color.gray;
         [SerializeField] private Color ink = Color.black;
@@ -99,7 +102,7 @@ namespace JungleDegree.IdleRecycling
             int count = PageNames.Length;
             if (screens.Length != count || closeButtons.Length != count || seedCounts.Length != count)
             {
-                return "the menu needs its four screens";
+                return "the menu needs its five screens";
             }
 
             string error = home.Validate();

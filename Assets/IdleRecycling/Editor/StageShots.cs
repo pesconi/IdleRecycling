@@ -63,6 +63,8 @@ namespace JungleDegree.IdleRecycling.Editor
             Crew,
             Settings,
             Home,
+            Album,
+            AlbumView,
         }
 
         /// <summary>The seeds the shop's shot holds (the Lixão's 10 and a cycle's more), to show both faces of its buttons.</summary>
@@ -83,9 +85,10 @@ namespace JungleDegree.IdleRecycling.Editor
             public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
                 bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null, SeedsMenu menu = SeedsMenu.None,
                 ShopTab tab = ShopTab.Hats, int specials = 0, int paint = 0, bool find = false, int world = 0, int machine = 0, int hat = 0,
-                int press = 0, int fix = 0, int hits = 0, int pieces = -1, bool news = false)
+                int press = 0, int fix = 0, int hits = 0, int pieces = -1, bool news = false, int backdrop = -1)
             {
                 Pieces = pieces;
+                Backdrop = backdrop;
                 News = news;
                 Fix = fix;
                 Hits = hits;
@@ -142,6 +145,9 @@ namespace JungleDegree.IdleRecycling.Editor
 
             /// <summary>IR.15c: the pieces of the world's painting earned (-1 leaves the album empty), and whether the last one just came (its modal up).</summary>
             public int Pieces { get; }
+
+            /// <summary>IR.15d: the painting shown behind the stage (-1: none; the album poses fill the album: four paintings in all states).</summary>
+            public int Backdrop { get; }
             public bool News { get; }
 
             /// <summary>D22, with <see cref="Trouble.Repair"/>: the machine buried and the hits landed.</summary>
@@ -190,6 +196,11 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("pintura-chip", 31, 27, 24, 6, 0.53f, pieces: 3),
             new Pose("peca-nova", 31, 27, 24, 6, 0.53f, pieces: 4, news: true),
             new Pose("pintura-completa", 35, 32, 28, 7, 0.9f, pieces: 8, news: true),
+            // IR.15d: the album's grid (done, under way, locked, the chosen), a painting open big, and the chosen one behind the stage.
+            new Pose("album", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Album, backdrop: 1),
+            new Pose("album-pintura", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.AlbumView, backdrop: 1),
+            new Pose("fundo", 31, 27, 24, 6, 0.53f, backdrop: 1),
+            new Pose("fundo-painel", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Home, backdrop: 1),
             // D19 (IR.5d): the three specials and the gear past the 8th, the machines in a paint of the shop; a find on the belt;
             // the shop's tabs.
             new Pose("equipe", 31, 27, 24, 9, 0.5f, specials: 7, paint: 1, press: 8),
@@ -555,6 +566,16 @@ namespace JungleDegree.IdleRecycling.Editor
                 session.Loop.TryBuy(SeedItem.Multiplier);
             }
 
+            if (pose.Backdrop >= 0 || pose.Menu == SeedsMenu.Album || pose.Menu == SeedsMenu.AlbumView)
+            {
+                // Some of the album: two done (the second the background), one under way, one with two pieces, the rest locked.
+                session.Paintings.TrySet(0, PaintingCatalog.PiecesPerPainting, false);
+                session.Paintings.TrySet(1, PaintingCatalog.PiecesPerPainting, false);
+                session.Paintings.TrySet(4, 5, false);
+                session.Paintings.TrySet(7, 2, false);
+                session.Paintings.TryChoose(pose.Backdrop);
+            }
+
             if (pose.Pieces >= 0)
             {
                 // The painting of this visit with the pieces earned; a modal pose holds the last one back for the HUD to announce.
@@ -885,11 +906,20 @@ namespace JungleDegree.IdleRecycling.Editor
                 {
                     menu.OpenHome();
                 }
+                else if (pose.Menu == SeedsMenu.Album || pose.Menu == SeedsMenu.AlbumView)
+                {
+                    menu.Open(MenuPage.Album);
+                    if (pose.Menu == SeedsMenu.AlbumView)
+                    {
+                        menu.Screen<AlbumScreen>().OpenPainting(0);
+                    }
+                }
                 else if (pose.Menu != SeedsMenu.None)
                 {
                     menu.Open(pose.Menu == SeedsMenu.Gallery ? MenuPage.Worlds : pose.Menu == SeedsMenu.Crew ? MenuPage.Crew : MenuPage.Settings);
                 }
 
+                UnityEngine.Object.FindAnyObjectByType<StageBackdrop>()?.Choose(session.Paintings.Chosen);
                 hud.ClosePieceModal();
                 hud.Show(session, false);
                 if (pose.News)

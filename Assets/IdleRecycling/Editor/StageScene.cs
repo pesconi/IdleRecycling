@@ -43,6 +43,30 @@ namespace JungleDegree.IdleRecycling.Editor
         /// from the screen (IR.4e, <see cref="PortraitFraming"/>): the line's lowest edge sits just over the HUD and the
         /// field fills the rest; on 16:9 the camera also moves back until the villain's top clears the tantrum's banner.
         /// </summary>
+        private const string BackdropMaterialPath = StageLook.Folder + "/Painting Backdrop.mat";
+
+        /// <summary>The quad of the chosen painting behind the stage (IR.15d), a child of the camera, off until a painting is chosen.</summary>
+        private static StageBackdrop BuildBackdrop(Camera camera)
+        {
+            Material material = StageAssets.SaveMaterial(BackdropMaterialPath, "JungleDegree/IdleRecycling/PaintingBackdrop", _ => { });
+            GameObject quadObject = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quadObject.name = "Painting Backdrop";
+            UnityEngine.Object.DestroyImmediate(quadObject.GetComponent<Collider>());
+            quadObject.transform.SetParent(camera.transform, false);
+            MeshRenderer quad = quadObject.GetComponent<MeshRenderer>();
+            quad.sharedMaterial = material;
+            quad.shadowCastingMode = ShadowCastingMode.Off;
+            quad.receiveShadows = false;
+            quad.enabled = false;
+            var backdrop = camera.gameObject.AddComponent<StageBackdrop>();
+            var wiring = new SerializedObject(backdrop);
+            wiring.FindProperty("view").objectReferenceValue = camera;
+            wiring.FindProperty("quad").objectReferenceValue = quad;
+            wiring.FindProperty("material").objectReferenceValue = material;
+            wiring.ApplyModifiedPropertiesWithoutUndo();
+            return backdrop;
+        }
+
         public static readonly Vector3 CameraPosition = new Vector3(0f, 15.05f, 14.04f);
 
         /// <summary>Canvas units kept clear between the line and the HUD's top, and between the villain and the banner.</summary>
@@ -110,6 +134,8 @@ namespace JungleDegree.IdleRecycling.Editor
             framing.ApplyModifiedPropertiesWithoutUndo();
             cameraObject.GetComponent<PortraitFraming>().Frame(1080f / 2340f);
 
+            StageBackdrop backdrop = BuildBackdrop(camera);
+
             var sunObject = new GameObject("Sun", typeof(Light));
             Light sun = sunObject.GetComponent<Light>();
             sun.type = LightType.Directional;
@@ -152,6 +178,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 lookObject.GetComponent<ToonPaletteApplier>());
             var game = new SerializedObject(play.Game);
             game.FindProperty("view").objectReferenceValue = camera; // the balloon and the dig-out button stand over what it shows
+            game.FindProperty("backdrop").objectReferenceValue = backdrop;
             game.FindProperty("deviceRun").objectReferenceValue = boot.GetComponent<DeviceRunRecorder>();
             game.ApplyModifiedPropertiesWithoutUndo();
             var bootWiring = new SerializedObject(boot.GetComponent<GameBoot>());

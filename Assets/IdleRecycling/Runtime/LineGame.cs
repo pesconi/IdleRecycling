@@ -47,6 +47,9 @@ namespace JungleDegree.IdleRecycling
         /// </summary>
         public const string PaintingArgument = "-irPainting";
         public const string AnnounceWord = "announce";
+        /// <summary>A development build with the painting of <see cref="PaintingArgument"/> (complete) as the background, and with the album open (IR.15d); neither is saved.</summary>
+        public const string BackdropArgument = "-irBackdrop";
+        public const string AlbumArgument = "-irAlbum";
         public const string ButterfliesArgument = "-irButterflies";
         public const string RevealAtArgument = "-irRevealAt";
         public const string TroubleArgument = "-irTrouble";
@@ -75,6 +78,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField, Range(0.02f, 0.2f)] private float tapRadius = 0.075f;
         [Tooltip("The camera the lot is seen through (the balloon and the dig-out button stand over what it shows).")]
         [SerializeField] private Camera view;
+        [Tooltip("The painting chosen as the background, behind the stage (IR.15d); optional.")]
+        [SerializeField] private StageBackdrop backdrop;
         [SerializeField] private TerrainAreas areas;
         [Tooltip("Each world's ground, backdrop, park, villain, light and palette (D18, IR.5b).")]
         [SerializeField] private WorldScenery scenery;
@@ -118,6 +123,8 @@ namespace JungleDegree.IdleRecycling
         private int paintingShown = -1;
         private int paintingPieces;
         private bool paintingAnnounce;
+        private bool backdropShown;
+        private bool albumShown;
         private int worldShown = -1;
         private bool butterfliesShown;
         private float partiesLeft;
@@ -201,6 +208,7 @@ namespace JungleDegree.IdleRecycling
             hud.BoostPressed += WatchBoostAd;
             hud.OfflineDoublePressed += WatchOfflineAd;
             hud.OfflineClosePressed += CloseOffline;
+            hud.AlbumRequested += OpenAlbum;
             hud.SeedsDoublePressed += WatchSeedsAd;
             menu.Bind(session, OpenWorlds);
             menu.SeedsPressed += OpenShop;
@@ -245,6 +253,10 @@ namespace JungleDegree.IdleRecycling
             if (!farmRun)
             {
                 menu.OpenHome(); // IR.15a: every launch starts at the home panel; the farm measures the line itself
+                if (albumShown)
+                {
+                    menu.Open(MenuPage.Album); // a development build's argument, for measuring the album's memory
+                }
             }
         }
 
@@ -304,6 +316,8 @@ namespace JungleDegree.IdleRecycling
                 paintingAnnounce = painting + 3 < arguments.Length && arguments[painting + 3] == AnnounceWord;
             }
 
+            backdropShown = Array.IndexOf(arguments, BackdropArgument) >= 0;
+            albumShown = Array.IndexOf(arguments, AlbumArgument) >= 0;
             butterfliesShown = Array.IndexOf(arguments, ButterfliesArgument) >= 0;
             allWorlds = Array.IndexOf(arguments, AllWorldsArgument) >= 0;
             trouble = Array.IndexOf(arguments, TroubleArgument) >= 0;
@@ -367,7 +381,13 @@ namespace JungleDegree.IdleRecycling
             }
 
             Debug.Log("[LineGame] painting " + paintingShown + " shown with " + paintingPieces + " pieces; the save is left as it was");
-            return session.Paintings.TrySet(paintingShown, paintingPieces, paintingAnnounce);
+            bool set = session.Paintings.TrySet(paintingShown, paintingPieces, paintingAnnounce);
+            if (backdropShown)
+            {
+                set |= session.Paintings.TryChoose(paintingShown); // only a complete one
+            }
+
+            return set;
         }
 
         /// <summary>
@@ -764,6 +784,11 @@ namespace JungleDegree.IdleRecycling
 
             hud.Show(session, party);
             menu.Show(session);
+            if (backdrop != null)
+            {
+                backdrop.Choose(session.Paintings.Chosen);
+            }
+
             shownRevision = session.Revision;
         }
 
@@ -1139,6 +1164,12 @@ namespace JungleDegree.IdleRecycling
             sound.Tap();
             menu.Screen<ShopScreen>().Show(ShopTab.Hats);
             menu.Open(MenuPage.Shop);
+        }
+
+        private void OpenAlbum()
+        {
+            sound.Tap();
+            menu.Open(MenuPage.Album);
         }
 
         private void OpenPage(MenuPage page)

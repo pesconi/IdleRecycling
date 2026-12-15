@@ -10,7 +10,7 @@ namespace JungleDegree.IdleRecycling
     /// The home panel (IR.15a, the user's choice of 2026-12-15): it comes up at every launch over the factory, which keeps
     /// running, and replaces the corner's list. Painting space at the top (today the world's postcard, which 15b/15c fill with
     /// the park's pieces), the seeds, the settings, the layer being cleaned with its bar, JOGAR, the shortcuts to the worlds,
-    /// the shop, the crew and the album (shut until 15d), and the mission. The postcard is held only while the panel is up.
+    /// the shop, the crew and the album (IR.15d), and the mission. The postcard is held only while the panel is up.
     /// </summary>
     public sealed class HomeScreen : MenuScreen
     {
@@ -34,7 +34,7 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Button settings;
         [Tooltip("The worlds', the shop's and the crew's shortcuts, in this order.")]
         [SerializeField] private Button[] shortcuts = new Button[ShortcutCount];
-        [Tooltip("Shown but shut: the album comes with IR.15d.")]
+        [Tooltip("The album's shortcut (IR.15d).")]
         [SerializeField] private Button album;
 
         private readonly HudText seedsText = new HudText(32);
@@ -43,6 +43,8 @@ namespace JungleDegree.IdleRecycling
         private readonly HudText noteText = new HudText(64);
         private readonly HudText barLine = new HudText(16);
         private readonly HudText missionText = new HudText(96);
+        private readonly PaintingSlot paintingImage = new PaintingSlot();
+        private readonly PaintingSlot backdropImage = new PaintingSlot();
         private int missionShown = int.MinValue;
         private float barShown = -1f;
 
@@ -73,7 +75,7 @@ namespace JungleDegree.IdleRecycling
             shortcuts[0].onClick.AddListener(() => Menu.RaisePage(MenuPage.Worlds));
             shortcuts[1].onClick.AddListener(Menu.RaiseSeeds); // the shop, at the hats, as the seeds' button opens it
             shortcuts[2].onClick.AddListener(() => Menu.RaisePage(MenuPage.Crew));
-            album.interactable = false;
+            album.onClick.AddListener(() => Menu.RaisePage(MenuPage.Album));
         }
 
         public override void Opened()
@@ -94,8 +96,9 @@ namespace JungleDegree.IdleRecycling
                 shown = PaintingCatalog.Index(world, PaintingLight.Night);
             }
 
-            painting.Show(Menu.Picture(PaintingCatalog.Resource(PaintingCatalog.At(shown))), paintings, shown);
-            backdrop.sprite = paintings.Chosen >= 0 ? Menu.Picture(PaintingCatalog.Resource(PaintingCatalog.At(paintings.Chosen))) : null;
+            bool small = StageDetail.SmallPaintings; // T53: the weak steps hold the half-size images
+            painting.Show(paintingImage.Set(PaintingCatalog.Resource(PaintingCatalog.At(shown), small)), paintings, shown);
+            backdrop.sprite = backdropImage.Set(paintings.Chosen >= 0 ? PaintingCatalog.Resource(PaintingCatalog.At(paintings.Chosen), small) : null);
             backdrop.enabled = backdrop.sprite != null;
 
             seedsText.Clear().Append(Menu.SeedTag).Append(' ').AppendShort(Math.Floor(session.Loop.Seeds)).WriteTo(seeds);
@@ -139,6 +142,8 @@ namespace JungleDegree.IdleRecycling
         public override void ReleasePictures()
         {
             painting.Release();
+            paintingImage.Clear();
+            backdropImage.Clear();
             backdrop.sprite = null;
             backdrop.enabled = false;
         }

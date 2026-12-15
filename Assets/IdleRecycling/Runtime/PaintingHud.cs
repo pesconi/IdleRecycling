@@ -1,3 +1,4 @@
+using System;
 using JungleDegree.IdleRecycling.Economy;
 using TMPro;
 using UnityEngine;
@@ -30,11 +31,14 @@ namespace JungleDegree.IdleRecycling
         private readonly HudText chipLine = new HudText(16);
         private readonly HudText titleLine = new HudText(48);
         private LineSession session;
-        private Sprite sprite;
+        private readonly PaintingSlot image = new PaintingSlot();
         private int seen = -1;
         private int chipIndex = -1;
         private int chipRevision = -1;
         private int modalIndex = -1;
+
+        /// <summary>"VER NO ÁLBUM" was tapped on a finished painting: the modal is already closed, the game opens the album.</summary>
+        public event Action AlbumRequested;
 
         /// <summary>The modal's root, for the builder to order it among the HUD's cards.</summary>
         public GameObject ModalRoot => modal;
@@ -76,7 +80,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             primary.onClick.AddListener(OnPrimary);
-            secondary.onClick.AddListener(Close);
+            secondary.onClick.AddListener(OnAlbum);
             modal.SetActive(false);
         }
 
@@ -143,8 +147,7 @@ namespace JungleDegree.IdleRecycling
             rect.anchoredPosition = new Vector2(complete ? -pairOffset : 0f, rect.anchoredPosition.y);
             secondaryLabel.text = GameTexts.Get("piece.album");
             secondary.gameObject.SetActive(complete);
-            ReleaseSprite();
-            sprite = Resources.Load<Sprite>(PaintingCatalog.Resource(PaintingCatalog.At(modalIndex)));
+            Sprite sprite = image.Set(PaintingCatalog.Resource(PaintingCatalog.At(modalIndex), StageDetail.SmallPaintings));
             view.Show(sprite, paintings, modalIndex, count - 1);
             modal.SetActive(true);
         }
@@ -159,6 +162,12 @@ namespace JungleDegree.IdleRecycling
             Close();
         }
 
+        private void OnAlbum()
+        {
+            Close();
+            AlbumRequested?.Invoke();
+        }
+
         /// <summary>Finishes the modal's reveal at once.</summary>
         public void SettleModal() => view.Settle();
 
@@ -169,21 +178,12 @@ namespace JungleDegree.IdleRecycling
         {
             modal.SetActive(false);
             view.Release();
-            ReleaseSprite();
-        }
-
-        private void ReleaseSprite()
-        {
-            if (sprite != null)
-            {
-                Resources.UnloadAsset(sprite.texture);
-                sprite = null;
-            }
+            image.Clear();
         }
 
         private void OnDestroy()
         {
-            ReleaseSprite();
+            image.Clear();
         }
     }
 }
