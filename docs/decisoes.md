@@ -23,7 +23,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **decidida em 2026-12-14: A** | — (entrega IR.8c) |
 | D24 | Regra de estúdio: gate de desempenho na fazenda de celulares (fraco, médio e forte) para todos os jogos (pedido de 2026-12-15, ex-"D-fazenda") | **decidida em 2026-12-15: A** (usuário, pelo maestro) | — (entrega IR.10, antes do AAB assinado) |
 | D25 | Bibopzi atingido pelo chefe: legibilidade (pedido de 2026-12-15) | **decidida em 2026-12-15: D** (usuário, "D1 - opção D") | feita (IR.11, T46); **aceita em 2026-12-15** ("Aprovo a IR.11") |
-| D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **decidida em 2026-12-15: "C em duas entregas"** (usuário); IR.13 camadas, IR.14 infinito (a IR.14 pede o ok do usuário antes de mexer em economia e save, confirmado no aceite da IR.13) | feita (IR.13, T47), **IR.13 aceita em 2026-12-15** ("Aprovo IR.13"); IR.14 fica para depois da IR.15 e pede o ok antes |
+| D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **decidida em 2026-12-15: "C em duas entregas"** (usuário); IR.13 camadas, IR.14 infinito (a IR.14 pede o ok do usuário antes de mexer em economia e save, confirmado no aceite da IR.13) | feita (IR.13, T47), **IR.13 aceita em 2026-12-15** ("Aprovo IR.13"); IR.14 fica para depois da IR.15 e pede o ok antes; **adiada para depois do teste fechado (D34)** |
 | D27 | Save dos aparelhos de teste é descartável até a primeira versão na loja (2026-12-15) | **decidida em 2026-12-15** (usuário) | — |
 | D28 | IR.15: dashboard inicial, puzzle de progresso e álbum/fundo do mapa; o AAB assinado espera por ela (2026-12-15) | **decidida em 2026-12-15 como entrega de DESENHO primeiro** (usuário); escolha dele antes da implementação | AAB assinado |
 | D29 | Áudio com ferramentas externas: regra 5 trocada, teto de 15 € no total, IR.16 antes da loja (pedido de 2026-12-15) | **decidida em 2026-12-15: autorizada** (usuário, "Autorizo a IR.16") | IR.16 fase A feita; aceite pendente: gerar as faixas |
@@ -31,6 +31,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D31 | Música do jogo: as 4 faixas novas do Stable Audio substituem as sintéticas (escuta cega, 2026-12-15) | **decidida em 2026-12-15** (usuário: a nova ganhou em 4 de 4: Lixão A, Praia B, Ferro-velho A, Tela inicial B) — **a entrada no jogo (fase C) espera a licença do plano Free por escrito (T49)** | — (fase C da IR.16) |
 | D32 | Efeitos sonoros: 5 dos 6 efeitos do Kenney Impact Sounds substituem os sintéticos; `Tantrum` fica como está (escuta cega, 2026-12-15) | **decidida em 2026-12-15** (usuário: "novo ganhou em 5 de 6. Bonk: novo; Refused: novo; DigOut: novo; HammerOut: novo; Throw: novo; Tantrum: atual") | — (fase C da IR.16) |
 | D33 | Efeitos sonoros, escuta 2: 5 de 7 novos (Interface Sounds e Casino Audio); moeda e prêmio ficam como estão (2026-12-15) | **decidida em 2026-12-15** (usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: novo; Reward: atual; NewHelper: novo; NewModel: novo; Bloom: novo") | — (entrega IR.16d) |
+| D34 | IR.14 (modo infinito): fazer antes da loja ou adiar (pergunta do usuário, 2026-12-15) | **decidida em 2026-12-15: adiar** (usuário: "Sim, adiar") | IR.14 ADIADA; retoma com dados do teste fechado e pede o ok antes de economia/save |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app (**superada em parte pela D30**: os 450 MiB são alarme, não bloqueio) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -451,6 +452,16 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-15 — D34 — IR.14 (modo infinito) adiada até haver dados do teste fechado — usuário
+
+Pergunta do usuário: "analise a ficha 14, isso realmente acrescenta um ganho ao jogo nesse momento?" Depois da análise do maestro, resposta: "Sim, adiar".
+- **Motivo (análise do maestro, aceita):** o conteúdo atual (IR.13: 48 camadas nos 3 mundos; IR.15: 9 pinturas de 8 peças, cerca de 7,7 h de jogo ativo, estimativa nunca medida com jogador) já cobre as primeiras horas; o modo infinito só serve a quem termina tudo e não há dado de quantos chegam lá; a economia infinita só se equilibra com jogo real; a entrega mexe em economia e save (risco); e o que bloqueia o lançamento é outra coisa (ver "Caminho até a loja" no plano).
+- **Contra-argumento registrado:** depois da 1ª versão publicada o save é preservado (regra 10 volta antes da loja), mas o id de pintura (mundo, variante, semente) e o formato versionado `IR3`/`P1` já deixam o caminho aberto para a IR.14 entrar depois sem quebrar saves.
+- **Plano do usuário:** teste fechado sem a IR.14, medir até onde os jogadores chegam e só então escrever a ficha detalhada da IR.14 com dados.
+- **Gatilho de retomada:** dados do teste fechado, por exemplo a parcela de jogadores que chega ao fim do 3º mundo e o ritmo de peças de pintura ganhas. Sem esses dados, não se abre a ficha.
+- **Aviso mantido:** a IR.14 continua pedindo o ok do usuário antes de mexer em economia ou save (D26).
+- **Ordem corrigida:** IR.13 ✔ → IR.15 ✔ (15a–15e) → IR.16 áudio ✔ → IR.17/17b → loja (AAB assinado, teste fechado) → IR.14 só com dados.
 
 ### 2026-12-15 — D30 — Memória (PSS) deixa de ser limite fixo e vira alarme; a fazenda nos 3 aparelhos aprova — usuário
 

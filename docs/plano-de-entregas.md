@@ -12,7 +12,7 @@ escreva no mesmo repositório.
 - **D30 (2026-12-15): a memória (PSS) deixa de ser limite fixo e vira alarme** — o jogo é aprovado pela fazenda de celulares nos 3 aparelhos (app não fecha, sem morte por falta de memória, 30 qps, p95 ≤ 33,3 ms, < 5% > 50 ms); a memória pode variar por faixa pela qualidade adaptativa. Regra 3 do `CLAUDE.md` e `gate-fazenda.md` reescritos; supera em parte a D20. Onde o plano diz "PSS ≤ 450" nas entregas feitas, é histórico.
 - **IR.17 (2026-12-15): botão de atualização nunca mostra "+0/s" quando a compra ajuda.** Pedido do usuário com captura do OPPO. Era só formato (o kit arredonda para inteiro abaixo de 1000); economia sem erro. Feita: ganho com decimais abaixo de 10/s (T57). **Aceite pendente do usuário:** conferir no OPPO.
 - **IR.16 (D29, 2026-12-15): áudio com ferramentas externas, antes da loja.** Pedido do usuário: o som sintético "ficou em uma qualidade de jogos antigos anos 80"; autorizada com teto de 15 € no total do jogo (regra 5 do `CLAUDE.md` trocada; [`gasto-ia.md`](gasto-ia.md), acumulado 0,00 €). **Fases A e B feitas; fase C (música no jogo) feita em 2026-12-15 (IR.16c):** 4 faixas em Vorbis mono, uma carregada por vez, troca suave, crédito nos ajustes; fazenda 3 de 3 e OPPO dentro do alarme. **Aceite pendente do usuário:** ouvir no OPPO (emenda da Praia, troca entre painel e mundos, volume contra os efeitos). **IR.16d (efeitos) feita em 2026-12-15:** os 10 efeitos do Kenney no jogo (T56), fazenda 3 de 3; **aceite pendente do usuário:** ouvir os 10 no OPPO depois da música (página https://claude.ai/artifact/6UeBEvDQ2woGBgp3cJV9o6). Roda sem escrever nos mesmos arquivos da 15a.
-- **Ordem decidida (2026-12-15, D26–D28): IR.13 (monte em camadas; feita e ACEITA em 2026-12-15) → IR.15 desenho (aceito, A) → implementação da IR.15 (15a–15e) → IR.14 (modo infinito; pede ok antes de economia/save; "fica para depois da IR.15") → loja (AAB assinado). [ordem anterior, superada:
+- **Ordem decidida (2026-12-15, D26–D28, D34): IR.13 ✔ (aceita) → IR.15 ✔ (15a–15e; aceite do usuário na 15e em 2026-12-15, "IR.15 - A") → IR.16 áudio ✔ (16c música e 16d efeitos aceitas) → IR.17/17b → loja (AAB assinado, teste fechado; ver "Caminho até a loja" abaixo) → IR.14 (modo infinito) **ADIADA (D34)**, só com dados do teste fechado e com o ok do usuário antes de economia/save. [ordem anterior, superada:
   IR.15 desenho (dashboard, puzzle, álbum; **desenho aceito, escolha A em 2026-12-15**) → implementação da IR.15 (15a–15e, a abrir) → loja (AAB assinado).]** D27: save dos aparelhos de
   teste descartável até a primeira versão publicada (regra 10 ajustada). IR.11 feita (`b1835da`), **ACEITA em 2026-12-15** ("Aprovo a IR.11").
 - **Dois pedidos do usuário (2026-12-15), lançamento sem pressa: o AAB assinado só sai depois da IR.12 e da IR.11** ("não temos pressa de
@@ -226,6 +226,24 @@ escreva no mesmo repositório.
   (gate oficial só antes dela). Temas e chefes próprios (D14) em atualizações depois do lançamento.
 
 ---
+
+## Caminho até a loja
+
+Ordem (D34): IR.17/17b → o que está abaixo → teste fechado → IR.14 só com dados. Lista conferida em `docs/loja/passo-a-passo.md`, `docs/loja/declaracoes.md` e `Tools/store/`; nada aqui é segredo.
+
+**Do agente**
+- **Save malformado `~P1:` (T54):** hoje o trecho malformado descarta o save inteiro; deve cair em álbum vazio e manter o resto. Antes da loja, porque a regra de preservar o save volta (D27, regra 10).
+- **Gate da fazenda D24 de marco** nos 3 aparelhos (A06, A36 5G, Pixel 9) com o build final, e a **medida do build final com anúncios reais no OPPO** (T38; só instalar e remover o nosso app).
+- **Revisão de segurança e `/simplify` finais** no que mudou desde a IR.15e.
+- **Nota do Firebase Test Lab:** desligamento em 2027-09-30; a migração do gate para o Developer Device Platform é pendência do estúdio, não bloqueia a loja.
+- **Textos e arte da ficha:** já existem `docs/loja/ficha/en-US.md` e `pt-BR.md` (conferidos por `Tools/store/check_listing.py`) e os gráficos de `Tools/store/store_graphics.py`; refazer os gráficos e conferir os textos se algo do jogo mudou (painel, pinturas, música) antes do envio. A página de privacidade está em `docs/loja/site/junk-to-park/`.
+
+**Somente do usuário** (a sessão nunca entra no Play Console nem no AdMob, nem aceita termos; detalhes no `passo-a-passo.md`)
+- Publicar a página de privacidade no site do estúdio (passo 1).
+- Criar a **chave de upload** e guardá-la com a senha também fora deste PC (passo 2).
+- **AdMob:** criar o app e o bloco premiado, a mensagem de consentimento e o arquivo de IDs fora dos repositórios (passo 3).
+- Rodar o script do **AAB assinado** com as senhas dele (passo 4).
+- **Play Console:** criar o app, aceitar os termos, responder o conteúdo do app com `declaracoes.md`, ficha e gráficos, teste interno e depois **teste fechado** (passo 5; se o Console exigir os 12 testadores por 14 dias, ou "Solicitar acesso à produção", avisar a sessão). Ligar o AdMob à ficha depois de publicado (passo 6).
 
 ## Entregas
 
@@ -882,8 +900,9 @@ escreva no mesmo repositório.
 - **Resultado (2026-12-15, T47):** monte de 960 peças em camadas (Lixão 8, Praia 16, Ferro-velho 24), barra e linha "CAMADA n/total · %" por camada, aviso "CAMADA n LIMPA!", sem tempo estimado; economia intacta (`check` PASS); atalho `-irLayer N [fração]`. EditMode 152/152, isolamento e economia PASS. OPPO (dev, máxima): PSS 420/441/441 MiB, GPU p95 ~16,5 ms. **Pendente:** qualidade mínima no OPPO (aparelho saiu do USB) e fazenda D24 (`gcloud auth login` do usuário). Página: https://claude.ai/artifact/9nCc8GKZG1LjpSZckMtsZS
 
 
-### IR.14 — Modo infinito (D26 parte 2; depois da IR.15, decisão do usuário de 2026-12-15)
+### IR.14 — Modo infinito (D26 parte 2) — **ADIADA (D34, 2026-12-15)**
 
+- **ADIADA (D34):** usuário: "Sim, adiar", depois de perguntar se a ficha acrescenta ganho agora. Vem depois do teste fechado, só com dados (por exemplo parcela dos jogadores que chega ao fim do 3º mundo e ritmo de peças); aí se escreve a ficha detalhada. Pede o ok do usuário antes de economia e save.
 - Fases geradas por semente, curtas e crescentes depois do mundo 3 (T45). Muda economia e save: **pede o ok do usuário antes** (confirmar no aceite da IR.13).
 
 ### IR.15 — Dashboard inicial, puzzle de progresso e motivo para jogar além dos 3 mundos (D28; DESENHO primeiro)
@@ -949,6 +968,7 @@ escreva no mesmo repositório.
 - **Fica para depois (fora do escopo, kit intocado):** em pt, números com K/M (ex.: "1.79K") saem com ponto porque `HudText.AppendShort` não passa a marca decimal do idioma ao kit.
 
 ## Histórico
+- 2026-12-15 — D34: IR.14 (modo infinito) ADIADA a pedido do usuário ("Sim, adiar"); retoma com dados do teste fechado; seção "Caminho até a loja" escrita; só documentos, gasto 0.
 - 2026-12-15 — IR.17: ganho do botão de atualização com decimais abaixo de 10/s (T57); era formato, economia sem erro; testes 180/180, `check` PASS; aceite pendente no OPPO.
 - 2026-12-15 — IR.16d: os 10 efeitos do Kenney no jogo (WAV derivado do .ogg por `effects_pack.py`, nível calibrado, normalização da Unity desligada; T56); testes 178/178, isolamento e simulador PASS; fazenda 1 rodada (`ir16d-r1`): A06 p95 35,2 ms PSS 387 MiB, A36 5G 33,3 ms 348 MiB, Pixel 9 33,4 ms 437 MiB, os 3 passaram; OPPO não medido (app de teste da música preservado); aceite pelo ouvido pendente do usuário.
 - 2026-12-15 — IR.16 fase C (IR.16c): música do Stable Audio no jogo (4 faixas, troca suave, crédito), T55; fazenda 3 de 3, OPPO dentro do alarme; escuta no OPPO pendente do usuário.
@@ -1061,7 +1081,7 @@ escreva no mesmo repositório.
 
 ### Sem prompt de sessão pendente
 
-A IR.13 está feita e aceita (fazenda D24 PASS). **Próxima: implementação da IR.15 (15a–15e); a IR.14 (modo infinito, muda economia e save) fica para depois dela e pede o ok do usuário.**
+A IR.13 está feita e aceita (fazenda D24 PASS). **Próximo: IR.17/17b e depois a loja (ver "Caminho até a loja"); a IR.14 (modo infinito, muda economia e save) está ADIADA (D34) até haver dados do teste fechado e pede o ok do usuário.**
 
 A IR.11 está feita e aceita. A IR.10 está feita (gate na fazenda PASS). A IR.8e foi aceita (ícone C1) e a IR.8d também foi aceita; depois vem o **AAB assinado** (do usuário: chave,
 Play Console, AdMob). Se a arte ou o desempenho mudarem antes da loja, repetir a fazenda pelo
@@ -1095,6 +1115,6 @@ Entrega IR.15d: Pré-requisito: 15c commitado. Tela ÁLBUM: grade de 9 pinturas 
 
 #### Prompt da 15e — Medida final, fazenda de celulares e aceite do usuário
 
-Entrega IR.15e: Pré-requisito: 15a–15d commitados. Rode a revisão de limpeza (`/simplify`) e `/security-review` no que mudou; remova código morto. Meça no OPPO sem anúncios (PSS com alarme de 450 MiB, CPU p95 ≤ 11 ms, GPU p95 ≤ 11 ms na mínima; tudo alarme, não aprovação: a aprovação é a fazenda, D30) e rode o gate da fazenda de celulares nos 3 aparelhos pelo [`gate-fazenda.md`](gate-fazenda.md) (uma rodada por aparelho; reprovou, mais duas e vale 2 de 3; a `gcloud auth login` é do usuário: se faltar, registre como pendente e diga o passo exato). Jogue o fluxo completo por script/argumentos: abrir no painel, ganhar peças, completar uma pintura, usar de fundo, voltar ao painel. Gere capturas finais pt/en e a página de aceite privada (mockups reais do motor, medidas, o que ficou de fora). Registre a T com números medidos e comandos. Aceite do usuário: ele confere o painel, o ganho de peça, o álbum e o fundo no OPPO ou pelas capturas. Depois do aceite, a IR.14 (modo infinito) continua e o AAB assinado segue pelo plano.
+Entrega IR.15e: Pré-requisito: 15a–15d commitados. Rode a revisão de limpeza (`/simplify`) e `/security-review` no que mudou; remova código morto. Meça no OPPO sem anúncios (PSS com alarme de 450 MiB, CPU p95 ≤ 11 ms, GPU p95 ≤ 11 ms na mínima; tudo alarme, não aprovação: a aprovação é a fazenda, D30) e rode o gate da fazenda de celulares nos 3 aparelhos pelo [`gate-fazenda.md`](gate-fazenda.md) (uma rodada por aparelho; reprovou, mais duas e vale 2 de 3; a `gcloud auth login` é do usuário: se faltar, registre como pendente e diga o passo exato). Jogue o fluxo completo por script/argumentos: abrir no painel, ganhar peças, completar uma pintura, usar de fundo, voltar ao painel. Gere capturas finais pt/en e a página de aceite privada (mockups reais do motor, medidas, o que ficou de fora). Registre a T com números medidos e comandos. Aceite do usuário: ele confere o painel, o ganho de peça, o álbum e o fundo no OPPO ou pelas capturas. Depois do aceite, o AAB assinado segue pelo plano (a IR.14 foi adiada, D34).
 
 **Feita em 2026-12-15 (T54), aceite do usuário pendente** (painel, ganho de peça, álbum, fundo; ficha do fundo A/B na página de aceite). Fazenda D24: PASS nos 3 na 1ª rodada (A06, A36 5G, Pixel 9); OPPO: mínima GPU p95 6,9 ms, PSS 426–433 MiB; sem alocação por quadro; revisão de segurança sem achados.
