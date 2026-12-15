@@ -208,34 +208,9 @@ namespace JungleDegree.IdleRecycling.Economy
             return text.ToString();
         }
 
-        /// <summary>True when <paramref name="text"/> has the shape <see cref="Write"/> gives (version, a number, nine hex bytes).</summary>
-        public static bool IsWellFormed(string text)
-        {
-            if (string.IsNullOrEmpty(text) || text.Length > MaxTextLength)
-            {
-                return false;
-            }
-
-            string[] parts = text.Split(Separator);
-            if (parts.Length != 3 || parts[0] != SaveVersion || parts[2].Length != PaintingCatalog.Count * 2)
-            {
-                return false;
-            }
-
-            foreach (char c in parts[2])
-            {
-                if (!Uri.IsHexDigit(c))
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
         /// <summary>
         /// Reads a text written by <see cref="Write"/>. A missing or unknown text leaves nothing earned; a field out of range
-        /// (a background that is not a complete painting, a byte that is not hex) becomes its default. Never throws.
+        /// (a background that is not a complete painting) becomes its default; pieces that are not nine hex bytes leave the album empty. Never throws.
         /// </summary>
         public void TryRead(string text)
         {
@@ -253,15 +228,24 @@ namespace JungleDegree.IdleRecycling.Economy
                 return;
             }
 
+            // The pieces are all or nothing: a truncated, long or non-hex part leaves the album empty (IR.18).
             string hex = parts[2];
-            for (int i = 0; i < pieces.Length && hex.Length >= i * 2 + 2; i++)
+            if (hex.Length != pieces.Length * 2)
             {
-                if (byte.TryParse(hex.Substring(i * 2, 2), System.Globalization.NumberStyles.AllowHexSpecifier,
-                        System.Globalization.CultureInfo.InvariantCulture, out byte bits))
+                return;
+            }
+
+            var read = new byte[pieces.Length];
+            for (int i = 0; i < read.Length; i++)
+            {
+                if (!byte.TryParse(hex.Substring(i * 2, 2), System.Globalization.NumberStyles.AllowHexSpecifier,
+                        System.Globalization.CultureInfo.InvariantCulture, out read[i]))
                 {
-                    pieces[i] = bits;
+                    return;
                 }
             }
+
+            Array.Copy(read, pieces, read.Length);
 
             if (int.TryParse(parts[1], System.Globalization.NumberStyles.AllowLeadingSign,
                     System.Globalization.CultureInfo.InvariantCulture, out int choice) && (choice == NoChoice || IsComplete(choice)))

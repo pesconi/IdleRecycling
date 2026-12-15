@@ -2414,6 +2414,7 @@ usuário jogando no aparelho ao mesmo tempo), e a sessão parou de tocar no OPPO
 - **Validação:** simulador `check` PASS; Configure PASS; EditMode 178/178; `PASS engine isolation`; capturas finais pt/en em `C:\temp\idlerecycling\ir15e\shots` (3 proporções), conferidas contra a lista "low-cost".
 - **Ficha de produto para o aceite (não decidida aqui):** o fundo só aparece como faixa de pintura no lugar do céu, acima das colinas. **A** como está; **B** mostrar mais da pintura (baixar as colinas ou trocar o corte). Recomendação: **A agora** (zero risco de memória e de leitura do palco), B depois, junto com a IR.14.
 - **Ficou de fora da IR.15:** anúncio premiado (ficha à parte), mapa/mundos com o fundo, modo infinito (IR.14).
+- **Nota (IR.18, T59):** a pendência do save malformado `~P1:` está resolvida: um trecho de peças ruim agora cai em álbum vazio e o resto do save é mantido.
 
 ### 2026-12-15 — D31 — Música: as faixas novas vencem a escuta cega — usuário (pelo maestro)
 
@@ -2472,3 +2473,11 @@ Palavras do usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: nov
 - **Pedido do usuário:** "numeros grandes em portugues ficam assim 1.7k que significa 1.700,00"; em pt o ponto é milhar, o certo é "1,7K"; em inglês continua "1.7K".
 - **Decisão:** `HudText.AppendShort` passa `GameTexts.Get("format.decimal")[0]` ao `IncrementalNumberFormat.Format` do kit (que já aceitava a marca); kit intocado. É o único ponto do jogo que escreve número curto: moedas, preços, ganho, sementes, ofertas offline, loja, modais e álbum passam por ele. Os demais formatos com ponto (`AdaptiveQuality`, `GameBoot`, `MemoryReport`) são diagnóstico de log, não texto de tela. O texto estático de `Editor/StageHud.cs` é só marcador de cena de captura, sobrescrito em execução.
 - **Teste:** `ShortNumbersTakeTheLanguagesDecimalMarkWithoutAllocating` (pt 1790→"1,79K", 12345→"12,3K", 1000→"1K", 999→"999"; en "1.79K"; zero alocação).
+
+### 2026-12-15 — T59 — Parte `~P1:` malformada cai em álbum vazio em vez de descartar o save (IR.18) — técnica — decidida pelo maestro
+
+- **Problema (pendência da T54):** `LineSession.TryLoad` recusava o save inteiro quando a parte `~P1:` vinha malformada (`PaintingProgress.IsWellFormed`). Com a regra de preservar o save voltando antes da loja (D27, regra 10), um dano só nas peças do álbum custaria a linha toda do jogador.
+- **Decisão:** só o texto da **linha** (versão `IR3`, laço, save do kit) decide se o save é recusado. A parte `~P1:` é lida por `PaintingProgress.TryRead`, que nunca lança e agora é tudo-ou-nada nas peças: versão diferente de `P1`, número de partes errado, texto acima de 48 caracteres, hex que não seja exatamente 18 dígitos (truncado, longo ou inválido) deixam o **álbum vazio**; um fundo fora da faixa ou que não seja pintura completa vira o padrão (sem fundo). As peças que as camadas já dão voltam por `ObservePaintings`, como num save sem `~P1`. `IsWellFormed` (código morto depois da mudança) foi removido.
+- **Entrada validada:** o teto de tamanho continua, com folga de 256 caracteres além da linha para a parte das peças (um excesso pequeno cai em álbum vazio; muito além do teto o save é recusado); o texto da linha acima do seu próprio teto ainda recusa.
+- **Testes (EditMode 193/193):** `ADamagedPiecesPartFallsBackToAnEmptyAlbumAndKeepsTheLine` (10 casos: malformado, hex truncado, só `~`, `~P1:`, hex inválido, fundo 99 e −7, versão `P2`, fundo sem pintura completa; o resto do save sai igual ao de um save sem a parte), `AnOversizedPiecesPartAlsoFallsBackToAnEmptyAlbum`, `ADamagedLinePartStillRefusesTheSave`, `AGoodPiecesPartStillRoundTripsInTheSession`; `ABadSaveIsRefusedAndChangesNothing` passa a estragar a linha, não o fim do `~P1`.
+- **Economia:** nenhum número mudou; simulador `check` PASS. Configure e `PASS engine isolation` PASS. Sem fazenda (só nos marcos) e sem aparelho (mudança só de leitura de save, coberta por EditMode).

@@ -232,7 +232,7 @@ escreva no mesmo repositório.
 Ordem (D34): IR.17/17b → o que está abaixo → teste fechado → IR.14 só com dados. Lista conferida em `docs/loja/passo-a-passo.md`, `docs/loja/declaracoes.md` e `Tools/store/`; nada aqui é segredo.
 
 **Do agente**
-- **Save malformado `~P1:` (T54):** hoje o trecho malformado descarta o save inteiro; deve cair em álbum vazio e manter o resto. Antes da loja, porque a regra de preservar o save volta (D27, regra 10).
+- **Save malformado `~P1:` (T54): FEITO na IR.18 (T59)** — o trecho malformado cai em álbum vazio e o resto do save fica.
 - **Gate da fazenda D24 de marco** nos 3 aparelhos (A06, A36 5G, Pixel 9) com o build final, e a **medida do build final com anúncios reais no OPPO** (T38; só instalar e remover o nosso app).
 - **Revisão de segurança e `/simplify` finais** no que mudou desde a IR.15e.
 - **Nota do Firebase Test Lab:** desligamento em 2027-09-30; a migração do gate para o Developer Device Platform é pendência do estúdio, não bloqueia a loja.
@@ -968,7 +968,7 @@ Ordem (D34): IR.17/17b → o que está abaixo → teste fechado → IR.14 só co
 - **Fica para depois (fora do escopo, kit intocado):** em pt, números com K/M (ex.: "1.79K") saem com ponto porque `HudText.AppendShort` não passa a marca decimal do idioma ao kit.
 
 ## Histórico
-- 2026-12-15 — IR.17b: `AppendShort` passa a marca decimal do idioma (pt "1,79K", en "1.79K"), todos os textos de número passam por ele (T58); testes 181/181, configure, isolamento e simulador PASS; APK dev instalado no OPPO (sem captura: o aparelho estava em uso); aceite pendente do usuário.
+- 2026-12-15 — IR.18: parte `~P1:` malformada, truncada, com hex inválido ou fundo fora da faixa cai em álbum vazio e mantém o resto do save (T59, pendência da T54); testes 193/193, configure, isolamento e `check` PASS; economia intocada.- 2026-12-15 — IR.17b: `AppendShort` passa a marca decimal do idioma (pt "1,79K", en "1.79K"), todos os textos de número passam por ele (T58); testes 181/181, configure, isolamento e simulador PASS; APK dev instalado no OPPO (sem captura: o aparelho estava em uso); aceite pendente do usuário.
 - 2026-12-15 — D34: IR.14 (modo infinito) ADIADA a pedido do usuário ("Sim, adiar"); retoma com dados do teste fechado; seção "Caminho até a loja" escrita; só documentos, gasto 0.
 - 2026-12-15 — IR.17: ganho do botão de atualização com decimais abaixo de 10/s (T57); era formato, economia sem erro; testes 180/180, `check` PASS; aceite pendente no OPPO.
 - 2026-12-15 — IR.16d: os 10 efeitos do Kenney no jogo (WAV derivado do .ogg por `effects_pack.py`, nível calibrado, normalização da Unity desligada; T56); testes 178/178, isolamento e simulador PASS; fazenda 1 rodada (`ir16d-r1`): A06 p95 35,2 ms PSS 387 MiB, A36 5G 33,3 ms 348 MiB, Pixel 9 33,4 ms 437 MiB, os 3 passaram; OPPO não medido (app de teste da música preservado); aceite pelo ouvido pendente do usuário.

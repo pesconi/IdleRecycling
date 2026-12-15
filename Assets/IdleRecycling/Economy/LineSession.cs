@@ -32,6 +32,8 @@ namespace JungleDegree.IdleRecycling.Economy
         private const char VersionSeparator = ':';
         private const char PartSeparator = '/';
         private const char PaintingSeparator = '~';
+        /// <summary>Extra characters tolerated after the line's text so an oversized pieces part still falls back to an empty album.</summary>
+        private const int PaintingTextSlack = 256;
 
         private readonly LineTuning tuning;
         private readonly IncrementalEconomy economy;
@@ -572,14 +574,16 @@ namespace JungleDegree.IdleRecycling.Economy
         public bool TryLoad(string text, out long savedAtUtcTicks)
         {
             savedAtUtcTicks = 0L;
-            if (text == null || text.Length > IncrementalSaveCodec.MaxTextLength + WorldLoop.MaxTextLength + SaveVersion.Length + 2
-                + PaintingProgress.MaxTextLength + 1)
+            int lineMaxLength = IncrementalSaveCodec.MaxTextLength + WorldLoop.MaxTextLength + SaveVersion.Length + 2;
+            if (text == null || text.Length > lineMaxLength + PaintingTextSlack)
             {
                 return false;
             }
 
             // The pieces ride after the line's text (IR.15c, '~' is in neither the loop's nor the codec's alphabet); a save
-            // without them (an older one) starts the album empty and gets the pieces its layers already give.
+            // without them (an older one) starts the album empty and gets the pieces its layers already give. A damaged
+            // pieces part (malformed, truncated, too long, a bad byte or background) only empties or defaults the album: the
+            // line's own fields stay intact (IR.18, T56); only the line's text decides whether the save is refused.
             string paintingText = null;
             int paintingAt = text.IndexOf(PaintingSeparator);
             if (paintingAt >= 0)
@@ -588,12 +592,7 @@ namespace JungleDegree.IdleRecycling.Economy
                 text = text.Substring(0, paintingAt);
             }
 
-            if (paintingText != null && !PaintingProgress.IsWellFormed(paintingText))
-            {
-                return false;
-            }
-
-            if (!TryLoadLine(text, out savedAtUtcTicks))
+            if (text.Length > lineMaxLength || !TryLoadLine(text, out savedAtUtcTicks))
             {
                 return false;
             }

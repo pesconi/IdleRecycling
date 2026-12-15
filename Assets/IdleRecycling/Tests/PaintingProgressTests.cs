@@ -160,18 +160,68 @@ namespace JungleDegree.IdleRecycling.Tests
             Assert.AreEqual(session.Paintings.Count(0), loaded.Paintings.Count(0));
         }
 
+        [TestCase("~P1:%%%:!!")] // malformed
+        [TestCase("~P1:0:00ff")] // truncated hex
+        [TestCase("~P1:0")] // truncated fields
+        [TestCase("~P1:")] // empty part
+        [TestCase("~")] // separator only
+        [TestCase("~P1:-1:zz00000000000000zz")] // invalid hex
+        [TestCase("~P1:99:000000000000000000")] // background out of range
+        [TestCase("~P1:-7:000000000000000000")] // background below the range
+        [TestCase("~P2:-1:000000000000000000")] // unknown version
+        [TestCase("~P1:0:000000000000000000")] // background that is not a complete painting
+        public void ADamagedPiecesPartFallsBackToAnEmptyAlbumAndKeepsTheLine(string damagedPart)
+        {
+            var tuning = new LineTuning();
+            var session = new LineSession(tuning);
+            session.Deliver(session.Terrain.Goal * 0.01d);
+            string text = session.Save(7L);
+            string line = text.Substring(0, text.IndexOf('~'));
+            var loaded = new LineSession(tuning);
+            Assert.IsTrue(loaded.TryLoad(line + damagedPart, out long savedAt), "the line is fine, so the save loads");
+            Assert.AreEqual(7L, savedAt);
+            Assert.AreEqual(-1, loaded.Paintings.Chosen);
+            Assert.AreEqual(0, loaded.Paintings.CompleteCount);
+            var reference = new LineSession(tuning);
+            Assert.IsTrue(reference.TryLoad(line, out _));
+            Assert.AreEqual(reference.Save(7L), loaded.Save(7L), "every other field is as in a save without the part");
+        }
+
         [Test]
-        public void ADamagedPiecesPartRefusesTheLineAndChangesNothing()
+        public void AnOversizedPiecesPartAlsoFallsBackToAnEmptyAlbum()
+        {
+            var tuning = new LineTuning();
+            var session = new LineSession(tuning);
+            string line = session.Save(1L);
+            line = line.Substring(0, line.IndexOf('~'));
+            var loaded = new LineSession(tuning);
+            Assert.IsTrue(loaded.TryLoad(line + "~P1:-1:" + new string('f', 100), out _));
+            Assert.AreEqual(0, loaded.Paintings.CompleteCount);
+            Assert.IsFalse(new LineSession(tuning).TryLoad(line + "~" + new string('f', 50000), out _), "far beyond any save: refused");
+        }
+
+        [Test]
+        public void ADamagedLinePartStillRefusesTheSave()
         {
             var tuning = new LineTuning();
             var session = new LineSession(tuning);
             string text = session.Save(1L);
-            string damaged = text.Substring(0, text.IndexOf('~')) + "~P1:%%%:!!";
-            var loaded = new LineSession(tuning);
-            Assert.IsFalse(loaded.TryLoad(damaged, out _));
-            Assert.AreEqual(0, loaded.Paintings.CompleteCount);
+            string damaged = "garbage" + text.Substring(text.IndexOf('~'));
+            Assert.IsFalse(new LineSession(tuning).TryLoad(damaged, out _));
         }
 
+        [Test]
+        public void AGoodPiecesPartStillRoundTripsInTheSession()
+        {
+            var tuning = new LineTuning();
+            var session = new LineSession(tuning);
+            session.Paintings.TrySet(0, 8);
+            Assert.IsTrue(session.Paintings.TryChoose(0));
+            var loaded = new LineSession(tuning);
+            Assert.IsTrue(loaded.TryLoad(session.Save(1L), out _));
+            Assert.AreEqual(0, loaded.Paintings.Chosen);
+            Assert.IsTrue(loaded.Paintings.IsComplete(0));
+        }
         [Test]
         public void FinishingAWorldKeepsItsPiecesAndTheNextVisitStartsTheNextLight()
         {
