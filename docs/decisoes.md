@@ -20,6 +20,8 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D22 | Prensa evolutiva e minijogo do conserto | **decidida em 2026-12-09: aprovada** (registrada em 2026-12-10) | — (entrega IR.8b) |
 | D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **decidida em 2026-12-14: A** | — (entrega IR.8c) |
 | D24 | Regra de estúdio: gate de desempenho na fazenda de celulares (fraco, médio e forte) para todos os jogos (pedido de 2026-12-15, ex-"D-fazenda") | **decidida em 2026-12-15: A** (usuário, pelo maestro) | — (entrega IR.10, antes do AAB assinado) |
+| D25 | Bibopzi atingido pelo chefe: legibilidade (pedido de 2026-12-15) | **decidida em 2026-12-15: D** (usuário, "D1 - opção D") | — (entrega IR.11, abre depois da IR.12; o AAB assinado espera) |
+| D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **desenho aprovado em 2026-12-15 ("fazer a recomendação")**; a escolha entre C e D vem depois da página de aceite da IR.12 | — (IR.12 é só desenho; a de código é a IR.13, ainda sem número fechado) |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -440,6 +442,26 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-15 — D26 — Progresso da limpeza perceptível: desenho de duas direções antes de qualquer código (IR.12) — "fazer a recomendação" — usuário (pelo maestro)
+
+Palavras do usuário: "A progressão da limpeza não é perceptível, acho melhor termos fases infinitas geradas do que ter uma fase que dure
+muitas horas e que não me dê a noção real de progresso, outra forma de resolver é aumentando o lixo, sendo realmente algo grande, que tenha
+camadas a serem limpas e de fácil visualização do progresso. Sei que são alterações grandes, mas não temos pressa de lançar, prefiro algo
+bem feito que renda pouco do que algo inacabado que não rende nada." Resposta à ficha: "fazer a recomendação".
+**Aprovado:** uma entrega só de desenho (IR.12), sem mudar economia, save nem comportamento, comparando **C** (híbrido: em cada mundo o monte
+grande e em camadas, o monte baixa de forma visível, barra e marco por camada; depois do mundo 3 o ciclo vira modo infinito com fases
+geradas por semente, curtas e crescentes) e **D** (só legibilidade: submarcos nas 8 áreas, "faltam X itens", tempo estimado ao próximo
+marco, sem mexer em metas nem no save), com a D como base. Fatos de partida: cada mundo tem 8 áreas limpas em ordem com festa em cada; o
+mundo 3 leva ~100 min ativos e ~25 h de relógio, ~12 min ativos por área; o jogo já repete os mundos em ciclos; mudar a estrutura refaz os
+alvos do simulador; o save do usuário (Praia, funil nv 117, prensa nv 71) tem que continuar válido; o A06 só passa no degrau mais baixo e a
+memória no OPPO está rente a 450 MiB. Lançamento sem pressa: o AAB assinado só sai depois desta entrega e da IR.11 (e do que for escolhido).
+
+### 2026-12-15 — D25 — Bibopzi atingido pelo chefe: só legibilidade (opção D) — usuário (pelo maestro)
+
+Palavras do usuário: "D1 - opção D". **Aprovado:** "Bibopzi atingido pelo chefe: o robô perdido na tela e a faixa 'N no conserto' sem
+controle; só legibilidade: destaque no impacto, marcador com relógio sobre cada atingido, faixa com os retratos do kit e contagem
+individual, economia intacta." Entrega **IR.11** (prompt em `plano-de-entregas.md`), aberta depois da IR.12. O AAB assinado espera as duas.
 
 ### 2026-12-15 — Resposta do usuário à página de aceite do ícone C — escolheu C1 (IR.8e 3) — usuário
 

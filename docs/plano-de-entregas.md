@@ -9,6 +9,12 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **Dois pedidos do usuário (2026-12-15), lançamento sem pressa: o AAB assinado só sai depois da IR.12 e da IR.11** ("não temos pressa de
+  lançar, prefiro algo bem feito que renda pouco do que algo inacabado que não rende nada"). **IR.12 (D26, pendente, aberta agora):**
+  desenho comparando duas direções para o progresso da limpeza ser perceptível (C híbrido: monte em camadas + modo infinito gerado;
+  D só legibilidade), entrega só de desenho, nada muda no jogo. **IR.11 (D25, pendente, abre depois da IR.12):** Bibopzi atingido pelo
+  chefe, só legibilidade (opção D da ficha, economia intacta). Prompt da IR.11 no fim deste arquivo.
+
 - **IR.10 feita (2026-12-15): gate de desempenho na fazenda de celulares, PASS nos 3 aparelhos** (D24, T40, T41; regra do estúdio
   em `studiokit` K.32). Rodada 2 (a primeira com o roteiro certo): **A06** quadro p95 35,25 ms (painel de 57 Hz: 2 vsyncs), PSS
   370 MB, 51 quadros com alocação; **A36 5G** 33,34 ms, 338 MB, 54; **Pixel 9** 33,37 ms, 418 MB, 51; nenhum fechou; quadros > 50 ms
@@ -826,6 +832,26 @@ escreva no mesmo repositório.
   adaptativa e a GPU dele fica em 24 ms: não há folga nele além do 30 qps; um quadro de 176 ms apareceu uma vez (6 quadros > 50 ms).
   (4) Não medidos: som e toque no aparelho fraco; o gate de 30 min no OPPO segue dispensado (2026-12-08).
 
+### IR.12 — Progresso da limpeza perceptível: desenho C + D (D26; antes do AAB assinado; só desenho)
+
+- **Origem:** pedido do usuário em 2026-12-15 ([`decisoes.md`](decisoes.md), D26). Resposta à ficha: "fazer a recomendação".
+- **O quê:** entrega **só de desenho**, sem mudar economia, save nem comportamento: duas propostas para o usuário escolher, com a D
+  como base de comparação. **C** (híbrido): em cada mundo, o monte de lixo grande e em camadas (o monte baixa de forma visível, barra e
+  marco por camada) e, depois do mundo 3, o ciclo vira modo infinito com fases geradas por semente, curtas e crescentes.
+  **D**: só legibilidade do que existe (submarcos dentro de cada uma das 8 áreas, "faltam X itens" e tempo estimado para o próximo
+  marco, sem mexer em metas nem no save). Cada uma com imagens no padrão de arte, custo e risco (economia, save, memória, gate da fazenda).
+- **Aceite:** página de aceite privada com as duas lado a lado, capturas, custo/risco e a recomendação; o usuário escolhe (nova ficha).
+  Só depois vem a entrega de código (IR.13).
+
+### IR.11 — Bibopzi atingido pelo chefe: legibilidade (D25; abre depois da IR.12)
+
+- **Origem:** pedido do usuário em 2026-12-15 ([`decisoes.md`](decisoes.md), D25): o robô atingido fica perdido na tela e a faixa
+  "N no conserto" não dá controle. Escolha: opção D da ficha ("D1 - opção D"), **só legibilidade, economia intacta**.
+- **O quê:** destaque no impacto; marcador com relógio sobre cada Bibopzi atingido; faixa com os retratos do kit (K.31) e contagem
+  individual de cada um. Sem mudar duração do conserto, anúncio, minijogo nem economia.
+- **Aceite:** capturas nos 2 idiomas e nos 4 formatos; EditMode, isolamento e economia `check` PASS; memória (≤ 450 MiB) e gate
+  na fazenda (D24) conferidos se a arte mudar; página de aceite.
+
 ### IR.9 — Fecho da loja (D2, D3)
 
 - **O quê:** o AAB de lançamento com `com.jungledegree.junktopark` (D2), o build de desenvolvimento passando a
@@ -844,6 +870,7 @@ escreva no mesmo repositório.
 
 ## Histórico
 
+- 2026-12-15 — D25 e D26 registradas (pedidos do usuário: legibilidade do Bibopzi atingido, IR.11; progresso da limpeza perceptível, IR.12). O AAB assinado espera as duas (lançamento sem pressa). IR.12 aberta (só desenho).
 - 2026-12-15 — IR.8e feita, aceite pendente (T42): ícone em duas versões (A rosto do robô, B símbolo de reciclagem) gerado por código, conferido em 48/72/96/192 px; página de aceite; nada aplicado até o usuário escolher.
 - 2026-12-15 — IR.10 feita (D24, T40, T41; K.32 no kit 0.37.1): gate na fazenda PASS nos 3 aparelhos (A06, A36 5G, Pixel 9) na rodada 2; a regra 3 do estúdio e do jogo agora é a da fazenda. Próximo: o AAB assinado do usuário.
 - 2026-12-15 — IR.8d: gate curto no OPPO PASS (decisão do usuário); página de aceite publicada; pedido "gate na fazenda de celulares" registrado como entrega futura. Próximo: aceite da IR.8d, depois o AAB assinado.
@@ -931,6 +958,19 @@ escreva no mesmo repositório.
   gate antes da loja; aceite pendente.
 
 ## Prompt da próxima sessão
+
+### Prompt da IR.11 (abrir só depois da IR.12 concluída; uma sessão escrevendo por vez)
+
+```text
+Entrega IR.11 — Bibopzi atingido pelo chefe: só legibilidade (D25, opção D do usuário). Economia, duração do conserto, anúncio e
+minijogo NÃO mudam. Rode /maestro abrir; leia CLAUDE.md, a seção IR.11 e a D25 em docs/decisoes.md, e T12/T20/T34 (birra, oficina,
+conserto). Problema (palavras do usuário, 2026-12-15): o robô atingido pelo chefe fica perdido na tela, não dá para notar o que
+acontece, e a faixa "N BIBOPZIS NO CONSERTO" não dá controle. FAÇA: (1) destaque no momento do impacto (o jogador vê quem foi
+atingido); (2) marcador com relógio sobre cada Bibopzi atingido, com o tempo que falta; (3) faixa com os retratos do kit (K.31,
+studiocast) e a contagem individual de cada um. Padrão de arte do estúdio, textos nos 2 idiomas, 4 formatos, zero alocação por quadro,
+sem Instantiate/Destroy em runtime (pool). Validação: configure, EditMode, isolamento, economy-sim check PASS; capturas; memória e
+gate da fazenda (docs/gate-fazenda.md) se a arte mudar; página de aceite privada. Commit docs+game "game: ... (IR.11)".
+```
 
 ### Sem prompt de sessão pendente
 
