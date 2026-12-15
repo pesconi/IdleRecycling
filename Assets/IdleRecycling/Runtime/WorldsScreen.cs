@@ -92,8 +92,17 @@ namespace JungleDegree.IdleRecycling
                 else if (parks > 0)
                 {
                     text.Arg(0).Clear().Append(parks);
-                    text.Arg(1).Clear().AppendTime(loop.Record(i));
-                    text.Format(GameTexts.Get(parks == 1 ? "worlds.cleaned.one" : "worlds.cleaned.other"));
+                    double record = loop.Record(i); // 0: cleaned before the clock existed, so there is no record to name
+                    if (record > 0d)
+                    {
+                        text.Arg(1).Clear().AppendTime(record);
+                        text.Format(GameTexts.Get(parks == 1 ? "worlds.cleaned.one" : "worlds.cleaned.other"));
+                    }
+                    else
+                    {
+                        text.Format(GameTexts.Get(parks == 1 ? "worlds.cleaned.no_record.one" : "worlds.cleaned.no_record.other"));
+                    }
+
                     int cycle = loop.CycleOf(i);
                     bool replay = !(i == loop.FrontierWorld && cycle == loop.FrontierCycle);
                     text.Arg(0).Clear().Append(Menu.SeedTag);

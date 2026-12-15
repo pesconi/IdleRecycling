@@ -693,17 +693,16 @@ namespace JungleDegree.IdleRecycling
                 }
                 else
                 {
-                    text.Append(coinTag).Append(' ').AppendShort(session.Price(upgrade)).Append("  <size=70%>");
+                    text.Append(coinTag).Append(' ').AppendShort(session.Price(upgrade));
                     if (helps)
                     {
-                        text.Append('+').AppendShort(gain * boostFactor).Append("/s"); // with the ad's 2× while it runs (IR.6)
+                        text.Append("  <size=70%>+").AppendShort(gain * boostFactor).Append("/s</size>"); // with the ad's 2× while it runs (IR.6)
                     }
                     else
                     {
-                        text.Append(GameTexts.Get(HelpsNothing));
+                        // On a line of its own, so the narrow buttons do not shrink it away (IR.8d).
+                        text.Append("\n<size=90%>").Append(GameTexts.Get(HelpsNothing)).Append("</size>");
                     }
-
-                    text.Append("</size>");
                 }
 
                 text.WriteTo(upgrades[i].label);

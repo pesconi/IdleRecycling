@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using JungleDegree.StudioCast;
 using JungleDegree.StudioCast.Editor;
 using UnityEditor;
 using UnityEngine;
@@ -9,9 +8,10 @@ using UnityEngine;
 namespace JungleDegree.IdleRecycling.Editor
 {
     /// <summary>
-    /// The menu's item pictures (D23), rendered from the game's own models: a Bibopzi per hat and body colour on a clear
-    /// ground (the shop, the crew), the machines in each paint and the bales' table (the money bonus). Under Resources, loaded
-    /// only while the menu is up. Run once the scene is built, then configure again. Batchmode:
+    /// The menu's item pictures (D23): the machines in each paint and the bales' table (the money bonus), rendered from the
+    /// game's own models, and a Bibopzi per hat and body colour on a clear ground (the shop, the crew), composed from the
+    /// kit's portraits of the current character. Under Resources, loaded only while the menu is up. Run once the scene is
+    /// built, then configure again. Batchmode:
     ///   -buildTarget Android -executeMethod JungleDegree.IdleRecycling.Editor.StageShots.ShopPicturesAndQuit
     /// </summary>
     public static partial class StageShots
@@ -19,7 +19,10 @@ namespace JungleDegree.IdleRecycling.Editor
         private const string ShopPictureFolder = "Assets/IdleRecycling/Resources/" + ShopCatalog.Folder;
         private const int FigureSize = 512;
         private const int ViewSize = 768;
-        private const int FigureLayer = 30;
+        private const int PortraitHeight = 456;
+        private const int PortraitFloor = 28; // the feet's line over the picture's bottom, pixels
+        private const float IconHeroHeight = 0.7f; // of the icon's frame
+        private const float IconHeroFloor = 0.07f;
 
         public static void ShopPicturesAndQuit()
         {
@@ -38,7 +41,7 @@ namespace JungleDegree.IdleRecycling.Editor
 
                     ShopLooks.Wear(0);
                     made.Add(View(stage, Path.GetFileName(ShopCatalog.MoneyPicture), PlayScene.TablePlace + new Vector3(1.2f, 0.5f, -0.2f), 7f));
-                    Figures(stage, made);
+                    Figures(made);
                 }
 
                 foreach (string path in made)
@@ -70,7 +73,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 {
                     foreach (Transform screen in piece)
                     {
-                        modal |= screen.gameObject.activeSelf && screen.GetComponent<MenuScreen>() != null;
+                        modal |= screen.gameObject.activeSelf; // a screen, or the menu's list
                     }
                 }
 
@@ -102,111 +105,112 @@ namespace JungleDegree.IdleRecycling.Editor
             return path;
         }
 
-        // Every hat on every body colour, at one scale (the tallest hat fits), so the crew's line up reads as one crew.
-        private static void Figures(Stage stage, List<string> made)
+        // Every hat on every body colour: the kit's portraits share one camera and one crop, so the crew's line up reads as
+        // one crew.
+        private static void Figures(List<string> made)
         {
-            var orange = new SerializedObject(UnityEngine.Object.FindAnyObjectByType<HelperCrew>()).FindProperty("paint").colorValue;
-            var bodies = new List<Color> { orange };
+            var bodies = new List<Color> { CrewColour() };
             bodies.AddRange(ShopLooks.SpecialColors);
 
-            var vinyl = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/IdleRecycling/Art/Lot1/Lot1 Plastic.mat"));
-            BibopziCast.DressVinyl(vinyl);
-            var ink = AssetDatabase.LoadAssetAtPath<Material>("Assets/IdleRecycling/Art/Lot1/Lot1 Ink 14mm.mat");
-            var floor = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            floor.SetColor("_BaseColor", MenuHudBuilder.Backdrop * 0.82f);
-
-            var meshes = new Mesh[ShopLooks.HatIds.Length + 1];
-            float tall = 0f;
-            for (int hat = 0; hat < meshes.Length; hat++)
+            RectInt crop = BibopziPortraits.CommonCrop();
+            for (int hat = 0; hat <= ShopLooks.HatIds.Length; hat++)
             {
                 string id = hat == 0 ? "base" : ShopLooks.HatIds[hat - 1];
-                meshes[hat] = BibopziCast.ModelMesh(Array.Find(BibopziHats.All, h => h.Id == id), "detail", "portrait");
-                tall = Mathf.Max(tall, meshes[hat].bounds.max.y);
-            }
-
-            var room = new Vector3(0f, 40f, 0f);
-            for (int hat = 0; hat < meshes.Length; hat++)
-            {
                 for (int body = 0; body < bodies.Count; body++)
                 {
-                    var figure = new GameObject("Portrait") { layer = FigureLayer };
-                    figure.transform.SetPositionAndRotation(room, Quaternion.Euler(0f, 16f, 0f));
-                    figure.AddComponent<MeshFilter>().sharedMesh = meshes[hat];
-                    var renderer = figure.AddComponent<MeshRenderer>();
-                    renderer.sharedMaterials = new[] { vinyl, ink };
-                    var block = new MaterialPropertyBlock();
-                    block.SetColor("_TintColor", bodies[body]);
-                    renderer.SetPropertyBlock(block);
-                    GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                    disc.layer = FigureLayer;
-                    disc.transform.position = room;
-                    disc.transform.localScale = new Vector3(tall * 0.8f, 0.01f, tall * 0.6f);
-                    disc.GetComponent<Renderer>().sharedMaterial = floor;
+                    Texture2D portrait = BibopziPortraits.Paint(id, bodies[body], StageScene.PaintParts, crop, PortraitHeight);
+                    made.Add(Save("figure_" + hat + "_" + body, OnFloor(portrait)));
+                    UnityEngine.Object.DestroyImmediate(portrait);
+                }
+            }
+        }
 
-                    Vector3 middle = room + Vector3.up * (tall * 0.5f);
-                    made.Add(Save("figure_" + hat + "_" + body, Cutout(stage, middle + new Vector3(0f, tall * 0.35f, tall * 3.1f), middle)));
-                    UnityEngine.Object.DestroyImmediate(disc);
-                    UnityEngine.Object.DestroyImmediate(figure);
+        private static Color CrewColour() =>
+            new SerializedObject(UnityEngine.Object.FindAnyObjectByType<HelperCrew>()).FindProperty("paint").colorValue;
+
+        // The icon's Bibopzi (IR.8d): the portrait standing in the middle of the frame over a soft shadow.
+        private static void PutHero(Texture2D frame, string hat)
+        {
+            Texture2D portrait = BibopziPortraits.Paint(hat, CrewColour(), StageScene.PaintParts, BibopziPortraits.CommonCrop());
+            int size = frame.width;
+            float tall = size * IconHeroHeight;
+            float wide = tall * portrait.width / portrait.height;
+            float left = (size - wide) * 0.5f;
+            float floor = size * IconHeroFloor;
+            Color[] pixels = frame.GetPixels();
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int at = y * size + x;
+                    float dx = (x - size * 0.5f) / (wide * 0.55f);
+                    float dy = (y - (floor + tall * 0.02f)) / (tall * 0.06f);
+                    float shade = Mathf.Clamp01((1f - Mathf.Sqrt(dx * dx + dy * dy)) * 2f);
+                    pixels[at] = Color.Lerp(pixels[at], Color.black, shade * 0.3f);
+                    float u = (x + 0.5f - left) / wide;
+                    float v = (y + 0.5f - floor) / tall;
+                    if (u > 0f && u < 1f && v > 0f && v < 1f)
+                    {
+                        Color top = portrait.GetPixelBilinear(u, v);
+                        pixels[at] = Color.Lerp(pixels[at], top, top.a);
+                    }
                 }
             }
 
-            UnityEngine.Object.DestroyImmediate(vinyl);
-            UnityEngine.Object.DestroyImmediate(floor);
+            frame.SetPixels(pixels);
+            frame.Apply();
+            UnityEngine.Object.DestroyImmediate(portrait);
         }
 
-        // The figure on a clear ground: rendered over black and over white, the difference is what the ground shows through
-        // (whatever alpha the shaders write).
-        private static Texture2D Cutout(Stage stage, Vector3 eye, Vector3 look)
+        // The portrait standing on a flat disc, in the middle of a clear square.
+        private static Texture2D OnFloor(Texture2D portrait)
         {
-            Camera camera = stage.Camera;
-            int mask = camera.cullingMask;
-            CameraClearFlags flags = camera.clearFlags;
-            Color back = camera.backgroundColor;
-            stage.Canvas.enabled = false;
-            var target = new RenderTexture(FigureSize, FigureSize, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
+            Color floor = MenuHudBuilder.Backdrop * 0.82f;
+            float radiusX = PortraitHeight * 0.36f;
+            float radiusY = PortraitHeight * 0.065f;
+            var pixels = new Color[FigureSize * FigureSize];
+            const int samples = 4;
+            for (int y = 0; y < FigureSize; y++)
             {
-                antiAliasing = ProjectSetup.Msaa,
-            };
-            camera.targetTexture = target;
-            camera.cullingMask = 1 << FigureLayer;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.transform.position = eye;
-            camera.transform.LookAt(look);
-            camera.fieldOfView = 24f;
-            camera.aspect = 1f;
+                for (int x = 0; x < FigureSize; x++)
+                {
+                    int inside = 0;
+                    for (int i = 0; i < samples * samples; i++)
+                    {
+                        float dx = (x + (i % samples + 0.5f) / samples - FigureSize * 0.5f) / radiusX;
+                        float dy = (y + (i / samples + 0.5f) / samples - (PortraitFloor + radiusY * 0.4f)) / radiusY;
+                        inside += dx * dx + dy * dy <= 1f ? 1 : 0;
+                    }
 
-            camera.backgroundColor = Color.black;
-            camera.Render();
-            Texture2D dark = Pixels(target);
-            camera.backgroundColor = Color.white;
-            camera.Render();
-            Texture2D light = Pixels(target);
-
-            camera.ResetAspect();
-            camera.cullingMask = mask;
-            camera.clearFlags = flags;
-            camera.backgroundColor = back;
-            stage.Release(target);
-            stage.Canvas.enabled = true;
-
-            Color[] under = dark.GetPixels();
-            Color[] over = light.GetPixels();
-            for (int i = 0; i < under.Length; i++)
-            {
-                Color low = under[i].linear;
-                Color high = over[i].linear;
-                float alpha = Mathf.Clamp01(1f - (high.r - low.r + high.g - low.g + high.b - low.b) / 3f);
-                Color colour = alpha > 0.004f ? new Color(low.r / alpha, low.g / alpha, low.b / alpha).gamma : Color.clear;
-                colour.a = alpha > 0.004f ? alpha : 0f;
-                under[i] = colour;
+                    pixels[y * FigureSize + x] = new Color(floor.r, floor.g, floor.b, inside / (float)(samples * samples));
+                }
             }
 
-            var cut = new Texture2D(dark.width, dark.height, TextureFormat.RGBA32, false);
-            cut.SetPixels(under);
-            cut.Apply();
-            UnityEngine.Object.DestroyImmediate(dark);
-            UnityEngine.Object.DestroyImmediate(light);
-            return cut;
+            int left = (FigureSize - portrait.width) / 2;
+            Color[] over = portrait.GetPixels();
+            for (int y = 0; y < portrait.height; y++)
+            {
+                for (int x = 0; x < portrait.width; x++)
+                {
+                    Color top = over[y * portrait.width + x];
+                    if (top.a <= 0f)
+                    {
+                        continue;
+                    }
+
+                    int at = (PortraitFloor + y) * FigureSize + left + x;
+                    Color under = pixels[at];
+                    float alpha = top.a + under.a * (1f - top.a);
+                    Color colour = (top * top.a + under * (under.a * (1f - top.a))) / alpha;
+                    colour.a = alpha;
+                    pixels[at] = colour;
+                }
+            }
+
+            var picture = new Texture2D(FigureSize, FigureSize, TextureFormat.RGBA32, false);
+            picture.SetPixels(pixels);
+            picture.Apply();
+            return picture;
         }
 
         private static Texture2D Pixels(RenderTexture target)

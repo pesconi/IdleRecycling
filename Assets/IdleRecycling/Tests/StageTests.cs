@@ -247,8 +247,8 @@ namespace JungleDegree.IdleRecycling.Tests
 
             Canvas hud = Object.FindAnyObjectByType<Canvas>();
             Assert.IsNotNull(hud, "hud");
-            Assert.AreEqual(StageHud.UpgradeNames.Length + 40 + WorldsScreen.WorldNames.Length, hud.GetComponentsInChildren<Button>(true).Length,
-                "six upgrades (the press and the world's machine included), the park's button, the park card's ad and \"recomeçar\", \"proteger\", \"desentupir\", the ad's \"2×\", the offline card's ad and OK, the seeds' button, the bar's four tabs, each screen's \"X\", the shop's four tabs, five items and buy, the crew's five hats and three specials, the settings' three switches and two privacy links, and the worlds' \"jogar\" per world");
+            Assert.AreEqual(StageHud.UpgradeNames.Length + 41 + WorldsScreen.WorldNames.Length, hud.GetComponentsInChildren<Button>(true).Length,
+                "six upgrades (the press and the world's machine included), the park's button, the park card's ad and \"recomeçar\", \"proteger\", \"desentupir\", the ad's \"2×\", the offline card's ad and OK, the seeds' button, the menu's button and its four screens, each screen's \"X\", the shop's four tabs, five items and buy, the crew's five hats and three specials, the settings' three switches and two privacy links, and the worlds' \"jogar\" per world");
             Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include).Length, "one listener");
 
             // The gallery's pictures stay out of memory until it opens: the scene names them, it does not hold them.

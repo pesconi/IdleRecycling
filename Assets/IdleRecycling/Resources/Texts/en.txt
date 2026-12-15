@@ -9,7 +9,7 @@ hud.cleaned=LOT CLEANED {0}%
 hud.view_park=SEE THE PARK
 hud.protect=PROTECT!
 hud.max=MAX
-hud.helps_nothing=NO HELP NOW
+hud.helps_nothing=NO HELP
 hud.level={0} LV {1}
 hud.backpack=BACKPACK LV {0}
 hud.shoes=SNEAKERS LV {0}
@@ -86,6 +86,8 @@ worlds.here=YOU ARE HERE
 worlds.closed=CLOSED: COMING SOON
 worlds.cleaned.one=CLEANED {0} TIME   RECORD {1}
 worlds.cleaned.other=CLEANED {0} TIMES   RECORD {1}
+worlds.cleaned.no_record.one=CLEANED {0} TIME
+worlds.cleaned.no_record.other=CLEANED {0} TIMES
 worlds.again=AGAIN {0} {1}
 worlds.not_yet=NOT CLEANED YET
 

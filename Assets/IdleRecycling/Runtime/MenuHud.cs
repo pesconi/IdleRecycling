@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace JungleDegree.IdleRecycling
 {
-    /// <summary>The menu's screens, in the bar's order (D23).</summary>
+    /// <summary>The menu's screens, in the list's order (D23).</summary>
     public enum MenuPage
     {
         Worlds,
@@ -19,29 +19,31 @@ namespace JungleDegree.IdleRecycling
     }
 
     /// <summary>
-    /// The game's menu (D23), built by the Editor from the kit's pieces: a dark bar of four tabs under the line, the screen of
-    /// the tab tapped (<see cref="MenuScreen"/>) over the factory, which keeps running, and the seeds' button left of the money,
-    /// a shortcut to the shop. A screen closes by its "X", by its own tab again or by the phone's back. The screens' pictures
-    /// are loaded while a screen is up and let go when the menu closes. Nothing is created at run time.
+    /// The game's menu (D23, with the user's change of 2026-12-15), built by the Editor from the kit's pieces: a small button
+    /// in the top corner that opens the list of the four screens, the screen chosen (<see cref="MenuScreen"/>) over the
+    /// factory, which keeps running, and the seeds' button left of the money, a shortcut to the shop. A screen closes by its
+    /// "X" or by the phone's back; the list by a touch outside it or by the back. The screens' pictures stay in memory only
+    /// while the menu is up.
     /// </summary>
     public sealed class MenuHud : MonoBehaviour
     {
-        public static readonly string[] TabNames = { "menu.worlds", "menu.shop", "menu.crew", "menu.settings" };
+        public static readonly string[] PageNames = { "menu.worlds", "menu.shop", "menu.crew", "menu.settings" };
 
         [SerializeField] private Button seedsButton;
         [SerializeField] private TMP_Text seedsLabel;
         [SerializeField] private string seedTag = "";
         [Tooltip("The labels that only change with the language, with their text keys.")]
         [SerializeField] private TextBinding fixedTexts;
-        [SerializeField] private Button[] tabs = new Button[4];
-        [SerializeField] private Image[] tabFaces = new Image[4];
+        [SerializeField] private Button menuButton;
+        [SerializeField] private GameObject list;
+        [SerializeField] private TapCatcher outsideList;
+        [SerializeField] private Button[] options = new Button[4];
         [SerializeField] private MenuScreen[] screens = new MenuScreen[4];
         [SerializeField] private Button[] closeButtons = new Button[4];
         [SerializeField] private TMP_Text[] seedCounts = new TMP_Text[4];
         [SerializeField] private Color available = Color.green;
         [SerializeField] private Color unavailable = Color.gray;
         [SerializeField] private Color ink = Color.black;
-        [SerializeField] private Color barTab = Color.gray;
         [SerializeField] private Material textOnColor;
         [SerializeField] private Material textOnCard;
 
@@ -54,6 +56,7 @@ namespace JungleDegree.IdleRecycling
         public event Action SeedsPressed;
         /// <summary>A tab, or a choice inside a screen, was tapped (the game plays the tap).</summary>
         public event Action Tapped;
+        public event Action MenuPressed;
         public event Action<MenuPage> PagePressed;
         public event Action ClosePressed;
         public event Action<SeedItem> BuyPressed;
@@ -72,6 +75,7 @@ namespace JungleDegree.IdleRecycling
         public bool PrivacyOptionsRequired { get; private set; }
 
         public bool IsOpen => open >= 0;
+        public bool IsListOpen => list.activeSelf;
         public MenuPage Page => (MenuPage)Math.Max(0, open);
 
         public T Screen<T>() where T : MenuScreen
@@ -89,23 +93,23 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (seedsButton == null || seedsLabel == null || fixedTexts == null || textOnColor == null || textOnCard == null)
+            if (menuButton == null || list == null || outsideList == null || seedsButton == null || seedsLabel == null || fixedTexts == null || textOnColor == null || textOnCard == null)
             {
                 return "a piece of the menu is missing";
             }
 
-            int count = TabNames.Length;
-            if (tabs.Length != count || tabFaces.Length != count || screens.Length != count || closeButtons.Length != count
+            int count = PageNames.Length;
+            if (options.Length != count || screens.Length != count || closeButtons.Length != count
                 || seedCounts.Length != count)
             {
-                return "the menu needs its four tabs and screens";
+                return "the menu needs its four options and screens";
             }
 
             for (int i = 0; i < count; i++)
             {
-                if (tabs[i] == null || tabFaces[i] == null || screens[i] == null || closeButtons[i] == null || seedCounts[i] == null)
+                if (options[i] == null || screens[i] == null || closeButtons[i] == null || seedCounts[i] == null)
                 {
-                    return "menu tab " + (MenuPage)i + " is missing a piece";
+                    return "menu page " + (MenuPage)i + " is missing a piece";
                 }
 
                 string error = screens[i].Validate();
@@ -130,23 +134,25 @@ namespace JungleDegree.IdleRecycling
 
             fixedTexts.Bind(GameTexts.Set);
             seedsButton.onClick.AddListener(() => SeedsPressed?.Invoke());
-            for (int i = 0; i < tabs.Length; i++)
+            menuButton.onClick.AddListener(() => MenuPressed?.Invoke());
+            outsideList.Tapped += _ => ClosePressed?.Invoke();
+            for (int i = 0; i < options.Length; i++)
             {
                 var page = (MenuPage)i;
-                tabs[i].onClick.AddListener(() => PagePressed?.Invoke(page));
+                options[i].onClick.AddListener(() => PagePressed?.Invoke(page));
                 closeButtons[i].onClick.AddListener(() => ClosePressed?.Invoke());
                 screens[i].Wire(this);
                 screens[i].gameObject.SetActive(false);
             }
 
             open = -1;
-            PaintTabs();
+            list.SetActive(false);
         }
 
         private void Update()
         {
             // Android's back key reaches the Input System as Escape.
-            if (open >= 0 && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if ((open >= 0 || IsListOpen) && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 ClosePressed?.Invoke();
             }
@@ -174,9 +180,13 @@ namespace JungleDegree.IdleRecycling
             Refresh();
         }
 
+        /// <summary>Brings the list of screens up, or takes it away when it is up.</summary>
+        public void ToggleList() => list.SetActive(!list.activeSelf);
+
         /// <summary>Brings <paramref name="page"/>'s screen up, in place of the one up.</summary>
         public void Open(MenuPage page)
         {
+            list.SetActive(false);
             int next = (int)page;
             if (open >= 0 && open != next)
             {
@@ -186,12 +196,12 @@ namespace JungleDegree.IdleRecycling
             open = next;
             screens[open].gameObject.SetActive(true);
             screens[open].Opened();
-            PaintTabs();
             Refresh();
         }
 
         public void Close()
         {
+            list.SetActive(false);
             if (open >= 0)
             {
                 screens[open].gameObject.SetActive(false);
@@ -209,7 +219,6 @@ namespace JungleDegree.IdleRecycling
             }
 
             pictures.Clear();
-            PaintTabs();
         }
 
         private void Refresh()
@@ -267,20 +276,5 @@ namespace JungleDegree.IdleRecycling
         public void RaiseHat(int hat) => HatPressed?.Invoke(hat);
         public void RaiseWorld(int world) => WorldPressed?.Invoke(world);
         public void RaisePrivacy() => PrivacyPressed?.Invoke();
-
-        // The bar: the tab up wears the main action's green; the others sit dark on the bar.
-        private void PaintTabs()
-        {
-            for (int i = 0; i < tabFaces.Length; i++)
-            {
-                Color color = i == open ? available : barTab;
-                tabFaces[i].color = color;
-                Shadow slab = tabFaces[i].GetComponent<Shadow>();
-                if (slab != null)
-                {
-                    slab.effectColor = ClayUi.SlabColor(color);
-                }
-            }
-        }
     }
 }

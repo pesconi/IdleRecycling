@@ -9,7 +9,7 @@ hud.cleaned=TERRENO LIMPO {0}%
 hud.view_park=VER O PARQUE
 hud.protect=PROTEGER!
 hud.max=MÁX
-hud.helps_nothing=NÃO AJUDA AGORA
+hud.helps_nothing=NÃO AJUDA
 hud.level={0} NV {1}
 hud.backpack=MOCHILA NV {0}
 hud.shoes=TÊNIS NV {0}
@@ -86,6 +86,8 @@ worlds.here=VOCÊ ESTÁ AQUI
 worlds.closed=FECHADO: EM BREVE
 worlds.cleaned.one=LIMPO {0} VEZ   RECORDE {1}
 worlds.cleaned.other=LIMPO {0} VEZES   RECORDE {1}
+worlds.cleaned.no_record.one=LIMPO {0} VEZ
+worlds.cleaned.no_record.other=LIMPO {0} VEZES
 worlds.again=DE NOVO {0} {1}
 worlds.not_yet=AINDA NÃO LIMPO
 

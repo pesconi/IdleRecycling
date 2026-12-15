@@ -54,7 +54,7 @@ namespace JungleDegree.IdleRecycling.Editor
         public const float PartyShownAt = 1.1f;
 
         /// <summary>What a tantrum left (D13): nothing, the junk gold, a machine buried, the Bibopzis it hit at the workshop.</summary>
-        /// <summary>The menu's screen in a shot (D23): none, the shop, the worlds, the crew, the settings.</summary>
+        /// <summary>The menu in a shot (D23): closed, the shop, the worlds, the crew, the settings or the list of them.</summary>
         public enum SeedsMenu
         {
             None,
@@ -62,6 +62,7 @@ namespace JungleDegree.IdleRecycling.Editor
             Gallery,
             Crew,
             Settings,
+            List,
         }
 
         /// <summary>The seeds the shop's shot holds (the Lixão's 10 and a cycle's more), to show both faces of its buttons.</summary>
@@ -173,6 +174,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("galeria", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Gallery),
             new Pose("equipe-tela", 31, 27, 24, 9, 0.5f, menu: SeedsMenu.Crew, specials: 1, hat: 2),
             new Pose("ajustes", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Settings),
+            new Pose("menu-aberto", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.List),
             // D19 (IR.5d): the three specials and the gear past the 8th, the machines in a paint of the shop; a find on the belt;
             // the shop's tabs.
             new Pose("equipe", 31, 27, 24, 9, 0.5f, specials: 7, paint: 1, press: 8),
@@ -180,7 +182,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("achado", 24, 21, 18, 4, 0.25f, find: true),
             new Pose("loja-pinturas", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: ShopTab.Paints, paint: 1),
             new Pose("loja-especiais", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: ShopTab.Specials, specials: 1),
-            new Pose("loja-chapeus", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: ShopTab.Hats),
+            new Pose("loja-chapeus", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: ShopTab.Hats, hat: 2),
             // IR.5b (D18): the Praia, its washer, the Marolão and its wave, the soaked machine, the beach revived.
             new Pose("praia-antes", 0, 0, 0, 0, 0f, world: 1),
             new Pose("praia-meio", 31, 27, 24, 6, 0.5f, world: 1, machine: 18, press: 26),
@@ -205,7 +207,6 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("mundos", 0, 0, 0, 0, 0f, menu: SeedsMenu.Gallery, world: 1),
             new Pose("mundos-ferro", 0, 0, 0, 0, 0f, menu: SeedsMenu.Gallery, world: 2),
             new Pose("chapeus", 31, 27, 24, 6, 0.5f, hat: 4, press: 8),
-            new Pose("loja-chapeus-compra", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Shop, tab: ShopTab.Hats, hat: 2),
         };
 
         /// <summary>
@@ -215,9 +216,9 @@ namespace JungleDegree.IdleRecycling.Editor
         public static readonly Pose MotionPose = new Pose("movimento", 31, 27, 24, 6, 0.5f);
 
         /// <summary>
-        /// The icon's moment (IR.7, D2: the Bibopzis on the icon): the crew in straw hats at work, drawn as
-        /// <c>icone.png</c> (<see cref="IconSize"/> square) from in front of the Bibopzi walking most toward the camera,
-        /// the lot and its villain behind, without the HUD.
+        /// The icon's moment (IR.7, D2: the Bibopzis on the icon): the lot and its villain, seen from where a Bibopzi walks
+        /// toward the camera, without the HUD nor the crew, and the kit's portrait of the straw hat standing in front (IR.8d),
+        /// sharp at any size; drawn as <c>icone.png</c> (<see cref="IconSize"/> square).
         /// </summary>
         public static readonly Pose IconPose = new Pose("icone", 31, 27, 24, 7, 0.5f, hat: 4);
 
@@ -345,7 +346,9 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             stage.Show(IconPose);
             RenderTexture icon = stage.DrawIcon(IconSize);
-            Save(Read(icon, new RectInt(0, 0, icon.width, icon.height)), Path.Combine(folder, IconPose.Name + ".png"));
+            Texture2D frame = Read(icon, new RectInt(0, 0, icon.width, icon.height));
+            PutHero(frame, ShopLooks.HatIds[IconPose.Hat - 1]);
+            Save(frame, Path.Combine(folder, IconPose.Name + ".png"));
             stage.Release(icon);
         }
 
@@ -833,6 +836,10 @@ namespace JungleDegree.IdleRecycling.Editor
                     menu.Screen<ShopScreen>().Show(pose.Tab);
                     menu.Open(MenuPage.Shop);
                 }
+                else if (pose.Menu == SeedsMenu.List)
+                {
+                    menu.ToggleList();
+                }
                 else if (pose.Menu != SeedsMenu.None)
                 {
                     menu.Open(pose.Menu == SeedsMenu.Gallery ? MenuPage.Worlds : pose.Menu == SeedsMenu.Crew ? MenuPage.Crew : MenuPage.Settings);
@@ -990,8 +997,8 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             /// <summary>
-            /// The icon's square frame (<see cref="IconPose"/>): framed as the game would, then the camera moves in front of
-            /// the shown Bibopzi that faces it most, looking back at the lot; the HUD stays off.
+            /// The icon's ground (<see cref="IconPose"/>): framed as the game would, then the camera moves in front of the shown
+            /// Bibopzi that faces it most, looking back at the lot; neither the HUD nor the crew is drawn.
             /// </summary>
             public RenderTexture DrawIcon(int size)
             {
@@ -1016,7 +1023,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 Camera.transform.position = feet + toCamera * IconDistance + Vector3.up * IconHeight;
                 Camera.transform.LookAt(feet + Vector3.up * IconLookHeight);
                 Camera.fieldOfView = IconFieldOfView;
-                FrameBatches();
+                FrameLot();
                 Camera.Render();
                 Canvas.enabled = true;
                 return target;
@@ -1076,6 +1083,12 @@ namespace JungleDegree.IdleRecycling.Editor
             {
                 crew.Figures.Frame(clock, Camera);
                 crew.Frame(Camera);
+                FrameLot();
+            }
+
+            // Everything but the crew: the icon puts its own Bibopzi in front (the figures of play are too small to be seen close).
+            private void FrameLot()
+            {
                 tantrum.Frame(Camera);
                 buried.Frame(Camera);
                 revival.Frame(Camera);

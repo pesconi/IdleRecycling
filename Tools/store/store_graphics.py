@@ -42,8 +42,8 @@ SCREENSHOTS = [
 # The feature graphic: the beach's revealed park, the lot with its villain (a double-size crop, so it stays sharp).
 FEATURE = "praia-loja-crop-lot"
 
-# The icon (D2: the Bibopzis on it): StageShots' own square frame, a Bibopzi in a straw hat carrying a box toward the
-# camera with the villain behind (the whole 2048x2048 frame).
+# The icon (D2: the Bibopzis on it): StageShots' own square frame, a Bibopzi in a straw hat in front of the lot, the
+# villain behind (the whole 2048x2048 frame).
 ICON_FRAME = "icone"
 ICON_CROP = (0, 0, 2048, 2048)
 

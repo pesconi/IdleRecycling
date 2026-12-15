@@ -11,8 +11,8 @@ namespace JungleDegree.IdleRecycling.Editor
 {
     /// <summary>
     /// Builds the menu (D23) from the kit's pieces, as <see cref="StageHud"/> builds the line's: the seeds' button left of the
-    /// money, the dark bar of four tabs under the line and the four screens (worlds, shop, crew, settings), each a light card
-    /// from the top of the safe area down to the bar, with its title, the seeds and an "X". The cards' large pictures take the
+    /// money, the small menu button in the top corner, its list of screens and the four screens (worlds, shop, crew,
+    /// settings), each a light card over the safe area, with its title, the seeds and an "X". The cards' large pictures take the
     /// height left, so they fit every shape of phone. Wires them to <see cref="MenuHud"/> and the game.
     /// </summary>
     public static class MenuHudBuilder
@@ -29,15 +29,17 @@ namespace JungleDegree.IdleRecycling.Editor
         public const int PictureWidth = 1024;
         public const int PictureHeight = 484;
 
-        /// <summary>The bar's height and its middle over the safe area's bottom, canvas units.</summary>
-        public const float BarPlateHeight = 148f;
-        public const float BarPlateY = 98f;
-        private const float BarButtonWidth = 228f;
-        private const float BarButtonHeight = 112f;
+        /// <summary>The menu button's size: a small square in the top corner, on the mission strip's line.</summary>
+        public const float ButtonWidth = 100f;
+        public const float ButtonHeight = 96f;
+        private const float OptionWidth = 400f;
+        private const float OptionHeight = 108f;
+        private const float OptionGap = 24f;
+        private const float ListPadding = 20f;
         private const float CardWidth = 1020f;
         private const float Inner = CardWidth - 80f;
         private const float CardTop = 16f;
-        private const float CardBottom = BarPlateY + BarPlateHeight * 0.5f + 10f;
+        private const float CardBottom = 16f;
         private const float HeaderY = -90f;
         private const float ThumbSize = 170f;
         private const float ThumbStep = 188f;
@@ -87,12 +89,14 @@ namespace JungleDegree.IdleRecycling.Editor
                 new Vector2(StageHud.BoostWidth, StageHud.MoneyHeight), colors.Card, seed + " 0", (int)StageHud.ButtonSize, true);
             seedsLabel.spriteAsset = fonts.Icons;
 
+            // Beside the menu, not inside it: a screen that is up covers it, as it covers the rest of the HUD.
+            Button menuButton = MenuButton(build, safe);
             RectTransform menu = UiBuilder.Stretch("Menu", safe);
-            int count = MenuHud.TabNames.Length;
+            int count = MenuHud.PageNames.Length;
             var screens = new Sheet[count];
             for (int i = 0; i < count; i++)
             {
-                screens[i] = NewScreen(build, menu, ((MenuPage)i).ToString(), MenuHud.TabNames[i], seed);
+                screens[i] = NewScreen(build, menu, ((MenuPage)i).ToString(), MenuHud.PageNames[i], seed);
             }
 
             var pages = new MenuScreen[count];
@@ -101,23 +105,7 @@ namespace JungleDegree.IdleRecycling.Editor
             pages[(int)MenuPage.Crew] = Crew(build, screens[(int)MenuPage.Crew]);
             pages[(int)MenuPage.Settings] = Settings(build, screens[(int)MenuPage.Settings]);
 
-            // The bar, over the screens: a dark plate so it never reads as the line's upgrades.
-            Image plate = UiBuilder.Image("Bar", menu, build.Pill, Bottom, new Vector2(0f, BarPlateY),
-                new Vector2(ScreenFit.Width - 40f, BarPlateHeight), colors.Ink);
-            ClayUi.MakePill(plate, build.Pill, BarPlateHeight);
-            Color barTab = Color.Lerp(colors.Ink, Color.white, 0.18f);
-            var tabs = new Button[count];
-            var faces = new Image[count];
-            float step = BarButtonWidth + 12f;
-            for (int i = 0; i < count; i++)
-            {
-                (Button tab, TMP_Text label) = ui.PillButton("Tab" + (MenuPage)i, menu, Bottom,
-                    new Vector2((i - (count - 1) * 0.5f) * step, BarPlateY), new Vector2(BarButtonWidth, BarButtonHeight), barTab,
-                    GameTexts.Get(MenuHud.TabNames[i]), (int)StageHud.LineSize);
-                tabs[i] = tab;
-                faces[i] = tab.GetComponent<Image>();
-                build.Fixed(label, MenuHud.TabNames[i]);
-            }
+            (GameObject list, TapCatcher outside, Button[] options) = List(build, menu);
 
             var hud = root.AddComponent<MenuHud>();
             var data = new SerializedObject(hud);
@@ -125,15 +113,16 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("seedsLabel").objectReferenceValue = seedsLabel;
             data.FindProperty("seedTag").stringValue = seed;
             data.FindProperty("fixedTexts").objectReferenceValue = StageHud.Bind(root, build.Labels.ToArray(), build.Keys.ToArray());
-            Set(data.FindProperty("tabs"), tabs);
-            Set(data.FindProperty("tabFaces"), faces);
+            data.FindProperty("menuButton").objectReferenceValue = menuButton;
+            data.FindProperty("list").objectReferenceValue = list;
+            data.FindProperty("outsideList").objectReferenceValue = outside;
+            Set(data.FindProperty("options"), options);
             Set(data.FindProperty("screens"), pages);
             Set(data.FindProperty("closeButtons"), System.Array.ConvertAll(screens, s => s.Close));
             Set(data.FindProperty("seedCounts"), System.Array.ConvertAll(screens, s => s.Seeds));
             data.FindProperty("available").colorValue = colors.Primary;
             data.FindProperty("unavailable").colorValue = colors.Unavailable;
             data.FindProperty("ink").colorValue = colors.Ink;
-            data.FindProperty("barTab").colorValue = barTab;
             data.FindProperty("textOnColor").objectReferenceValue = fonts.OnColor;
             data.FindProperty("textOnCard").objectReferenceValue = fonts.OnCard;
             data.ApplyModifiedPropertiesWithoutUndo();
@@ -142,6 +131,59 @@ namespace JungleDegree.IdleRecycling.Editor
             wiring.FindProperty("menu").objectReferenceValue = hud;
             wiring.ApplyModifiedPropertiesWithoutUndo();
             return seedsButton;
+        }
+
+        // The small button of three lines in the top corner.
+        private static Button MenuButton(Pieces build, RectTransform safe)
+        {
+            float right = (ScreenFit.Width - 2f * ScreenFit.SideMargin) * 0.5f;
+            (Button button, TMP_Text label) = build.Ui.PillButton("MenuButton", safe, Top,
+                new Vector2(right - ButtonWidth * 0.5f, StageHud.MissionY), new Vector2(ButtonWidth, ButtonHeight), build.Colors.Card,
+                string.Empty, (int)StageHud.LineSize, true);
+            Object.DestroyImmediate(label.gameObject);
+            for (int i = -1; i <= 1; i++)
+            {
+                Image line = UiBuilder.Image("Line", (RectTransform)button.transform, build.Pill, Middle, new Vector2(0f, i * 20f),
+                    new Vector2(52f, 11f), build.Colors.Ink);
+                ClayUi.MakePill(line, build.Pill, 11f);
+                line.raycastTarget = false;
+            }
+
+            return button;
+        }
+
+        // The list the button opens: a dark plate under it with one button per screen, over a catcher of the touches outside.
+        private static (GameObject, TapCatcher, Button[]) List(Pieces build, RectTransform menu)
+        {
+            RectTransform list = UiBuilder.Stretch("Options", menu);
+            RectTransform catcher = UiBuilder.Stretch("Outside", list);
+            catcher.offsetMin = new Vector2(0f, -400f);
+            catcher.offsetMax = new Vector2(0f, 400f);
+            var veil = catcher.gameObject.AddComponent<Image>();
+            veil.color = UiRoleColors.WithAlpha(build.Colors.Veil, 0.35f);
+            var outside = catcher.gameObject.AddComponent<TapCatcher>();
+
+            int count = MenuHud.PageNames.Length;
+            float width = OptionWidth + 2f * ListPadding;
+            float height = count * OptionHeight + (count - 1) * OptionGap + 2f * ListPadding;
+            float right = (ScreenFit.Width - 2f * ScreenFit.SideMargin) * 0.5f;
+            float top = StageHud.MissionY - ButtonHeight * 0.5f - OptionGap;
+            Image plate = UiBuilder.Image("Plate", list, build.Pill, Top, new Vector2(right - width * 0.5f, top - height * 0.5f),
+                new Vector2(width, height), build.Colors.Ink);
+            ClayUi.MakePill(plate, build.Pill, 2f * OptionHeight * 0.6f);
+            Color face = Color.Lerp(build.Colors.Ink, Color.white, 0.18f);
+            var options = new Button[count];
+            for (int i = 0; i < count; i++)
+            {
+                (Button option, TMP_Text label) = build.Ui.PillButton("Option" + (MenuPage)i, plate.rectTransform, Top,
+                    new Vector2(0f, -ListPadding - OptionHeight * 0.5f - i * (OptionHeight + OptionGap)),
+                    new Vector2(OptionWidth, OptionHeight), face, GameTexts.Get(MenuHud.PageNames[i]), (int)StageHud.ButtonSize);
+                options[i] = option;
+                build.Fixed(label, MenuHud.PageNames[i]);
+            }
+
+            list.gameObject.SetActive(false);
+            return (list.gameObject, outside, options);
         }
 
         private static void Set(SerializedProperty list, Object[] values)
@@ -153,7 +195,7 @@ namespace JungleDegree.IdleRecycling.Editor
             }
         }
 
-        // A screen: the veil (past the safe area, over the notches) and the card from the top down to the bar, with its header.
+        // A screen: the veil (past the safe area, over the notches) and the card from the top to the bottom, with its header.
         private static Sheet NewScreen(Pieces build, RectTransform menu, string name, string titleKey, string seed)
         {
             RectTransform page = UiBuilder.Stretch(name, menu);

@@ -440,6 +440,17 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-15 — T39 — Menu atrás de um ícone, retratos do Bibopzi atual e os ajustes da IR.9 (IR.8d) — técnica — decidida pelo maestro
+
+- **Menu:** um botão pequeno (☰) no canto superior direito, na linha da missão, abre a lista Mundos, Loja, Equipe e Ajustes;
+  toque fora ou o "voltar" fecham a lista. A barra de quatro abas saiu, o HUD desceu e a faixa da missão e o banner da
+  birra ficaram mais estreitos.
+- **Bibopzi:** o atual é o robô atleta (`studiocast/README.md`; D45 do Runner vs Tower). As figuras da loja e da equipe
+  vêm dos retratos do kit (K.31, `BibopziPortraits`) sobre um disco de chão; o ícone da loja e o do app usam o mesmo
+  retrato composto sobre o fundo do jogo, porque o adesivo da cena visto de perto saía borrado.
+- **Vistos na IR.9:** mundo sem recorde não mostra "RECORDE -"; "NÃO AJUDA AGORA" vai numa linha própria do botão; a
+  captura dos chapéus tem um chapéu vestido (saiu a pose repetida `loja-chapeus-compra`).
+
 ### 2026-12-15 — T38 — O gate oficial do AAB fica para o fim da IR.8d (IR.9) — técnica — decidida pelo maestro
 
 A IR.9 tentou o gate no OPPO e a tela travou com senha antes da primeira rodada: **nada foi medido, sem PASS nem FAIL**. A

@@ -187,6 +187,7 @@ namespace JungleDegree.IdleRecycling
             hud.SeedsDoublePressed += WatchSeedsAd;
             menu.Bind(session, OpenWorlds);
             menu.SeedsPressed += OpenShop;
+            menu.MenuPressed += ToggleMenu;
             menu.PagePressed += OpenPage;
             menu.ClosePressed += CloseMenu;
             menu.BuyPressed += BuySeedItem;
@@ -1021,16 +1022,16 @@ namespace JungleDegree.IdleRecycling
             menu.Open(MenuPage.Shop);
         }
 
-        // A tab of the bar (D23): the screen up again closes, as a way back to the factory.
+        // The corner's button (D23): the list of screens comes up.
+        private void ToggleMenu()
+        {
+            sound.Tap();
+            menu.ToggleList();
+        }
+
         private void OpenPage(MenuPage page)
         {
             sound.Tap();
-            if (menu.IsOpen && menu.Page == page)
-            {
-                menu.Close();
-                return;
-            }
-
             menu.Open(page);
         }
 
