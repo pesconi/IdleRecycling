@@ -891,6 +891,7 @@ escreva no mesmo repositório.
   aceite privada. Quatro caminhos: base (só dashboard), **A** pintura do parque (9 pinturas, peças das camadas da IR.13), **B** álbum sem fim
   (precisa da IR.14), **C** mural dos feitos. Recomendação: A agora, B depois da IR.14. **Escolha FEITA em 2026-12-15 (usuário: "escolho a A na IR.15"): A; id de pintura (mundo, variante, semente) no save para o B entrar depois da IR.14. 15a–15e a abrir; nada implementado.** As 6 respostas de detalhe foram **aprovadas em 2026-12-15** (usuário: "aprovo as 6 respostas da IR.15"): (1) caminho A, com id de pintura (mundo, variante, semente) no save; (2) o fundo escolhido vale no painel e atrás do palco (fundo do mapa/mundos fica para depois); (3) o painel substitui o menu ☰, e as 4 abas viram atalhos MUNDOS/LOJA/EQUIPE/ÁLBUM; (4) o jogo abre no painel a cada abertura, com um toque em JOGAR e ganho offline mantido; (5) 8 peças por pintura; (6) anúncio premiado fora da IR.15 (ficha à parte, se o usuário quiser). Prompts prontos no fim do arquivo; abrem depois que a IR.13 terminar (uma sessão escrevendo por vez) e antes da IR.14. **Aceite pendente: escolha do usuário** e as perguntas da
   página. Implementação em 5 blocos (15a–15e) só depois da escolha; o AAB assinado só depois dela.
+- **15a FEITA (2026-12-15, T50; commit desta entrega):** painel inicial no lugar do menu ☰, abre a cada abertura do jogo; ÁLBUM aparece desligado até a 15d; PSS no OPPO sem anúncios 448 MiB com o painel aberto (419–422 jogando). **Próxima: 15b** (pinturas renderizadas do motor); cuidado com a folga de memória (2 MiB). Aceite do usuário só na 15e.
 
 ### IR.16 — Áudio com ferramentas externas (D29; fases A, B e C; antes da loja)
 
@@ -909,6 +910,7 @@ escreva no mesmo repositório.
 
 
 - 2026-12-15 — IR.15 desenhada (T48): 4 caminhos (base, A pintura, B álbum sem fim, C mural), mockups, custo e risco, página de aceite; escolha do usuário pendente.
+- 2026-12-15 — IR.15a feita (T50): painel inicial substitui o menu ☰ e abre a cada abertura (mundos, loja, equipe, ajustes como destinos; ÁLBUM desligado até a 15d); EditMode 152/152, simulador PASS, capturas pt/en em 4 formatos, OPPO sem anúncios 448 MiB (painel) e 419–422 MiB (jogando).
 - 2026-12-15 — D26 decidida ("C em duas entregas"), D27 (save descartável) e D28 (IR.15) registradas; IR.13 aberta; IR.11 feita (`b1835da`), aceite pendente.
 
 - 2026-12-15 — IR.12 feita (T45), aceite pendente: propostas C (monte em camadas + fases infinitas) e D (só legibilidade) com capturas do motor, custo e risco; recomendação C em duas entregas (IR.13, IR.14). Nada do jogo mudou.

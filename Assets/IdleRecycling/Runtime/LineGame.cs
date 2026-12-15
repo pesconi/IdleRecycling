@@ -195,7 +195,6 @@ namespace JungleDegree.IdleRecycling
             hud.SeedsDoublePressed += WatchSeedsAd;
             menu.Bind(session, OpenWorlds);
             menu.SeedsPressed += OpenShop;
-            menu.MenuPressed += ToggleMenu;
             menu.PagePressed += OpenPage;
             menu.ClosePressed += CloseMenu;
             menu.BuyPressed += BuySeedItem;
@@ -229,6 +228,10 @@ namespace JungleDegree.IdleRecycling
             ShowWorld(); // after every applier's own first light (OnEnable)
             Refresh(false);
             ComeBack(loadedSavedAt);
+            if (!farmRun)
+            {
+                menu.OpenHome(); // IR.15a: every launch starts at the home panel; the farm measures the line itself
+            }
         }
 
         [System.Diagnostics.Conditional("DEVELOPMENT_BUILD"), System.Diagnostics.Conditional("UNITY_EDITOR")]
@@ -1094,13 +1097,6 @@ namespace JungleDegree.IdleRecycling
             menu.Open(MenuPage.Shop);
         }
 
-        // The corner's button (D23): the list of screens comes up.
-        private void ToggleMenu()
-        {
-            sound.Tap();
-            menu.ToggleList();
-        }
-
         private void OpenPage(MenuPage page)
         {
             sound.Tap();
@@ -1110,7 +1106,7 @@ namespace JungleDegree.IdleRecycling
         private void CloseMenu()
         {
             sound.Tap();
-            menu.Close();
+            menu.Back(); // a screen opened from the home panel gives it back; JOGAR and the rest close the menu
         }
 
         /// <summary>The seed shop's buttons (D18): a level bought with seeds; a tap the seeds do not pay is refused.</summary>

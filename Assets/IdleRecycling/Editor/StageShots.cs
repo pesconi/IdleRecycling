@@ -54,7 +54,7 @@ namespace JungleDegree.IdleRecycling.Editor
         public const float PartyShownAt = 1.1f;
 
         /// <summary>What a tantrum left (D13): nothing, the junk gold, a machine buried, the Bibopzis it hit at the workshop.</summary>
-        /// <summary>The menu in a shot (D23): closed, the shop, the worlds, the crew, the settings or the list of them.</summary>
+        /// <summary>The menu in a shot (D23): closed, the shop, the worlds, the crew, the settings or the home panel.</summary>
         public enum SeedsMenu
         {
             None,
@@ -62,7 +62,7 @@ namespace JungleDegree.IdleRecycling.Editor
             Gallery,
             Crew,
             Settings,
-            List,
+            Home,
         }
 
         /// <summary>The seeds the shop's shot holds (the Lixão's 10 and a cycle's more), to show both faces of its buttons.</summary>
@@ -176,7 +176,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("galeria", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Gallery),
             new Pose("equipe-tela", 31, 27, 24, 9, 0.5f, menu: SeedsMenu.Crew, specials: 1, hat: 2),
             new Pose("ajustes", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Settings),
-            new Pose("menu-aberto", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.List),
+            new Pose("painel-inicial", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Home),
             // D19 (IR.5d): the three specials and the gear past the 8th, the machines in a paint of the shop; a find on the belt;
             // the shop's tabs.
             new Pose("equipe", 31, 27, 24, 9, 0.5f, specials: 7, paint: 1, press: 8),
@@ -857,9 +857,9 @@ namespace JungleDegree.IdleRecycling.Editor
                     menu.Screen<ShopScreen>().Show(pose.Tab);
                     menu.Open(MenuPage.Shop);
                 }
-                else if (pose.Menu == SeedsMenu.List)
+                else if (pose.Menu == SeedsMenu.Home)
                 {
-                    menu.ToggleList();
+                    menu.OpenHome();
                 }
                 else if (pose.Menu != SeedsMenu.None)
                 {

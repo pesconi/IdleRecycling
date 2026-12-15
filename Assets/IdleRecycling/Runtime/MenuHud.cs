@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace JungleDegree.IdleRecycling
 {
-    /// <summary>The menu's screens, in the list's order (D23).</summary>
+    /// <summary>The menu's four screens (D23), reached from the home panel's shortcuts and gear.</summary>
     public enum MenuPage
     {
         Worlds,
@@ -19,11 +19,11 @@ namespace JungleDegree.IdleRecycling
     }
 
     /// <summary>
-    /// The game's menu (D23, with the user's change of 2026-12-15), built by the Editor from the kit's pieces: a small button
-    /// in the top corner that opens the list of the four screens, the screen chosen (<see cref="MenuScreen"/>) over the
-    /// factory, which keeps running, and the seeds' button left of the money, a shortcut to the shop. A screen closes by its
-    /// "X" or by the phone's back; the list by a touch outside it or by the back. The screens' pictures stay in memory only
-    /// while the menu is up.
+    /// The game's menu (D23; the home panel replaces the corner's list, IR.15a), built by the Editor from the kit's pieces: the
+    /// home panel (<see cref="HomeScreen"/>), which comes up at every launch, the four screens (<see cref="MenuScreen"/>)
+    /// over the factory, which keeps running, and the seeds' button left of the money, a shortcut to the shop. A screen opened
+    /// from the home panel gives it back when it closes; JOGAR, "X" and the phone's back close what is up one step at a time.
+    /// The pictures stay in memory only while the menu is up.
     /// </summary>
     public sealed class MenuHud : MonoBehaviour
     {
@@ -34,10 +34,7 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private string seedTag = "";
         [Tooltip("The labels that only change with the language, with their text keys.")]
         [SerializeField] private TextBinding fixedTexts;
-        [SerializeField] private Button menuButton;
-        [SerializeField] private GameObject list;
-        [SerializeField] private TapCatcher outsideList;
-        [SerializeField] private Button[] options = new Button[4];
+        [SerializeField] private HomeScreen home;
         [SerializeField] private MenuScreen[] screens = new MenuScreen[4];
         [SerializeField] private Button[] closeButtons = new Button[4];
         [SerializeField] private TMP_Text[] seedCounts = new TMP_Text[4];
@@ -51,12 +48,12 @@ namespace JungleDegree.IdleRecycling
         private readonly HudText countText = new HudText(32);
         private readonly Dictionary<string, Sprite> pictures = new Dictionary<string, Sprite>(32);
         private int open = -1;
+        private bool backToHome;
 
         /// <summary>The seeds' button (the shop's shortcut).</summary>
         public event Action SeedsPressed;
         /// <summary>A tab, or a choice inside a screen, was tapped (the game plays the tap).</summary>
         public event Action Tapped;
-        public event Action MenuPressed;
         public event Action<MenuPage> PagePressed;
         public event Action ClosePressed;
         public event Action<SeedItem> BuyPressed;
@@ -74,8 +71,9 @@ namespace JungleDegree.IdleRecycling
         public string SeedTag => seedTag;
         public bool PrivacyOptionsRequired { get; private set; }
 
+        /// <summary>A screen is up.</summary>
         public bool IsOpen => open >= 0;
-        public bool IsListOpen => list.activeSelf;
+        public bool IsHomeOpen => home.gameObject.activeSelf;
         public MenuPage Page => (MenuPage)Math.Max(0, open);
 
         public T Screen<T>() where T : MenuScreen
@@ -93,26 +91,31 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (menuButton == null || list == null || outsideList == null || seedsButton == null || seedsLabel == null || fixedTexts == null || textOnColor == null || textOnCard == null)
+            if (home == null || seedsButton == null || seedsLabel == null || fixedTexts == null || textOnColor == null || textOnCard == null)
             {
                 return "a piece of the menu is missing";
             }
 
             int count = PageNames.Length;
-            if (options.Length != count || screens.Length != count || closeButtons.Length != count
-                || seedCounts.Length != count)
+            if (screens.Length != count || closeButtons.Length != count || seedCounts.Length != count)
             {
-                return "the menu needs its four options and screens";
+                return "the menu needs its four screens";
+            }
+
+            string error = home.Validate();
+            if (error != null)
+            {
+                return error;
             }
 
             for (int i = 0; i < count; i++)
             {
-                if (options[i] == null || screens[i] == null || closeButtons[i] == null || seedCounts[i] == null)
+                if (screens[i] == null || closeButtons[i] == null || seedCounts[i] == null)
                 {
                     return "menu page " + (MenuPage)i + " is missing a piece";
                 }
 
-                string error = screens[i].Validate();
+                error = screens[i].Validate();
                 if (error != null)
                 {
                     return error;
@@ -134,25 +137,22 @@ namespace JungleDegree.IdleRecycling
 
             fixedTexts.Bind(GameTexts.Set);
             seedsButton.onClick.AddListener(() => SeedsPressed?.Invoke());
-            menuButton.onClick.AddListener(() => MenuPressed?.Invoke());
-            outsideList.Tapped += _ => ClosePressed?.Invoke();
-            for (int i = 0; i < options.Length; i++)
+            home.Wire(this);
+            home.gameObject.SetActive(false);
+            for (int i = 0; i < screens.Length; i++)
             {
-                var page = (MenuPage)i;
-                options[i].onClick.AddListener(() => PagePressed?.Invoke(page));
                 closeButtons[i].onClick.AddListener(() => ClosePressed?.Invoke());
                 screens[i].Wire(this);
                 screens[i].gameObject.SetActive(false);
             }
 
             open = -1;
-            list.SetActive(false);
         }
 
         private void Update()
         {
             // Android's back key reaches the Input System as Escape.
-            if ((open >= 0 || IsListOpen) && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if ((open >= 0 || IsHomeOpen) && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 ClosePressed?.Invoke();
             }
@@ -172,7 +172,7 @@ namespace JungleDegree.IdleRecycling
             Refresh();
         }
 
-        /// <summary>Writes the seeds and, while it is up, the screen (the game calls it when the loop changed).</summary>
+        /// <summary>Writes the seeds and, while it is up, the panel or the screen (the game calls it when the loop changed).</summary>
         public void Show(LineSession session)
         {
             Session = session;
@@ -180,13 +180,24 @@ namespace JungleDegree.IdleRecycling
             Refresh();
         }
 
-        /// <summary>Brings the list of screens up, or takes it away when it is up.</summary>
-        public void ToggleList() => list.SetActive(!list.activeSelf);
+        /// <summary>Brings the home panel up (every launch, after the time away was paid).</summary>
+        public void OpenHome()
+        {
+            backToHome = false;
+            home.gameObject.SetActive(true);
+            home.Opened();
+            Refresh();
+        }
 
-        /// <summary>Brings <paramref name="page"/>'s screen up, in place of the one up.</summary>
+        /// <summary>Brings <paramref name="page"/>'s screen up, in place of the one up; from the home panel, which waits behind it.</summary>
         public void Open(MenuPage page)
         {
-            list.SetActive(false);
+            if (IsHomeOpen)
+            {
+                backToHome = true;
+                home.gameObject.SetActive(false);
+            }
+
             int next = (int)page;
             if (open >= 0 && open != next)
             {
@@ -199,15 +210,33 @@ namespace JungleDegree.IdleRecycling
             Refresh();
         }
 
+        /// <summary>One step back: a screen opened from the home panel gives it back; anything else closes the menu.</summary>
+        public void Back()
+        {
+            if (open >= 0 && backToHome)
+            {
+                screens[open].gameObject.SetActive(false);
+                open = -1;
+                backToHome = false;
+                OpenHome();
+                return;
+            }
+
+            Close();
+        }
+
+        /// <summary>Closes the panel and the screen, whichever is up, and lets the pictures go.</summary>
         public void Close()
         {
-            list.SetActive(false);
+            backToHome = false;
+            home.gameObject.SetActive(false);
             if (open >= 0)
             {
                 screens[open].gameObject.SetActive(false);
                 open = -1;
             }
 
+            home.ReleasePictures();
             foreach (MenuScreen screen in screens)
             {
                 screen.ReleasePictures();
@@ -223,7 +252,17 @@ namespace JungleDegree.IdleRecycling
 
         private void Refresh()
         {
-            if (open < 0 || Session == null)
+            if (Session == null)
+            {
+                return;
+            }
+
+            if (IsHomeOpen)
+            {
+                home.Refresh();
+            }
+
+            if (open < 0)
             {
                 return;
             }
@@ -271,6 +310,9 @@ namespace JungleDegree.IdleRecycling
         }
 
         public void RaiseTapped() => Tapped?.Invoke();
+        public void RaisePage(MenuPage page) => PagePressed?.Invoke(page);
+        public void RaiseSeeds() => SeedsPressed?.Invoke();
+        public void RaiseClose() => ClosePressed?.Invoke();
         public void RaiseBuy(SeedItem item) => BuyPressed?.Invoke(item);
         public void RaiseWear(int paint) => WearPressed?.Invoke(paint);
         public void RaiseHat(int hat) => HatPressed?.Invoke(hat);

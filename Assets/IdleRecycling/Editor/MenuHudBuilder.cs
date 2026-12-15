@@ -11,7 +11,7 @@ namespace JungleDegree.IdleRecycling.Editor
 {
     /// <summary>
     /// Builds the menu (D23) from the kit's pieces, as <see cref="StageHud"/> builds the line's: the seeds' button left of the
-    /// money, the small menu button in the top corner, its list of screens and the four screens (worlds, shop, crew,
+    /// money, the home panel (IR.15a) and the four screens (worlds, shop, crew,
     /// settings), each a light card over the safe area, with its title, the seeds and an "X". The cards' large pictures take the
     /// height left, so they fit every shape of phone. Wires them to <see cref="MenuHud"/> and the game.
     /// </summary>
@@ -29,13 +29,6 @@ namespace JungleDegree.IdleRecycling.Editor
         public const int PictureWidth = 1024;
         public const int PictureHeight = 484;
 
-        /// <summary>The menu button's size: a small square in the top corner, on the mission strip's line.</summary>
-        public const float ButtonWidth = 100f;
-        public const float ButtonHeight = 96f;
-        private const float OptionWidth = 400f;
-        private const float OptionHeight = 108f;
-        private const float OptionGap = 24f;
-        private const float ListPadding = 20f;
         private const float CardWidth = 1020f;
         private const float Inner = CardWidth - 80f;
         private const float CardTop = 16f;
@@ -44,6 +37,9 @@ namespace JungleDegree.IdleRecycling.Editor
         private const float ThumbSize = 170f;
         private const float ThumbStep = 188f;
         private const float WorldStep = 500f;
+        private const float BarHeight = 64f;
+        private const float ShortcutHeight = 120f;
+        private static readonly Vector2 HomeFrame = new Vector2(Inner, 444f);
         private static readonly Vector2 PostcardSize = new Vector2(720f, 340f);
 
         /// <summary>Behind the figures of the pictures: the sky of the item's card.</summary>
@@ -89,8 +85,6 @@ namespace JungleDegree.IdleRecycling.Editor
                 new Vector2(StageHud.BoostWidth, StageHud.MoneyHeight), colors.Card, seed + " 0", (int)StageHud.ButtonSize, true);
             seedsLabel.spriteAsset = fonts.Icons;
 
-            // Beside the menu, not inside it: a screen that is up covers it, as it covers the rest of the HUD.
-            Button menuButton = MenuButton(build, safe);
             RectTransform menu = UiBuilder.Stretch("Menu", safe);
             int count = MenuHud.PageNames.Length;
             var screens = new Sheet[count];
@@ -99,13 +93,12 @@ namespace JungleDegree.IdleRecycling.Editor
                 screens[i] = NewScreen(build, menu, ((MenuPage)i).ToString(), MenuHud.PageNames[i], seed);
             }
 
+            HomeScreen homeScreen = Home(build, menu, seed);
             var pages = new MenuScreen[count];
             pages[(int)MenuPage.Worlds] = Worlds(build, screens[(int)MenuPage.Worlds]);
             pages[(int)MenuPage.Shop] = Shop(build, screens[(int)MenuPage.Shop], seed);
             pages[(int)MenuPage.Crew] = Crew(build, screens[(int)MenuPage.Crew]);
             pages[(int)MenuPage.Settings] = Settings(build, screens[(int)MenuPage.Settings]);
-
-            (GameObject list, TapCatcher outside, Button[] options) = List(build, menu);
 
             var hud = root.AddComponent<MenuHud>();
             var data = new SerializedObject(hud);
@@ -113,10 +106,7 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("seedsLabel").objectReferenceValue = seedsLabel;
             data.FindProperty("seedTag").stringValue = seed;
             data.FindProperty("fixedTexts").objectReferenceValue = StageHud.Bind(root, build.Labels.ToArray(), build.Keys.ToArray());
-            data.FindProperty("menuButton").objectReferenceValue = menuButton;
-            data.FindProperty("list").objectReferenceValue = list;
-            data.FindProperty("outsideList").objectReferenceValue = outside;
-            Set(data.FindProperty("options"), options);
+            data.FindProperty("home").objectReferenceValue = homeScreen;
             Set(data.FindProperty("screens"), pages);
             Set(data.FindProperty("closeButtons"), System.Array.ConvertAll(screens, s => s.Close));
             Set(data.FindProperty("seedCounts"), System.Array.ConvertAll(screens, s => s.Seeds));
@@ -133,57 +123,119 @@ namespace JungleDegree.IdleRecycling.Editor
             return seedsButton;
         }
 
-        // The small button of three lines in the top corner.
-        private static Button MenuButton(Pieces build, RectTransform safe)
+        // The home panel (IR.15a): a dark veil over the factory and, on the column, the seeds and the settings, the painting
+        // space (the world's postcard), the layer card with its bar and JOGAR, the shortcuts and the mission strip.
+        private static HomeScreen Home(Pieces build, RectTransform menu, string seed)
         {
-            float right = (ScreenFit.Width - 2f * ScreenFit.SideMargin) * 0.5f;
-            (Button button, TMP_Text label) = build.Ui.PillButton("MenuButton", safe, Top,
-                new Vector2(right - ButtonWidth * 0.5f, StageHud.MissionY), new Vector2(ButtonWidth, ButtonHeight), build.Colors.Card,
-                string.Empty, (int)StageHud.LineSize, true);
-            Object.DestroyImmediate(label.gameObject);
-            for (int i = -1; i <= 1; i++)
+            RectTransform page = UiBuilder.Stretch("Home", menu);
+            var veil = page.gameObject.AddComponent<Image>();
+            veil.color = UiRoleColors.WithAlpha(build.Colors.Veil, 0.97f);
+            page.offsetMin = new Vector2(0f, -400f);
+            page.offsetMax = new Vector2(0f, 400f);
+            RectTransform content = UiBuilder.Stretch("Content", page);
+            content.offsetMin = new Vector2(0f, 400f);
+            content.offsetMax = new Vector2(0f, -400f);
+            string coin = SdfFontFactory.IconTag(StageFonts.Coin);
+
+            Image seedsPlate = build.Ui.Plate("SeedsPlate", content, Top, new Vector2(-330f, -70f), new Vector2(280f, 90f), 0.6f);
+            TMP_Text seeds = build.Ui.Caption("Seeds", seedsPlate.rectTransform, Middle, Vector2.zero, new Vector2(250f, 80f),
+                StageHud.ButtonSize, Color.white, false);
+            seeds.spriteAsset = build.Fonts.Icons;
+            seeds.text = seed + " 0";
+            (Button settings, TMP_Text settingsLabel) = build.Ui.PillButton("Settings", content, Top, new Vector2(330f, -70f),
+                new Vector2(280f, 90f), build.Colors.Card, GameTexts.Get(MenuHud.PageNames[(int)MenuPage.Settings]), (int)StageHud.LineSize, true);
+            build.Fixed(settingsLabel, MenuHud.PageNames[(int)MenuPage.Settings]);
+
+            float frameY = -140f - HomeFrame.y * 0.5f;
+            RectTransform frame = Frame(build, "Painting", content, Color.white);
+            frame.anchorMin = frame.anchorMax = Top;
+            frame.anchoredPosition = new Vector2(0f, frameY);
+            frame.sizeDelta = HomeFrame;
+            Image painting = Picture("Picture", frame, Middle, Vector2.zero, HomeFrame);
+            painting.preserveAspect = false;
+
+            float nameY = -140f - HomeFrame.y - 55f;
+            TMP_Text worldName = build.Ui.Caption("WorldName", content, Top, new Vector2(0f, nameY), new Vector2(Inner, 90f),
+                StageHud.MoneySize, Color.white, false);
+
+            float cardTop = nameY - 45f - 20f;
+            Image card = build.Ui.Card("LayerCard", content, Top, new Vector2(0f, cardTop - 260f), new Vector2(Inner, 520f));
+            card.raycastTarget = false;
+            RectTransform cardRect = card.rectTransform;
+            TMP_Text layerTitle = build.Ui.Caption("LayerTitle", cardRect, Top, new Vector2(0f, -62f), new Vector2(Inner - 60f, 80f),
+                StageHud.MoneySize, build.Colors.Ink, true);
+            TMP_Text layerNote = build.Ui.Caption("LayerNote", cardRect, Top, new Vector2(0f, -132f), new Vector2(Inner - 60f, 60f),
+                StageHud.LineSize, build.Colors.Ink, true);
+            layerNote.spriteAsset = build.Fonts.Icons;
+            Image track = UiBuilder.Image("Bar", cardRect, build.Pill, Top, new Vector2(0f, -212f), new Vector2(Inner - 80f, BarHeight), build.Colors.Ink);
+            ClayUi.MakePill(track, build.Pill, BarHeight);
+            track.raycastTarget = false;
+            Image fill = UiBuilder.Image("Fill", track.rectTransform, build.Pill, new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero, build.Colors.Primary);
+            ClayUi.MakePill(fill, build.Pill, BarHeight - 16f);
+            fill.raycastTarget = false;
+            RectTransform fillRect = fill.rectTransform;
+            fillRect.anchorMin = new Vector2(0f, 0f);
+            fillRect.anchorMax = new Vector2(0.3f, 1f);
+            fillRect.offsetMin = new Vector2(8f, 8f);
+            fillRect.offsetMax = new Vector2(BarHeight - 16f - 8f, -8f);
+            ClayUi.AddGloss(fillRect, build.Pill, BarHeight - 16f);
+            TMP_Text barText = build.Ui.Caption("BarText", track.rectTransform, Middle, Vector2.zero, new Vector2(300f, BarHeight - 6f),
+                StageHud.LineSize, Color.white, false);
+            (Button play, TMP_Text playLabel) = build.Ui.PillButton("Play", cardRect, Top, new Vector2(0f, -400f),
+                new Vector2(Inner - 160f, 140f), build.Colors.Primary, GameTexts.Get("common.play"), (int)StageHud.MoneySize);
+            build.Fixed(playLabel, "common.play");
+
+            const float stripHeight = 96f;
+            const float stripY = 70f;
+            Image strip = build.Ui.Plate("MissionStrip", content, Bottom, new Vector2(0f, stripY), new Vector2(Inner, stripHeight), 0.7f);
+            TMP_Text mission = build.Ui.Caption("Mission", strip.rectTransform, Middle, Vector2.zero, new Vector2(Inner - 70f, stripHeight - 10f),
+                StageHud.LineSize, Color.white, false);
+            mission.spriteAsset = build.Fonts.Icons;
+            mission.enableAutoSizing = true;
+            mission.fontSizeMin = StageHud.LineSize * 0.6f;
+
+            string[] keys = { MenuHud.PageNames[(int)MenuPage.Worlds], MenuHud.PageNames[(int)MenuPage.Shop], MenuHud.PageNames[(int)MenuPage.Crew], "home.album" };
+            const float gap = 20f;
+            float width = (Inner - 3f * gap) / 4f;
+            float rowY = stripY + stripHeight * 0.5f + 28f + ShortcutHeight * 0.5f;
+            var buttons = new Button[keys.Length];
+            for (int i = 0; i < keys.Length; i++)
             {
-                Image line = UiBuilder.Image("Line", (RectTransform)button.transform, build.Pill, Middle, new Vector2(0f, i * 20f),
-                    new Vector2(52f, 11f), build.Colors.Ink);
-                ClayUi.MakePill(line, build.Pill, 11f);
-                line.raycastTarget = false;
+                (Button button, TMP_Text label) = build.Ui.PillButton("Shortcut" + i, content, Bottom,
+                    new Vector2((i - 1.5f) * (width + gap), rowY), new Vector2(width, ShortcutHeight), build.Colors.Card,
+                    GameTexts.Get(keys[i]), (int)StageHud.LineSize, true);
+                label.enableAutoSizing = true;
+                label.fontSizeMin = StageHud.LineSize * 0.6f;
+                build.Fixed(label, keys[i]);
+                buttons[i] = button;
             }
 
-            return button;
-        }
-
-        // The list the button opens: a dark plate under it with one button per screen, over a catcher of the touches outside.
-        private static (GameObject, TapCatcher, Button[]) List(Pieces build, RectTransform menu)
-        {
-            RectTransform list = UiBuilder.Stretch("Options", menu);
-            RectTransform catcher = UiBuilder.Stretch("Outside", list);
-            catcher.offsetMin = new Vector2(0f, -400f);
-            catcher.offsetMax = new Vector2(0f, 400f);
-            var veil = catcher.gameObject.AddComponent<Image>();
-            veil.color = UiRoleColors.WithAlpha(build.Colors.Veil, 0.35f);
-            var outside = catcher.gameObject.AddComponent<TapCatcher>();
-
-            int count = MenuHud.PageNames.Length;
-            float width = OptionWidth + 2f * ListPadding;
-            float height = count * OptionHeight + (count - 1) * OptionGap + 2f * ListPadding;
-            float right = (ScreenFit.Width - 2f * ScreenFit.SideMargin) * 0.5f;
-            float top = StageHud.MissionY - ButtonHeight * 0.5f - OptionGap;
-            Image plate = UiBuilder.Image("Plate", list, build.Pill, Top, new Vector2(right - width * 0.5f, top - height * 0.5f),
-                new Vector2(width, height), build.Colors.Ink);
-            ClayUi.MakePill(plate, build.Pill, 2f * OptionHeight * 0.6f);
-            Color face = Color.Lerp(build.Colors.Ink, Color.white, 0.18f);
-            var options = new Button[count];
-            for (int i = 0; i < count; i++)
+            var home = page.gameObject.AddComponent<HomeScreen>();
+            var data = new SerializedObject(home);
+            data.FindProperty("painting").objectReferenceValue = painting;
+            SerializedProperty resources = data.FindProperty("resources");
+            resources.arraySize = PostcardPaths.Length;
+            for (int i = 0; i < PostcardPaths.Length; i++)
             {
-                (Button option, TMP_Text label) = build.Ui.PillButton("Option" + (MenuPage)i, plate.rectTransform, Top,
-                    new Vector2(0f, -ListPadding - OptionHeight * 0.5f - i * (OptionHeight + OptionGap)),
-                    new Vector2(OptionWidth, OptionHeight), face, GameTexts.Get(MenuHud.PageNames[i]), (int)StageHud.ButtonSize);
-                options[i] = option;
-                build.Fixed(label, MenuHud.PageNames[i]);
+                resources.GetArrayElementAtIndex(i).stringValue = ResourceName(PostcardPaths[i]);
             }
 
-            list.gameObject.SetActive(false);
-            return (list.gameObject, outside, options);
+            data.FindProperty("worldName").objectReferenceValue = worldName;
+            data.FindProperty("layerTitle").objectReferenceValue = layerTitle;
+            data.FindProperty("layerNote").objectReferenceValue = layerNote;
+            data.FindProperty("barFill").objectReferenceValue = fillRect;
+            data.FindProperty("barDot").floatValue = BarHeight - 16f;
+            data.FindProperty("barText").objectReferenceValue = barText;
+            data.FindProperty("seeds").objectReferenceValue = seeds;
+            data.FindProperty("mission").objectReferenceValue = mission;
+            data.FindProperty("coinTag").stringValue = coin;
+            data.FindProperty("play").objectReferenceValue = play;
+            data.FindProperty("settings").objectReferenceValue = settings;
+            Set(data.FindProperty("shortcuts"), new[] { buttons[0], buttons[1], buttons[2] });
+            data.FindProperty("album").objectReferenceValue = buttons[3];
+            data.ApplyModifiedPropertiesWithoutUndo();
+            page.gameObject.SetActive(false);
+            return home;
         }
 
         private static void Set(SerializedProperty list, Object[] values)

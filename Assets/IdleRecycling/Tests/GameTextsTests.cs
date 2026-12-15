@@ -19,7 +19,7 @@ namespace JungleDegree.IdleRecycling.Tests
     public sealed class GameTextsTests
     {
         // A text key as the code writes it: two or more dotted parts starting with one of the files' groups.
-        private static readonly Regex KeyLiteral = new Regex("\"((?:hud|upgrade|machine|banner|ad|offline|time|common|card|mission|word|world|toast|worlds|seeds|tab|paint|hat|special|villain|format|menu|shop|crew|settings)(?:\\.[a-z0-9_]+)+)\"");
+        private static readonly Regex KeyLiteral = new Regex("\"((?:hud|upgrade|machine|banner|ad|offline|time|common|card|mission|word|world|toast|worlds|seeds|tab|paint|hat|special|villain|format|menu|home|shop|crew|settings)(?:\\.[a-z0-9_]+)+)\"");
 
         [Test]
         public void TheFilesPassTheKitsCheckWithTheGamesFont()

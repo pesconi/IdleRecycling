@@ -382,9 +382,9 @@ namespace JungleDegree.IdleRecycling.Editor
             var top = new Vector2(0.5f, 1f);
             Image plate = ui.Plate("TantrumBanner", safe, top, new Vector2(0f, BannerY), new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin, MoneyHeight), 0.9f);
             plate.color = UiRoleColors.WithAlpha(colors.Danger, 0.92f); // the kit's plate, in the warning colour
-            BesideMenu(plate.rectTransform);
+            UiBuilder.Column(plate.rectTransform);
             TMP_Text line = ui.Caption("Line", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin - MenuRoom - 40f, MoneyHeight - 16f), ButtonSize, Color.white, false);
+                new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin - 40f, MoneyHeight - 16f), ButtonSize, Color.white, false);
             line.text = GameTexts.Get(VillainLines.Montao.Coming);
             (Button protect, TMP_Text _) = ui.PillButton("Protect", safe, new Vector2(0.5f, 0f), new Vector2(0f, protectY), new Vector2(560f, ButtonHeight),
                 colors.Danger, GameTexts.Get("hud.protect"), (int)ButtonSize);
@@ -493,24 +493,14 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             float width = ScreenFit.Width - 2f * ScreenFit.SideMargin;
             Image plate = ui.Plate("MissionStrip", safe, new Vector2(0.5f, 1f), new Vector2(0f, MissionY), new Vector2(width, MissionHeight), 0.72f);
-            BesideMenu(plate.rectTransform);
+            UiBuilder.Column(plate.rectTransform);
             plate.raycastTarget = false;
             TMP_Text line = ui.Caption("Line", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(width - MenuRoom - 48f, MissionHeight - 10f), LineSize, Color.white, false);
+                new Vector2(width - 48f, MissionHeight - 10f), LineSize, Color.white, false);
             line.spriteAsset = fonts.Icons;
             line.raycastTarget = false;
             line.text = Sample("mission.line", Sample("mission.buy_level.other", 2, GameTexts.Get(UpgradeNames[0]))) + "  0/2";
             return (plate.gameObject, line);
-        }
-
-        /// <summary>The width the menu's button takes of the top row.</summary>
-        private const float MenuRoom = MenuHudBuilder.ButtonWidth + ScreenFit.Gap;
-
-        // The column, short of the menu's button in the top corner.
-        private static void BesideMenu(RectTransform rect)
-        {
-            UiBuilder.Column(rect);
-            rect.offsetMax += new Vector2(-MenuRoom, 0f);
         }
 
         /// <summary>The balloon's size (canvas units): two short lines of the bar's size.</summary>
