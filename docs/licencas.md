@@ -142,3 +142,6 @@ automática das páginas; citações curtas). Antes de qualquer faixa entrar, a 
 
 ### Kenney: tentativa de download (2026-12-15)
 O usuário autorizou baixar Impact Sounds, Interface Sounds e Casino Audio (CC0) para fora do repositório. O site da Kenney entrega o link assinado pelo próprio botão, mas recusa o download por script (HTTP 403) e a navegação do painel foi negada; nada foi baixado e nenhuma restrição foi contornada. Os arquivos só entram depois de o usuário baixar os zips, de ler o `License.txt` de cada pacote e de registrar aqui pacote, data e arquivos usados.
+
+### Stability: resposta do suporte sobre a C2PA (2026-12-15)
+Fonte: e-mail do suporte da Stability (Joshua Lopez, stability.ai), 2026-12-15, 19:58, visto em captura pelo usuário. Citação: "Our terms of service prohibit intentional removal of the C2PA watermark. Editing your audio does not constitute intentional removal." Conclusão: cortar e converter para Vorbis é permitido; remover o bloco de propósito não. A resposta não cobre uso comercial no plano Free: segue por confirmar.

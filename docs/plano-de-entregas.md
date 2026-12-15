@@ -904,12 +904,12 @@ escreva no mesmo repositório.
 - **Fase B (feita em 2026-12-15; escuta pendente do usuário):** 4 faixas de 90 s analisadas em [`audio-analise.md`](audio-analise.md): volume −14 LUFS, pico 0 dBFS, começam e terminam em fade (laço cortado: Lixão 30 s r=0,997; Praia 43,6 s r=0,92; Ferro-velho 76,8 s r=0,98; Início 73,8 s r=0,975); AAB não cresce [I]; memória: uma faixa por vez (~14 MB no pior). Página de escuta cega privada (nova × atual, 4 mundos). Efeitos: Kenney CC0 confirmado em `licencas.md`; Stable Audio trata SFX como etiqueta do pedido. **Aceite:** o usuário ouve e escolhe por mundo.
 - **Decisão da música (D31, 2026-12-15):** a escuta cega deu 4 de 4 para as faixas novas. Entrada no jogo condicionada à licença do plano Free por escrito (T49).
 - **Fase C (integração; NÃO começar antes da licença por escrito):**
-  1. Licença: captura da página do plano Free (uso comercial) e/ou resposta do suporte → arquivar em `docs/` e citar em `licencas.md`; só então copiar para o repositório.
+  1. Licença: a C2PA está resolvida (suporte, 2026-12-15: editar não é remoção intencional). Falta só o uso comercial do plano Free: captura da página do plano e/ou resposta do suporte → arquivar e citar em `licencas.md`; só então copiar para o repositório.
   2. Preparar fora de `Assets/` (script em `Tools/audio/`, determinístico): cortar cada faixa no laço de T50, fusão de 30 ms, normalizar para volume de jogo abaixo do teto, exportar Vorbis (q ~0,45 estéreo; testar mono).
   3. Importar com *streaming* ou carga sob demanda: **uma faixa carregada por vez**, troca suave entre mundos; zero alocação por quadro; sem `Instantiate`/`Destroy`; respeitar as opções de música e som da IR.8c.
   4. Mexer só em `Audio/`, `LineAudio`, `StageAudio` e `WorldSet`; coordenar com a IR.15 (uma sessão escrevendo).
   5. Medidas: PSS no OPPO sem anúncios (alarme 450 MiB, D30) e fazenda nos 3 aparelhos (D24); quadro p95 ≤ 33,3 ms e 0 alocação; tamanho do AAB; escuta de emenda do laço no aparelho.
-  6. Riscos: Praia com r=0,92 (emenda audível?); pico em 0 dBFS (clipe ao somar com efeitos); memória do Ferro-velho (13,6 MB); C2PA descartado na conversão; efeitos Kenney exigem os zips baixados pelo usuário.
+  6. Riscos: Praia com r=0,92 (emenda audível?); pico em 0 dBFS (clipe ao somar com efeitos); memória do Ferro-velho (13,6 MB); C2PA: não remover de propósito (a conversão não conta); efeitos Kenney exigem os zips baixados pelo usuário.
   7. Registrar fonte, licença e data de cada arquivo em `licencas.md` antes de entrar; gasto 0,00 €.
 - **Ordem:** antes da loja; depois ou junto da 15a, sem escrever nos mesmos arquivos (a IR.16 só mexe em `Audio/`, `LineAudio`, `StageAudio` e `WorldSet` na fase C).
 

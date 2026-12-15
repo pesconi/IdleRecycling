@@ -2412,3 +2412,7 @@ Resultado da escuta cega (página privada, 12 s por mundo, volume igualado em �
 - **Uma faixa carregada por vez** (descomprimida estéreo chega a 13,6 MB; as 4 juntas ≈ 40 MB): Vorbis, *streaming* ou carga sob demanda; mono só se a escuta aceitar. Volume do jogo abaixo do teto das faixas (−14 LUFS, pico 0 dBFS).
 - **C2PA:** o bloco de 17.966 bytes de cada WAV fica no original; a conversão para Vorbis o descarta como efeito da conversão, sem remoção deliberada (T49 mantém a pergunta ao suporte).
 - **Efeitos:** continuam os sintéticos; alternativa CC0 da Kenney (Impact Sounds, Interface Sounds, Casino Audio), baixada só para fora do repositório. O site da Kenney recusa download por script (HTTP 403 e a navegação do painel foi negada): o usuário baixa os 3 zips pelo navegador dele.
+
+### 2026-12-15 — T49 (adendo) — Resposta do suporte da Stability sobre a C2PA — técnica — registrada pelo maestro
+
+Fonte: e-mail do suporte da Stability (Joshua Lopez, stability.ai) de 2026-12-15 às 19:58, visto em captura pelo usuário e pelo maestro. Texto citado: "Our terms of service prohibit intentional removal of the C2PA watermark. Editing your audio does not constitute intentional removal." **Efeito:** cortar para laço e converter para Vorbis não é remoção intencional; remover o bloco de propósito segue proibido (nunca fazer). A dúvida da C2PA está fechada. **Continua em aberto:** a resposta não trata de uso comercial no plano Free nem de créditos; a condição da T49 fica só com isso (captura da página do plano e/ou nova pergunta ao suporte).
