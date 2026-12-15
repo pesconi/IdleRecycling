@@ -19,6 +19,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D14 | Por que limpar, o Montão e os mapas | **decidida em 2026-12-08: A** | — (falas na IR.4h; temas e chefes na IR.5) |
 | D22 | Prensa evolutiva e minijogo do conserto | **decidida em 2026-12-09: aprovada** (registrada em 2026-12-10) | — (entrega IR.8b) |
 | D23 | Menu e loja com o que se compra à vista (pedido de 2026-12-10) | **decidida em 2026-12-14: A** | — (entrega IR.8c) |
+| D-fazenda | Regra de estúdio: gate de desempenho na fazenda de celulares (fraco, médio e forte) para todos os jogos (pedido de 2026-12-15) | **pedido do usuário, a decidir pelo maestro com ficha antes da loja** (ver abaixo) | — (entrega futura, antes do AAB assinado) |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -439,6 +440,29 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 ```
 
 ## Decididas
+
+### 2026-12-15 — D-do-usuário — Gate curto da IR.8d (só desta entrega) — usuário (pelo maestro)
+
+Palavras do usuário, no chat do maestro: "Aprovo A, mas veja como o idleRecycling está fazendo isso, tenho pra mim que já
+está tudo configurado e em uso, com regras de testar em 3 celulares incluindo um bem fraco... essa regra tem que ser válida
+para todos os jogos que existem e os que hão de existir."
+
+Resposta à ficha da IR.8d (A): o gate desta entrega é o **gate curto** no OPPO (~10 min), só desta entrega, no lugar das 3
+rodadas completas e dos 25 min: (1) PSS sem anúncios (linha `pssdev`) ≤ 450 MiB, sem afrouxar; (2) uma rodada na qualidade
+máxima (GPU p95 ≤ 22 ms, CPU principal p95 ≤ 11 ms, < 5% de quadros > 50 ms, sem alocação por quadro); (3) uma rodada na
+qualidade mínima (GPU p95 ≤ 11 ms, com a folga da T21 pela carga 32). Reprovou algum limite: repetir só essa medida mais duas
+vezes (vale 2 de 3) e, persistindo, achar a causa antes de aprovar. Os 30 min de aquecimento seguem dispensados (2026-12-08).
+Script: `C:\temp\idlerecycling\ir8d\gate\gate-curto.sh` (cópia enxuta do `gate.sh`, que ficou como está).
+
+### 2026-12-15 — Pedido do usuário — Regra de estúdio: gate na fazenda de celulares — registrado, não implementado
+
+O usuário quer o teste de desempenho em 3 celulares (Galaxy A06 fraco, A36 5G médio, Pixel 9 forte, na fazenda de celulares
+do Google, como o BlowsPerMinute faz pela D7 de lá) como **regra do estúdio, válida para todos os jogos, existentes e
+futuros**. **Achado do maestro:** o IdleRecycling **não usa a fazenda hoje**: o gate é só o OPPO CPH2791 (D16), e a folga de
+celular fraco é simulada pela carga 32 da T21 (acima: "não há celular fraco para medir"). A regra 3 do `studiokit/CLAUDE.md`
+ainda diz "gate 3× no OPPO", e a regra 3 do `CLAUDE.md` daqui também. **Fica para depois:** entrega futura antes da loja (antes
+do AAB assinado), com ficha ao usuário pelo maestro (custo e conta da fazenda, qual regra vira o `studiokit`, o que o OPPO
+continua medindo). Nada do `studiokit` nem da regra 3 foi mexido.
 
 ### 2026-12-15 — T39 — Menu atrás de um ícone, retratos do Bibopzi atual e os ajustes da IR.9 (IR.8d) — técnica — decidida pelo maestro
 
