@@ -1,0 +1,45 @@
+# Análise das 4 faixas geradas no Stable Audio (IR.16 fase B, 2026-12-15)
+
+Originais (fora do repositório): `C:\temp\idlerecycling\audio-ia\` (4 WAV, 44,1 kHz estéreo 16 bits, 90 s, 15,9 MB cada).
+Cópias de trabalho renomeadas em `copias\` (os originais não foram alterados). Scripts e números: scratchpad da sessão
+(`analise.py`, `loop2.py`; Python 3 com numpy e scipy; sem ffmpeg nem codificador Vorbis na máquina).
+
+| Arquivo | Pedido (mundo) | Duração | Volume integrado | Pico | Começo / fim |
+|---|---|---|---|---|---|
+| `lixao` | 96 BPM, marimba | 90 s | −14,0 LUFS | 0,0 dBFS | entra no volume; **fim em fade (−45 dB)** |
+| `praia` | 88 BPM, ukulele | 90 s | −14,0 LUFS | 0,0 dBFS | entra baixo (−19 dB); fim em fade |
+| `ferro-velho` | 100 BPM, vibrafone | 90 s | −14,0 LUFS | 0,0 dBFS | entra baixo (−23 dB); **termina em silêncio** |
+| `inicio` | "Warm welcoming", 104 BPM pedido | 90 s | −14,0 LUFS | 0,0 dBFS | entra e termina em fade |
+
+- Todas chegam normalizadas em −14 LUFS com pico em 0 dBFS (sem folga): no jogo elas entram **abaixo do teto** (ganho de
+  volume ~ −4 a −8 dB) e a mixagem com os efeitos precisa ser conferida no aparelho.
+- O arquivo **não repete sozinho** (começa e termina em fade): o laço tem de ser cortado no meio. Os 90 s não servem como laço.
+
+## Melhor ponto de laço (busca por correlação do trecho antes e depois do corte; fino a 1 amostra; fusão de 30 ms)
+
+| Mundo | Início | Fim | Duração do laço | Compassos de 4 tempos | Correlação |
+|---|---|---|---|---|---|
+| Lixão | 21,991 s | 51,991 s | **30,0 s** | 12 | **0,997** (emenda inaudível esperada) |
+| Praia | 23,590 s | 67,227 s | 43,6 s | 16 | 0,923 (aceitável; confirmar de ouvido) |
+| Ferro-velho | 3,600 s | 80,400 s | 76,8 s | 32 | 0,983 |
+| Tela inicial | 5,748 s | 79,594 s | 73,8 s | 32 | 0,975 |
+
+O tempo gerado bate com o pedido nos 4 (os cortes caem em compassos inteiros). Pedido de 104 BPM da tela inicial idem.
+Sem novas gerações: o laço sai por **corte**, sem gastar créditos.
+
+## Peso e memória (previsão [I]: sem codificador Vorbis aqui, não medido)
+
+- Vorbis q0,45 estéreo ≈ 100–130 kbps [I]: Lixão ≈ 0,4 MB, Praia ≈ 0,6 MB, Ferro-velho ≈ 1,1 MB, Início ≈ 1,0 MB; total ≈ 3,1 MB
+  (hoje as 4 músicas pesam 6,2 MB em WAV; o AAB comprimido tem tamanho [I] menor que isso). **O AAB não cresce.**
+- Carregadas descomprimidas (PCM 16 bits estéreo): 5,3 + 7,7 + 13,6 + 13,0 ≈ **40 MB** se as quatro ficarem na memória. Regra para a
+  fase C: **uma faixa carregada por vez** (ou *streaming* para as longas), mono se a escuta aceitar (metade), com a nova faixa carregada
+  antes da troca. Previsão: +14 MB no pior mundo, a medir no OPPO (alarme de 450 MiB, D30) e na fazenda.
+- **C2PA:** cada WAV traz um bloco `C2PA` de 17.966 bytes depois dos dados. Apenas registrado. A conversão para Vorbis o descarta
+  como efeito da conversão; ver a condição da T49 antes de qualquer faixa entrar.
+
+## Escuta cega
+
+Página privada com 12 s por mundo (6 s do fim do laço + 6 s do começo: o ponto de volta fica aos 6 s), A e B sem rótulo, nova
+contra a atual, volume igualado em −18 LUFS. A "atual" é uma aproximação: Lixão = DumpGroove; Praia = DumpGroove + BeachBed;
+Ferro-velho = DumpGroove + ScrapBed; Tela inicial = ParkLoop (camadas somadas em volume igual, mono duplicado, laço de 20 s).
+Os trechos são só para a escuta; nada entra em `Assets/`.

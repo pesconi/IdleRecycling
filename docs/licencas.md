@@ -126,3 +126,16 @@ automática das páginas; citações curtas). Antes de qualquer faixa entrar, a 
   divergem na contagem (150 gerações no Starter na primeira) e os Termos de uso não foram lidos. O estúdio proíbe música da ElevenLabs em
   jogo até confirmação escrita ([`ferramentas-de-ia.md`](../../studiokit/docs/ferramentas-de-ia.md) seção 5). Mês de plano entra inteiro no
   teto. Só se o teste mostrar que os efeitos de hoje são o problema e as alternativas CC0 não servirem.
+
+## Áudio externo: segunda leitura (IR.16 fase B, 2026-12-15)
+
+- **Stable Audio, documentação oficial** (`docs.stability.ai/stable-audio.md`): "You own your outputs, and can distribute and
+  commercialize them freely". A mesma documentação trata efeito sonoro como uma **etiqueta no pedido** ("TrackType: SFX"), não como
+  um menu separado; modelos "Small SFX" existem. Custo em créditos do app web e duração mínima: **não achados** (os 8 créditos citados
+  são da API). As páginas do app (stableaudio.com e /pricing) continuam ilegíveis, então a cobertura do **plano Free para uso comercial
+  segue por confirmar** (captura do plano e resposta do suporte, T49). Nada novo entrou no jogo.
+- **Kenney** (`kenney.nl/support`, lida em 2026-12-15): "all game assets on the asset pages are public domain licensed (CC0). You're
+  free to use them, even in commercial projects"; atribuição não é exigida. As páginas dos pacotes mostram o selo CC0. Pacotes: Impact
+  Sounds (130 arquivos), Interface Sounds (100), UI Audio (50), Digital Audio (60), Casino Audio (50, fichas e cartas), Sci-fi Sounds (70,
+  motores), RPG Audio (50). Formato e tamanho de cada pacote só aparecem no download (ainda não baixado: depende de confirmação do usuário).
+  Registrar o pacote exato e a data no momento de qualquer arquivo entrar.
