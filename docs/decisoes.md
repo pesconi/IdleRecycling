@@ -2562,3 +2562,9 @@ Palavras do usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: nov
 - **Palavras do usuário (2026-12-16, sobre a página privada da IR.27d):** "Sim aprovado".
 - **O que foi aprovado:** as telas internas recompostas no estilo B (loja, álbum, ajustes, mundos, equipe) e os pendentes da IR.27d (3 modais, listas altas, faixa do cabeçalho, privacidade), commit `3ae1d32`. Desfaz o "aceite pendente" da IR.27c e da IR.27d.
 - **Efeitos:** abre-se a IR.28 (ícones). Economia e save não mudam.
+
+### 2026-12-16 — D41 — Aceite dos ícones da IR.28 — usuário (dono do estúdio)
+
+- **Palavras do usuário (2026-12-16, sobre a página privada da IR.28):** "Aprovo, abre a IR.29".
+- **O que foi aprovado:** a família de ícones (25, 13 novos) aplicada em ajustes, abas e bônus da loja, álbum, missão, capas "?", privacidade e moeda/semente em texto, commit `a51109e`. Desfaz o "aceite pendente" da IR.28.
+- **Efeitos:** abre-se a IR.29 (revisão visual final, vale como revisão de loja). Economia e save não mudam.
