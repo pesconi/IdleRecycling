@@ -170,6 +170,8 @@ namespace JungleDegree.IdleRecycling
         private readonly HudText toastText = new HudText(48);
         private readonly HudText bannerText = new HudText(48);
         private readonly HudText speechText = new HudText(96);
+        /// <summary>Canvas units kept free at the top of the balloon's parent for the mission and alert banners.</summary>
+        private const float SpeechTopReserve = 200f;
         private readonly HudText boostText = new HudText(32);
         private readonly HudText offlineText = new HudText(48);
         private readonly HudText offlineLineText = new HudText(48);
@@ -847,6 +849,9 @@ namespace JungleDegree.IdleRecycling
             {
                 Vector2 at = local - parent.rect.center + speechOffset; // from the parent's pivot to its middle
                 at.x = Mathf.Clamp(at.x, -speechSide, speechSide);
+                // Short screens (16:9) put the villain right under the top banners: keep the balloon below them (IR.29).
+                float ceiling = parent.rect.height * 0.5f - SpeechTopReserve - speech.rect.height * 0.5f;
+                at.y = Mathf.Min(at.y, ceiling);
                 speech.anchoredPosition = at;
             }
 
