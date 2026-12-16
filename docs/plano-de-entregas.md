@@ -9,9 +9,10 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **IR.20 (2026-12-16): o Junk to Park está PUBLICADO na Google Play** (fato dito pelo usuário; https://play.google.com/store/apps/details?id=com.jungledegree.junktopark). Versão 1.0, `versionCode` 1, AAB `JunkToPark-1.0-1.aab` gerado por `Tools/store/build-signed-aab.ps1` e assinado com a chave de upload do usuário. **A exceção D27 (save descartável) terminou com a publicação:** formato e chaves do save passam a ser preservados, com migração e teste de compatibilidade (T61); próxima versão pede `versionCode` maior que 1. Entrega só de documentos. **Não informado pelo usuário** (não registrado aqui): faixa de lançamento (teste fechado ou produção), países e estado do AdMob; a IR.14 segue ADIADA (D34).
 - **D30 (2026-12-15): a memória (PSS) deixa de ser limite fixo e vira alarme** — o jogo é aprovado pela fazenda de celulares nos 3 aparelhos (app não fecha, sem morte por falta de memória, 30 qps, p95 ≤ 33,3 ms, < 5% > 50 ms); a memória pode variar por faixa pela qualidade adaptativa. Regra 3 do `CLAUDE.md` e `gate-fazenda.md` reescritos; supera em parte a D20. Onde o plano diz "PSS ≤ 450" nas entregas feitas, é histórico.
 - **IR.17 (2026-12-15): botão de atualização nunca mostra "+0/s" quando a compra ajuda.** Pedido do usuário com captura do OPPO. Era só formato (o kit arredonda para inteiro abaixo de 1000); economia sem erro. Feita: ganho com decimais abaixo de 10/s (T57). **IR.17b (2026-12-15):** número grande em português com vírgula ("1,79K"), T58. **Aceite pendente do usuário:** conferir no OPPO.
-- **IR.16 (D29, 2026-12-15): áudio com ferramentas externas, antes da loja.** Pedido do usuário: o som sintético "ficou em uma qualidade de jogos antigos anos 80"; autorizada com teto de 15 € no total do jogo (regra 5 do `CLAUDE.md` trocada; [`gasto-ia.md`](gasto-ia.md), acumulado 0,00 €). **Fases A e B feitas; fase C (música no jogo) feita em 2026-12-15 (IR.16c):** 4 faixas em Vorbis mono, uma carregada por vez, troca suave, crédito nos ajustes; fazenda 3 de 3 e OPPO dentro do alarme. **Aceite pendente do usuário:** ouvir no OPPO (emenda da Praia, troca entre painel e mundos, volume contra os efeitos). **IR.16d (efeitos) feita em 2026-12-15:** os 10 efeitos do Kenney no jogo (T56), fazenda 3 de 3; **aceite pendente do usuário:** ouvir os 10 no OPPO depois da música (página https://claude.ai/artifact/6UeBEvDQ2woGBgp3cJV9o6). Roda sem escrever nos mesmos arquivos da 15a.
+- **IR.16 (D29, 2026-12-15): áudio com ferramentas externas, antes da loja.** Pedido do usuário: o som sintético "ficou em uma qualidade de jogos antigos anos 80"; autorizada com teto de 15 € no total do jogo (regra 5 do `CLAUDE.md` trocada; [`gasto-ia.md`](gasto-ia.md), acumulado 0,00 €). **Fases A e B feitas; fase C (música no jogo) feita em 2026-12-15 (IR.16c):** 4 faixas em Vorbis mono, uma carregada por vez, troca suave, crédito nos ajustes; fazenda 3 de 3 e OPPO dentro do alarme. **Aceita pelo usuário em 2026-12-15** (ver a ordem decidida abaixo). **IR.16d (efeitos) feita em 2026-12-15:** os 10 efeitos do Kenney no jogo (T56), fazenda 3 de 3; **aceita pelo usuário em 2026-12-15**. Roda sem escrever nos mesmos arquivos da 15a.
 - **Ordem decidida (2026-12-15, D26–D28, D34): IR.13 ✔ (aceita) → IR.15 ✔ (15a–15e; aceite do usuário na 15e em 2026-12-15, "IR.15 - A") → IR.16 áudio ✔ (16c música e 16d efeitos aceitas) → IR.17/17b → loja (AAB assinado, teste fechado; ver "Caminho até a loja" abaixo) → IR.14 (modo infinito) **ADIADA (D34)**, só com dados do teste fechado e com o ok do usuário antes de economia/save. [ordem anterior, superada:
   IR.15 desenho (dashboard, puzzle, álbum; **desenho aceito, escolha A em 2026-12-15**) → implementação da IR.15 (15a–15e, a abrir) → loja (AAB assinado).]** D27: save dos aparelhos de
   teste descartável até a primeira versão publicada (regra 10 ajustada). IR.11 feita (`b1835da`), **ACEITA em 2026-12-15** ("Aprovo a IR.11").
@@ -231,6 +232,8 @@ escreva no mesmo repositório.
 
 Ordem (D34): IR.17/17b → o que está abaixo → teste fechado → IR.14 só com dados. Lista conferida em `docs/loja/passo-a-passo.md`, `docs/loja/declaracoes.md` e `Tools/store/`; nada aqui é segredo.
 
+**PUBLICADO em 2026-12-16 (IR.20):** https://play.google.com/store/apps/details?id=com.jungledegree.junktopark, versão 1.0 (`versionCode` 1), AAB `JunkToPark-1.0-1.aab` assinado com a chave de upload do usuário, informação dada por ele. O que resta abaixo da lista do usuário vale só para o que ele ainda não tiver feito; o que a publicação não diz (teste fechado, ligação do AdMob à ficha, medida do AAB assinado) não foi informado.
+
 **Do agente**
 - **Save malformado `~P1:` (T54): FEITO na IR.18 (T59)** — o trecho malformado cai em álbum vazio e o resto do save fica.
 - **Gate da fazenda D24 de marco: FEITO na IR.19 (T60)** — PASS nos 3 aparelhos na 1ª rodada; **medida T38 no OPPO: FEITA** com o SDK real e anúncios de teste (PSS acima do alarme, sem bloqueio); falta só, se o usuário quiser, a medida do AAB assinado com os IDs reais.
@@ -242,8 +245,8 @@ Ordem (D34): IR.17/17b → o que está abaixo → teste fechado → IR.14 só co
 - Publicar a página de privacidade no site do estúdio (passo 1).
 - Criar a **chave de upload** e guardá-la com a senha também fora deste PC (passo 2).
 - **AdMob:** criar o app e o bloco premiado, a mensagem de consentimento e o arquivo de IDs fora dos repositórios (passo 3).
-- Rodar o script do **AAB assinado** com as senhas dele (passo 4).
-- **Play Console:** criar o app, aceitar os termos, responder o conteúdo do app com `declaracoes.md`, ficha e gráficos, teste interno e depois **teste fechado** (passo 5; se o Console exigir os 12 testadores por 14 dias, ou "Solicitar acesso à produção", avisar a sessão). Ligar o AdMob à ficha depois de publicado (passo 6).
+- ~~Rodar o script do **AAB assinado** com as senhas dele (passo 4).~~ **FEITO** (AAB 1.0, `versionCode` 1).
+- **Play Console (app publicado em 2026-12-16):** criar o app, aceitar os termos, responder o conteúdo do app com `declaracoes.md`, ficha e gráficos, teste interno e depois **teste fechado** (passo 5; se o Console exigir os 12 testadores por 14 dias, ou "Solicitar acesso à produção", avisar a sessão). Ligar o AdMob à ficha depois de publicado (passo 6).
 
 ## Entregas
 
@@ -968,6 +971,7 @@ Ordem (D34): IR.17/17b → o que está abaixo → teste fechado → IR.14 só co
 - **Fica para depois (fora do escopo, kit intocado):** em pt, números com K/M (ex.: "1.79K") saem com ponto porque `HudText.AppendShort` não passa a marca decimal do idioma ao kit.
 
 ## Histórico
+- 2026-12-16 — IR.20: Junk to Park PUBLICADO na Google Play (relato do usuário; versão 1.0, `versionCode` 1, AAB assinado com a chave de upload); D27 (save descartável) encerrada, save preservado com migração e teste de compatibilidade (T61); `CLAUDE.md` regra 10 e `loja/passo-a-passo.md` atualizados; só documentos, gasto 0.
 - 2026-12-15 — IR.19: gate de marco da loja. Revisão final achou e corrigiu um defeito em `GainNumber` (9,999999999 virava ":"); ficha com álbum e música e 8ª captura `08-album`; **fazenda D24 PASS nos 3 aparelhos na 1ª rodada**; T38 no OPPO com SDK real (anúncios de teste): CPU 8,3 ms, GPU 17,5 ms (máx.) / 9,5 ms (mín.), PSS 485–521 MiB (alarme D30, sem bloqueio) (T60)
 - 2026-12-15 — IR.18: parte `~P1:` malformada, truncada, com hex inválido ou fundo fora da faixa cai em álbum vazio e mantém o resto do save (T59, pendência da T54); testes 193/193, configure, isolamento e `check` PASS; economia intocada.- 2026-12-15 — IR.17b: `AppendShort` passa a marca decimal do idioma (pt "1,79K", en "1.79K"), todos os textos de número passam por ele (T58); testes 181/181, configure, isolamento e simulador PASS; APK dev instalado no OPPO (sem captura: o aparelho estava em uso); aceite pendente do usuário.
 - 2026-12-15 — D34: IR.14 (modo infinito) ADIADA a pedido do usuário ("Sim, adiar"); retoma com dados do teste fechado; seção "Caminho até a loja" escrita; só documentos, gasto 0.
@@ -1083,7 +1087,7 @@ Ordem (D34): IR.17/17b → o que está abaixo → teste fechado → IR.14 só co
 
 ### Sem prompt de sessão pendente
 
-A IR.13 está feita e aceita (fazenda D24 PASS). **IR.17/17b, IR.18 e IR.19 feitas; o que resta da loja é só do usuário (ver "Caminho até a loja"); a IR.14 (modo infinito, muda economia e save) está ADIADA (D34) até haver dados do teste fechado e pede o ok do usuário.**
+**O jogo foi publicado na Google Play em 2026-12-16 (IR.20); o save agora é preservado (T61).** A IR.13 está feita e aceita (fazenda D24 PASS). **IR.17/17b, IR.18 e IR.19 feitas; o que resta da loja é só do usuário (ver "Caminho até a loja"); a IR.14 (modo infinito, muda economia e save) está ADIADA (D34) até haver dados do teste fechado e pede o ok do usuário.**
 
 A IR.11 está feita e aceita. A IR.10 está feita (gate na fazenda PASS). A IR.8e foi aceita (ícone C1) e a IR.8d também foi aceita; depois vem o **AAB assinado** (do usuário: chave,
 Play Console, AdMob). Se a arte ou o desempenho mudarem antes da loja, repetir a fazenda pelo

@@ -3,16 +3,19 @@
 A sessão nunca entra no Play Console nem no AdMob, não aceita termos e não vê chave, senha nem ID real. Faça na ordem; os
 comandos são para o PowerShell, na pasta `C:\projects\games\IdleRecycling`.
 
-> **Antes do passo 4:** o AAB assinado só deve ser gerado depois da entrega IR.8d (menu atrás de um ícone e o Bibopzi atual
-> na loja, pedido de 2026-12-15), que também roda o teste de desempenho do build final no celular (ainda não medido). Os
-> passos 1 a 3 podem ser feitos já.
+> **Estado (2026-12-16, dito pelo usuário):** o Junk to Park foi **publicado** na Google Play
+> (<https://play.google.com/store/apps/details?id=com.jungledegree.junktopark>), versão 1.0, `versionCode` 1, com o AAB
+> `JunkToPark-1.0-1.aab` gerado pelo passo 4 e assinado com a chave de upload dele. Os passos 2 e 4 e a publicação do
+> passo 5 estão, portanto, feitos; o usuário não detalhou os passos 1 e 3 nem o teste interno/fechado, então ficam sem
+> marca. A IR.8d, que este aviso citava, já foi feita e aceita. **Para a próxima versão:** `versionCode` maior que 1 e o
+> save preservado com migração (T61).
 
 ## 1. Publicar a página de privacidade
 
 Copie a pasta [`site/junk-to-park/`](site/junk-to-park/privacy/index.html) para a raiz do site do estúdio (ao lado da do
 Gigabolt) e abra <https://jungledegree.com/junk-to-park/privacy/> no celular. O botão dos Ajustes do jogo abre esse endereço.
 
-## 2. Criar a chave de upload (uma vez)
+## 2. Criar a chave de upload (uma vez) — FEITO
 
 ```powershell
 & 'C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\OpenJDK\bin\keytool.exe' -genkeypair -v -keystore "$env:USERPROFILE\keys\junktopark-upload.jks" -alias upload -keyalg RSA -keysize 4096 -validity 10000
@@ -31,7 +34,9 @@ e uma cópia na nuvem): a formatação de 2026-12-14 já apagou uma chave de tes
 { "appId": "ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX", "rewardedUnitId": "ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX" }
 ```
 
-## 4. Gerar o AAB assinado
+## 4. Gerar o AAB assinado — FEITO (`JunkToPark-1.0-1.aab`, versionCode 1)
+
+Para uma atualização, suba o `versionCode` (precisa ser maior que 1).
 
 Feche o Unity deste projeto e rode:
 
@@ -43,7 +48,7 @@ Ele pede as senhas sem mostrá-las e grava `C:\temp\idlerecycling\loja\JunkToPar
 aparecer "Android Debug", não envie. Se o build falhar ou a janela for fechada no meio, não faça commit de nada: os seus IDs
 podem ter ficado em arquivos do projeto (peça à sessão para restaurá-los). O arquivo `CHECK` gerado pela sessão é só para medir e **nunca** deve ser enviado.
 
-## 5. Play Console
+## 5. Play Console — app PUBLICADO em 2026-12-16
 
 1. **Criar app:** Junk to Park, jogo, grátis, idioma padrão inglês (Estados Unidos). Os termos são você quem aceita.
 2. **Conteúdo do app:** copie as respostas de [`declaracoes.md`](declaracoes.md).

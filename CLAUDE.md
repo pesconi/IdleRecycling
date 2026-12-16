@@ -57,12 +57,12 @@ em [`.claude/sessao.md`](.claude/sessao.md). O guia do estúdio para jogo novo m
 9. `[SerializeField] private` em vez de campos públicos. Mover asset Unity sempre com o `.meta`.
 10. **Economia como dado e medida:** todo número da economia fica em `LineTuning`; mudou um número, rode o simulador
     (`dotnet run --project Tools/economy-sim`) e mantenha o `check` PASS e o [`docs/economia.md`](docs/economia.md)
-    atualizado. Saves (chaves e formato) preservados depois que existirem, salvo mudança aprovada. **Exceção (D27,
-    2026-12-15; regra do estúdio [`save-em-desenvolvimento.md`](../studiokit/docs/save-em-desenvolvimento.md)):** até a
-    primeira versão publicada na loja, inclusive teste fechado ou aberto com gente de fora, o save dos aparelhos de teste
-    é descartável: pode apagar, reinstalar sem backup, mudar chaves e formato sem migração ou gerar um save de teste (a
-    validação de entrada continua). O OPPO é compartilhado: só se instala e remove o nosso app. A regra de preservar
-    volta antes da loja.
+    atualizado. Saves (chaves e formato) preservados depois que existirem, salvo mudança aprovada. **A exceção D27
+    (save descartável até a primeira versão publicada; regra do estúdio
+    [`save-em-desenvolvimento.md`](../studiokit/docs/save-em-desenvolvimento.md)) TERMINOU em 2026-12-16**, com a
+    publicação na Google Play (T61): a preservação do save voltou. Formato e chaves mudam só com migração e teste de
+    compatibilidade; a próxima versão precisa de `versionCode` maior que 1. O OPPO é compartilhado: só se instala e remove
+    o nosso app.
 
 ## Padrão de qualidade (maestro)
 
