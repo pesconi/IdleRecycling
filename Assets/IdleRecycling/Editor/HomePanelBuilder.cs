@@ -94,7 +94,7 @@ namespace JungleDegree.IdleRecycling.Editor
             RectTransform mission = Node("Mission", stack, BottomCenter, BottomCenter, new Vector2(0f, 240f), new Vector2(960f, 96f));
             Art(mission, "Shadow", cx.Sprites["ShadowChip"], Middle, new Vector2(0f, -8f), new Vector2(992f, 128f), Color.white, true);
             FaceLayer(mission, cx.Sprites["MissionPlate"]);
-            Art(mission, "Leaf", cx.Sprites["Leaf"], new Vector2(0f, 0.5f), new Vector2(64f, 2f), new Vector2(64f, 64f), Color.white, false);
+            Art(mission, "Flag", cx.Sprites["Flag"], new Vector2(0f, 0.5f), new Vector2(64f, 2f), new Vector2(64f, 64f), Color.white, false);
             TMP_Text missionLine = Words(mission, "Line", cx.Fonts.SemiBold, cx.Fonts.BodyOnCard, "", 44f, c.Ink, TextAlignmentOptions.Left, Middle, new Vector2(28f, 0f), new Vector2(800f, 64f));
             missionLine.spriteAsset = cx.Fonts.Icons;
 

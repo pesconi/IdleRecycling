@@ -299,6 +299,9 @@ namespace JungleDegree.IdleRecycling.Editor
             return page;
         }
 
+        // The icon of each shop tab, in the order of ShopCatalog.TabNames.
+        private static readonly string[] TabIcons = { "Hat", "Brush", "Sparkle", "Gift" };
+
         private static MenuScreen Shop(Pieces build, Sheet screen, string seed)
         {
             HomePanelBuilder.Context cx = screen.Cx;
@@ -318,6 +321,12 @@ namespace JungleDegree.IdleRecycling.Editor
                 tabs[i] = tab;
                 faces[i] = (Image)tab.targetGraphic;
                 labels[i] = InnerCards.Label(cx, (RectTransform)tab.transform, 40f);
+                // the tab's icon over its word (IR.28): the family's hat, palette, sparkle and gift
+                HomePanelBuilder.Art((RectTransform)tab.transform, "Icon", cx.Sprites[TabIcons[i]], Top, new Vector2(0f, -34f), new Vector2(60f, 60f),
+                    Color.white, false).raycastTarget = false;
+                labels[i].rectTransform.offsetMin = new Vector2(8f, 6f);
+                labels[i].rectTransform.offsetMax = new Vector2(-8f, -66f);
+                InnerCards.Fit(labels[i], 36f, 22f);
             }
 
             var cards = new InnerCards.Card[ShopCatalog.Slots];
@@ -362,6 +371,10 @@ namespace JungleDegree.IdleRecycling.Editor
                 entry.FindPropertyRelative("label").objectReferenceValue = cards[i].Label;
             }
 
+            SerializedProperty bonusIcons = data.FindProperty("bonusIcons");
+            bonusIcons.arraySize = 2;
+            bonusIcons.GetArrayElementAtIndex(0).objectReferenceValue = cx.Sprites["CrewBonus"];
+            bonusIcons.GetArrayElementAtIndex(1).objectReferenceValue = cx.Sprites["CoinBonus"];
             data.FindProperty("brick").colorValue = new Color(0.62f, 0.16f, 0.1f, 1f);
             data.FindProperty("ink").colorValue = build.Colors.Ink;
             data.ApplyModifiedPropertiesWithoutUndo();
@@ -457,7 +470,7 @@ namespace JungleDegree.IdleRecycling.Editor
             RectTransform progress = HomePanelBuilder.Node("Progress", grid, Top, Top, new Vector2(0f, -12f), new Vector2(InnerCards.CardWidth, 150f));
             HomePanelBuilder.Art(progress, "Shadow", cx.Sprites["ShadowCard"], Middle, new Vector2(0f, -10f), new Vector2(InnerCards.CardWidth + 48f, 198f), Color.white, true);
             HomePanelBuilder.FaceLayer(progress, cx.Sprites["SmallCream"]);
-            HomePanelBuilder.Art(progress, "Star", cx.Sprites["Star"], Middle, new Vector2(-InnerCards.CardWidth * 0.5f + 100f, 0f), new Vector2(96f, 96f), Color.white, false);
+            HomePanelBuilder.Art(progress, "Album", cx.Sprites["Album"], Middle, new Vector2(-InnerCards.CardWidth * 0.5f + 100f, 0f), new Vector2(96f, 96f), Color.white, false);
             TMP_Text summary = HomePanelBuilder.Words(progress, "Summary", cx.Fonts.Font, cx.Fonts.OnCard, string.Empty, 56f, build.Colors.Ink,
                 TextAlignmentOptions.Center, Middle, new Vector2(60f, 0f), new Vector2(InnerCards.CardWidth - 260f, 110f));
             var cells = new AlbumScreen.Cell[PaintingCatalog.Count];
@@ -532,7 +545,7 @@ namespace JungleDegree.IdleRecycling.Editor
             button.targetGraphic = frame;
             Image picture = Picture("Picture", frame.rectTransform, Middle, Vector2.zero, size);
             picture.preserveAspect = false;
-            return (button, StageHud.PaintingGrid(build.Ui, build.Colors, picture));
+            return (button, StageHud.PaintingGrid(build.Ui, build.Colors, picture, HomeArt.Ensure(out _)["Question"]));
         }
 
         private static MenuScreen Settings(Pieces build, Sheet screen)
@@ -557,7 +570,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 RectTransform well = HomePanelBuilder.Node("Well", row, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(24f, 0f),
                     new Vector2(rowHeight - 48f, rowHeight - 48f));
                 HomePanelBuilder.Picture(well.gameObject, cx.Sprites["SmallCream"], InnerCards.WellTint, true);
-                HomePanelBuilder.Art(well, "Icon", cx.Sprites[i == 0 ? "Star" : i == 1 ? "Leaf" : "Gear"], Middle, Vector2.zero,
+                HomePanelBuilder.Art(well, "Icon", cx.Sprites[i == 0 ? "Music" : i == 1 ? "Sound" : "Vibration"], Middle, Vector2.zero,
                     new Vector2(110f, 110f), Color.white, false);
                 TMP_Text name = HomePanelBuilder.Words(row, "Name", cx.Fonts.Font, cx.Fonts.OnCard, GameTexts.Get(names[i]), 60f, build.Colors.Ink,
                     TextAlignmentOptions.Left, new Vector2(0f, 0.5f), new Vector2(rowHeight, 0f), new Vector2(330f, 120f));
@@ -579,8 +592,8 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             float below = 0f;
-            Button privacy = InfoPlate(cx, build, card, "PrivacyAds", "settings.privacy_ads", below);
-            Button policy = InfoPlate(cx, build, card, "Policy", "settings.privacy_policy", below);
+            Button privacy = InfoPlate(cx, build, card, "PrivacyAds", "settings.privacy_ads", below, "Shield");
+            Button policy = InfoPlate(cx, build, card, "Policy", "settings.privacy_policy", below, "Shield");
             spread[names.Length] = (RectTransform)privacy.transform;
             spread[names.Length + 1] = (RectTransform)policy.transform;
             Spread(card, spread, 24f, 110f, 190f);
@@ -605,12 +618,15 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         // A full-width cream plate with ink words, for the links of the settings.
-        private static Button InfoPlate(HomePanelBuilder.Context cx, Pieces build, RectTransform parent, string name, string key, float y)
+        private static Button InfoPlate(HomePanelBuilder.Context cx, Pieces build, RectTransform parent, string name, string key, float y, string icon)
         {
             Button plate = HomePanelBuilder.Plate(cx, name, parent, Top, Top, new Vector2(0f, y), new Vector2(InnerCards.CardWidth, 132f),
                 "SmallCream", "ShadowChip", new Vector2(24f, 24f), 8f, 6f);
             TMP_Text label = InnerCards.Label(cx, (RectTransform)plate.transform, 50f);
             label.color = build.Colors.Ink;
+            label.rectTransform.offsetMin = new Vector2(120f, label.rectTransform.offsetMin.y);
+            HomePanelBuilder.Art((RectTransform)plate.transform, "Icon", cx.Sprites[icon], new Vector2(0f, 0.5f), new Vector2(76f, 2f), new Vector2(84f, 84f),
+                Color.white, false).raycastTarget = false;
             label.text = GameTexts.Get(key);
             build.Fixed(label, key);
             return plate;

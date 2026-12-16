@@ -152,76 +152,20 @@ namespace JungleDegree.IdleRecycling.Editor
             return problems;
         }
 
-        // The coin of the sheet: gold rim, a deeper orange face, a small shine top left and the ink line around it.
+        private static readonly Texture2D[] familyIcons = new Texture2D[2];
+
+        // The inline icons of the sheet (IR.28): the coin and the seed are the family's own painted sprites (the same ones the HUD
+        // chips and the shop use), so a price in the text and a chip beside it are the same coin and the same seed; the ad's mark
+        // is drawn here.
         private static Color DrawIcon(int icon, Vector2 point)
         {
-            if (icon == 2)
-            {
-                return DrawSeed(point);
-            }
-
             if (icon == 1)
             {
                 return DrawAd(point);
             }
 
-            Vector2 center = new Vector2(IconCell * 0.5f, IconCell * 0.5f);
-            float radius = (point - center).magnitude / (IconCell * 0.5f);
-            if (radius > 0.98f)
-            {
-                return Color.clear;
-            }
-
-            if (radius > 0.86f)
-            {
-                return StageLook.Ink;
-            }
-
-            Vector2 shine = center + new Vector2(-0.34f, 0.34f) * (IconCell * 0.5f);
-            if ((point - shine).magnitude < IconCell * 0.09f)
-            {
-                return UiRoleColors.Hex(0xfff1c4);
-            }
-
-            return radius > 0.6f ? UiRoleColors.Hex(0xffc93c) : UiRoleColors.Hex(0xf29a2e);
-        }
-
-        // The seed (D18): a brown seed leaning a little, a shine on it, two green leaves sprouting from its top, all in the ink
-        // line (each shape is an ellipse; a point just outside any of them is the line).
-        private static Color DrawSeed(Vector2 point)
-        {
-            Vector2 p = (point - new Vector2(IconCell * 0.5f, IconCell * 0.5f)) / (IconCell * 0.5f); // -1..1
-            float body = Ellipse(p, new Vector2(0.02f, -0.26f), new Vector2(0.5f, 0.62f), -14f);
-            float left = Ellipse(p, new Vector2(-0.3f, 0.5f), new Vector2(0.34f, 0.17f), 28f);
-            float right = Ellipse(p, new Vector2(0.3f, 0.58f), new Vector2(0.34f, 0.17f), -28f);
-            float nearest = Mathf.Min(body, Mathf.Min(left, right));
-            if (nearest > 1.55f)
-            {
-                return Color.clear;
-            }
-
-            if (nearest > 1f)
-            {
-                return StageLook.Ink;
-            }
-
-            if (body <= 1f)
-            {
-                return Ellipse(p, new Vector2(-0.16f, -0.02f), new Vector2(0.12f, 0.2f), -14f) < 1f
-                    ? UiRoleColors.Hex(0xf6d7a7) : body > 0.55f ? UiRoleColors.Hex(0x9c5f2e) : UiRoleColors.Hex(0xc07a3c);
-            }
-
-            return UiRoleColors.Hex(0x5cc85a);
-        }
-
-        // (x/a)² + (y/b)² of p around centre in an ellipse turned by degrees: under 1 inside.
-        private static float Ellipse(Vector2 p, Vector2 centre, Vector2 radii, float degrees)
-        {
-            Vector2 d = p - centre;
-            float turn = degrees * Mathf.Deg2Rad;
-            float x = d.x * Mathf.Cos(turn) + d.y * Mathf.Sin(turn);
-            float y = -d.x * Mathf.Sin(turn) + d.y * Mathf.Cos(turn);
-            return x * x / (radii.x * radii.x) + y * y / (radii.y * radii.y);
+            Texture2D family = familyIcons[icon == 2 ? 1 : 0] ??= StyleProof.ExportHomeKit().Sprites[icon == 2 ? "Seed" : "Coin"].texture;
+            return family.GetPixelBilinear(point.x / IconCell, point.y / IconCell);
         }
 
         // The ad's mark (IR.6): a white rounded tile with the ink line and an ink play triangle pointing right.

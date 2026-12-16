@@ -47,6 +47,7 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Image[] tabFaces = new Image[4];
         [SerializeField] private TMP_Text[] tabLabels = new TMP_Text[4];
         [SerializeField] private ShopCard[] cards = new ShopCard[ShopCatalog.Slots];
+        [SerializeField] private Sprite[] bonusIcons = new Sprite[2];
         [SerializeField] private Color brick = new Color(0.62f, 0.16f, 0.1f, 1f);
         [SerializeField] private Color ink = new Color(0.17f, 0.11f, 0.04f, 1f);
 
@@ -151,7 +152,8 @@ namespace JungleDegree.IdleRecycling
         {
             ShopCard card = cards[index];
             ItemState state = ShopCatalog.State(loop, tab, index);
-            card.picture.sprite = Menu.Picture(ShopCatalog.Picture(loop, tab, index));
+            card.picture.sprite = tab == ShopTab.Bonus && index < bonusIcons.Length && bonusIcons[index] != null
+                ? bonusIcons[index] : Menu.Picture(ShopCatalog.Picture(loop, tab, index));
             card.picture.enabled = card.picture.sprite != null;
             card.locked.SetActive(state == ItemState.Locked);
             bool inUse = state == ItemState.Worn || state == ItemState.InCrew;

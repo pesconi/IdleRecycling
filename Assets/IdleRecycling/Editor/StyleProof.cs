@@ -188,6 +188,7 @@ namespace JungleDegree.IdleRecycling.Editor
             public Plate Action, Kraft, Cream, Gold;
             public Sprite Main, ChipPlate, GearPlate, NavBar, Card, MissionPlate, TrackPlate, FillPlate, ShadowMain, ShadowChip, ShadowBar, ShadowCard, ShadowGear;
             public Sprite Worlds, Shop, Crew, Album, Seed, Gear, Plus, Lock, Star, Leaf, Glow, Dot, Top, Bottom;
+            public Sprite Music, Sound, Vibration, Shield, Hat, Brush, Sparkle, Gift, Coin, Flag, Question, CrewBonus, CoinBonus;
             public Sprite SmallAction, SmallCream, SmallGold, PillAction, PillCream, PillGold, Back, Check;
             public Look Look;
             public bool Rich;
@@ -270,6 +271,19 @@ namespace JungleDegree.IdleRecycling.Editor
                 skin.Star = Icon(IconKind.Star, colors, iconLine);
                 skin.Leaf = Icon(IconKind.Leaf, colors, iconLine);
                 skin.Back = Icon(IconKind.Back, colors, iconLine);
+                skin.Music = Icon(IconKind.Music, colors, iconLine);
+                skin.Sound = Icon(IconKind.Sound, colors, iconLine);
+                skin.Vibration = Icon(IconKind.Vibration, colors, iconLine);
+                skin.Shield = Icon(IconKind.Shield, colors, iconLine);
+                skin.Hat = Icon(IconKind.Hat, colors, iconLine);
+                skin.Brush = Icon(IconKind.Brush, colors, iconLine);
+                skin.Sparkle = Icon(IconKind.Sparkle, colors, iconLine);
+                skin.Gift = Icon(IconKind.Gift, colors, iconLine);
+                skin.Coin = Icon(IconKind.Coin, colors, iconLine);
+                skin.Flag = Icon(IconKind.Flag, colors, iconLine);
+                skin.Question = Icon(IconKind.Question, colors, iconLine);
+                skin.CrewBonus = Icon(IconKind.CrewBonus, colors, iconLine);
+                skin.CoinBonus = Icon(IconKind.CoinBonus, colors, iconLine);
                 skin.Check = Icon(IconKind.Check, colors, iconLine);
                 skin.Glow = GlowSprite(256, 1.6f);
                 skin.Top = FadeSprite(new Color(0.10f, 0.12f, 0.06f, 0.45f), true);

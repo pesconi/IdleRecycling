@@ -2556,3 +2556,9 @@ Palavras do usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: nov
 - **Palavras do usuário (2026-12-16, sobre a página privada da IR.27b):** "Escolho B".
 - **O que fica decidido:** as telas internas seguem a versão B (rica) da prova da IR.27b: contorno 8–10, brilho atrás do título, folhas e estrelas, faixa dourada do mundo, anel dourado no item em uso, sistema da seção 11 do `style-guide.md`. A IR.27c leva isso a todas as telas reais refazendo a composição (não só a pele).
 - **Efeitos:** abre a IR.27c (loja com todas as abas, álbum, ajustes, mundos, equipe, volta ao jogo, cartão do parque, peça nova), com as correções 1–3 da revisão da IR.27b. Economia e save não mudam.
+
+### 2026-12-16 — D40 — Aceite das telas internas no estilo B (IR.27c e IR.27d) — usuário (dono do estúdio)
+
+- **Palavras do usuário (2026-12-16, sobre a página privada da IR.27d):** "Sim aprovado".
+- **O que foi aprovado:** as telas internas recompostas no estilo B (loja, álbum, ajustes, mundos, equipe) e os pendentes da IR.27d (3 modais, listas altas, faixa do cabeçalho, privacidade), commit `3ae1d32`. Desfaz o "aceite pendente" da IR.27c e da IR.27d.
+- **Efeitos:** abre-se a IR.28 (ícones). Economia e save não mudam.

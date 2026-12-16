@@ -714,7 +714,7 @@ namespace JungleDegree.IdleRecycling.Editor
             Image picture = UiBuilder.Image("Picture", card.rectTransform, null, new Vector2(0.5f, 1f),
                 new Vector2(0f, -50f - PieceModalPicture * 0.5f), pictureSize, Color.white);
             picture.preserveAspect = true;
-            PaintingView view = PaintingGrid(ui, colors, picture);
+            PaintingView view = PaintingGrid(ui, colors, picture, HomeArt.Ensure(out _)["Question"]);
             const float pairOffset = 222f;
             (Button primary, TMP_Text primaryLabel) = ui.PillButton("Primary", (RectTransform)card.transform, bottom,
                 new Vector2(-pairOffset, OfflineButtonY), new Vector2(420f, ButtonHeight), colors.Primary, GameTexts.Get("piece.use"),
@@ -756,11 +756,11 @@ namespace JungleDegree.IdleRecycling.Editor
         /// The covers over a painting's picture (IR.15c): a 2×4 grid of ink squares, each with a "?" and a canvas group to fade;
         /// the <see cref="PaintingView"/> goes on the picture. Shared by the home panel and the new-piece modal.
         /// </summary>
-        public static PaintingView PaintingGrid(UiBuilder ui, UiRoleColors colors, Image picture)
+        public static PaintingView PaintingGrid(UiBuilder ui, UiRoleColors colors, Image picture, Sprite question)
         {
             const float inset = 0f; // the covers meet edge to edge: a gap would let the picture show through as a coloured hairline
             Vector2 size = picture.rectTransform.sizeDelta;
-            float question = Mathf.Clamp(size.y * 0.25f * 0.5f, 24f, 96f);
+            float markSize = Mathf.Clamp(size.y * 0.25f * 0.62f, 36f, 140f); // the "?" icon of the family on each cover (IR.28)
             var covers = new Image[PaintingCatalog.PiecesPerPainting];
             for (int slot = 0; slot < covers.Length; slot++)
             {
@@ -774,9 +774,9 @@ namespace JungleDegree.IdleRecycling.Editor
                 rect.offsetMin = new Vector2(inset, inset);
                 rect.offsetMax = new Vector2(-inset, -inset);
                 cover.gameObject.AddComponent<CanvasGroup>();
-                TMP_Text mark = ui.Caption("Mark", rect, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(120f, question * 1.4f), question,
-                    new Color(1f, 0.957f, 0.847f, 1f), false);
-                mark.text = "?";
+                Image mark = UiBuilder.Image("Mark", rect, question, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(markSize, markSize), Color.white);
+                mark.preserveAspect = true;
+                mark.raycastTarget = false;
                 covers[slot] = cover;
             }
 

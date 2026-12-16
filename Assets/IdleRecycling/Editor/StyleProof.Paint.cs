@@ -370,7 +370,8 @@ namespace JungleDegree.IdleRecycling.Editor
             };
         }
 
-        public enum IconKind { Worlds, Shop, Crew, Album, Seed, Gear, Plus, Lock, Star, Leaf, Back, Check }
+        public enum IconKind { Worlds, Shop, Crew, Album, Seed, Gear, Plus, Lock, Star, Leaf, Back, Check,
+            Music, Sound, Vibration, Shield, Hat, Brush, Sparkle, Gift, Coin, Flag, Question, CrewBonus, CoinBonus }
 
         /// <summary>The icon family: 128 px, ink outline, top-left rim light, the studio's few hues only.</summary>
         public static Sprite Icon(IconKind kind, Palette colors, float outline)
@@ -445,6 +446,80 @@ namespace JungleDegree.IdleRecycling.Editor
                     break;
                 case IconKind.Check: // a tick
                     icon.Part(Union(Tilted(Box(42, 56, 20, 12, 6), 42, 56, -45f), Tilted(Box(76, 68, 36, 12, 6), 76, 68, 45f)), colors.Cream, colors.CreamShade);
+                    break;
+                case IconKind.Music: // an eighth note: gold head, cream stem, green flag
+                    icon.Part(Box(78, 66, 7, 42, 2), colors.Cream, colors.CreamShade, false, 4f);
+                    icon.Part(Tilted(Box(100, 94, 18, 9, 3), 100, 94, -35f), colors.LeafTop, colors.LeafBase, true, 4f);
+                    icon.Part(Ellipse(56, 34, 27, 20, 20), colors.GoldTop, colors.GoldBase);
+                    break;
+                case IconKind.Sound: // a speaker with two sound waves
+                    icon.Part(Cut(Ring(66, 64, 44, 5), Box(40, 64, 42, 90, 0)), colors.LeafTop, colors.LeafBase, true, 3.5f);
+                    icon.Part(Cut(Ring(66, 64, 26, 5), Box(40, 64, 42, 90, 0)), colors.LeafTop, colors.LeafBase, true, 3.5f);
+                    icon.Part(Union(Box(26, 64, 16, 20, 5), Ellipse(46, 64, 20, 38)), colors.Cream, colors.CreamShade);
+                    break;
+                case IconKind.Vibration: // a phone with waves on both sides
+                    icon.Part(Box(14, 64, 7, 24, 3.5f), colors.LeafTop, colors.LeafBase, true, 3.5f);
+                    icon.Part(Box(114, 64, 7, 24, 3.5f), colors.LeafTop, colors.LeafBase, true, 3.5f);
+                    icon.Part(Box(64, 64, 30, 52, 11), colors.Cream, colors.CreamShade);
+                    icon.Part(Box(64, 68, 20, 34, 6), colors.Ink, colors.Ink, false, 0.5f);
+                    icon.Part(Circle(64, 28, 4.5f), colors.GoldTop, colors.GoldBase, false, 0.5f);
+                    break;
+                case IconKind.Shield: // a green shield with a cream tick: privacy
+                    icon.Part(Union(Box(64, 82, 42, 32, 10), Tilted(Box(64, 52, 30, 30, 6), 64, 52, 45f)), colors.LeafTop, colors.LeafBase);
+                    icon.Part(Union(Tilted(Box(54, 62, 11, 6, 3), 54, 62, -45f), Tilted(Box(70, 70, 20, 6, 3), 70, 70, 45f)), colors.Cream, colors.CreamShade, false, 3f);
+                    break;
+                case IconKind.Hat: // a cap with a band: the hats tab
+                    icon.Part(Box(64, 66, 30, 26, 12), colors.LeafTop, colors.LeafBase);
+                    icon.Part(Box(64, 50, 31, 6, 0), colors.GoldTop, colors.GoldBase, false, 3f);
+                    icon.Part(Ellipse(64, 38, 52, 14), colors.KraftTop, colors.KraftBase);
+                    break;
+                case IconKind.Brush: // a palette with three paint dabs and a thumb hole: the paintings tab
+                    icon.Part(Ellipse(64, 62, 54, 44), colors.Cream, colors.CreamShade);
+                    icon.Part(Circle(80, 40, 9), colors.Ink, colors.Ink, false, 0.5f);
+                    icon.Part(Circle(40, 70, 9), colors.LeafTop, colors.LeafBase, true, 3f);
+                    icon.Part(Circle(64, 88, 9), colors.GoldTop, colors.GoldBase, true, 3f);
+                    icon.Part(Circle(90, 76, 9), colors.KraftTop, colors.KraftBase, true, 3f);
+                    break;
+                case IconKind.Sparkle: // a four-point sparkle and a small one: the specials tab
+                    icon.Part(Union(Ellipse(58, 62, 19, 54), Ellipse(58, 62, 54, 19)), colors.GoldTop, colors.GoldBase);
+                    icon.Part(Union(Ellipse(100, 100, 9, 24), Ellipse(100, 100, 24, 9)), colors.Cream, colors.CreamShade, true, 4f);
+                    break;
+                case IconKind.Gift: // a wrapped box with a gold ribbon and bow: the bonus tab
+                    icon.Part(Box(64, 44, 40, 30, 6), colors.LeafTop, colors.LeafBase);
+                    icon.Part(Box(64, 78, 46, 12, 5), colors.LeafTop, colors.LeafBase);
+                    icon.Part(Box(64, 58, 8, 46, 0), colors.GoldTop, colors.GoldBase, false, 3f);
+                    icon.Part(Ellipse(50, 100, 15, 10, 30), colors.GoldTop, colors.GoldBase, true, 4f);
+                    icon.Part(Ellipse(78, 100, 15, 10, -30), colors.GoldTop, colors.GoldBase, true, 4f);
+                    break;
+                case IconKind.Coin: // the soft currency: a gold coin with a recessed ring
+                    icon.Part(Circle(64, 64, 50), colors.GoldTop, colors.GoldBase);
+                    icon.Part(Ring(64, 64, 29, 5), colors.GoldBase, colors.GoldBase, false, 0.5f);
+                    break;
+                case IconKind.Flag: // a flag on a pole: the mission
+                    icon.Part(Ellipse(40, 16, 20, 8), colors.KraftTop, colors.KraftBase, true, 4f);
+                    icon.Part(Box(40, 62, 5, 46, 2), colors.Cream, colors.CreamShade, false, 4f);
+                    icon.Part(Union(Box(72, 90, 30, 18, 6), Tilted(Box(98, 88, 14, 14, 3), 98, 88, 45f)), colors.LeafTop, colors.LeafBase);
+                    break;
+                case IconKind.Question: // a question mark: the piece not earned yet
+                    icon.Part(Cut(Ring(64, 86, 24, 8), Box(32, 62, 32, 26, 0)), colors.Cream, colors.CreamShade, true, 4f);
+                    icon.Part(Box(64, 56, 8, 14, 3), colors.Cream, colors.CreamShade, false, 4f);
+                    icon.Part(Circle(64, 24, 10), colors.Cream, colors.CreamShade, true, 4f);
+                    break;
+                case IconKind.CrewBonus: // a Bibopzi head with a green plus badge
+                    icon.Part(Box(56, 66, 40, 34, 18), colors.Cream, colors.CreamShade);
+                    icon.Part(Box(56, 64, 28, 18, 9), colors.Ink, colors.Ink, false, 0.5f);
+                    icon.Part(Circle(44, 64, 7), colors.LeafTop, colors.LeafTop, false, 0.5f);
+                    icon.Part(Circle(68, 64, 7), colors.LeafTop, colors.LeafTop, false, 0.5f);
+                    icon.Part(Box(56, 100, 4, 10, 3), colors.Cream, colors.CreamShade, false, 3.5f);
+                    icon.Part(Circle(56, 112, 7), colors.GoldTop, colors.GoldBase, true, 4f);
+                    icon.Part(Circle(98, 34, 26), colors.LeafTop, colors.LeafBase);
+                    icon.Part(Union(Box(98, 34, 14, 5, 2), Box(98, 34, 5, 14, 2)), colors.Cream, colors.Cream, false, 0.5f);
+                    break;
+                case IconKind.CoinBonus: // a coin with a green plus badge
+                    icon.Part(Circle(54, 74, 40), colors.GoldTop, colors.GoldBase);
+                    icon.Part(Ring(54, 74, 23, 4), colors.GoldBase, colors.GoldBase, false, 0.5f);
+                    icon.Part(Circle(98, 34, 26), colors.LeafTop, colors.LeafBase);
+                    icon.Part(Union(Box(98, 34, 14, 5, 2), Box(98, 34, 5, 14, 2)), colors.Cream, colors.Cream, false, 0.5f);
                     break;
                 case IconKind.Leaf:
                     icon.Part(Ellipse(64, 64, 20, 50, 40), colors.LeafTop, colors.LeafBase);

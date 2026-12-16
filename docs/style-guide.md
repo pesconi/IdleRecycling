@@ -56,9 +56,21 @@ no canto); bloqueado (cadeado). Toque ≥ 120 unidades de 1080, margem lateral 6
 
 ## 7. Família de ícones (P8)
 
-Uma família só: grade de 128 px, mesmo contorno de tinta (5–6 px), mesmo degradê e aro de luz, 24 ícones-base
-planejados; já desenhados na prova: mundos (árvore), loja (sacola kraft com semente), equipe (cabeça de robozinho do
-estúdio com antena de ouro), álbum (quadro com morro e sol), semente, engrenagem, "+", cadeado, estrela, folha.
+Uma família só (IR.28): grade de 128 px, mesmo contorno de tinta (5–6 px), mesmo degradê, aro de luz de cima à esquerda e
+só os matizes do estúdio (kraft, folha, ouro, creme, tinta). Pintada por código (`StyleProof.Paint.cs`, `IconKind`) e
+gravada como PNG por `HomeArt`; **sem texto dentro** (pt/en vêm do rótulo ao lado). 25 ícones:
+
+- **Navegação:** mundos (árvore no morro), loja (sacola kraft com semente), equipe (cabeça de robozinho), álbum (quadro com
+  morro e sol), voltar, certo, mais, cadeado.
+- **Recursos:** semente (ouro, folha-semente), moeda (ouro, aro fundo); são as mesmas imagens no HUD, nas placas, nos
+  preços e no texto corrido (a folha de ícones inline do TMP lê os sprites da família, não mais um desenho à parte).
+- **Ajustes:** música (nota), sons (alto-falante), vibração (celular), privacidade (escudo), engrenagem.
+- **Loja (abas):** chapéu, paleta, brilho, presente; bônus: robozinho+, moeda+ (distintivo verde de "+").
+- **Estados e avisos:** missão (bandeira), peça não ganha (interrogação), estrela, folha.
+
+Tamanhos de uso (px na tela de referência 1080 de largura): 96–120 na barra e no painel, 110 no poço de uma linha de ajuste,
+84 em plaquinhas de link, 60 nas abas da loja, 64 na missão, ≥ 36 sobre as capas das peças. Abaixo de 48 só moeda/semente
+(forma simples). Ícone novo entra na família ou não entra: contorno, degradê, luz e paleta iguais.
 
 ## 8. Ganhos (P11, P12)
 
