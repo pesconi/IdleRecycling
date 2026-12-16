@@ -203,3 +203,7 @@ efeito (o validador do kit exige WAV). Dependência de construção, fora do jog
 
 Os demais efeitos (`Sold`, `Grumble`, `Fanfare`, `Tantrum`, `Tide`, `Wave`, `Gurgle`, `Scrap*`, `ShakeDry`, `Reward`) continuam feitos aqui
 (seção "Sons do jogo"); nessa seção, as dez linhas acima passam a valer só para o nome do arquivo, cuja origem agora é esta.
+
+## IR.25 (2026-12-16): prova de estilo A/B do menu
+
+Nenhum arquivo externo entrou. As placas, ícones, brilhos e sombras da prova são pintados por código (`Assets/IdleRecycling/Editor/StyleProof*.cs`, só Editor, fora do aplicativo) e a tipografia é a Baloo 2 ExtraBold já registrada acima (OFL). Fonte de corpo proposta para a IR.26: Baloo 2 Medium/SemiBold, mesma família e licença; só entra depois do ok do usuário para baixar o arquivo e do registro da fonte aqui.
