@@ -6,8 +6,9 @@ comandos são para o PowerShell, na pasta `C:\projects\games\IdleRecycling`.
 > **Estado (2026-12-16, dito pelo usuário):** o Junk to Park foi **publicado** na Google Play
 > (<https://play.google.com/store/apps/details?id=com.jungledegree.junktopark>), versão 1.0, `versionCode` 1, com o AAB
 > `JunkToPark-1.0-1.aab` gerado pelo passo 4 e assinado com a chave de upload dele. Os passos 2 e 4 e a publicação do
-> passo 5 estão, portanto, feitos; o usuário não detalhou os passos 1 e 3 nem o teste interno/fechado, então ficam sem
-> marca. A IR.8d, que este aviso citava, já foi feita e aceita. **Para a próxima versão:** `versionCode` maior que 1 e o
+> passo 5 estão, portanto, feitos; o usuário não detalhou os passos 1 e 3, então ficam sem marca. **O mesmo AAB serviu ao teste
+> interno/externo e à produção, e o app foi publicado direto em produção** (estúdio de uma pessoa só; o teste não é obrigatório
+> para conta empresarial; IR.21). Teste interno e fechado não são etapa necessária. A IR.8d, que este aviso citava, já foi feita e aceita. **Para a próxima versão:** `versionCode` maior que 1 e o
 > save preservado com migração (T61).
 
 ## 1. Publicar a página de privacidade
@@ -54,7 +55,7 @@ podem ter ficado em arquivos do projeto (peça à sessão para restaurá-los). O
 2. **Conteúdo do app:** copie as respostas de [`declaracoes.md`](declaracoes.md).
 3. **Ficha da loja:** textos de [`ficha/en-US.md`](ficha/en-US.md); adicione português (Brasil) com [`ficha/pt-BR.md`](ficha/pt-BR.md). Ícone,
    destaque e 7 capturas por idioma: pasta `C:\temp\idlerecycling\loja\graficos`.
-4. **Teste interno:** envie o AAB, adicione o seu e-mail como testador e instale pelo link. Abra, jogue, veja um anúncio.
-5. **Produção:** todos os países (D3), o mesmo AAB, enviar para revisão. Se o Console exigir teste fechado com 12 pessoas,
-   pare e avise (ver o fim de `declaracoes.md`).
+4. **Teste interno (opcional; não obrigatório para conta empresarial):** envie o AAB, adicione o seu e-mail como testador e instale pelo link. Abra, jogue, veja um anúncio.
+5. **Produção:** todos os países (D3), o mesmo AAB, enviar para revisão. O teste fechado com 12 pessoas não foi exigido
+   (publicado direto em produção, IR.21); se o Console o pedir numa conta futura, pare e avise (ver o fim de `declaracoes.md`).
 6. No AdMob, ligue o app à ficha da Play depois de publicado.

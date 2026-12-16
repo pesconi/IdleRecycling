@@ -31,7 +31,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D31 | Música do jogo: as 4 faixas novas do Stable Audio substituem as sintéticas (escuta cega, 2026-12-15) | **decidida em 2026-12-15** (usuário: a nova ganhou em 4 de 4: Lixão A, Praia B, Ferro-velho A, Tela inicial B) — **a entrada no jogo (fase C) espera a licença do plano Free por escrito (T49)** | — (fase C da IR.16) |
 | D32 | Efeitos sonoros: 5 dos 6 efeitos do Kenney Impact Sounds substituem os sintéticos; `Tantrum` fica como está (escuta cega, 2026-12-15) | **decidida em 2026-12-15** (usuário: "novo ganhou em 5 de 6. Bonk: novo; Refused: novo; DigOut: novo; HammerOut: novo; Throw: novo; Tantrum: atual") | — (fase C da IR.16) |
 | D33 | Efeitos sonoros, escuta 2: 5 de 7 novos (Interface Sounds e Casino Audio); moeda e prêmio ficam como estão (2026-12-15) | **decidida em 2026-12-15** (usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: novo; Reward: atual; NewHelper: novo; NewModel: novo; Bloom: novo") | — (entrega IR.16d) |
-| D34 | IR.14 (modo infinito): fazer antes da loja ou adiar (pergunta do usuário, 2026-12-15) | **decidida em 2026-12-15: adiar** (usuário: "Sim, adiar") | IR.14 ADIADA; retoma com dados do teste fechado e pede o ok antes de economia/save |
+| D34 | IR.14 (modo infinito): fazer antes da loja ou adiar (pergunta do usuário, 2026-12-15) | **decidida em 2026-12-15: adiar** (usuário: "Sim, adiar") | IR.14 ADIADA; retoma com dados da produção (IR.21: publicado direto, sem teste fechado) e pede o ok antes de economia/save |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app (**superada em parte pela D30**: os 450 MiB são alarme, não bloqueio) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -453,15 +453,15 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
-### 2026-12-15 — D34 — IR.14 (modo infinito) adiada até haver dados do teste fechado — usuário
+### 2026-12-15 — D34 — IR.14 (modo infinito) adiada até haver dados (da produção, após a IR.21) — usuário
 
 Pergunta do usuário: "analise a ficha 14, isso realmente acrescenta um ganho ao jogo nesse momento?" Depois da análise do maestro, resposta: "Sim, adiar".
 - **Motivo (análise do maestro, aceita):** o conteúdo atual (IR.13: 48 camadas nos 3 mundos; IR.15: 9 pinturas de 8 peças, cerca de 7,7 h de jogo ativo, estimativa nunca medida com jogador) já cobre as primeiras horas; o modo infinito só serve a quem termina tudo e não há dado de quantos chegam lá; a economia infinita só se equilibra com jogo real; a entrega mexe em economia e save (risco); e o que bloqueia o lançamento é outra coisa (ver "Caminho até a loja" no plano).
 - **Contra-argumento registrado:** depois da 1ª versão publicada o save é preservado (regra 10 volta antes da loja), mas o id de pintura (mundo, variante, semente) e o formato versionado `IR3`/`P1` já deixam o caminho aberto para a IR.14 entrar depois sem quebrar saves.
-- **Plano do usuário:** teste fechado sem a IR.14, medir até onde os jogadores chegam e só então escrever a ficha detalhada da IR.14 com dados.
-- **Gatilho de retomada:** dados do teste fechado, por exemplo a parcela de jogadores que chega ao fim do 3º mundo e o ritmo de peças de pintura ganhas. Sem esses dados, não se abre a ficha.
+- **Plano do usuário:** publicar sem a IR.14 (na prática direto em produção, sem teste fechado, IR.21), medir até onde os jogadores chegam e só então escrever a ficha detalhada da IR.14 com dados.
+- **Gatilho de retomada:** dados da produção (a redação original dizia "do teste fechado"; corrigida na IR.21, sem decisão nova), por exemplo a parcela de jogadores que chega ao fim do 3º mundo e o ritmo de peças de pintura ganhas. Sem esses dados, não se abre a ficha.
 - **Aviso mantido:** a IR.14 continua pedindo o ok do usuário antes de mexer em economia ou save (D26).
-- **Ordem corrigida:** IR.13 ✔ → IR.15 ✔ (15a–15e) → IR.16 áudio ✔ → IR.17/17b → loja (AAB assinado, teste fechado) → IR.14 só com dados.
+- **Ordem corrigida:** IR.13 ✔ → IR.15 ✔ (15a–15e) → IR.16 áudio ✔ → IR.17/17b → IR.17/17b ✔ → loja (AAB assinado; publicada direto em produção, IR.21) → IR.14 só com dados da produção.
 
 ### 2026-12-15 — D30 — Memória (PSS) deixa de ser limite fixo e vira alarme; a fazenda nos 3 aparelhos aprova — usuário
 
@@ -772,7 +772,7 @@ modelo atual do Bibopzi (descobrir qual é no `studiokit`; se faltar no kit, ent
 - **AAB de conferência** (`-idleRecyclingCheckAab`): o mesmo build com a chave de debug e os anúncios de amostra, só para
   medir no aparelho; nunca enviado.
 - **Estatística de hardware da Unity desligada** (`submitAnalytics: 0`): não cabe na política de privacidade.
-- **Teste fechado da Play:** não deve ser exigido, porque a conta do estúdio é de organização ([`loja/declaracoes.md`](loja/declaracoes.md)).
+- **Teste fechado da Play:** não deve ser exigido, porque a conta do estúdio é de organização ([`loja/declaracoes.md`](loja/declaracoes.md)). **Confirmado (IR.21, 2026-12-16, dito pelo usuário):** publicado direto em produção; teste interno/externo não é obrigatório para conta empresarial.
 - **Migração conferida no OPPO (2026-12-15):** o save é só o `shared_prefs/<pacote>.v2.playerprefs.xml` (711 bytes). Cópia em
   `C:\temp\idlerecycling\save-backup-ir9\` (md5 `5cf68624b68519e56b9efff5adebd47e`, igual ao do aparelho), gravada como
   `com.jungledegree.junktopark.dev.v2.playerprefs.xml` no app novo (mesmo md5). Aberto pelo ícone: Praia, Funil 111,
@@ -2497,5 +2497,6 @@ Palavras do usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: nov
 - **Fato (dito pelo usuário em 2026-12-16, não verificado na loja pela sessão):** o Junk to Park foi publicado, https://play.google.com/store/apps/details?id=com.jungledegree.junktopark, versão 1.0, `versionCode` 1, AAB `JunkToPark-1.0-1.aab` gerado por `Tools/store/build-signed-aab.ps1` e assinado com a chave de upload dele.
 - **Decisão:** a exceção D27 (save descartável, regra do estúdio `save-em-desenvolvimento.md`) **terminou com a publicação** (D27 dizia: "volta antes da primeira versão publicada"). A partir de agora, mudar o formato ou as chaves do save exige **migração** de quem tem o save da 1.0 e **teste de compatibilidade** (EditMode que lê saves da versão publicada: `W2`/`IR3`/`P1` e os anteriores, e valida entrada); não se apaga nem se reinstala sem backup save de gente de fora. O save de teste do OPPO segue só nosso app e pode ser gerado por argumento de teste, mas sem tocar o formato real. Mudança de economia ou de save continua pedindo o ok do usuário antes (D26, IR.14).
 - **Versões:** toda atualização enviada precisa de `versionCode` maior que 1 (e `versionName` coerente); o script de AAB deve receber o número novo, e o AAB só vai ao Play Console pelas mãos do usuário.
-- **Não informado (não registrado):** faixa do lançamento (teste fechado ou produção), países, ligação do AdMob à ficha e se o AAB assinado foi medido no OPPO com os IDs reais.
+- **Faixa do lançamento (dito pelo usuário em 2026-12-16, IR.21):** o mesmo AAB `JunkToPark-1.0-1.aab` (código 1) serviu ao teste interno/externo e à produção; o app foi publicado direto em produção (estúdio de uma pessoa só; essas etapas de teste não são obrigatórias para conta empresarial). Os aceites da IR.17 e da IR.17b no OPPO também foram dados nessa data.
+- **Não informado (não registrado):** países, ligação do AdMob à ficha e se o AAB assinado foi medido no OPPO com os IDs reais.
 - **Documentos ajustados:** regra 10 do `CLAUDE.md`, Painel, "Caminho até a loja" e Histórico do plano, `loja/passo-a-passo.md`. Nenhum código, asset, economia ou save mudou; gasto de IA 0,00 €.
