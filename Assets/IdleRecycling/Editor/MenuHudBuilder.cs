@@ -237,6 +237,7 @@ namespace JungleDegree.IdleRecycling.Editor
             const float cardStep = 528f;
             int count = WorldsScreen.WorldNames.Length;
             var postcards = new WorldsScreen.Postcard[count];
+            var cardRects = new RectTransform[count];
             for (int i = 0; i < count; i++)
             {
                 // One cream card per world: the postcard big on top, the words and the play plate under it.
@@ -263,7 +264,19 @@ namespace JungleDegree.IdleRecycling.Editor
                 playLabel.text = GameTexts.Get("common.play");
                 build.Fixed(playLabel, "common.play");
                 play.gameObject.SetActive(false);
-                postcards[i] = new WorldsScreen.Postcard { picture = picture, caption = caption, play = play, resource = ResourceName(PostcardPaths[i]) };
+                // a world not open: a shut plate in the same place, so the card shows what it is by shape
+                Button shut = HomePanelBuilder.Plate(cx, "Shut" + i, card, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-24f, 26f),
+                    new Vector2(264f, 136f), "GearPlate", "ShadowChip", new Vector2(32f, 32f), 10f, 8f);
+                shut.interactable = false;
+                HomePanelBuilder.Art((RectTransform)shut.transform, "Lock", cx.Sprites["Lock"], new Vector2(0f, 0.5f), new Vector2(54f, 4f),
+                    new Vector2(64f, 64f), Color.white, false).raycastTarget = false;
+                TMP_Text shutLabel = InnerCards.Label(cx, (RectTransform)shut.transform, 40f);
+                shutLabel.rectTransform.offsetMin = new Vector2(92f, shutLabel.rectTransform.offsetMin.y);
+                shutLabel.text = GameTexts.Get("worlds.soon");
+                build.Fixed(shutLabel, "worlds.soon");
+                shut.gameObject.SetActive(false);
+                cardRects[i] = card;
+                postcards[i] = new WorldsScreen.Postcard { picture = picture, caption = caption, play = play, locked = shut.gameObject, resource = ResourceName(PostcardPaths[i]) };
             }
 
             var page = screen.Page.gameObject.AddComponent<WorldsScreen>();
@@ -276,9 +289,11 @@ namespace JungleDegree.IdleRecycling.Editor
                 entry.FindPropertyRelative("picture").objectReferenceValue = postcards[i].picture;
                 entry.FindPropertyRelative("caption").objectReferenceValue = postcards[i].caption;
                 entry.FindPropertyRelative("play").objectReferenceValue = postcards[i].play;
+                entry.FindPropertyRelative("locked").objectReferenceValue = postcards[i].locked;
                 entry.FindPropertyRelative("resource").stringValue = postcards[i].resource;
             }
 
+            Spread(screen.Card, cardRects, 28f, 130f, 0f);
             data.FindProperty("unseenTint").colorValue = Color.Lerp(build.Colors.Ink, Color.white, 0.25f);
             data.ApplyModifiedPropertiesWithoutUndo();
             return page;
@@ -291,13 +306,14 @@ namespace JungleDegree.IdleRecycling.Editor
             int count = ShopCatalog.TabNames.Length;
             const float tabGap = 14f;
             float tabWidth = (InnerCards.CardWidth - (count - 1) * tabGap) / count;
+            RectTransform tabRow = HomePanelBuilder.Node("Tabs", body, Top, Top, new Vector2(0f, -12f), new Vector2(InnerCards.CardWidth, 124f));
             var tabs = new Button[count];
             var faces = new Image[count];
             var labels = new TMP_Text[count];
             for (int i = 0; i < count; i++)
             {
-                Button tab = HomePanelBuilder.Plate(cx, "Tab" + (ShopTab)i, body, Top, Top,
-                    new Vector2(-InnerCards.CardWidth * 0.5f + tabWidth * 0.5f + i * (tabWidth + tabGap), -12f), new Vector2(tabWidth, 124f),
+                Button tab = HomePanelBuilder.Plate(cx, "Tab" + (ShopTab)i, tabRow, Top, Top,
+                    new Vector2(-InnerCards.CardWidth * 0.5f + tabWidth * 0.5f + i * (tabWidth + tabGap), 0f), new Vector2(tabWidth, 124f),
                     "GearPlate", "ShadowChip", new Vector2(24f, 24f), 8f, 6f);
                 tabs[i] = tab;
                 faces[i] = (Image)tab.targetGraphic;
@@ -312,6 +328,15 @@ namespace JungleDegree.IdleRecycling.Editor
                 InnerCards.Texts(cx, ref cards[i], 70f, 36f, InnerCards.CardWidth - InnerCards.TextLeft - InnerCards.ActionWidth - 44f, 84f);
                 InnerCards.Pill(cx, ref cards[i], new Vector2(0f, -78f));
             }
+
+            var spread = new RectTransform[cards.Length + 1];
+            spread[0] = tabRow;
+            for (int i = 0; i < cards.Length; i++)
+            {
+                spread[i + 1] = cards[i].Root;
+            }
+
+            Spread(body, spread, 28f, 120f, 0f);
 
             var page = screen.Page.gameObject.AddComponent<ShopScreen>();
             var data = new SerializedObject(page);
@@ -547,9 +572,18 @@ namespace JungleDegree.IdleRecycling.Editor
                 entry.FindPropertyRelative("label").objectReferenceValue = label;
             }
 
-            float below = -(12f + names.Length * rowStep + 24f);
+            var spread = new RectTransform[names.Length + 2];
+            for (int i = 0; i < names.Length; i++)
+            {
+                spread[i] = (RectTransform)card.Find("Group" + i);
+            }
+
+            float below = 0f;
             Button privacy = InfoPlate(cx, build, card, "PrivacyAds", "settings.privacy_ads", below);
-            Button policy = InfoPlate(cx, build, card, "Policy", "settings.privacy_policy", below - 156f);
+            Button policy = InfoPlate(cx, build, card, "Policy", "settings.privacy_policy", below);
+            spread[names.Length] = (RectTransform)privacy.transform;
+            spread[names.Length + 1] = (RectTransform)policy.transform;
+            Spread(card, spread, 24f, 110f, 190f);
             TMP_Text version = build.Ui.Caption("Version", card, Bottom, new Vector2(0f, 70f), new Vector2(Inner, 52f), StageHud.LineSize,
                 build.Colors.Ink, true);
             // The music is AI-generated (D31): the credit says so, in the language chosen, above the version line.
@@ -562,6 +596,12 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("version").objectReferenceValue = version;
             data.ApplyModifiedPropertiesWithoutUndo();
             return page;
+        }
+
+        // The items of an inner screen spread down its body on the tall phones (ListSpread).
+        private static void Spread(RectTransform body, RectTransform[] items, float gap, float extra, float reserve)
+        {
+            body.gameObject.AddComponent<ListSpread>().Setup(items, gap, extra, reserve, 12f);
         }
 
         // A full-width cream plate with ink words, for the links of the settings.

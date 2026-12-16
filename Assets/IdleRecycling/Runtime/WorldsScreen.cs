@@ -26,6 +26,8 @@ namespace JungleDegree.IdleRecycling
             public TMP_Text caption;
             [Tooltip("Plays this world, while the visit is fresh.")]
             public Button play;
+            [Tooltip("The shut plate of a world that is not open yet: a lock and \"soon\".")]
+            public GameObject locked;
             [Tooltip("The park's picture under Resources (empty: a world without its art).")]
             public string resource;
         }
@@ -116,6 +118,10 @@ namespace JungleDegree.IdleRecycling
 
                 text.Append("</size>").WriteTo(postcard.caption);
                 postcard.play.gameObject.SetActive(choosing && open && !here && loop.CanPlay(i, openWorlds));
+                if (postcard.locked != null)
+                {
+                    postcard.locked.SetActive(!open);
+                }
             }
         }
 

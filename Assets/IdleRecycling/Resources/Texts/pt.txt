@@ -85,6 +85,7 @@ world.scrapyard=FERRO-VELHO
 toast.cycle={0} · CICLO {1}
 worlds.here=VOCÊ ESTÁ AQUI
 worlds.closed=FECHADO: EM BREVE
+worlds.soon=EM BREVE
 worlds.cleaned.one=LIMPO {0} VEZ   RECORDE {1}
 worlds.cleaned.other=LIMPO {0} VEZES   RECORDE {1}
 worlds.cleaned.no_record.one=LIMPO {0} VEZ

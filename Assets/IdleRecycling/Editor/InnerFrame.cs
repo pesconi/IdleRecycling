@@ -46,6 +46,12 @@ namespace JungleDegree.IdleRecycling.Editor
             RectTransform content = UiBuilder.Stretch("Content", page);
             content.offsetMin = new Vector2(0f, 400f);
             content.offsetMax = new Vector2(0f, -400f);
+            // a solid band behind the title: the HUD's mission line under the veil must not show through the header
+            RectTransform band = Node("HeaderBand", content, TopCenter, TopCenter, Vector2.zero, new Vector2(0f, HeaderHeight));
+            band.anchorMin = new Vector2(0f, 1f);
+            band.anchorMax = new Vector2(1f, 1f);
+            band.sizeDelta = new Vector2(0f, HeaderHeight);
+            Picture(band.gameObject, null, new Color(0.13f, 0.09f, 0.05f, 1f), false).raycastTarget = false;
             Fade("TopFade", content, sprites["Top"], new Vector2(0f, 1f), new Vector2(1f, 1f), TopCenter, 420f);
 
             // the kraft panel: shadow under, face over, the body inside

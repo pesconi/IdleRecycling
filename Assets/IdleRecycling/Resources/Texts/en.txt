@@ -85,6 +85,7 @@ world.scrapyard=THE SCRAPYARD
 toast.cycle={0} · ROUND {1}
 worlds.here=YOU ARE HERE
 worlds.closed=CLOSED: COMING SOON
+worlds.soon=SOON
 worlds.cleaned.one=CLEANED {0} TIME   RECORD {1}
 worlds.cleaned.other=CLEANED {0} TIMES   RECORD {1}
 worlds.cleaned.no_record.one=CLEANED {0} TIME

@@ -588,7 +588,7 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         /// <summary>The park card's height (canvas units): the title, the count, the seeds, the note and the two buttons.</summary>
-        public const float ParkCardHeight = 780f;
+        public const float ParkCardHeight = 740f;
 
         /// <summary>
         /// The park's card (D18): a veil, a light card with the title and the count, the seeds the park gives (the seed icon), the
@@ -604,23 +604,23 @@ namespace JungleDegree.IdleRecycling.Editor
             UiBuilder.Column(card.rectTransform);
             var top = new Vector2(0.5f, 1f);
             TMP_Text title = ui.Caption("Title", card.rectTransform, top, new Vector2(0f, -110f), new Vector2(inner, 150f), MoneySize, colors.Ink, true);
-            title.textWrappingMode = TMPro.TextWrappingModes.Normal;
             title.text = Sample("card.park", GameTexts.Get(WorldsScreen.WorldNames[0]));
-            TMP_Text line = ui.Caption("Line", card.rectTransform, top, new Vector2(0f, -230f), new Vector2(inner, 60f), LineSize, colors.Ink, true);
+            TMP_Text line = ui.Caption("Line", card.rectTransform, top, new Vector2(0f, -70f), new Vector2(inner, 60f), LineSize, colors.Ink, true);
             line.text = Sample("card.items", "24K");
-            TMP_Text seeds = ui.Caption("Seeds", card.rectTransform, top, new Vector2(0f, -320f), new Vector2(inner, 90f), MoneySize, colors.Ink, true);
+            TMP_Text seeds = ui.Caption("Seeds", card.rectTransform, top, new Vector2(0f, -165f), new Vector2(inner, 90f), MoneySize, colors.Ink, true);
             seeds.spriteAsset = fonts.Icons;
             seeds.text = Sample("card.seeds", seed, 10);
-            TMP_Text note = ui.Caption("Note", card.rectTransform, top, new Vector2(0f, -440f), new Vector2(inner, 110f), LineSize, colors.Ink, true);
+            TMP_Text note = ui.Caption("Note", card.rectTransform, top, new Vector2(0f, -290f), new Vector2(inner, 120f), LineSize, colors.Ink, true);
             note.textWrappingMode = TMPro.TextWrappingModes.Normal;
             note.text = GameTexts.Get("card.record_new") + "\n" + Sample("card.per_seed", 2);
             (Button twice, TMP_Text twiceLabel) = ui.PillButton("Double", (RectTransform)card.transform, new Vector2(0.5f, 0f),
-                new Vector2(OfflineDoubleX, OfflineButtonY), new Vector2(OfflineDoubleWidth, ButtonHeight), colors.Reward,
+                new Vector2(OfflineDoubleX, OfflineDoubleY), new Vector2(OfflineDoubleWidth, ButtonHeight), colors.Reward,
                 adIcon + " " + GameTexts.Get("ad.double"), (int)ButtonSize, true);
             twiceLabel.spriteAsset = fonts.Icons;
             (Button next, TMP_Text _) = ui.PillButton("Next", (RectTransform)card.transform, new Vector2(0.5f, 0f),
                 new Vector2(OfflineCloseX, OfflineButtonY), new Vector2(OfflineCloseWidth, ButtonHeight), colors.Primary, GameTexts.Get("common.restart"), (int)ButtonSize);
             new InnerSkin(colors, fonts).Apply(page);
+            InnerModal.Crown(card.rectTransform, title, fonts, 100f);
             page.gameObject.SetActive(false);
             return (page.gameObject, title, line, next, seeds, note, twice);
         }
@@ -631,14 +631,15 @@ namespace JungleDegree.IdleRecycling.Editor
 
         /// <summary>The offline card's size and its two buttons (the ad's, wide, and OK), canvas units.</summary>
         public const float PieceChipWidth = 190f;
-        public const float PieceModalHeight = 1200f;
+        public const float PieceModalHeight = 1090f;
         public const float PieceModalPicture = 780f;
         public const float OfflineCardHeight = 600f;
-        public const float OfflineButtonY = 110f;
-        public const float OfflineDoubleWidth = 540f;
-        public const float OfflineCloseWidth = 316f;
-        public const float OfflineDoubleX = -(ScreenFit.Width - 2f * ScreenFit.SideMargin - 80f) * 0.5f + OfflineDoubleWidth * 0.5f;
-        public const float OfflineCloseX = OfflineDoubleX + OfflineDoubleWidth * 0.5f + ScreenFit.Gap + OfflineCloseWidth * 0.5f;
+        public const float OfflineButtonY = 130f;
+        public const float OfflineDoubleY = 300f;
+        public const float OfflineDoubleWidth = 760f;
+        public const float OfflineCloseWidth = 760f;
+        public const float OfflineDoubleX = 0f;
+        public const float OfflineCloseX = 0f;
 
         /// <summary>
         /// The card on coming back (IR.6): a veil, the light card with "enquanto você estava fora...", the money the line made
@@ -656,20 +657,19 @@ namespace JungleDegree.IdleRecycling.Editor
                 new Vector2(inner, 150f), MoneySize, colors.Ink, true);
             title.textWrappingMode = TMPro.TextWrappingModes.Normal;
             title.text = GameTexts.Get("offline.title");
-            TMP_Text amount = ui.Caption("Amount", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -250f),
-                new Vector2(inner, 90f), MoneySize, colors.Ink, true);
+            TMP_Text amount = ui.Caption("Amount", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -85f), new Vector2(inner, 90f), MoneySize, colors.Ink, true);
             amount.spriteAsset = fonts.Icons;
             amount.text = "+" + coin + " " + IncrementalNumberFormat.ToText(1234d);
-            TMP_Text line = ui.Caption("Line", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -330f),
-                new Vector2(inner, 60f), LineSize, colors.Ink, true);
+            TMP_Text line = ui.Caption("Line", card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(inner, 60f), LineSize, colors.Ink, true);
             line.text = Sample("offline.worked", Sample("time.hours", 2));
             (Button twice, TMP_Text twiceLabel) = ui.PillButton("Double", (RectTransform)card.transform, new Vector2(0.5f, 0f),
-                new Vector2(OfflineDoubleX, OfflineButtonY), new Vector2(OfflineDoubleWidth, ButtonHeight), colors.Reward,
+                new Vector2(OfflineDoubleX, OfflineDoubleY), new Vector2(OfflineDoubleWidth, ButtonHeight), colors.Reward,
                 adIcon + " " + GameTexts.Get("ad.double"), (int)ButtonSize, true);
             twiceLabel.spriteAsset = fonts.Icons;
             (Button close, TMP_Text _) = ui.PillButton("Close", (RectTransform)card.transform, new Vector2(0.5f, 0f),
                 new Vector2(OfflineCloseX, OfflineButtonY), new Vector2(OfflineCloseWidth, ButtonHeight), colors.Primary, GameTexts.Get("common.ok"), (int)ButtonSize);
             new InnerSkin(colors, fonts).Apply(page);
+            InnerModal.Crown(card.rectTransform, title, fonts, 100f);
             page.gameObject.SetActive(false);
             return (page.gameObject, amount, line, twice, close);
         }
@@ -712,7 +712,7 @@ namespace JungleDegree.IdleRecycling.Editor
             title.text = Sample("piece.new", 4, PaintingCatalog.PiecesPerPainting);
             Vector2 pictureSize = new Vector2(PieceModalPicture * StageShots.PaintingWidth / StageShots.PaintingHeight, PieceModalPicture);
             Image picture = UiBuilder.Image("Picture", card.rectTransform, null, new Vector2(0.5f, 1f),
-                new Vector2(0f, -190f - PieceModalPicture * 0.5f), pictureSize, Color.white);
+                new Vector2(0f, -50f - PieceModalPicture * 0.5f), pictureSize, Color.white);
             picture.preserveAspect = true;
             PaintingView view = PaintingGrid(ui, colors, picture);
             const float pairOffset = 222f;
@@ -723,6 +723,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 new Vector2(pairOffset, OfflineButtonY), new Vector2(420f, ButtonHeight), colors.Card, GameTexts.Get("piece.album"),
                 (int)ButtonSize, true);
             new InnerSkin(colors, fonts).Apply(page);
+            InnerModal.Crown(card.rectTransform, title, fonts, 96f);
             page.gameObject.SetActive(false);
 
             var holder = new GameObject("PaintingHud", typeof(RectTransform));
@@ -766,7 +767,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 int column = slot % 2;
                 int row = slot / 2;
                 Image cover = UiBuilder.Image("Cover" + slot, picture.rectTransform, null, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero,
-                    UiRoleColors.WithAlpha(colors.Ink, 0.96f));
+                    new Color(0.55f, 0.38f, 0.22f, 0.97f));
                 RectTransform rect = cover.rectTransform;
                 rect.anchorMin = new Vector2(column * 0.5f, 1f - (row + 1) * 0.25f);
                 rect.anchorMax = new Vector2(column * 0.5f + 0.5f, 1f - row * 0.25f);
@@ -774,7 +775,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 rect.offsetMax = new Vector2(-inset, -inset);
                 cover.gameObject.AddComponent<CanvasGroup>();
                 TMP_Text mark = ui.Caption("Mark", rect, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(120f, question * 1.4f), question,
-                    Color.white, false);
+                    new Color(1f, 0.957f, 0.847f, 1f), false);
                 mark.text = "?";
                 covers[slot] = cover;
             }
