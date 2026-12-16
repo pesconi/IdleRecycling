@@ -1,14 +1,20 @@
-# Gasto com IA paga — IdleRecycling
+# Gasto com ferramentas pagas (IA, pacotes, assinaturas) — IdleRecycling
 
-Regra do estúdio: [`ferramentas-de-ia.md`](../../studiokit/docs/ferramentas-de-ia.md) seção 3; no jogo, regra 5 do
-[`CLAUDE.md`](../CLAUDE.md) e decisão D29 em [`decisoes.md`](decisoes.md). **Teto: 15,00 € no total do jogo** (não por uso).
-Sem chaves, contas nem `.env` neste arquivo. Uma linha por uso; gasto em dólar converte-se pela taxa do dia, anotada na linha.
-Ferramenta gratuita ou local não conta no acumulado, mas a licença dela é lida e registrada em [`licencas.md`](licencas.md).
+Regra do estúdio: [`ferramentas-de-ia.md`](../../studiokit/docs/ferramentas-de-ia.md); no jogo, regra 5 do
+[`CLAUDE.md`](../CLAUDE.md) e decisão **D35** em [`decisoes.md`](decisoes.md) (2026-12-16), que **encerrou o teto de 15 € da D29**.
+**Não há teto fixo:** o que importa é saber por que se gasta e quanto se espera gastar. Sem chaves, contas nem `.env` neste arquivo.
 
-**Avisos:** acima de 70% do teto (10,50 €) o usuário é avisado no mesmo relato; chamada que levaria acima de 15,00 €: parar e
-pedir o ok com o valor. Só o usuário sobe o teto. Mês de plano e crédito comprado contam inteiros; tentativa descartada conta.
+**Como registrar (uma linha por uso, nesta ordem):**
+1. **Antes de gastar:** preencher data, o quê, **motivo** (item do checklist P1–P20 ou entrega) e **previsão**, com a ferramenta e a licença.
+2. **Depois:** preencher o **real** e o **saldo previsão × real** (real − previsão; positivo = gastou mais que o previsto).
+3. Gasto em dólar converte-se pela taxa do dia, anotada na linha. Mês de plano e crédito comprado contam inteiros; tentativa descartada conta.
+4. Ferramenta gratuita ou local entra com 0,00 €, mas a licença é lida na fonte e registrada em [`licencas.md`](licencas.md) antes de o arquivo entrar.
+5. Real que passa **bem** da previsão: avisar o usuário no mesmo relato, nos termos do arquivo do estúdio (sem repetir números aqui).
+6. Criar conta, assinar ou pagar é ato do usuário: a sessão escreve o pedido com motivo e previsão.
 
-| Data | Ferramenta/modelo | Para quê | Estimado antes (€) | Real depois (€) | Acumulado (€) | Teto (€) | Observação |
-|---|---|---|---|---|---|---|---|
-| 2026-12-15 | — (abertura do registro, IR.16 fase A) | D29 autorizada pelo usuário; nada gasto | 0,00 | 0,00 | 0,00 | 15,00 | Teste de escuta no plano Free do Stable Audio, conta do próprio usuário (sem custo). Nenhuma conta criada nem plano pago pela sessão. |
-| 2026-12-15 | Stable Audio (plano Free, conta do usuário) | 4 faixas de música integradas ao jogo (IR.16 fase C) | 0,00 | 0,00 | 0,00 | 15,00 | Faixas geradas pelo usuário na fase B; a fase C só corta, normaliza e integra. Nenhuma chamada paga. |
+Total gasto no jogo até hoje: **0,00 €**.
+
+| Data | O que | Motivo (checklist/entrega) | Previsão (€) | Real (€) | Saldo prev. × real (€) | Ferramenta / licença |
+|---|---|---|---|---|---|---|
+| 2026-12-15 | Abertura do registro (IR.16 fase A) | D29 autorizada pelo usuário; nada gasto | 0,00 | 0,00 | 0,00 | Teste de escuta no plano Free do Stable Audio, conta do próprio usuário (sem custo). Nenhuma conta criada nem plano pago pela sessão. |
+| 2026-12-15 | 4 faixas de música integradas ao jogo (IR.16 fase C) | IR.16, D31 (música substitui a sintética) | 0,00 | 0,00 | 0,00 | Stable Audio, plano Free, conta do usuário; faixas geradas pelo usuário na fase B, a fase C só corta, normaliza e integra; nenhuma chamada paga. Licença em [`licencas.md`](licencas.md). |

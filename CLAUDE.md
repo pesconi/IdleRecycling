@@ -28,7 +28,9 @@ em [`.claude/sessao.md`](.claude/sessao.md). O guia do estúdio para jogo novo m
    O build da fazenda é o de desenvolvimento (a alocação só se mede nele), cujo PSS difere do de release e sem anúncios: o PSS
    do build final com os anúncios reais continua medido no OPPO (T38; celular fraco pode matar o app por memória só com o SDK
    de anúncios, então o fraco é conferido com ele antes da loja). Roteiro e comando em [`docs/gate-fazenda.md`](docs/gate-fazenda.md). Compilar ou rodar no
-   Editor não aprova desempenho. Arte bonita que não passa no gate não entra.
+   Editor não aprova desempenho. **O desenho vem primeiro (D35, 2026-12-16):** a qualidade adaptativa baixa o que precisar
+   (efeitos animados, sombras, camadas de fundo, resolução) em vez de podar a arte na origem; arte que não passa no gate
+   nos 3 aparelhos nem no degrau mais baixo da adaptativa não entra.
    **O OPPO CPH2791 (D16)** fica para o que precisa de mão humana e para as medidas do dia a dia, com estes números como
    alarme (é compartilhado com outros jogos: só instalar e remover o nosso app): CPU principal p95 ≤ 11 ms, GPU p95 ≤ 11 ms
    na qualidade mínima, PSS 450 MiB sem anúncios (alarme, D30).
@@ -36,20 +38,28 @@ em [`.claude/sessao.md`](.claude/sessao.md). O guia do estúdio para jogo novo m
    (confirmada por 30 min seguidos jogando sem aquecer, dispensados em 2026-12-08); na mínima, GPU p95 ≤ 11 ms, com a folga de
    celular fraco medida por carga simulada (T21 em [`docs/decisoes.md`](docs/decisoes.md)). Os degraus baixam primeiro a
    resolução da cena (piso 70%) e depois sombras e contornos; o MSAA nunca é desligado e o HUD fica sempre na resolução cheia.
-4. **Padrão de arte do estúdio desde a primeira versão** ([`padrao-de-arte.md`](../studiokit/docs/padrao-de-arte.md)):
-   nada da lista "low-cost" em nada mostrado ao usuário. Protótipo de formas simples só existe dentro de uma sessão,
-   para medir; **nunca é mostrado nem entregue**. Antes de mostrar, conferir as capturas contra a lista.
-5. **Ferramentas externas (IA ou bibliotecas) para arte e som são permitidas, com teto e licença (D29, 2026-12-15; regra do
-   estúdio [`ferramentas-de-ia.md`](../studiokit/docs/ferramentas-de-ia.md)):** o **teto é de 15 euros no total do jogo**
-   (não por uso), registrado em [`docs/gasto-ia.md`](docs/gasto-ia.md), uma linha por uso; **estimar antes de cada chamada paga**;
-   passou de 70% (10,50 €): avisar no mesmo relato; chamada que passaria de 100%: parar e pedir o ok; **só o usuário sobe o
-   teto**. **A licença é lida na fonte e registrada em [`docs/licencas.md`](docs/licencas.md) antes de qualquer arquivo entrar**
-   no jogo; nenhuma chave, conta ou `.env` no repositório; nada copiado de obra existente (sem nome de artista, música ou
-   personagem nos pedidos); o que é gerado por IA não se apresenta como feito à mão. O que já sai de código do estúdio
-   (fábricas do kit) continua repetível. Conta, assinatura ou compra: só o usuário.
+4. **Padrão de arte profissional do estúdio, versão 2** ([`padrao-de-arte.md`](../studiokit/docs/padrao-de-arte.md), checklist
+   **P1–P20**; processo em [`pipeline-de-arte-e-ui.md`](../studiokit/docs/pipeline-de-arte-e-ui.md)): o alvo é o acabamento de
+   um jogo mobile casual comercial atual, com identidade própria, e nada da lista "low-cost" em nada mostrado ao usuário.
+   Degradê, brilho, bisel e sombra suave **valem no jogo todo** (D35); a restrição antiga de "dois tons sem degradê/brilho"
+   (T52 do estúdio, v1) caiu. **Revisão visual** ([`revisao-visual.md`](../studiokit/docs/revisao-visual.md)): antes de mostrar
+   qualquer arte ao usuário e antes da loja, as capturas do jogo a correr (4 formatos × 2 idiomas) passam por P1–P20 item a
+   item e o registro vai em `docs/revisoes-visuais/AAAA-MM-DD-<entrega>.md`; sem revisão aprovada registrada o jogo não vai
+   à loja. Protótipo de formas simples só existe dentro de uma sessão, para medir; **nunca é mostrado nem entregue**.
+5. **Ferramentas externas (IA ou bibliotecas, pacotes de arte e som) são permitidas, sem teto fixo, por motivo e previsão
+   (D35, 2026-12-16, que encerra o teto de 15 € da D29; regra do estúdio [`ferramentas-de-ia.md`](../studiokit/docs/ferramentas-de-ia.md)):**
+   a meta é o melhor resultado pelo menor custo. **Cada gasto tem motivo** (item do checklist P1–P20 ou entrega),
+   **previsão registrada antes** e **valor real registrado depois** em [`docs/gasto-ia.md`](docs/gasto-ia.md), uma linha por uso;
+   o aviso ao usuário só vem quando o real passa bem da previsão, nos termos do arquivo do estúdio. **A licença é lida na fonte e
+   registrada em [`docs/licencas.md`](docs/licencas.md) antes de qualquer arquivo entrar** no jogo; nenhuma chave, conta ou `.env` no
+   repositório; nada copiado de obra existente (sem nome de artista, música ou personagem nos pedidos); o que é gerado por IA não se
+   apresenta como feito à mão. **Criar conta, assinar ou pagar é sempre ato do usuário:** a sessão prepara o pedido com motivo e
+   previsão. O que já sai de código do estúdio (fábricas do kit) continua repetível.
 6. **Reuso só pelo pacote.** Nunca copiar C# ou assets de outro jogo (jogo de corrida, Runner vs Tower, match-3),
    nem os Bibopzis: o personagem do estúdio vem do kit (K.v4f). O que faltar no kit vira entrega `K.x` no `studiokit`,
-   com o aceite de lá. O kit nunca cita este jogo; a lista de termos do jogo para o validador de isolamento fica aqui
+   com o aceite de lá. **Peças de UI (pele 9-slice, shader de UI, tipografia de título, juice, ícones, menu principal, fundos,
+   SFX de UI, ferramentas de captura e de arte, qualidade adaptativa de efeitos) vêm do kit: entregas K.35 a K.45**
+   ([`studiokit/docs/plano-de-entregas.md`](../studiokit/docs/plano-de-entregas.md)); o jogo só escolhe paleta, estilo e conteúdo. O kit nunca cita este jogo; a lista de termos do jogo para o validador de isolamento fica aqui
    (`Assets/Editor/StudioKitIsolationTerms.txt`).
 7. **Nada copiado de jogos existentes:** nome, arte, telas e textos são próprios (concorrentes de tema em P2).
 8. **Nada de `Instantiate`/`Destroy` em runtime** para itens, efeitos ou UI dinâmica: tudo em pool pré-alocado ou em

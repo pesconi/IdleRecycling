@@ -3,7 +3,7 @@
 Formato: data — id — título — opção — quem decidiu. O texto aprovado vai inteiro. Ids: **P/D** = produto (usuário),
 **T** = técnica ("técnica — decidida pelo maestro"; o usuário pode rever a qualquer momento). Protocolo das fichas:
 `~/.claude/skills/maestro/decisao.md`. Decisões do motor: [`../../studiokit/docs/decisoes.md`](../../studiokit/docs/decisoes.md)
-(P1, T24 Incremental, T25 ItemFlow, T52 padrão de arte).
+(P1, T24 Incremental, T25 ItemFlow, T52 padrão de arte — **T52 do estúdio, "dois tons sem degradê/brilho", é histórico, superado em 2026-12-16 pelo padrão de arte v2 e pela D35 deste jogo**; não confundir com a T52 deste arquivo, peças reveladas da IR.15c).
 
 ## Pendentes
 
@@ -26,12 +26,13 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D26 | Progresso da limpeza perceptível: camadas + infinito gerado (C) × só legibilidade (D) (pedido de 2026-12-15) | **decidida em 2026-12-15: "C em duas entregas"** (usuário); IR.13 camadas, IR.14 infinito (a IR.14 pede o ok do usuário antes de mexer em economia e save, confirmado no aceite da IR.13) | feita (IR.13, T47), **IR.13 aceita em 2026-12-15** ("Aprovo IR.13"); IR.14 fica para depois da IR.15 e pede o ok antes; **adiada para depois do teste fechado (D34)** |
 | D27 | Save dos aparelhos de teste é descartável até a primeira versão na loja (2026-12-15) | **decidida em 2026-12-15** (usuário) | — |
 | D28 | IR.15: dashboard inicial, puzzle de progresso e álbum/fundo do mapa; o AAB assinado espera por ela (2026-12-15) | **decidida em 2026-12-15 como entrega de DESENHO primeiro** (usuário); escolha dele antes da implementação | AAB assinado |
-| D29 | Áudio com ferramentas externas: regra 5 trocada, teto de 15 € no total, IR.16 antes da loja (pedido de 2026-12-15) | **decidida em 2026-12-15: autorizada** (usuário, "Autorizo a IR.16") | IR.16 fase A feita; aceite pendente: gerar as faixas |
+| D29 | Áudio com ferramentas externas: regra 5 trocada, teto de 15 € no total, IR.16 antes da loja (pedido de 2026-12-15) | **decidida em 2026-12-15: autorizada** (usuário, "Autorizo a IR.16"); **o teto de 15 € foi SUPERADO pela D35 em 2026-12-16** (o resto da D29 vale) | IR.16 fase A feita; aceite pendente: gerar as faixas |
 | D30 | Memória (PSS) vira alarme: a fazenda de celulares nos 3 aparelhos aprova o desempenho (pedido de 2026-12-15; regra para todos os jogos mobile) | **decidida em 2026-12-15** (usuário: "Confirmo") | — (regra 3 reescrita; supera em parte a D20) |
 | D31 | Música do jogo: as 4 faixas novas do Stable Audio substituem as sintéticas (escuta cega, 2026-12-15) | **decidida em 2026-12-15** (usuário: a nova ganhou em 4 de 4: Lixão A, Praia B, Ferro-velho A, Tela inicial B) — **a entrada no jogo (fase C) espera a licença do plano Free por escrito (T49)** | — (fase C da IR.16) |
 | D32 | Efeitos sonoros: 5 dos 6 efeitos do Kenney Impact Sounds substituem os sintéticos; `Tantrum` fica como está (escuta cega, 2026-12-15) | **decidida em 2026-12-15** (usuário: "novo ganhou em 5 de 6. Bonk: novo; Refused: novo; DigOut: novo; HammerOut: novo; Throw: novo; Tantrum: atual") | — (fase C da IR.16) |
 | D33 | Efeitos sonoros, escuta 2: 5 de 7 novos (Interface Sounds e Casino Audio); moeda e prêmio ficam como estão (2026-12-15) | **decidida em 2026-12-15** (usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: novo; Reward: atual; NewHelper: novo; NewModel: novo; Bloom: novo") | — (entrega IR.16d) |
 | D34 | IR.14 (modo infinito): fazer antes da loja ou adiar (pergunta do usuário, 2026-12-15) | **decidida em 2026-12-15: adiar** (usuário: "Sim, adiar") | IR.14 ADIADA; retoma com dados da produção (IR.21: publicado direto, sem teste fechado) e pede o ok antes de economia/save |
+| D35 | Padrão visual profissional (v2) e fim do teto de gasto: gasto por motivo e previsão; resolve D-A e D-B do menu (2026-12-16) | **decidida em 2026-12-16** (usuário, dono do estúdio) | — (regras 3–6 do `CLAUDE.md` reescritas na IR.24; prova de estilo é a próxima entrega) |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app (**superada em parte pela D30**: os 450 MiB são alarme, não bloqueio) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -453,6 +454,33 @@ Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A com a fonte Fredoka"), ou "
 
 ## Decididas
 
+### 2026-12-16 — D35 — Padrão visual profissional (v2) e fim do teto de gasto: gasto por motivo e previsão — usuário (dono do estúdio)
+
+Palavras do usuário (2026-12-16): o estúdio estava travado por medo de custo; agora é para entregar visual, cores e assets
+gerados com cara de estúdio profissional de jogo mobile atual, não "cara de Atari". E: "O teto tem que ser dinâmico e não rígido,
+a intenção é entregar o melhor resultado pelo menor custo possível, logicamente gastos são necessários e estão liberados, só temos
+que saber o porquê estamos gastando e uma previsão disso, tendo isso o teto é irrelevante."
+**Aprovado:**
+1. **Sem teto de gasto.** O teto de 15 € da **D29 está superado** (a D29 vale no mais: ferramentas externas permitidas, IR.16 feita).
+   Regra nova (regra 5 do `CLAUDE.md`): **cada gasto tem motivo, previsão registrada antes e valor real depois**, em
+   [`gasto-ia.md`](gasto-ia.md); licença lida na fonte e registrada em [`licencas.md`](licencas.md) antes de qualquer arquivo entrar;
+   nenhuma chave, conta ou `.env` no repositório; criar conta, assinar ou pagar é ato do usuário (a sessão prepara o pedido com motivo e
+   previsão). Aviso ao usuário só quando o real passar bem da previsão, como definido nas regras do estúdio
+   ([`ferramentas-de-ia.md`](../../studiokit/docs/ferramentas-de-ia.md); este arquivo não repete números para não divergir).
+2. **Padrão de arte v2** do estúdio ([`padrao-de-arte.md`](../../studiokit/docs/padrao-de-arte.md), checklist P1–P20,
+   [`pipeline-de-arte-e-ui.md`](../../studiokit/docs/pipeline-de-arte-e-ui.md), [`revisao-visual.md`](../../studiokit/docs/revisao-visual.md)):
+   o alvo é o acabamento de um casual comercial atual. **A T52 do estúdio (dois tons, sem degradê nem brilho) é histórico superado.**
+   Revisão visual registrada antes de mostrar arte e antes da loja.
+3. **D-A do menu (exceção ao padrão só na interface): RESOLVIDA.** Não há mais exceção a abrir: gradiente, brilho e bisel valem no jogo
+   todo, interface e mundo 3D, desde que passem pelo checklist e pelo gate da fazenda (a qualidade adaptativa baixa o que precisar).
+4. **D-B do menu (sem IA / IA / pacote pago): decidida como "o melhor resultado pelo menor custo, com motivo e previsão".** Nem IA nem
+   pacote estão proibidos; cada um entra se o motivo e a previsão justificarem, com licença registrada.
+5. **Segue pendente do usuário a D-C** (quando publicar a 1.1), em [`analises/menu-inicial.md`](analises/menu-inicial.md).
+**Efeito:** regras 3 (o desenho vem primeiro), 4, 5 e 6 do `CLAUDE.md`; cabeçalho do [`gasto-ia.md`](gasto-ia.md); entregas do menu
+renumeradas IR.25 em diante (a IR.23 é a análise de anúncios); próxima entrega: prova de estilo (IR.25). Registrada na IR.24 (documentos).
+O texto "sem teto" do estúdio pode ainda estar sendo escrito no `studiokit` (a seção 3 de `ferramentas-de-ia.md` dizia "em revisão"
+no commit `f89fda8`); em conflito, vale a regra do estúdio mais nova e este arquivo é ajustado.
+
 ### 2026-12-15 — D34 — IR.14 (modo infinito) adiada até haver dados (da produção, após a IR.21) — usuário
 
 Pergunta do usuário: "analise a ficha 14, isso realmente acrescenta um ganho ao jogo nesse momento?" Depois da análise do maestro, resposta: "Sim, adiar".
@@ -470,6 +498,8 @@ Palavras do usuário: "esse limite de 450 é legal e entendo, mas é algo estipu
 **Efeito:** supera em parte a D20 (a D20 e a T40 fixavam 450 MiB como bloqueio; o histórico delas fica). A regra 3 do `CLAUDE.md`, o [`gate-fazenda.md`](gate-fazenda.md) (o `--criteria` perde `pss_max_mb<=450`) e o perfil do maestro foram reescritos; o PSS segue medido e registrado em cada rodada, com alarme de 450 MiB no OPPO sem anúncios e, por faixa, o último medido na fazenda (IR.13: A06 408, A36 343, Pixel 9 431 MiB). O OPPO segue para a mão humana, o dia a dia e a medida do build final com anúncios reais (T38; o celular fraco pode matar o app por memória só com o SDK de anúncios). A regra do estúdio (`studiokit/docs/gate-fazenda.md`, piso de estúdio com `pss_max_mb<=450`) é reescrita pela entrega K.mem do `studiokit`, que não é desta sessão.
 
 ### 2026-12-15 — D29 — Áudio feito com ferramentas externas, com teto de 15 € no total do jogo; a IR.16 entra antes da loja — usuário (pelo maestro)
+
+**[O teto de 15 € desta decisão foi SUPERADO em 2026-12-16 pela D35: sem teto, gasto por motivo e previsão. O resto vale.]**
 
 Palavras do usuário: "o audio estava sendo gerado por nós e isso fez ficar em uma qualidade jogos antigos anos 80... veja o que estou fazendo no blowsPerMinute e veja como podemos alterar isso para cá." Depois de o maestro propor trocar a regra 5 e fixar o teto de 15 euros: "Autorizo a IR.16". **Aprovado:** (1) a regra 5 do `CLAUDE.md` deixa de proibir IA externa na arte e no som e passa a ser a regra do estúdio ([`ferramentas-de-ia.md`](../../studiokit/docs/ferramentas-de-ia.md)): **teto de 15 € no total do jogo**, estimar antes de cada chamada paga, aviso acima de 70% (10,50 €), parar e pedir ok acima de 100%, só o usuário sobe o teto, licença lida na fonte e registrada antes de qualquer arquivo entrar, nenhuma chave no repositório, nada copiado de obra existente; registro em [`gasto-ia.md`](gasto-ia.md) (acumulado 0,00 €); (2) a regra 6 (nada copiado de outro jogo) segue; (3) nova entrega **IR.16**, antes da loja, em três fases: A documentos e preparo do teste (feita), B análise e escuta cega novo × atual (depois que o usuário puser os WAVs na pasta), C ligação no jogo e medidas. **Isto não aprova nenhuma faixa nem efeito:** o que entra no jogo depende da escuta cega, da licença registrada e do ok dele. **Pendente do usuário (fase A):** gerar as faixas no plano Free do Stable Audio, na conta dele, pelo roteiro de [`audio-teste-escuta.md`](audio-teste-escuta.md), salvar em `C:\temp\idlerecycling\audio-ia\`, e enviar ao suporte a pergunta sobre uso comercial e conversão (condição T49 abaixo).
 

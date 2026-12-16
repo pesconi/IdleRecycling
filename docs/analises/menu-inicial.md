@@ -1,5 +1,11 @@
 # Análise: menu inicial no nível de jogo casual comercial (IR.22)
 
+> **Atualizado em 2026-12-16 (IR.24):** D-A e D-B estão RESOLVIDAS e o teto de 15 € foi removido (D35: gasto por motivo e
+> previsão; padrão de arte v2 do estúdio). O caminho **(d) continua válido**, agora com IA e pacote liberados por motivo e
+> previsão. As entregas foram **renumeradas**: K.a/K.b viram **K.35 a K.38 e K.40 do estúdio** e IR.23–IR.27 viram **IR.25 em
+> diante** (a IR.23 é a análise de anúncios), com a **revisão visual final** antes da loja 1.1. Onde o texto abaixo disser
+> "teto", "exceção do padrão" ou "IA só como saída de emergência", vale esta nota; a seção 5 está atualizada.
+
 Data: 2026-12-16. Entrega só de análise: nada mudou no jogo. Pedido do usuário: o menu inicial está "bem estranho"
 e ele quer o acabamento de um casual comercial (botões gordinhos com gradiente, brilho e contorno; título em letras
 3D arredondadas; fundo ilustrado; barra de recursos no topo; barra de navegação com ícones embaixo; JOGAR grande e
@@ -21,7 +27,7 @@ Convenção: **[F]** = fato lido no código, no doc ou na captura `docs/ir15/sA1
    contorno + sombra deslocada), fundo com as **pinturas do próprio jogo**, microinterações por **um `Update` em lote**.
 4. IA paga fica como **opção** (fundo/ornamentos), não no caminho principal. Custo recomendado: **0,00 €**; se o
    usuário quiser IA: estimativa ≤ 4,50 € [I], sobram ≥ 10,50 € dos 15,00 €.
-5. 2 entregas no kit (K.a, K.b) e 5 no jogo (IR.23 a IR.27); 1 rodada na fazenda no fim (~US$ 1,25 por rodada).
+5. Entregas do kit **K.35 a K.38 e K.40** (estúdio) e 6 no jogo (IR.25 a IR.30); 1 rodada na fazenda no fim (~US$ 1,25 por rodada).
 6. Desempenho: neutro ou melhor que hoje [I] (menos `Outline`/`Shadow` do uGUI, um atlas só), a provar na fazenda
    (A06, A36 5G, Pixel 9) e no OPPO; memória +2 a 5 MiB [I], bem abaixo dos alarmes.
 7. Decisões do usuário: D-A (estilo: exceção do padrão só na interface), D-B (IA ou não), D-C (quando publicar a 1.1).
@@ -91,7 +97,7 @@ respeitam "reduzir movimento"); microinterações sem alocação por quadro.
   ser provado.
 - **Esforço:** 2 entregas K + 3 a 4 no jogo. **No kit:** gerador de pele, microinterações, preset de título.
   **No jogo:** paleta, layout, ícones próprios, textos.
-- **Risco:** o gerador exige iteração visual (olho do usuário). Mitigação: prova de estilo (IR.23) antes do resto.
+- **Risco:** o gerador exige iteração visual (olho do usuário). Mitigação: prova de estilo (IR.25) antes do resto.
 - **Teto de qualidade:** alto para botões/painéis/título; **ilustração** (cenário, ornamentos) fica no que o motor
   renderiza (as pinturas do jogo).
 
@@ -138,9 +144,13 @@ respeitam "reduzir movimento"); microinterações sem alocação por quadro.
 
 **Caminho (d).** Numeração provisória; o maestro leva ao usuário antes de virar entrega oficial.
 
-Ordem: **K.a → K.b → IR.23 (prova de estilo) → [D-A] → IR.24 → IR.25 → IR.26 → IR.27 → [D-C]**.
+Ordem (renumerada em 2026-12-16): **K.35 → K.36 → K.37 → K.38 → K.40 (estúdio) → IR.25 (prova de estilo A/B, com `docs/style-guide.md` e
+`docs/referencias.md`) → IR.26 (painel inicial) → IR.27 (telas internas) → IR.28 (ícones) → IR.29 (revisão visual final) → IR.30 (gate
+na fazenda + AAB 1.1, `versionCode` 2) → [D-C]**. D-A e D-B já estão resolvidas (D35). A IR.25 só precisa dos K.35, K.37 e K.38 para a
+prova; o K.40 (menu principal padrão) entra antes da IR.26. Pele, shader, tipografia, juice, ícones e fundos saem do kit (regra 6); o
+formato exato de cada K.x é o do plano do `studiokit`.
 
-### K.a (kit): pele "doce" gerada por código
+### K.35 e K.36 (kit): pele 9-slice gerada por código e shader de UI (eram K.a)
 - **Escreve no:** `studiokit`. Sem citar este jogo; segue o aceite de lá.
 - **Faz:** gerador determinístico de sprites 9-slice (botão, painel, pílula de barra, chip de recurso, faixa de
   cabeçalho, selo) com gradiente vertical, borda interna, brilho e degrau, em papéis de cor do `UiRoleColors`;
@@ -149,7 +159,7 @@ Ordem: **K.a → K.b → IR.23 (prova de estilo) → [D-A] → IR.24 → IR.25 �
   em 3 tamanhos; isolamento do kit PASS; vitrine de peças no `TestProject`.
 - **Depende de:** nada. **Esforço:** 1 sessão grande.
 
-### K.b (kit): microinterações em lote e título 3D
+### K.37, K.38 e K.40 (kit): tipografia de título, juice em lote e menu principal padrão (eram K.b)
 - **Faz:** `UiJuice` (um MonoBehaviour com um `Update` percorrendo arrays pré-alocados: aperto com escala 0,94 e
   retorno com mola, pulsação ociosa do JOGAR 1,00→1,04 a ~1,2 s, reflexo que atravessa o botão por um filho
   `Image` dentro de `RectMask2D`, sem material novo, e brilho de toque pela cor do vértice), com `unscaledDeltaTime`,
@@ -157,46 +167,56 @@ Ordem: **K.a → K.b → IR.23 (prova de estilo) → [D-A] → IR.24 → IR.25 �
   partida); fábrica de preset TMP de **título** (face em gradiente, contorno, sombra deslocada).
 - **Aceite:** teste de zero alocação por quadro (`GC.Alloc` = 0 em 600 quadros com 10 botões registrados); com
   "reduzir movimento" o JOGAR não pulsa; título legível em pt e en nos 4 formatos.
-- **Depende de:** K.a. **Esforço:** 1 sessão.
+- **Depende de:** K.35. **Esforço:** 1 sessão. Aceite e escopo finais: os de K.37, K.38 e K.40 no plano do estúdio.
 
-### IR.23 (jogo): prova de estilo, só capturas
+### IR.25 (jogo): prova de estilo, só capturas
 - **Faz:** o painel inicial nas 2 versões (A: dentro do padrão atual melhorado, 2 tons e contorno grosso; B:
   "doce", com gradiente e brilho) renderizado pelo motor, 4 formatos × 2 idiomas, com o título, a barra de
   recursos, a navegação inferior, o JOGAR grande e o fundo do parque. Página privada para o usuário escolher no celular.
 - **Aceite:** capturas conferidas contra a lista "low-cost" do padrão de arte; nenhum botão fora da tela (`ScreenFit`);
   escolha do usuário registrada (D-A) no mesmo turno.
-- **Depende de:** K.a e K.b. **Esforço:** 1 sessão. Sem mudar o jogo publicado.
+- **Também faz (docs do jogo):** `docs/style-guide.md` (estilo próprio do jogo: paleta, formas, luz, tipografia, regras de ícone) e
+  `docs/referencias.md` (board de referência de qualidade: descrições, nada copiado, regra 7), feitos **antes** das capturas A/B.
+  O registro de revisão visual (P1–P20) das capturas vai em `docs/revisoes-visuais/` antes de mostrá-las ao usuário. Com a D35, as duas
+  versões podem usar IA e pacotes por motivo e previsão (`gasto-ia.md`, licença em `licencas.md`); a versão A deixa de ser "dois tons".
+- **Depende de:** K.35, K.37, K.38 (e K.36 se a versão B usar o reflexo animado). **Esforço:** 1 sessão. Sem mudar o jogo publicado.
 
-### IR.24 (jogo): painel inicial na pele escolhida
+### IR.26 (jogo): painel inicial na pele escolhida
 - **Faz:** reorganiza o `HomeScreen`: título no alto; barra de recursos com "+"; JOGAR como maior elemento, no centro
   óptico, com pulsação; cartão de camada mais enxuto; navegação inferior de 4 ícones com rótulo; grade da pintura
   menor e mais clara (as peças cobertas deixam de ser roxo escuro); fundo do parque do mundo.
 - **Aceite:** `Validate` do `HomeScreen` e testes de encaixe (4 formatos × 2 idiomas) PASS; EditMode PASS;
   isolamento PASS; capturas lado a lado com a IR.15e; sem `Instantiate`/`Destroy`; nenhuma mudança de economia ou de
   save (`economy-sim check` PASS).
-- **Depende de:** IR.23 e D-A. **Esforço:** 1 sessão.
+- **Depende de:** IR.25 e D-A. **Esforço:** 1 sessão.
 
-### IR.25 (jogo): telas internas na mesma pele
+### IR.27 (jogo): telas internas na mesma pele
 - **Faz:** Mundos, Loja, Equipe, Ajustes e Álbum com painel e cabeçalho em faixa, botões da nova pele, ícones de
   navegação coerentes; botão "X" redondo; estados (comprável, bloqueado, novo) pela forma e não só pela cor.
-- **Aceite:** igual à IR.24 nas 5 telas, 2 idiomas; textos longos do pt não cortam (auto-size).
-- **Depende de:** IR.24. **Esforço:** 1 a 2 sessões.
+- **Aceite:** igual à IR.26 nas 5 telas, 2 idiomas; textos longos do pt não cortam (auto-size).
+- **Depende de:** IR.26. **Esforço:** 1 a 2 sessões.
 
-### IR.26 (jogo): ícones e ornamentos
+### IR.28 (jogo): ícones e ornamentos
 - **Faz:** conjunto de ícones desenhados por código (mundos, loja, equipe, álbum, sementes, moedas, "+", estrela de
   missão), confete/estouro no "Jogar" e na entrada de peça nova. Se D-B = IA: a curadoria acontece aqui, com
   `gasto-ia.md` e `licencas.md` antes de importar.
 - **Aceite:** ícones legíveis a 1 cm; contraste ≥ 4,5:1 nos rótulos; licenças registradas se houver arte externa.
-- **Depende de:** IR.24 (pode correr junto da IR.25 se tocarem arquivos diferentes). **Esforço:** 1 sessão.
+- **Depende de:** IR.26 (pode correr junto da IR.27 se tocarem arquivos diferentes). **Esforço:** 1 sessão.
 
-### IR.27 (jogo): gate e pacote da versão 1.1
+### IR.29 (jogo): revisão visual final
+- **Faz:** a revisão de [`revisao-visual.md`](../../../studiokit/docs/revisao-visual.md) em todas as telas, ícone, capturas e gráfico da
+  loja, 4 formatos × 2 idiomas, P1–P20 item a item, registro em `docs/revisoes-visuais/`; conserta o que reprovar.
+- **Aceite:** registro aprovado e o usuário vê as capturas no celular; sem isso a IR.30 não começa.
+- **Depende de:** IR.27 e IR.28. **Esforço:** 1 sessão.
+
+### IR.30 (jogo): gate e pacote da versão 1.1
 - **Faz:** fazenda 3 de 3 (A06, A36 5G, Pixel 9; critério do jogo da regra 3: 30 qps, p95 ≤ 33,3 ms, < 5% > 50 ms,
   sem alocação por quadro, sem morte por memória), OPPO (CPU p95 ≤ 11 ms; GPU p95 ≤ 22 ms na máxima e ≤ 11 ms na
   mínima; PSS 450 MiB sem anúncios = alarme), AAB 1.1 com `versionCode` 2 pelo `Tools/store/build-signed-aab.ps1`
   (assinatura e envio do usuário), capturas novas da loja nos 2 idiomas.
 - **Custo:** ~US$ 1,25 por rodada; esperado 1 rodada, no pior caso 3 (US$ 3,75), dentro do limite do perfil.
 - **Aceite:** PASS nos 3 aparelhos; save aberto sem perda de uma versão 1.0 (teste de compatibilidade, T61).
-- **Depende de:** IR.25 e IR.26. **Esforço:** 1 sessão. Enviar ao Play Console é do usuário (regra 2).
+- **Depende de:** IR.29. **Esforço:** 1 sessão. Enviar ao Play Console é do usuário (regra 2).
 
 ## 6. Decisões e fichas
 
@@ -210,23 +230,23 @@ Ordem: **K.a → K.b → IR.23 (prova de estilo) → [D-A] → IR.24 → IR.25 �
 
 **Do usuário (3 fichas):**
 
-### D-A — Estilo visual: abrir exceção no padrão de arte só para a interface?
+### D-A — Estilo visual: abrir exceção no padrão de arte só para a interface? — **RESOLVIDA em 2026-12-16 (D35): sem exceção, o padrão v2 vale no jogo todo**
 - **Contexto:** o padrão de arte (T52, decisão do usuário de 2026-12-04) proíbe degradê e brilho especular e exige
   dois tons com borda dura. O menu atual cumpre isso e o usuário o acha "estranho"; o alvo que ele mandou usa
   justamente gradiente e brilho. O mundo 3D do jogo (cenário, robôs, máquinas) é "figurinha" de dois tons.
 - **Opção 1: exceção só na interface (menus, botões, painéis, título).** Gradiente suave e brilho nos botões; o
   mundo 3D segue no padrão. Risco: os dois estilos convivem; o menu "gordinho" pode destoar do jogo (mitigação:
-  mesma paleta, mesmo contorno de tinta e a prova da IR.23 mostrando as duas versões lado a lado).
-- **Opção 2: ficar dentro do padrão.** Versão A da IR.23: dois tons, contorno grosso, volume por degrau e
+  mesma paleta, mesmo contorno de tinta e a prova da IR.25 mostrando as duas versões lado a lado).
+- **Opção 2: ficar dentro do padrão.** Versão A da IR.25: dois tons, contorno grosso, volume por degrau e
   sombra colorida, sem degradê. Risco: pode não chegar ao nível de acabamento pedido e o usuário continuar achando
   "chapado".
 - **Opção 3: estilo doce também no mundo 3D.** Muda o jogo publicado inteiro; retrabalho grande e risco no
   desempenho. Não recomendo.
-- **Recomendação: Opção 1,** decidida **depois de ver a IR.23** (as duas versões em capturas). Se o usuário já
+- **Recomendação: Opção 1,** decidida **depois de ver a IR.25** (as duas versões em capturas). Se o usuário já
   quiser decidir sem ver, a 1 é a escolha. Precisa de uma frase dele; o maestro atualiza `padrao-de-arte.md` (regra
   do estúdio, entrega K) com a exceção, sem citar este jogo.
 
-### D-B — Fundo e ornamentos: só por código (0 €) ou também com IA?
+### D-B — Fundo e ornamentos: só por código (0 €) ou também com IA? — **RESOLVIDA em 2026-12-16 (D35): o melhor resultado pelo menor custo, com motivo e previsão; IA e pacote não são proibidos**
 - **Contexto:** o caminho recomendado já fecha o alvo sem IA: pele por código, fundo com o parque renderizado pelo
   motor, ornamentos desenhados por código. IA poderia dar cenário mais "pintado" e ornamentos mais ricos.
 - **Opção 1: sem IA (0,00 €).** Repetível, sem licença nova, funciona nos 2 idiomas. Risco: ornamentos mais simples.
@@ -235,21 +255,21 @@ Ordem: **K.a → K.b → IR.23 (prova de estilo) → [D-A] → IR.24 → IR.25 �
   gasto vira retrabalho; divulgação de IA na loja.
 - **Opção 3: pacote pago de terceiros.** Provável custo acima do teto e estilo genérico; exige o ok do usuário
   para qualquer valor acima de 15 €. Não recomendo.
-- **Recomendação: Opção 1;** reavaliar depois da IR.24, com capturas, se ainda faltar "vida" no fundo.
+- **Recomendação: Opção 1;** reavaliar depois da IR.26, com capturas, se ainda faltar "vida" no fundo.
 
 ### D-C — Quando publicar a atualização 1.1?
 - **Contexto:** o jogo está na produção (versão 1.0, `versionCode` 1). A mudança é só visual (save e economia
   intactos), mas o AAB e o envio são do usuário (regra 2). A IR.14 (modo infinito) segue ADIADA (D34).
-- **Opção 1: 1.1 só com o visual novo,** assim que a IR.27 passar. Risco: uma atualização de loja só de visual
+- **Opção 1: 1.1 só com o visual novo,** assim que a IR.30 passar. Risco: uma atualização de loja só de visual
   (revisão do Google a cada envio; as capturas da loja precisam ser refeitas).
 - **Opção 2: segurar até haver mais mudanças** (com dados da produção, ou a IR.14). Risco: a loja continua com o
   menu que o usuário não gosta.
-- **Recomendação: Opção 1.** Decidir só no fim, com as capturas da IR.27 nas mãos.
+- **Recomendação: Opção 1.** Decidir só no fim, com as capturas da IR.30 nas mãos.
 
 ## 7. Riscos e o que ficou fora
 
 - **Não medi nada:** esta sessão não rodou o Unity nem a fazenda; todos os números de desempenho/memória são **[I]**
-  e a prova é a IR.27 (e as medidas diárias no OPPO durante a IR.24/IR.25).
+  e a prova é a IR.30 (e as medidas diárias no OPPO durante a IR.26/IR.27).
 - A captura usada é a da IR.15 (2026-12-15); a IR.15e pode ter mudado pequenos detalhes do painel.
 - Se a D-A for a Opção 2, K.a e K.b ainda servem (o gerador aceita "sem degradê").
 - Conferir a lista "low-cost" do padrão de arte antes de mostrar qualquer captura ao usuário (item 5: "interface
