@@ -51,7 +51,7 @@ namespace JungleDegree.IdleRecycling.Editor
             }
         }
 
-        private static string ReadFolder(string[] arguments)
+        private static string ReadFolder(string[] arguments, string fallback = @"C:\temp\idlerecycling\shots-ir25")
         {
             for (int i = 0; i < arguments.Length - 1; i++)
             {
@@ -61,7 +61,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
             }
 
-            return @"C:\temp\idlerecycling\shots-ir25";
+            return fallback;
         }
 
         public static List<string> Run(string folder)
@@ -80,7 +80,8 @@ namespace JungleDegree.IdleRecycling.Editor
                     {
                         int height = ScreenFit.Heights[shape];
                         string where = look + " " + ScreenFit.ShapeNames[shape];
-                        RenderTexture target = Render(look, height, parks[shape], false, found, where);
+                        Texture2D park = parks[shape];
+                        RenderTexture target = Render(height, root => BuildHome(root, Skin.Of(look), park, look), true, found, where);
                         ScreenFit.Paste(target, sheet, shape, SheetGap);
                         Save(target, Path.Combine(folder, $"{look}-{language}-{ScreenFit.ShapeNames[shape]}.jpg"));
                         target.Release();
@@ -92,7 +93,7 @@ namespace JungleDegree.IdleRecycling.Editor
             }, problems);
             foreach (Look look in Enum.GetValues(typeof(Look)))
             {
-                RenderTexture states = Render(look, 1920, parks[0], true, problems, look + " states");
+                RenderTexture states = Render(1920, root => BuildStates(root, Skin.Of(look)), false, problems, look + " states");
                 Save(states, Path.Combine(folder, $"{look}-states.jpg"));
                 states.Release();
             }
@@ -139,7 +140,7 @@ namespace JungleDegree.IdleRecycling.Editor
 
         // ---- one capture: a fresh scene with a camera and the canvas, rendered to a texture ----
 
-        private static RenderTexture Render(Look look, int height, Texture2D park, bool states, List<string> problems, string where)
+        private static RenderTexture Render(int height, Action<RectTransform> build, bool check, List<string> problems, string where)
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var cameraObject = new GameObject("Camera");
@@ -157,14 +158,7 @@ namespace JungleDegree.IdleRecycling.Editor
             canvas.planeDistance = 10f;
             camera.Render();
             var root = (RectTransform)canvas.transform;
-            if (states)
-            {
-                BuildStates(root, Skin.Of(look));
-            }
-            else
-            {
-                BuildHome(root, Skin.Of(look), park, look);
-            }
+            build(root);
 
             Canvas.ForceUpdateCanvases();
             foreach (TMP_Text text in canvas.GetComponentsInChildren<TMP_Text>(false))
@@ -173,7 +167,7 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             Canvas.ForceUpdateCanvases();
-            if (!states)
+            if (check)
             {
                 ScreenFit.CheckButtons(root, where, problems);
                 ScreenFit.CheckGrid(root, where, problems);
@@ -194,7 +188,7 @@ namespace JungleDegree.IdleRecycling.Editor
             public Plate Action, Kraft, Cream, Gold;
             public Sprite Main, ChipPlate, GearPlate, NavBar, Card, MissionPlate, TrackPlate, FillPlate, ShadowMain, ShadowChip, ShadowBar, ShadowCard, ShadowGear;
             public Sprite Worlds, Shop, Crew, Album, Seed, Gear, Plus, Lock, Star, Leaf, Glow, Dot, Top, Bottom;
-            public Sprite SmallAction, SmallCream, SmallGold;
+            public Sprite SmallAction, SmallCream, SmallGold, PillAction, PillCream, PillGold, Back, Check;
             public Look Look;
             public bool Rich;
             public Color TitleTop, TitleBottom, ParkTop, ParkBottom;
@@ -249,6 +243,9 @@ namespace JungleDegree.IdleRecycling.Editor
                 skin.ChipPlate = PlateSprite(skin.Cream, 120);
                 skin.SmallCream = PlateSprite(skin.Cream, 96);
                 skin.SmallGold = PlateSprite(skin.Gold, 96);
+                skin.PillAction = PlateSprite(skin.Action.WithRadius(30f), 72);
+                skin.PillCream = PlateSprite(skin.Cream.WithRadius(28f), 64);
+                skin.PillGold = PlateSprite(skin.Gold.WithRadius(28f), 64);
                 skin.GearPlate = PlateSprite(new Plate(colors.KraftTop, colors.KraftMid, Color.Lerp(colors.KraftMid, colors.KraftBase, 0.3f), colors.KraftBase, 0.12f, colors.Ink, line, 60f, gloss * 0.7f, rich, rim, grain, false), 120);
                 skin.NavBar = PlateSprite(skin.Kraft, 176);
                 skin.Card = PlateSprite(skin.Cream, 168);
@@ -272,6 +269,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 skin.Lock = Icon(IconKind.Lock, colors, iconLine);
                 skin.Star = Icon(IconKind.Star, colors, iconLine);
                 skin.Leaf = Icon(IconKind.Leaf, colors, iconLine);
+                skin.Back = Icon(IconKind.Back, colors, iconLine);
+                skin.Check = Icon(IconKind.Check, colors, iconLine);
                 skin.Glow = GlowSprite(256, 1.6f);
                 skin.Top = FadeSprite(new Color(0.10f, 0.12f, 0.06f, 0.45f), true);
                 skin.Bottom = FadeSprite(new Color(0.16f, 0.10f, 0.04f, 0.62f), false);
@@ -353,7 +352,8 @@ namespace JungleDegree.IdleRecycling.Editor
                 Picture(under, shadow, Color.white, true);
             }
 
-            Image image = Picture(holder, face, Color.white, true);
+            // the face is its own child, after the shadow, so the shadow never darkens it
+            Image image = Picture(Stretch("Face", holder), face, Color.white, true);
             image.raycastTarget = true;
             var button = holder.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
@@ -522,7 +522,7 @@ namespace JungleDegree.IdleRecycling.Editor
             {
                 float y = -120f - i * 280f;
                 RectTransform cell = PlateButton(names[i], root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(640f, 232f), skin.Main, i == 1 ? null : skin.ShadowMain, new Vector2(40f, 40f), i == 1 ? 0f : 18f);
-                Image face = cell.GetComponent<Image>();
+                Image face = (Image)cell.GetComponent<Button>().targetGraphic;
                 Color shade = Color.white;
                 if (i == 1)
                 {

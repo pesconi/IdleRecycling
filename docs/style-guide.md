@@ -74,3 +74,36 @@ antes e depois. Até esta entrega nenhuma IA foi usada: tudo é desenhado por c�
 ## 10. Referências
 
 Quadro de referência em [`referencias.md`](referencias.md).
+
+## 11. Telas internas (IR.27b, depois da reprovação D38)
+
+Diagnóstico em [`analises/telas-internas.md`](analises/telas-internas.md). Regra-mãe: **a tela interna é o painel com
+outro conteúdo**, nunca uma folha de papel por cima do jogo. Esqueleto igual em todas, de cima para baixo:
+
+1. **Fundo temático:** a cena do parque do mundo atual, a mesma luz do painel (de cima à esquerda), coberta por um véu de
+   tinta quente em degradê (mais forte em cima e embaixo, ~45% no meio) para os painéis lerem; no B, um brilho dourado
+   suave atrás do título e folhas soltas. Nunca papel creme em tela cheia.
+2. **Cabeçalho (altura 200, a partir da área segura):** botão **voltar** em placa kraft 144×144 à esquerda (seta creme
+   com contorno), **título 3D** no centro (o mesmo do painel: face ouro em degradê, contorno de tinta, sombra (8, −22) e,
+   no B, aro creme), 110–130 de corpo; à direita, a **barra de sementes** (chip kraft com o ícone e o número) quando a tela
+   gasta sementes. Nada de "X" redondo.
+3. **Painel em camadas:** placa kraft grande (contorno 8–10, raio 48, degradê, aro de luz, sombra suave) e, dentro dela,
+   cartões creme; o painel termina onde o conteúdo termina (sem papel vazio). Margem 60 da tela, 32 dentro do painel,
+   vão 24 entre cartões.
+4. **Abas:** placas gordas de 120 de altura, uma por categoria, juntas sobre o painel. **Selecionada:** placa ouro, texto
+   de tinta `#2B2620`, 8 px mais alta. **Não selecionada:** placa kraft, texto creme com contorno de tinta. Nunca texto
+   claro sobre verde (correção do contraste da IR.27).
+5. **Cartão de lista (loja, equipe, mundos):** cartão creme de 216–240 de altura, largura cheia do painel; **ilustração
+   grande** (176–200) à esquerda dentro de um poço kraft claro; nome (destaque 52) e efeito (corpo 38) no meio; **valor**
+   (preço em ouro com o ícone de semente) e **ação** (placa de 120 de altura) à direita.
+6. **Estados do cartão (por forma e cor, P13):** comprável (COMPRAR verde, preço ouro); sem sementes (COMPRAR cinza com o
+   preço em vermelho-tijolo); possuído (USAR creme); em uso (selo verde "EM USO" com visto, cartão com aro ouro); bloqueado
+   (ilustração apagada, cadeado grande, condição escrita); no máximo (selo ouro "MÁX" com estrela).
+7. **Estado vazio:** ilustração do robozinho ou folha grande + frase curta de corpo + uma ação; nunca um quadro vazio.
+8. **Recompensa:** sempre em ouro (número grande com ícone de semente e brilho atrás); o botão que dá mais (2× COM
+   ANÚNCIO) é a ação dominante em ouro; o secundário em kraft.
+9. **Rodapé de ação:** quando a tela tem uma ação principal, ela fica no rodapé (altura 176–232, como o JOGAR), acima da
+   área segura.
+
+**A × B (prova da IR.27b):** A contida (contorno 6–7, sem folhas, véu mais escuro, cartões lisos); B rica (contorno 8–10,
+brilho atrás do título, folhas e estrelas, faixa de mundo em placa ouro, aro ouro no item em uso). O dono escolhe.

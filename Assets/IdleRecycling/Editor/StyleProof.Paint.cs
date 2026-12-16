@@ -46,6 +46,9 @@ namespace JungleDegree.IdleRecycling.Editor
             public float Rim { get; }
             public float Grain { get; }
             public bool Corrugate { get; }
+
+            /// <summary>The same plate with another corner radius (pills and small seals).</summary>
+            public Plate WithRadius(float radius) => new Plate(Top, Mid, Bottom, Base, BaseShare, Ink, Outline, radius, Gloss, Crescent, Rim, Grain, Corrugate);
         }
 
         private static float Smooth(float edge0, float edge1, float x)
@@ -367,7 +370,7 @@ namespace JungleDegree.IdleRecycling.Editor
             };
         }
 
-        public enum IconKind { Worlds, Shop, Crew, Album, Seed, Gear, Plus, Lock, Star, Leaf }
+        public enum IconKind { Worlds, Shop, Crew, Album, Seed, Gear, Plus, Lock, Star, Leaf, Back, Check }
 
         /// <summary>The icon family: 128 px, ink outline, top-left rim light, the studio's few hues only.</summary>
         public static Sprite Icon(IconKind kind, Palette colors, float outline)
@@ -437,6 +440,12 @@ namespace JungleDegree.IdleRecycling.Editor
                     break;
                 }
 
+                case IconKind.Back: // a chunky arrow pointing left
+                    icon.Part(Union(Box(70, 64, 36, 12, 6), Tilted(Box(46, 80, 26, 12, 6), 46, 80, 45f), Tilted(Box(46, 48, 26, 12, 6), 46, 48, -45f)), colors.Cream, colors.CreamShade);
+                    break;
+                case IconKind.Check: // a tick
+                    icon.Part(Union(Tilted(Box(42, 56, 20, 12, 6), 42, 56, -45f), Tilted(Box(76, 68, 36, 12, 6), 76, 68, 45f)), colors.Cream, colors.CreamShade);
+                    break;
                 case IconKind.Leaf:
                     icon.Part(Ellipse(64, 64, 20, 50, 40), colors.LeafTop, colors.LeafBase);
                     icon.Part(Ellipse(64, 64, 2.5f, 42, 40), colors.LeafBase, colors.LeafBase, false, 0.5f);
