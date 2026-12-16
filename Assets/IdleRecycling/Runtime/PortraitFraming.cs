@@ -17,6 +17,9 @@ namespace JungleDegree.IdleRecycling
         /// <summary>How far the camera may move back at most (the line at 1/1.3 of its size).</summary>
         public const float MostDistance = 1.3f;
 
+        /// <summary>With the home panel's title over the top (IR.26) the scene may step back further, so the villain stays under it.</summary>
+        public const float HomeMostDistance = 1.8f;
+
         [Tooltip("Degrees across the screen's width.")]
         [Range(5f, 120f)] [SerializeField] private float horizontalFov = 22f;
 
@@ -47,6 +50,15 @@ namespace JungleDegree.IdleRecycling
         private Camera view;
         private float framedAspect = -1f;
         private Rect framedSafe;
+        private float titleZone;
+        private float stackZone;
+        private float framedZone;
+        private float framedStack;
+        private bool settling;
+        private bool homeUp;
+        private Vector3 targetPosition;
+        private float targetPitch;
+        private float targetDistance;
 
         public float HorizontalFov => horizontalFov;
 
@@ -87,16 +99,23 @@ namespace JungleDegree.IdleRecycling
         /// <paramref name="safeTop"/> of its height out: the camera's position and pitch, and its distance as a multiple of
         /// the base one (1 when the villain fits).
         /// </summary>
-        public void Solve(float aspect, float safeBottom, float safeTop, out Vector3 position, out float pitch, out float distance)
+        public void Solve(float aspect, float safeBottom, float safeTop, out Vector3 position, out float pitch, out float distance) =>
+            Solve(aspect, safeBottom, safeTop, 0f, 0f, out position, out pitch, out distance);
+
+        /// <summary>
+        /// As above, with a free zone of <paramref name="titleUnits"/> canvas units under the safe area's top (the home panel's
+        /// title, IR.26): the villain's top stays under it, the scene stepping back as far as <see cref="HomeMostDistance"/>.
+        /// </summary>
+        public void Solve(float aspect, float safeBottom, float safeTop, float titleUnits, float stackUnits, out Vector3 position, out float pitch, out float distance)
         {
             float vertical = VerticalFov(horizontalFov, aspect);
             float unit = aspect / canvasWidth; // one canvas unit, as a share of the screen's height
-            float bottom = safeBottom + hudTop * unit;
-            float top = 1f - safeTop - bannerBottom * unit;
+            float bottom = safeBottom + Mathf.Max(hudTop, stackUnits) * unit;
+            float top = 1f - safeTop - Mathf.Max(bannerBottom, titleUnits) * unit;
             distance = 1f;
             if (!Fits(distance, vertical, bottom, top, out position, out pitch))
             {
-                float near = 1f, far = MostDistance;
+                float near = 1f, far = titleUnits > bannerBottom ? HomeMostDistance : MostDistance;
                 for (int step = 0; step < 24; step++)
                 {
                     float middle = 0.5f * (near + far);
@@ -125,6 +144,25 @@ namespace JungleDegree.IdleRecycling
         /// <summary>Frames the camera for <paramref name="aspect"/> with no safe-area insets (captures call it for a render texture's shape).</summary>
         public void Frame(float aspect) => Frame(aspect, 0f, 0f);
 
+        /// <summary>The aspect (width / height) of the last framing.</summary>
+        public float Aspect => framedAspect;
+
+        /// <summary>Raised after each framing, with the aspect (the home panel fits its title to the screen's shape).</summary>
+        public event System.Action<float> Framed;
+
+        /// <summary>
+        /// While the home panel is up its title and its stack of buttons take the top and the bottom (<see cref="HomeLayout"/>)
+        /// and the camera leaves them free; false gives them back. The camera eases to the new framing.
+        /// </summary>
+        public void SetHome(bool up)
+        {
+            homeUp = up;
+            titleZone = ZoneFor(framedAspect);
+            stackZone = up ? HomeLayout.StackZone : 0f;
+        }
+
+        private float ZoneFor(float aspect) => homeUp ? HomeLayout.TitleZone(aspect) : 0f;
+
         public void Frame(float aspect, float safeBottom, float safeTop)
         {
             if (view == null)
@@ -132,11 +170,13 @@ namespace JungleDegree.IdleRecycling
                 view = GetComponent<Camera>();
             }
 
-            Solve(aspect, safeBottom, safeTop, out Vector3 position, out float pitch, out float distance);
+            titleZone = ZoneFor(aspect);
+            Solve(aspect, safeBottom, safeTop, titleZone, stackZone, out Vector3 position, out float pitch, out float distance);
             view.fieldOfView = VerticalFov(horizontalFov, aspect);
             transform.SetPositionAndRotation(position, Quaternion.Euler(pitch, yaw, 0f));
             Distance = distance;
             framedAspect = aspect;
+            Framed?.Invoke(aspect);
         }
 
         private void LateUpdate()
@@ -150,12 +190,48 @@ namespace JungleDegree.IdleRecycling
             Rect safe = Screen.safeArea;
             if (Mathf.Approximately(aspect, framedAspect) && safe == framedSafe)
             {
+                if (!Mathf.Approximately(titleZone, framedZone) || !Mathf.Approximately(stackZone, framedStack))
+                {
+                    framedZone = titleZone;
+                    framedStack = stackZone;
+                    float h = Mathf.Max(1f, Screen.height);
+                    Solve(aspect, safe.yMin / h, (h - safe.yMax) / h, titleZone, stackZone, out targetPosition, out targetPitch, out targetDistance);
+                    settling = true;
+                }
+
+                if (settling)
+                {
+                    Settle();
+                }
+
                 return;
             }
 
             framedSafe = safe;
+            framedZone = titleZone;
+            framedStack = stackZone;
+            settling = false;
             float height = Mathf.Max(1f, Screen.height);
             Frame(aspect, safe.yMin / height, (height - safe.yMax) / height);
+        }
+
+        // Eases the camera to the target framing (the title's zone came or went); a frame allocates nothing.
+        private void Settle()
+        {
+            Transform eye = transform;
+            float follow = ReduceMotion.Active ? 1f : 1f - Mathf.Exp(-9f * Time.unscaledDeltaTime);
+            Vector3 position = Vector3.Lerp(eye.position, targetPosition, follow);
+            float pitch = Mathf.LerpAngle(eye.eulerAngles.x, targetPitch, follow);
+            Distance = Mathf.Lerp(Distance, targetDistance, follow);
+            if ((position - targetPosition).sqrMagnitude < 1e-6f && Mathf.Abs(Mathf.DeltaAngle(pitch, targetPitch)) < 0.01f)
+            {
+                position = targetPosition;
+                pitch = targetPitch;
+                Distance = targetDistance;
+                settling = false;
+            }
+
+            eye.SetPositionAndRotation(position, Quaternion.Euler(pitch, yaw, 0f));
         }
     }
 }

@@ -41,8 +41,8 @@ tinta. Nada de metal cromado, vidro ou madeira no menu.
 
 - **Título e botões:** Baloo 2 ExtraBold (SIL OFL, `Assets/IdleRecycling/Fonts/Baloo2-OFL.txt`, registrada em
   `docs/licencas.md`).
-- **Corpo:** hoje também Baloo 2 ExtraBold em tamanho pequeno; a fonte de corpo própria (Baloo 2 Medium/SemiBold, mesma
-  família e licença) ainda **não entrou** (baixar arquivo exige o ok do usuário) — pendência registrada na revisão.
+- **Corpo:** Baloo 2 Medium/SemiBold (mesma família, SIL OFL, `Assets/IdleRecycling/Fonts/Baloo2-Body-OFL.txt`, registrada em
+  `docs/licencas.md`; entrou na IR.26 com o ok do usuário na D36). Corpo e legendas usam SemiBold sobre cor e Medium sobre cartão.
 - Cinco tamanhos na tela de 1080: título 400/250, botão principal 128, destaque 76–52, corpo 44–38, legenda 34.
 - Título: face em degradê vertical, contorno de tinta, camada de sombra deslocada (8, −22) e, no B, aro creme externo.
   Contraste ≥ 4,5:1 (tinta sobre creme; branco com contorno de tinta sobre verde). Rótulo de botão ≤ 2 palavras.

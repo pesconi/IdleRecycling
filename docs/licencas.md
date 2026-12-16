@@ -24,6 +24,25 @@ bytes e o que a licença pede. Nada entra sem linha aqui (regra 5 do `CLAUDE.md`
 - **No jogo:** o `SdfFontFactory` do kit gera um atlas estático (`Baloo2-ExtraBold SDF.asset`) com ASCII e os acentos
   do português. Nada é rasterizado em tempo de execução.
 
+## Baloo 2 Medium e SemiBold (fonte de corpo, D36, IR.26)
+
+- **Autorização:** o usuário mandou baixar a fonte em 2026-12-16 ("B e baixar fonte", D36). Gasto 0,00 €.
+- **Origem:** repositório oficial do autor, `github.com/EkType/Baloo2`, release `1.640`
+  (`https://github.com/EkType/Baloo2/releases/download/1.640/Baloo2_1.640.zip`, 8 509 706 bytes, SHA-256
+  `1f810c51d46a826294d2b9974db0a981a20b06bb629af4aab2f9687e15fd77c1`). Do zip só entram dois arquivos, estáticos e
+  sem alteração (nada foi executado nem instalado): `Devanagari/Baloo2-Medium.ttf` e `Devanagari/Baloo2-SemiBold.ttf`
+  (a pasta do script Devanágari traz também o alfabeto latino, que é o que o jogo usa; o jogo só gera o atlas das letras
+  latinas e acentos do português).
+- **Licença:** SIL Open Font License 1.1, copyright 2019 Ek Type (www.ektype.in), do `OFL.txt` do branch `master` do
+  mesmo repositório (SHA-256 `71553532f1a32adcd610d11a79535fae28c56df4e3e877c5ae3b585633e36efc`); o texto é o mesmo da
+  `Baloo2-OFL.txt` da ExtraBold, só muda a linha do copyright. Sem Reserved Font Name. Os arquivos vão sem mudança, então
+  a licença segue junto ([`Assets/IdleRecycling/Fonts/Baloo2-Body-OFL.txt`](../Assets/IdleRecycling/Fonts/Baloo2-Body-OFL.txt)).
+- **Conferência (SHA-256):**
+  - `Baloo2-Medium.ttf`: `9cedaced49115a8287750f81138898fa13ae9b66059a99a8fd7a9dc8b48ac1ce` (664 080 bytes)
+  - `Baloo2-SemiBold.ttf`: `d12984e4dddf94b94cd39167d79a49cb9a0e19a207666c752562cb482e6c55a3` (665 788 bytes)
+- **No jogo:** atlas estáticos `Baloo2-Medium SDF.asset` e `Baloo2-SemiBold SDF.asset` (mesmo `SdfFontFactory` da ExtraBold),
+  nada rasterizado em tempo de execução.
+
 ## TextMesh Pro Essential Resources (IR.3)
 
 - **Origem:** pacote `com.unity.ugui` 2.6.0 da Unity (`Package Resources/TMP Essential Resources.unitypackage`),

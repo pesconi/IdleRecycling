@@ -11,7 +11,7 @@ using UnityEngine;
 namespace JungleDegree.IdleRecycling.Editor
 {
     /// <summary>
-    /// The game's type (D1): Baloo 2 ExtraBold, SIL OFL 1.1, made from the official variable font by
+    /// The game's type (D1): Baloo 2 ExtraBold for titles and numbers, and (D36, IR.26) Medium and SemiBold for the body, from the author's release, SIL OFL 1.1, made from the official variable font by
     /// <c>Tools/fonts/baloo2_extrabold.py</c> (register in <c>docs/licencas.md</c>), baked once by the kit's
     /// <see cref="SdfFontFactory"/> into a static atlas with every character the game writes, a material per role (text on a
     /// vivid face, text on a light card, numbers) and the inline icons of the captions (the coin, drawn by code).
@@ -25,12 +25,26 @@ namespace JungleDegree.IdleRecycling.Editor
         public const string OnColorPath = Folder + "/Baloo2 OnColor.mat";
         public const string OnCardPath = Folder + "/Baloo2 OnCard.mat";
         public const string NumbersPath = Folder + "/Baloo2 Numbers.mat";
+        public const string MediumPath = Folder + "/Baloo2-Medium.ttf";
+        public const string SemiBoldPath = Folder + "/Baloo2-SemiBold.ttf";
+        public const string BodyLicencePath = Folder + "/Baloo2-Body-OFL.txt";
+        public const string MediumSdfPath = Folder + "/Baloo2-Medium SDF.asset";
+        public const string SemiBoldSdfPath = Folder + "/Baloo2-SemiBold SDF.asset";
+        public const string BodyOnCardPath = Folder + "/Baloo2 Body OnCard.mat";
+        public const string TitleShadowPath = Folder + "/Baloo2 Title Shadow.mat";
+        public const string TitleRimPath = Folder + "/Baloo2 Title Rim.mat";
+        public const string TitleInkPath = Folder + "/Baloo2 Title Ink.mat";
+        public const string PlayShadowPath = Folder + "/Baloo2 Play Shadow.mat";
+        public const string BodyOnColorPath = Folder + "/Baloo2 Body OnColor.mat";
         public const string IconsTexturePath = Folder + "/Icons.png";
         public const string IconsPath = Folder + "/Icons.asset";
 
         /// <summary>SHA-256 of the font and its licence as the script writes them (docs/licencas.md).</summary>
         public const string FontSha256 = "dc26f2d042fb950d826bb786242fbcb72d59ba8686a0ce88e5c11d866f6e3402";
         public const string LicenceSha256 = "ad09b05dc8bc678c9daf7c4c5f7ef1f55e5726127f4330b2e98e40b9dffcb860";
+        public const string MediumSha256 = "9cedaced49115a8287750f81138898fa13ae9b66059a99a8fd7a9dc8b48ac1ce";
+        public const string SemiBoldSha256 = "d12984e4dddf94b94cd39167d79a49cb9a0e19a207666c752562cb482e6c55a3";
+        public const string BodyLicenceSha256 = "71553532f1a32adcd610d11a79535fae28c56df4e3e877c5ae3b585633e36efc";
 
         /// <summary>
         /// Every character the game writes: ASCII (the numbers and the short numbers), the Portuguese accents, every character of
@@ -57,6 +71,14 @@ namespace JungleDegree.IdleRecycling.Editor
         public sealed class Set
         {
             public TMP_FontAsset Font;
+            public TMP_FontAsset Medium;
+            public TMP_FontAsset SemiBold;
+            public Material BodyOnCard;
+            public Material BodyOnColor;
+            public Material TitleShadow;
+            public Material TitleRim;
+            public Material TitleInk;
+            public Material PlayShadow;
             public Material OnColor;
             public Material OnCard;
             public Material Numbers;
@@ -75,9 +97,23 @@ namespace JungleDegree.IdleRecycling.Editor
 
             TMP_FontAsset sdf = SdfFontFactory.EnsureStatic(ttf, SdfPath, Characters);
             Color ink = StageLook.Ink;
+            var body = new[]
+            {
+                SdfFontFactory.EnsureStatic(AssetDatabase.LoadAssetAtPath<Font>(MediumPath), MediumSdfPath, Characters),
+                SdfFontFactory.EnsureStatic(AssetDatabase.LoadAssetAtPath<Font>(SemiBoldPath), SemiBoldSdfPath, Characters),
+            };
             var set = new Set
             {
                 Font = sdf,
+                Medium = body[0],
+                SemiBold = body[1],
+                BodyOnCard = SdfFontFactory.WritePreset(BodyOnCardPath, body[0], Color.white, ink, 0f),
+                BodyOnColor = SdfFontFactory.WritePreset(BodyOnColorPath, body[1], Color.white, ink, CaptionOutline),
+                // The home title's layers (IR.26): an offset shadow, a cream rim, the ink outline; the face is OnCard (no outline).
+                TitleShadow = SdfFontFactory.WritePreset(TitleShadowPath, sdf, Color.white, new Color(0.05f, 0.03f, 0f, 0.55f), 0.42f),
+                TitleRim = SdfFontFactory.WritePreset(TitleRimPath, sdf, Color.white, new Color(1f, 0.957f, 0.847f, 1f), 0.46f),
+                TitleInk = SdfFontFactory.WritePreset(TitleInkPath, sdf, Color.white, ink, 0.36f),
+                PlayShadow = SdfFontFactory.WritePreset(PlayShadowPath, sdf, Color.white, new Color(0.1f, 0.3f, 0.1f, 0.85f), CaptionOutline),
                 OnColor = SdfFontFactory.WritePreset(OnColorPath, sdf, Color.white, ink, CaptionOutline),
                 OnCard = SdfFontFactory.WritePreset(OnCardPath, sdf, Color.white, ink, 0f),
                 Numbers = SdfFontFactory.WritePreset(NumbersPath, sdf, Color.white, ink, NumberOutline),
@@ -91,7 +127,11 @@ namespace JungleDegree.IdleRecycling.Editor
         public static List<string> Problems()
         {
             var problems = new List<string>();
-            foreach ((string path, string expected) in new[] { (FontPath, FontSha256), (LicencePath, LicenceSha256) })
+            foreach ((string path, string expected) in new[]
+            {
+                (FontPath, FontSha256), (LicencePath, LicenceSha256), (MediumPath, MediumSha256), (SemiBoldPath, SemiBoldSha256),
+                (BodyLicencePath, BodyLicenceSha256),
+            })
             {
                 if (!File.Exists(path))
                 {

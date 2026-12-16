@@ -33,6 +33,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D33 | Efeitos sonoros, escuta 2: 5 de 7 novos (Interface Sounds e Casino Audio); moeda e prêmio ficam como estão (2026-12-15) | **decidida em 2026-12-15** (usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: novo; Reward: atual; NewHelper: novo; NewModel: novo; Bloom: novo") | — (entrega IR.16d) |
 | D34 | IR.14 (modo infinito): fazer antes da loja ou adiar (pergunta do usuário, 2026-12-15) | **decidida em 2026-12-15: adiar** (usuário: "Sim, adiar") | IR.14 ADIADA; retoma com dados da produção (IR.21: publicado direto, sem teste fechado) e pede o ok antes de economia/save |
 | D35 | Padrão visual profissional (v2) e fim do teto de gasto: gasto por motivo e previsão; resolve D-A e D-B do menu (2026-12-16) | **decidida em 2026-12-16** (usuário, dono do estúdio) | — (regras 3–6 do `CLAUDE.md` reescritas na IR.24; prova de estilo é a próxima entrega) |
+| D36 | Estilo do painel inicial: versão **B** (mais rica) da prova A/B e permissão para baixar a fonte de corpo Baloo 2 (2026-12-16) | **decidida em 2026-12-16** (usuário: "B e baixar fonte") | IR.26 (feita sobre ela) |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app (**superada em parte pela D30**: os 450 MiB são alarme, não bloqueio) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -2530,3 +2531,9 @@ Palavras do usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: nov
 - **Faixa do lançamento (dito pelo usuário em 2026-12-16, IR.21):** o mesmo AAB `JunkToPark-1.0-1.aab` (código 1) serviu ao teste interno/externo e à produção; o app foi publicado direto em produção (estúdio de uma pessoa só; essas etapas de teste não são obrigatórias para conta empresarial). Os aceites da IR.17 e da IR.17b no OPPO também foram dados nessa data.
 - **Não informado (não registrado):** países, ligação do AdMob à ficha e se o AAB assinado foi medido no OPPO com os IDs reais.
 - **Documentos ajustados:** regra 10 do `CLAUDE.md`, Painel, "Caminho até a loja" e Histórico do plano, `loja/passo-a-passo.md`. Nenhum código, asset, economia ou save mudou; gasto de IA 0,00 €.
+
+### 2026-12-16 — D36 — Estilo do painel inicial: versão B e download da fonte de corpo Baloo 2 (IR.26) — usuário (dono do estúdio)
+
+- **Escolha (palavras do usuário, 2026-12-16, sobre a página privada da prova A/B da IR.25):** "B e baixar fonte".
+- **O que foi aprovado, por inteiro:** (1) a versão **B** da prova de estilo da IR.25 passa a ser o estilo do painel inicial e, depois, das telas internas: contorno de tinta de 8–10 px, borda de luz 0,75, brilho 0,55, papelão ondulado na barra de navegação, borda creme e brilho atrás do título, folhas e estrelas flutuando; a versão A fica descartada. (2) Permissão para **baixar o arquivo da fonte de corpo Baloo 2 (Medium e SemiBold, licença OFL)** da fonte oficial (o repositório do autor ou o Google Fonts), com a licença lida na fonte e registrada em `licencas.md` antes de o arquivo entrar no jogo. Gasto: nenhum (fonte gratuita), previsão 0,00 €.
+- **Efeitos:** IR.26 leva o `HomeScreen` real ao estilo B, com a fonte nova, zona livre do título em 16:9, toque, ganho e transições com modo de movimento reduzido, textos em pt e en. Economia e save não mudam.

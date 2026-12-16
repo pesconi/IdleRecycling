@@ -112,6 +112,8 @@ menu.album=ALBUM
 home.layer=LAYER {0} OF {1}
 home.note=ROUND {0} · +{1}/s
 home.album=ALBUM
+home.title_top=JUNK
+home.title_bottom=TO PARK
 
 # Paintings of the album (IR.15b)
 painting.dump.morning=THE DUMP · MORNING
@@ -232,7 +234,6 @@ villain.ferrugao.fix=UNDENT!
 villain.ferrugao.buried.0=THE FUNNEL GOT DENTED!
 villain.ferrugao.buried.1=THE BELT GOT DENTED!
 villain.ferrugao.buried.2=THE CRUSHER GOT DENTED!
-home.painting={0} · PIECES {1}/{2}
 piece.new=NEW PIECE! {0} OF {1}
 piece.complete=PAINTING COMPLETE
 piece.use=USE AS BACKGROUND

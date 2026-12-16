@@ -905,6 +905,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 else if (pose.Menu == SeedsMenu.Home)
                 {
                     menu.OpenHome();
+                    UnityEngine.Object.FindAnyObjectByType<HomeJuice>(FindObjectsInactive.Include)?.Settle();
                 }
                 else if (pose.Menu == SeedsMenu.Album || pose.Menu == SeedsMenu.AlbumView)
                 {

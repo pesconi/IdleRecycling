@@ -328,11 +328,39 @@ namespace JungleDegree.IdleRecycling.Editor
             card.transform.SetAsLastSibling();
             offline.transform.SetAsLastSibling();
             data.ApplyModifiedPropertiesWithoutUndo();
+            HidePlayUnderHome(safe, root.GetComponentInChildren<HomeScreen>(true), menuKeep: new Transform[] { paintingHud.ModalRoot.transform, card.transform, offline.transform });
 
             var wiring = new SerializedObject(game);
             wiring.FindProperty("hud").objectReferenceValue = hud;
             wiring.ApplyModifiedPropertiesWithoutUndo();
             return canvas;
+        }
+
+        // The home panel shows the factory behind it, so the play HUD's own pieces (the safe area's other children) fade out
+        // while it is up (IR.26); the menu itself and the cards that must stay over it keep showing.
+        private static void HidePlayUnderHome(RectTransform safe, HomeScreen home, Transform[] menuKeep)
+        {
+            var groups = new System.Collections.Generic.List<CanvasGroup>();
+            foreach (Transform child in safe)
+            {
+                if (child.name == "Menu" || Array.IndexOf(menuKeep, child) >= 0)
+                {
+                    continue;
+                }
+
+                var group = child.GetComponent<CanvasGroup>();
+                groups.Add(group != null ? group : child.gameObject.AddComponent<CanvasGroup>());
+            }
+
+            var data = new SerializedObject(home);
+            SerializedProperty list = data.FindProperty("playLayer");
+            list.arraySize = groups.Count;
+            for (int i = 0; i < groups.Count; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = groups[i];
+            }
+
+            data.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>How many numbers can float off the pile at once.</summary>
