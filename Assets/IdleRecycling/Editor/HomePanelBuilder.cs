@@ -163,6 +163,12 @@ namespace JungleDegree.IdleRecycling.Editor
 
             data.FindProperty("album").objectReferenceValue = nav[3];
             data.ApplyModifiedPropertiesWithoutUndo();
+            // Every text of the page can print the coin tag, the title's layers and the play shadow included.
+            foreach (TMP_Text text in page.GetComponentsInChildren<TMP_Text>(true))
+            {
+                text.spriteAsset = fonts.Icons;
+            }
+
             page.gameObject.SetActive(false);
             return home;
         }

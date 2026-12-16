@@ -112,8 +112,14 @@ namespace JungleDegree.IdleRecycling.Editor
             Set(data.FindProperty("screens"), pages);
             Set(data.FindProperty("closeButtons"), System.Array.ConvertAll(screens, s => s.Close));
             Set(data.FindProperty("seedCounts"), System.Array.ConvertAll(screens, s => s.Seeds));
-            data.FindProperty("available").colorValue = colors.Primary;
-            data.FindProperty("unavailable").colorValue = colors.Unavailable;
+            var inner = new InnerSkin(colors, fonts);
+            foreach (Sheet sheet in screens)
+            {
+                inner.Apply(sheet.Page);
+            }
+
+            data.FindProperty("actionPlate").objectReferenceValue = inner.Action;
+            data.FindProperty("softPlate").objectReferenceValue = inner.Soft;
             data.FindProperty("ink").colorValue = colors.Ink;
             data.FindProperty("textOnColor").objectReferenceValue = fonts.OnColor;
             data.FindProperty("textOnCard").objectReferenceValue = fonts.OnCard;

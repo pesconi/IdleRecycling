@@ -190,7 +190,7 @@ namespace JungleDegree.IdleRecycling.Editor
             line.text = Sample("hud.layer", StageLayer + 1, StageLayers, Mathf.RoundToInt(StageLayerShare * 100f));
 
             // IR.15c: the chip with the painting's pieces, beside the line's plate, and the modal of a new piece.
-            (PaintingHud paintingHud, GameObject chip) = PaintingHudPieces(ui, safe, colors, root.transform,
+            (PaintingHud paintingHud, GameObject chip) = PaintingHudPieces(ui, safe, colors, fonts, root.transform,
                 new Vector2(CapsuleWidth * 0.5f + ScreenFit.Gap + PieceChipWidth * 0.5f, plateY));
 
             float moneyY = plateY + PlateHeight * 0.5f + ScreenFit.Gap + MoneyHeight * 0.5f;
@@ -620,6 +620,7 @@ namespace JungleDegree.IdleRecycling.Editor
             twiceLabel.spriteAsset = fonts.Icons;
             (Button next, TMP_Text _) = ui.PillButton("Next", (RectTransform)card.transform, new Vector2(0.5f, 0f),
                 new Vector2(OfflineCloseX, OfflineButtonY), new Vector2(OfflineCloseWidth, ButtonHeight), colors.Primary, GameTexts.Get("common.restart"), (int)ButtonSize);
+            new InnerSkin(colors, fonts).Apply(page);
             page.gameObject.SetActive(false);
             return (page.gameObject, title, line, next, seeds, note, twice);
         }
@@ -668,6 +669,7 @@ namespace JungleDegree.IdleRecycling.Editor
             twiceLabel.spriteAsset = fonts.Icons;
             (Button close, TMP_Text _) = ui.PillButton("Close", (RectTransform)card.transform, new Vector2(0.5f, 0f),
                 new Vector2(OfflineCloseX, OfflineButtonY), new Vector2(OfflineCloseWidth, ButtonHeight), colors.Primary, GameTexts.Get("common.ok"), (int)ButtonSize);
+            new InnerSkin(colors, fonts).Apply(page);
             page.gameObject.SetActive(false);
             return (page.gameObject, amount, line, twice, close);
         }
@@ -677,7 +679,7 @@ namespace JungleDegree.IdleRecycling.Editor
         /// modal of a new piece: a veil, the card with its title, the painting with its covers and the buttons (OK, or
         /// USAR DE FUNDO and VER NO ÁLBUM when the painting is complete). The modal starts hidden.
         /// </summary>
-        private static (PaintingHud, GameObject) PaintingHudPieces(UiBuilder ui, RectTransform safe, UiRoleColors colors, Transform root,
+        private static (PaintingHud, GameObject) PaintingHudPieces(UiBuilder ui, RectTransform safe, UiRoleColors colors, StageFonts.Set fonts, Transform root,
             Vector2 chipPosition)
         {
             var bottom = new Vector2(0.5f, 0f);
@@ -720,6 +722,7 @@ namespace JungleDegree.IdleRecycling.Editor
             (Button secondary, TMP_Text secondaryLabel) = ui.PillButton("Secondary", (RectTransform)card.transform, bottom,
                 new Vector2(pairOffset, OfflineButtonY), new Vector2(420f, ButtonHeight), colors.Card, GameTexts.Get("piece.album"),
                 (int)ButtonSize, true);
+            new InnerSkin(colors, fonts).Apply(page);
             page.gameObject.SetActive(false);
 
             var holder = new GameObject("PaintingHud", typeof(RectTransform));

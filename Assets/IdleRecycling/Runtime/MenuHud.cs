@@ -41,8 +41,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private MenuScreen[] screens = new MenuScreen[PageCount];
         [SerializeField] private Button[] closeButtons = new Button[PageCount];
         [SerializeField] private TMP_Text[] seedCounts = new TMP_Text[PageCount];
-        [SerializeField] private Color available = Color.green;
-        [SerializeField] private Color unavailable = Color.gray;
+        [SerializeField] private Sprite actionPlate;
+        [SerializeField] private Sprite softPlate;
         [SerializeField] private Color ink = Color.black;
         [SerializeField] private Material textOnColor;
         [SerializeField] private Material textOnCard;
@@ -96,7 +96,7 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (home == null || seedsButton == null || seedsLabel == null || fixedTexts == null || textOnColor == null || textOnCard == null)
+            if (home == null || seedsButton == null || seedsLabel == null || fixedTexts == null || textOnColor == null || textOnCard == null || actionPlate == null || softPlate == null)
             {
                 return "a piece of the menu is missing";
             }
@@ -296,20 +296,10 @@ namespace JungleDegree.IdleRecycling
             return sprite;
         }
 
-        /// <summary>A button's face and text: the main action's green with white text, or light with ink.</summary>
+        /// <summary>A button's face and text (IR.27, style B): the main action's green plate with white text, or the cream plate with ink.</summary>
         public void Face(Image face, TMP_Text label, bool strong)
         {
-            Color color = strong ? available : unavailable;
-            if (face.color != color)
-            {
-                face.color = color;
-                Shadow slab = face.GetComponent<Shadow>();
-                if (slab != null)
-                {
-                    slab.effectColor = ClayUi.SlabColor(color);
-                }
-            }
-
+            face.sprite = strong ? actionPlate : softPlate;
             label.fontSharedMaterial = strong ? textOnColor : textOnCard;
             label.color = strong ? Color.white : ink;
         }

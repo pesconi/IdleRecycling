@@ -41,6 +41,8 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("The panel's content: it rises and fades in when the panel opens.")]
         [SerializeField] private RectTransform rise;
         [SerializeField] private CanvasGroup fade;
+        [Tooltip("A screen's juice: the entry plays every time the page is switched on.")]
+        [SerializeField] private bool beginWhenShown;
 
         private bool ready;
         private float[] held;
@@ -66,6 +68,9 @@ namespace JungleDegree.IdleRecycling
             rise = stack;
             fade = group;
         }
+
+        /// <summary>The entry plays whenever the object is switched on (the menu's screens and cards; the home panel is begun by its screen).</summary>
+        public void BeginWhenShown() => beginWhenShown = true;
 
         /// <summary>Called by <see cref="PressFeedback"/>.</summary>
         public void Hold(int plate, bool isDown)
@@ -94,6 +99,7 @@ namespace JungleDegree.IdleRecycling
         /// <summary>Finishes the entry at once (captures, which draw without ticking).</summary>
         public void Settle()
         {
+            Prepare();
             enteredAt = float.NegativeInfinity;
             Apply(0f, Time.unscaledTime, true);
         }
@@ -153,6 +159,11 @@ namespace JungleDegree.IdleRecycling
             if (ready)
             {
                 Array.Clear(down, 0, down.Length);
+            }
+
+            if (beginWhenShown)
+            {
+                Begin();
             }
         }
 

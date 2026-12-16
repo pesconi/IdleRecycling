@@ -34,6 +34,7 @@ A D1 foi decidida em 2026-12-06 (A, vilão Montão; registro em "Decididas"; a f
 | D34 | IR.14 (modo infinito): fazer antes da loja ou adiar (pergunta do usuário, 2026-12-15) | **decidida em 2026-12-15: adiar** (usuário: "Sim, adiar") | IR.14 ADIADA; retoma com dados da produção (IR.21: publicado direto, sem teste fechado) e pede o ok antes de economia/save |
 | D35 | Padrão visual profissional (v2) e fim do teto de gasto: gasto por motivo e previsão; resolve D-A e D-B do menu (2026-12-16) | **decidida em 2026-12-16** (usuário, dono do estúdio) | — (regras 3–6 do `CLAUDE.md` reescritas na IR.24; prova de estilo é a próxima entrega) |
 | D36 | Estilo do painel inicial: versão **B** (mais rica) da prova A/B e permissão para baixar a fonte de corpo Baloo 2 (2026-12-16) | **decidida em 2026-12-16** (usuário: "B e baixar fonte") | IR.26 (feita sobre ela) |
+| D37 | Aceite do painel inicial no estilo B (IR.26) e extensão do estilo B às telas internas (2026-12-16) | **decidida em 2026-12-16** (usuário: "Aprovo") | IR.27 (telas internas), IR.28 (ícones) |
 | D20 | Limite de memória (450 MB) com o sistema de anúncios do Google dentro do app (**superada em parte pela D30**: os 450 MiB são alarme, não bloqueio) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na memória) |
 | D21 | CPU principal quando o Android põe o jogo nos núcleos lentos (11,2–11,4 ms em 3 de 9 rodadas de máxima) | **decidida em 2026-12-09: A** | — (gate da IR.5e aprovado na CPU) |
 
@@ -2537,3 +2538,10 @@ Palavras do usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: nov
 - **Escolha (palavras do usuário, 2026-12-16, sobre a página privada da prova A/B da IR.25):** "B e baixar fonte".
 - **O que foi aprovado, por inteiro:** (1) a versão **B** da prova de estilo da IR.25 passa a ser o estilo do painel inicial e, depois, das telas internas: contorno de tinta de 8–10 px, borda de luz 0,75, brilho 0,55, papelão ondulado na barra de navegação, borda creme e brilho atrás do título, folhas e estrelas flutuando; a versão A fica descartada. (2) Permissão para **baixar o arquivo da fonte de corpo Baloo 2 (Medium e SemiBold, licença OFL)** da fonte oficial (o repositório do autor ou o Google Fonts), com a licença lida na fonte e registrada em `licencas.md` antes de o arquivo entrar no jogo. Gasto: nenhum (fonte gratuita), previsão 0,00 €.
 - **Efeitos:** IR.26 leva o `HomeScreen` real ao estilo B, com a fonte nova, zona livre do título em 16:9, toque, ganho e transições com modo de movimento reduzido, textos em pt e en. Economia e save não mudam.
+
+### 2026-12-16 — D37 — Aceite do painel inicial no estilo B (IR.26) — usuário (dono do estúdio)
+
+- **Escolha (palavra do usuário, 2026-12-16, sobre a página privada da IR.26):** "Aprovo".
+- **O que foi aprovado:** o painel inicial no estilo B entregue na IR.26 (placas, Baloo 2, título com zona livre em 16:9, toque 0,94, pulso de ganho, movimento reduzido). Desfaz a pendência "aceite do usuário pendente" da IR.26.
+- **Efeitos:** a IR.27 leva as telas internas (loja/melhorias, álbum, ajustes, aviso de volta) ao mesmo estilo. Economia e save não mudam.
+

@@ -194,7 +194,7 @@ namespace JungleDegree.IdleRecycling.Editor
             public Plate Action, Kraft, Cream, Gold;
             public Sprite Main, ChipPlate, GearPlate, NavBar, Card, MissionPlate, TrackPlate, FillPlate, ShadowMain, ShadowChip, ShadowBar, ShadowCard, ShadowGear;
             public Sprite Worlds, Shop, Crew, Album, Seed, Gear, Plus, Lock, Star, Leaf, Glow, Dot, Top, Bottom;
-            public Sprite SmallAction, SmallCream;
+            public Sprite SmallAction, SmallCream, SmallGold;
             public Look Look;
             public bool Rich;
             public Color TitleTop, TitleBottom, ParkTop, ParkBottom;
@@ -248,6 +248,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 skin.SmallAction = PlateSprite(skin.Action, 96);
                 skin.ChipPlate = PlateSprite(skin.Cream, 120);
                 skin.SmallCream = PlateSprite(skin.Cream, 96);
+                skin.SmallGold = PlateSprite(skin.Gold, 96);
                 skin.GearPlate = PlateSprite(new Plate(colors.KraftTop, colors.KraftMid, Color.Lerp(colors.KraftMid, colors.KraftBase, 0.3f), colors.KraftBase, 0.12f, colors.Ink, line, 60f, gloss * 0.7f, rich, rim, grain, false), 120);
                 skin.NavBar = PlateSprite(skin.Kraft, 176);
                 skin.Card = PlateSprite(skin.Cream, 168);

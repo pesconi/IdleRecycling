@@ -85,8 +85,9 @@ namespace JungleDegree.IdleRecycling.Editor
             public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
                 bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null, SeedsMenu menu = SeedsMenu.None,
                 ShopTab tab = ShopTab.Hats, int specials = 0, int paint = 0, bool find = false, int world = 0, int machine = 0, int hat = 0,
-                int press = 0, int fix = 0, int hits = 0, int pieces = -1, bool news = false, int backdrop = -1)
+                int press = 0, int fix = 0, int hits = 0, int pieces = -1, bool news = false, int backdrop = -1, bool away = false)
             {
+                Away = away;
                 Pieces = pieces;
                 Backdrop = backdrop;
                 News = news;
@@ -149,6 +150,7 @@ namespace JungleDegree.IdleRecycling.Editor
             /// <summary>IR.15d: the painting shown behind the stage (-1: none; the album poses fill the album: four paintings in all states).</summary>
             public int Backdrop { get; }
             public bool News { get; }
+            public bool Away { get; }
 
             /// <summary>D22, with <see cref="Trouble.Repair"/>: the machine buried and the hits landed.</summary>
             public int Fix { get; }
@@ -189,6 +191,8 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("equipe-tela", 31, 27, 24, 9, 0.5f, menu: SeedsMenu.Crew, specials: 1, hat: 2),
             new Pose("ajustes", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Settings),
             new Pose("painel-inicial", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Home),
+            // IR.27: the notice on coming back (the offline card) in style B.
+            new Pose("volta", 12, 10, 8, 2, 0.1f, away: true),
             // IR.15c: the painting's puzzle: the home panel with none, three and all eight pieces, the HUD's chip, the modal of a new piece and of the finished painting.
             new Pose("pintura-0", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Home, pieces: 0),
             new Pose("pintura-3", 12, 10, 8, 2, 0.1f, menu: SeedsMenu.Home, pieces: 3),
@@ -894,6 +898,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 hud.ShowRepair(bibopzis.Repair);
                 ShowBoard(session, pose.Park);
                 hud.HideCard();
+                hud.HideOffline();
                 menu.Close();
                 menu.Bind(session, game.OpenWorlds);
                 menu.Show(session);
@@ -952,6 +957,17 @@ namespace JungleDegree.IdleRecycling.Editor
                     confetti.transform.position = confettiPoint;
                     confetti.Emit(140);
                     confetti.Simulate(0.55f, true, false, false);
+                }
+
+                if (pose.Away)
+                {
+                    hud.ShowOffline(1234d, 7200d, true);
+                }
+
+                // The screens' entry (IR.27) is over in a shot: every page of the menu and every card shows at rest.
+                foreach (HomeJuice juice in UnityEngine.Object.FindObjectsByType<HomeJuice>(FindObjectsInactive.Exclude))
+                {
+                    juice.Settle();
                 }
             }
 
