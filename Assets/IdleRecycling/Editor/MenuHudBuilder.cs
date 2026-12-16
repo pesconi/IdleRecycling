@@ -30,18 +30,16 @@ namespace JungleDegree.IdleRecycling.Editor
         public const int PictureWidth = 1024;
         public const int PictureHeight = 484;
 
-        private const float CardWidth = 1020f;
-        private const float Inner = CardWidth - 80f;
+        private const float CardWidth = InnerFrame.PanelWidth;
+        private const float Inner = CardWidth - 120f;
         private const float CardTop = 16f;
         private const float CardBottom = 16f;
         private const float HeaderY = -90f;
-        private const float ThumbSize = 170f;
+        private const float ThumbSize = 156f;
         private static readonly Vector2 AlbumCell = new Vector2(230f, 345f);
         private static readonly Vector2 AlbumBig = new Vector2(560f, 840f);
-        private const float ThumbStep = 188f;
-        private const float WorldStep = 500f;
+        private const float ThumbStep = 172f;
         // The album painting is portrait 2:3 (IR.15b); the frame keeps that shape at the band's height and sits in the middle of the page.
-        private static readonly Vector2 PostcardSize = new Vector2(720f, 340f);
 
         /// <summary>Behind the figures of the pictures: the sky of the item's card.</summary>
         public static readonly Color Backdrop = new Color32(0xBF, 0xE3, 0xEA, 0xFF);
@@ -76,6 +74,7 @@ namespace JungleDegree.IdleRecycling.Editor
             public RectTransform Card;
             public Button Close;
             public TMP_Text Seeds;
+            public HomePanelBuilder.Context Cx;
         }
 
         public static Button Build(UiBuilder ui, RectTransform safe, UiRoleColors colors, StageFonts.Set fonts, string seed,
@@ -91,7 +90,7 @@ namespace JungleDegree.IdleRecycling.Editor
             var screens = new Sheet[count];
             for (int i = 0; i < count; i++)
             {
-                screens[i] = NewScreen(build, menu, ((MenuPage)i).ToString(), MenuHud.PageNames[i], seed);
+                screens[i] = NewScreen(build, menu, ((MenuPage)i).ToString(), MenuHud.PageNames[i]);
             }
 
             HomeScreen homeScreen = HomePanelBuilder.Build(menu, fonts, build.Fixed);
@@ -115,11 +114,20 @@ namespace JungleDegree.IdleRecycling.Editor
             var inner = new InnerSkin(colors, fonts);
             foreach (Sheet sheet in screens)
             {
-                inner.Apply(sheet.Page);
+                inner.Apply(sheet.Page, sheet.Cx);
+                // Every text of the screen can print the coin tag, the cards' captions included.
+                foreach (TMP_Text text in sheet.Page.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    text.spriteAsset = fonts.Icons;
+                }
+
             }
 
             data.FindProperty("actionPlate").objectReferenceValue = inner.Action;
             data.FindProperty("softPlate").objectReferenceValue = inner.Soft;
+            data.FindProperty("goldPlate").objectReferenceValue = inner.Gold;
+            data.FindProperty("darkPlate").objectReferenceValue = inner.Dark;
+            data.FindProperty("cream").colorValue = inner.Cream;
             data.FindProperty("ink").colorValue = colors.Ink;
             data.FindProperty("textOnColor").objectReferenceValue = fonts.OnColor;
             data.FindProperty("textOnCard").objectReferenceValue = fonts.OnCard;
@@ -140,32 +148,11 @@ namespace JungleDegree.IdleRecycling.Editor
             }
         }
 
-        // A screen: the veil (past the safe area, over the notches) and the card from the top to the bottom, with its header.
-        private static Sheet NewScreen(Pieces build, RectTransform menu, string name, string titleKey, string seed)
+        // A screen: the shared frame (veil, header with back, title and seeds, kraft panel); the page's content goes in its body.
+        private static Sheet NewScreen(Pieces build, RectTransform menu, string name, string titleKey)
         {
-            RectTransform page = UiBuilder.Stretch(name, menu);
-            var veil = page.gameObject.AddComponent<Image>();
-            veil.color = UiRoleColors.WithAlpha(build.Colors.Veil, 0.6f);
-            page.offsetMin = new Vector2(0f, -400f);
-            page.offsetMax = new Vector2(0f, 400f);
-            RectTransform content = UiBuilder.Stretch("Content", page);
-            content.offsetMin = new Vector2(0f, 400f);
-            content.offsetMax = new Vector2(0f, -400f);
-
-            Image card = build.Ui.Card("Card", content, Middle, Vector2.zero, new Vector2(CardWidth, 1700f));
-            Stretch(card.rectTransform, CardWidth, CardTop, CardBottom);
-            TMP_Text title = build.Ui.Caption("Title", card.rectTransform, Top, new Vector2(-190f, HeaderY), new Vector2(520f, 90f),
-                StageHud.MoneySize, build.Colors.Ink, true);
-            title.text = GameTexts.Get(titleKey);
-            build.Fixed(title, titleKey);
-            TMP_Text seeds = build.Ui.Caption("Seeds", card.rectTransform, Top, new Vector2(230f, HeaderY), new Vector2(210f, 80f),
-                StageHud.ButtonSize, build.Colors.Ink, true);
-            seeds.spriteAsset = build.Fonts.Icons;
-            seeds.text = seed + " 0";
-            (Button close, TMP_Text _) = build.Ui.PillButton("Close", card.rectTransform, Top, new Vector2(415f, HeaderY),
-                new Vector2(110f, 100f), build.Colors.Unavailable, "X", (int)StageHud.ButtonSize, true);
-            page.gameObject.SetActive(false);
-            return new Sheet { Page = page, Card = card.rectTransform, Close = close, Seeds = seeds };
+            InnerFrame.Frame frame = InnerFrame.Build(menu, build.Fonts, build.Fixed, name, titleKey);
+            return new Sheet { Page = frame.Page, Card = frame.Body, Close = frame.Close, Seeds = frame.Seeds, Cx = frame.Cx };
         }
 
         // Stretches a rect over its parent's height, centred, with a fixed width and the two margins.
@@ -218,9 +205,11 @@ namespace JungleDegree.IdleRecycling.Editor
             Image locked = UiBuilder.Image("Locked", inside.rectTransform, null, Middle, Vector2.zero, new Vector2(ThumbSize, ThumbSize),
                 UiRoleColors.WithAlpha(build.Colors.Ink, 0.62f));
             locked.raycastTarget = false;
-            TMP_Text tag = build.Ui.Caption("Tag", rect, Middle, new Vector2(0f, -ThumbSize * 0.5f - 34f), new Vector2(ThumbStep - 8f, 46f),
+            TMP_Text tag = build.Ui.Caption("Tag", rect, Middle, new Vector2(0f, -ThumbSize * 0.5f - 34f), new Vector2(ThumbSize, 46f),
                 StageHud.LineSize, build.Colors.Ink, true);
             tag.spriteAsset = build.Fonts.Icons;
+            tag.enableAutoSizing = true;
+            tag.fontSizeMin = StageHud.LineSize * 0.55f;
             return new ShopScreen.Thumb
             {
                 button = button, selected = ring.gameObject, picture = picture, locked = locked.gameObject, tag = tag,
@@ -243,30 +232,35 @@ namespace JungleDegree.IdleRecycling.Editor
 
         private static MenuScreen Worlds(Pieces build, Sheet screen)
         {
-            RectTransform list = UiBuilder.Stretch("List", screen.Card);
-            list.anchorMin = list.anchorMax = Middle;
+            HomePanelBuilder.Context cx = screen.Cx;
+            const float cardHeight = 500f;
+            const float cardStep = 528f;
             int count = WorldsScreen.WorldNames.Length;
-            list.sizeDelta = new Vector2(Inner, count * WorldStep);
-            list.anchoredPosition = new Vector2(0f, -70f);
             var postcards = new WorldsScreen.Postcard[count];
             for (int i = 0; i < count; i++)
             {
-                float y = -i * WorldStep;
-                RectTransform frame = Frame(build, "Frame" + i, list, Color.white);
+                // One cream card per world: the postcard big on top, the words and the play plate under it.
+                RectTransform card = HomePanelBuilder.Node("World" + i, screen.Card, Top, Top, new Vector2(0f, -12f - i * cardStep),
+                    new Vector2(InnerCards.CardWidth, cardHeight));
+                HomePanelBuilder.Art(card, "Shadow", cx.Sprites["ShadowCard"], Middle, new Vector2(0f, -10f),
+                    new Vector2(InnerCards.CardWidth + 48f, cardHeight + 48f), Color.white, true).raycastTarget = false;
+                HomePanelBuilder.FaceLayer(card, cx.Sprites["SmallCream"]).raycastTarget = false;
+                RectTransform frame = Frame(build, "Frame" + i, card, Color.white);
                 frame.anchorMin = frame.anchorMax = Top;
-                frame.anchoredPosition = new Vector2(0f, y - PostcardSize.y * 0.5f);
-                frame.sizeDelta = PostcardSize;
-                Image picture = Picture("Picture", frame, Middle, Vector2.zero, PostcardSize);
+                frame.sizeDelta = new Vector2(InnerCards.CardWidth - 48f, 250f);
+                frame.anchoredPosition = new Vector2(0f, -24f - 125f);
+                Image picture = Picture("Picture", frame, Middle, Vector2.zero, frame.sizeDelta);
                 picture.preserveAspect = false;
-                float textY = y - PostcardSize.y - 78f;
-                TMP_Text caption = build.Ui.Caption("Caption" + i, list, Top, new Vector2(-160f, textY), new Vector2(600f, 144f),
+                TMP_Text caption = build.Ui.Caption("Caption" + i, card, Bottom, new Vector2(-440f + 24f + 285f, 30f + 75f), new Vector2(570f, 150f),
                     StageHud.ButtonSize, build.Colors.Ink, true);
                 caption.spriteAsset = build.Fonts.Icons;
                 caption.enableAutoSizing = true;
                 caption.fontSizeMin = StageHud.LineSize * 0.6f;
                 caption.text = GameTexts.Get(WorldsScreen.WorldNames[i]);
-                (Button play, TMP_Text playLabel) = build.Ui.PillButton("Play" + i, list, Top, new Vector2(300f, textY),
-                    new Vector2(280f, 104f), build.Colors.Primary, GameTexts.Get("common.play"), (int)StageHud.ButtonSize);
+                Button play = HomePanelBuilder.Plate(cx, "Play" + i, card, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-24f, 26f),
+                    new Vector2(264f, 136f), "SmallAction", "ShadowChip", new Vector2(32f, 32f), 10f, 8f);
+                TMP_Text playLabel = InnerCards.Label(cx, (RectTransform)play.transform, 50f);
+                playLabel.text = GameTexts.Get("common.play");
                 build.Fixed(playLabel, "common.play");
                 play.gameObject.SetActive(false);
                 postcards[i] = new WorldsScreen.Postcard { picture = picture, caption = caption, play = play, resource = ResourceName(PostcardPaths[i]) };
@@ -292,68 +286,77 @@ namespace JungleDegree.IdleRecycling.Editor
 
         private static MenuScreen Shop(Pieces build, Sheet screen, string seed)
         {
-            RectTransform card = screen.Card;
+            HomePanelBuilder.Context cx = screen.Cx;
+            RectTransform body = screen.Card;
             int count = ShopCatalog.TabNames.Length;
-            float tabWidth = (Inner - (count - 1) * 12f) / count;
+            const float tabGap = 14f;
+            float tabWidth = (InnerCards.CardWidth - (count - 1) * tabGap) / count;
             var tabs = new Button[count];
             var faces = new Image[count];
             var labels = new TMP_Text[count];
             for (int i = 0; i < count; i++)
             {
-                (Button tab, TMP_Text label) = build.Ui.PillButton("Tab" + (ShopTab)i, card, Top,
-                    new Vector2(-Inner * 0.5f + tabWidth * 0.5f + i * (tabWidth + 12f), -215f), new Vector2(tabWidth, 84f),
-                    build.Colors.Unavailable, GameTexts.Get(ShopCatalog.TabNames[i]), (int)StageHud.LineSize, true);
+                Button tab = HomePanelBuilder.Plate(cx, "Tab" + (ShopTab)i, body, Top, Top,
+                    new Vector2(-InnerCards.CardWidth * 0.5f + tabWidth * 0.5f + i * (tabWidth + tabGap), -12f), new Vector2(tabWidth, 124f),
+                    "GearPlate", "ShadowChip", new Vector2(24f, 24f), 8f, 6f);
                 tabs[i] = tab;
-                faces[i] = tab.GetComponent<Image>();
-                labels[i] = label;
+                faces[i] = (Image)tab.targetGraphic;
+                labels[i] = InnerCards.Label(cx, (RectTransform)tab.transform, 40f);
             }
 
-            // The showcase takes the height between the tabs and the item's name.
-            RectTransform frame = Frame(build, "Showcase", card, Backdrop);
-            Stretch(frame, Inner, 280f, 610f);
-            Image picture = Picture("Picture", frame, Middle, Vector2.zero, new Vector2(Inner, 600f));
-            picture.preserveAspect = false;
-            var fit = picture.gameObject.AddComponent<AspectRatioFitter>();
-            fit.aspectRatio = 1f;
-            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-
-            TMP_Text name = build.Ui.Caption("Name", card, Bottom, new Vector2(0f, 560f), new Vector2(Inner, 80f), StageHud.MoneySize,
-                build.Colors.Ink, true);
-            TMP_Text note = build.Ui.Caption("Note", card, Bottom, new Vector2(0f, 490f), new Vector2(Inner, 56f), StageHud.LineSize,
-                build.Colors.Ink, true);
-            var thumbs = new ShopScreen.Thumb[ShopCatalog.Slots];
-            for (int i = 0; i < thumbs.Length; i++)
+            var cards = new InnerCards.Card[ShopCatalog.Slots];
+            for (int i = 0; i < cards.Length; i++)
             {
-                thumbs[i] = Thumb(build, "Item" + i, card, (i - (thumbs.Length - 1) * 0.5f) * ThumbStep, 350f);
+                cards[i] = InnerCards.NewCard(cx, body, "Item" + i, new Vector2(0f, -(12f + 124f + 28f) - i * InnerCards.CardStep),
+                    InnerCards.CardHeight, true);
+                InnerCards.Texts(cx, ref cards[i], 70f, 36f, InnerCards.CardWidth - InnerCards.TextLeft - InnerCards.ActionWidth - 44f, 84f);
+                InnerCards.Pill(cx, ref cards[i], new Vector2(0f, -78f));
             }
-
-            (Button action, TMP_Text actionLabel) = build.Ui.PillButton("Buy", card, Bottom, new Vector2(0f, 115f),
-                new Vector2(Inner, 140f), build.Colors.Primary, GameTexts.Get("shop.buy") + "  " + seed + " 6", (int)StageHud.MoneySize);
-            actionLabel.spriteAsset = build.Fonts.Icons;
 
             var page = screen.Page.gameObject.AddComponent<ShopScreen>();
             var data = new SerializedObject(page);
             Set(data.FindProperty("tabs"), tabs);
             Set(data.FindProperty("tabFaces"), faces);
             Set(data.FindProperty("tabLabels"), labels);
-            data.FindProperty("picture").objectReferenceValue = picture;
-            data.FindProperty("pictureFit").objectReferenceValue = fit;
-            data.FindProperty("itemName").objectReferenceValue = name;
-            data.FindProperty("itemNote").objectReferenceValue = note;
-            SetThumbs(data.FindProperty("thumbs"), thumbs);
-            data.FindProperty("thumbStep").floatValue = ThumbStep;
-            data.FindProperty("action").objectReferenceValue = action;
-            data.FindProperty("actionFace").objectReferenceValue = action.GetComponent<Image>();
-            data.FindProperty("actionLabel").objectReferenceValue = actionLabel;
+            SerializedProperty list = data.FindProperty("cards");
+            list.arraySize = cards.Length;
+            for (int i = 0; i < cards.Length; i++)
+            {
+                SerializedProperty entry = list.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("root").objectReferenceValue = cards[i].Root;
+                entry.FindPropertyRelative("rim").objectReferenceValue = cards[i].Rim.gameObject;
+                entry.FindPropertyRelative("picture").objectReferenceValue = cards[i].Picture;
+                entry.FindPropertyRelative("locked").objectReferenceValue = cards[i].Locked;
+                entry.FindPropertyRelative("name").objectReferenceValue = cards[i].Name;
+                entry.FindPropertyRelative("note").objectReferenceValue = cards[i].Note;
+                entry.FindPropertyRelative("pill").objectReferenceValue = cards[i].Pill.gameObject;
+                entry.FindPropertyRelative("pillFace").objectReferenceValue = cards[i].PillFace;
+                entry.FindPropertyRelative("price").objectReferenceValue = cards[i].Price;
+                entry.FindPropertyRelative("action").objectReferenceValue = cards[i].Action;
+                entry.FindPropertyRelative("face").objectReferenceValue = cards[i].Face;
+                entry.FindPropertyRelative("label").objectReferenceValue = cards[i].Label;
+            }
+
+            data.FindProperty("brick").colorValue = new Color(0.62f, 0.16f, 0.1f, 1f);
+            data.FindProperty("ink").colorValue = build.Colors.Ink;
             data.ApplyModifiedPropertiesWithoutUndo();
             return page;
         }
 
         private static MenuScreen Crew(Pieces build, Sheet screen)
         {
+            HomePanelBuilder.Context cx = screen.Cx;
             RectTransform card = screen.Card;
+            // From the bottom up: the specials' cards, their title, the hats' cream card, the count, and the stage over all the rest.
+            const float specialStep = 210f;
+            const float specialHeight = 190f;
+            const float specialsBottom = 20f;
+            float specialsTop = specialsBottom + ShopLooks.SpecialNames.Length * specialStep - (specialStep - specialHeight);
+            const float hatsHeight = 310f;
+            float hatsBottom = specialsTop + 92f;
+            float hatsTop = hatsBottom + hatsHeight;
             RectTransform frame = Frame(build, "LineUp", card, Backdrop);
-            Stretch(frame, Inner, 165f, 900f);
+            Stretch(frame, InnerCards.CardWidth, 10f, hatsTop + 112f);
             // Two rows of four, placed by the frame's shares so they grow with it; the back row is drawn first.
             var figures = new Image[8];
             for (int row = 1; row >= 0; row--)
@@ -369,45 +372,46 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
             }
 
-            TMP_Text working = build.Ui.Caption("Working", card, Bottom, new Vector2(0f, 862f), new Vector2(Inner, 56f), StageHud.ButtonSize,
+            TMP_Text working = build.Ui.Caption("Working", card, Bottom, new Vector2(0f, hatsTop + 56f), new Vector2(Inner, 56f), StageHud.ButtonSize,
                 build.Colors.Ink, true);
-            TMP_Text hatsTitle = build.Ui.Caption("HatsTitle", card, Bottom, new Vector2(0f, 796f), new Vector2(Inner, 52f), StageHud.LineSize,
+            RectTransform hatsCard = HomePanelBuilder.Node("HatsCard", card, Bottom, Bottom, new Vector2(0f, hatsBottom),
+                new Vector2(InnerCards.CardWidth, hatsHeight));
+            HomePanelBuilder.Art(hatsCard, "Shadow", cx.Sprites["ShadowCard"], Middle, new Vector2(0f, -10f),
+                new Vector2(InnerCards.CardWidth + 48f, hatsHeight + 48f), Color.white, true).raycastTarget = false;
+            HomePanelBuilder.FaceLayer(hatsCard, cx.Sprites["SmallCream"]).raycastTarget = false;
+            TMP_Text hatsTitle = build.Ui.Caption("HatsTitle", card, Bottom, new Vector2(0f, hatsTop - 38f), new Vector2(Inner, 52f), StageHud.LineSize,
                 build.Colors.Ink, true);
             hatsTitle.text = GameTexts.Get("crew.hats");
             build.Fixed(hatsTitle, "crew.hats");
             var hats = new ShopScreen.Thumb[ShopCatalog.Slots];
             for (int i = 0; i < hats.Length; i++)
             {
-                hats[i] = Thumb(build, "Hat" + i, card, (i - (hats.Length - 1) * 0.5f) * ThumbStep, 670f);
+                hats[i] = Thumb(build, "Hat" + i, card, (i - (hats.Length - 1) * 0.5f) * ThumbStep, hatsTop - 84f - ThumbSize * 0.5f);
             }
 
-            TMP_Text specialsTitle = build.Ui.Caption("SpecialsTitle", card, Bottom, new Vector2(0f, 506f), new Vector2(Inner, 52f),
+            TMP_Text specialsTitle = build.Ui.Caption("SpecialsTitle", card, Bottom, new Vector2(0f, specialsTop + 46f), new Vector2(Inner, 52f),
                 StageHud.LineSize, build.Colors.Ink, true);
             specialsTitle.text = GameTexts.Get("crew.specials");
             build.Fixed(specialsTitle, "crew.specials");
+            RectTransform list = HomePanelBuilder.Node("Specials", card, Bottom, Bottom, new Vector2(0f, specialsBottom),
+                new Vector2(InnerCards.CardWidth, specialsTop - specialsBottom));
             var page = screen.Page.gameObject.AddComponent<CrewScreen>();
             var data = new SerializedObject(page);
             SerializedProperty specials = data.FindProperty("specials");
             specials.arraySize = ShopLooks.SpecialNames.Length;
             for (int i = 0; i < specials.arraySize; i++)
             {
-                Image row = build.Ui.Card("Special" + i, card, Bottom, new Vector2(0f, 412f - i * 156f), new Vector2(Inner, 142f));
-                row.raycastTarget = false;
-                RectTransform rect = row.rectTransform;
-                Image picture = Picture("Picture", rect, Middle, new Vector2(-Inner * 0.5f + 86f, 0f), new Vector2(132f, 132f));
-                TMP_Text name = build.Ui.Caption("Name", rect, Middle, new Vector2(-75f, 26f), new Vector2(430f, 56f), StageHud.ButtonSize,
-                    build.Colors.Ink, true);
-                TMP_Text deed = build.Ui.Caption("Deed", rect, Middle, new Vector2(-75f, -30f), new Vector2(430f, 46f), StageHud.LineSize,
-                    build.Colors.Ink, true);
-                (Button button, TMP_Text label) = build.Ui.PillButton("See", rect, Middle, new Vector2(Inner * 0.5f - 150f, 0f),
-                    new Vector2(264f, 100f), build.Colors.Unavailable, GameTexts.Get("crew.see_in_shop"), (int)StageHud.LineSize, true);
+                InnerCards.Card row = InnerCards.NewCard(cx, list, "Special" + i, new Vector2(0f, -i * specialStep), specialHeight, true);
+                row.Rim.gameObject.SetActive(false);
+                row.Locked.SetActive(false);
+                InnerCards.Texts(cx, ref row, 40f, 8f, InnerCards.CardWidth - InnerCards.TextLeft - InnerCards.ActionWidth - 44f, 60f);
                 SerializedProperty entry = specials.GetArrayElementAtIndex(i);
-                entry.FindPropertyRelative("picture").objectReferenceValue = picture;
-                entry.FindPropertyRelative("name").objectReferenceValue = name;
-                entry.FindPropertyRelative("deed").objectReferenceValue = deed;
-                entry.FindPropertyRelative("button").objectReferenceValue = button;
-                entry.FindPropertyRelative("face").objectReferenceValue = button.GetComponent<Image>();
-                entry.FindPropertyRelative("label").objectReferenceValue = label;
+                entry.FindPropertyRelative("picture").objectReferenceValue = row.Picture;
+                entry.FindPropertyRelative("name").objectReferenceValue = row.Name;
+                entry.FindPropertyRelative("deed").objectReferenceValue = row.Note;
+                entry.FindPropertyRelative("button").objectReferenceValue = row.Action;
+                entry.FindPropertyRelative("face").objectReferenceValue = row.Face;
+                entry.FindPropertyRelative("label").objectReferenceValue = row.Label;
             }
 
             Set(data.FindProperty("lineUp"), figures);
@@ -423,8 +427,14 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             RectTransform card = screen.Card;
             RectTransform grid = UiBuilder.Stretch("Grid", card);
-            TMP_Text summary = build.Ui.Caption("Summary", grid, Top, new Vector2(0f, -170f), new Vector2(Inner, 60f), StageHud.LineSize,
-                build.Colors.Ink, true);
+            // The progress card: a cream plate with a seed-gold ring, the count in big letters.
+            HomePanelBuilder.Context cx = screen.Cx;
+            RectTransform progress = HomePanelBuilder.Node("Progress", grid, Top, Top, new Vector2(0f, -12f), new Vector2(InnerCards.CardWidth, 150f));
+            HomePanelBuilder.Art(progress, "Shadow", cx.Sprites["ShadowCard"], Middle, new Vector2(0f, -10f), new Vector2(InnerCards.CardWidth + 48f, 198f), Color.white, true);
+            HomePanelBuilder.FaceLayer(progress, cx.Sprites["SmallCream"]);
+            HomePanelBuilder.Art(progress, "Star", cx.Sprites["Star"], Middle, new Vector2(-InnerCards.CardWidth * 0.5f + 100f, 0f), new Vector2(96f, 96f), Color.white, false);
+            TMP_Text summary = HomePanelBuilder.Words(progress, "Summary", cx.Fonts.Font, cx.Fonts.OnCard, string.Empty, 56f, build.Colors.Ink,
+                TextAlignmentOptions.Center, Middle, new Vector2(60f, 0f), new Vector2(InnerCards.CardWidth - 260f, 110f));
             var cells = new AlbumScreen.Cell[PaintingCatalog.Count];
             const float step = 310f;
             for (int i = 0; i < cells.Length; i++)
@@ -432,7 +442,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 int row = i / PaintingCatalog.Lights;
                 int column = i % PaintingCatalog.Lights;
                 float x = (column - 1) * step;
-                float y = -(405f + row * 415f); // the top row starts under the header and the summary
+                float y = -(12f + 150f + 44f + AlbumCell.y * 0.5f + row * 440f); // centre of the painting, under the progress card
                 Image ring = UiBuilder.Image("Chosen" + i, grid, build.Pill, Top, new Vector2(x, y), new Vector2(AlbumCell.x + 20f, AlbumCell.y + 20f),
                     build.Colors.Primary);
                 ClayUi.MakePill(ring, build.Pill, 60f);
@@ -447,15 +457,15 @@ namespace JungleDegree.IdleRecycling.Editor
             }
 
             RectTransform viewer = UiBuilder.Stretch("Viewer", card);
-            TMP_Text viewerTitle = build.Ui.Caption("Name", viewer, Top, new Vector2(0f, -190f), new Vector2(Inner, 80f), StageHud.MoneySize,
+            TMP_Text viewerTitle = build.Ui.Caption("Name", viewer, Top, new Vector2(0f, -40f), new Vector2(Inner, 80f), StageHud.MoneySize,
                 build.Colors.Ink, true);
-            (Button bigButton, PaintingView viewerView) = AlbumPicture(build, "Big", viewer, new Vector2(0f, -250f - AlbumBig.y * 0.5f), AlbumBig, 70f);
+            (Button bigButton, PaintingView viewerView) = AlbumPicture(build, "Big", viewer, new Vector2(0f, -130f - AlbumBig.y * 0.5f), AlbumBig, 70f);
             bigButton.interactable = false;
-            TMP_Text note = build.Ui.Caption("Pieces", viewer, Top, new Vector2(0f, -250f - AlbumBig.y - 50f), new Vector2(Inner, 60f),
+            TMP_Text note = build.Ui.Caption("Pieces", viewer, Top, new Vector2(0f, -130f - AlbumBig.y - 50f), new Vector2(Inner, 60f),
                 StageHud.ButtonSize, build.Colors.Ink, true);
-            (Button use, TMP_Text useLabel) = build.Ui.PillButton("Use", viewer, Top, new Vector2(0f, -250f - AlbumBig.y - 100f),
+            (Button use, TMP_Text useLabel) = build.Ui.PillButton("Use", viewer, Top, new Vector2(0f, -130f - AlbumBig.y - 100f),
                 new Vector2(Inner - 160f, 130f), build.Colors.Primary, GameTexts.Get("piece.use"), (int)StageHud.ButtonSize);
-            (Button back, TMP_Text backLabel) = build.Ui.PillButton("Back", viewer, Top, new Vector2(0f, -250f - AlbumBig.y - 250f),
+            (Button back, TMP_Text backLabel) = build.Ui.PillButton("Back", viewer, Top, new Vector2(0f, -130f - AlbumBig.y - 250f),
                 new Vector2(420f, 110f), build.Colors.Unavailable, GameTexts.Get("album.back"), (int)StageHud.LineSize, true);
             viewer.gameObject.SetActive(false);
 
@@ -502,34 +512,44 @@ namespace JungleDegree.IdleRecycling.Editor
 
         private static MenuScreen Settings(Pieces build, Sheet screen)
         {
+            HomePanelBuilder.Context cx = screen.Cx;
             RectTransform card = screen.Card;
             string[] names = { "settings.music", "settings.sounds", "settings.vibration" };
             var page = screen.Page.gameObject.AddComponent<SettingsScreen>();
             var data = new SerializedObject(page);
             SerializedProperty switches = data.FindProperty("switches");
             switches.arraySize = names.Length;
+            const float rowHeight = 240f;
+            const float rowStep = 264f;
             for (int i = 0; i < names.Length; i++)
             {
-                Image row = build.Ui.Card("Row" + i, card, Top, new Vector2(0f, -260f - i * 170f), new Vector2(Inner, 144f));
-                row.raycastTarget = false;
-                TMP_Text name = build.Ui.Caption("Name", row.rectTransform, Middle, new Vector2(-190f, 0f), new Vector2(440f, 70f),
-                    StageHud.ButtonSize, build.Colors.Ink, true);
-                name.text = GameTexts.Get(names[i]);
+                RectTransform row = HomePanelBuilder.Node("Group" + i, card, Top, Top, new Vector2(0f, -(12f + i * rowStep)),
+                    new Vector2(InnerCards.CardWidth, rowHeight));
+                HomePanelBuilder.Art(row, "Shadow", cx.Sprites["ShadowCard"], Middle, new Vector2(0f, -10f),
+                    new Vector2(InnerCards.CardWidth + 48f, rowHeight + 48f), Color.white, true);
+                HomePanelBuilder.FaceLayer(row, cx.Sprites["SmallCream"]);
+                // the well with the leaf, so the row has a picture like the shop's
+                RectTransform well = HomePanelBuilder.Node("Well", row, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(24f, 0f),
+                    new Vector2(rowHeight - 48f, rowHeight - 48f));
+                HomePanelBuilder.Picture(well.gameObject, cx.Sprites["SmallCream"], InnerCards.WellTint, true);
+                HomePanelBuilder.Art(well, "Icon", cx.Sprites[i == 0 ? "Star" : i == 1 ? "Leaf" : "Gear"], Middle, Vector2.zero,
+                    new Vector2(110f, 110f), Color.white, false);
+                TMP_Text name = HomePanelBuilder.Words(row, "Name", cx.Fonts.Font, cx.Fonts.OnCard, GameTexts.Get(names[i]), 60f, build.Colors.Ink,
+                    TextAlignmentOptions.Left, new Vector2(0f, 0.5f), new Vector2(rowHeight, 0f), new Vector2(330f, 120f));
+                InnerCards.Fit(name, 60f, 34f);
                 build.Fixed(name, names[i]);
-                (Button button, TMP_Text label) = build.Ui.PillButton("Switch", row.rectTransform, Middle, new Vector2(280f, 0f),
-                    new Vector2(300f, 100f), build.Colors.Primary, GameTexts.Get("settings.on"), (int)StageHud.ButtonSize);
+                Button button = HomePanelBuilder.Plate(cx, "Switch", row, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-28f, 0f),
+                    new Vector2(300f, 140f), "GearPlate", "ShadowChip", new Vector2(24f, 24f), 8f, 6f);
+                TMP_Text label = InnerCards.Label(cx, (RectTransform)button.transform, 46f);
                 SerializedProperty entry = switches.GetArrayElementAtIndex(i);
                 entry.FindPropertyRelative("button").objectReferenceValue = button;
-                entry.FindPropertyRelative("face").objectReferenceValue = button.GetComponent<Image>();
+                entry.FindPropertyRelative("face").objectReferenceValue = button.targetGraphic;
                 entry.FindPropertyRelative("label").objectReferenceValue = label;
             }
 
-            (Button privacy, TMP_Text privacyLabel) = build.Ui.PillButton("PrivacyAds", card, Top, new Vector2(0f, -800f),
-                new Vector2(Inner, 120f), build.Colors.Unavailable, GameTexts.Get("settings.privacy_ads"), (int)StageHud.ButtonSize, true);
-            build.Fixed(privacyLabel, "settings.privacy_ads");
-            (Button policy, TMP_Text policyLabel) = build.Ui.PillButton("Policy", card, Top, new Vector2(0f, -940f),
-                new Vector2(Inner, 120f), build.Colors.Unavailable, GameTexts.Get("settings.privacy_policy"), (int)StageHud.ButtonSize, true);
-            build.Fixed(policyLabel, "settings.privacy_policy");
+            float below = -(12f + names.Length * rowStep + 24f);
+            Button privacy = InfoPlate(cx, build, card, "PrivacyAds", "settings.privacy_ads", below);
+            Button policy = InfoPlate(cx, build, card, "Policy", "settings.privacy_policy", below - 156f);
             TMP_Text version = build.Ui.Caption("Version", card, Bottom, new Vector2(0f, 70f), new Vector2(Inner, 52f), StageHud.LineSize,
                 build.Colors.Ink, true);
             // The music is AI-generated (D31): the credit says so, in the language chosen, above the version line.
@@ -542,6 +562,18 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("version").objectReferenceValue = version;
             data.ApplyModifiedPropertiesWithoutUndo();
             return page;
+        }
+
+        // A full-width cream plate with ink words, for the links of the settings.
+        private static Button InfoPlate(HomePanelBuilder.Context cx, Pieces build, RectTransform parent, string name, string key, float y)
+        {
+            Button plate = HomePanelBuilder.Plate(cx, name, parent, Top, Top, new Vector2(0f, y), new Vector2(InnerCards.CardWidth, 132f),
+                "SmallCream", "ShadowChip", new Vector2(24f, 24f), 8f, 6f);
+            TMP_Text label = InnerCards.Label(cx, (RectTransform)plate.transform, 50f);
+            label.color = build.Colors.Ink;
+            label.text = GameTexts.Get(key);
+            build.Fixed(label, key);
+            return plate;
         }
     }
 }

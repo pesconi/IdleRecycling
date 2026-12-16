@@ -19,6 +19,9 @@ namespace JungleDegree.IdleRecycling
         Album,
     }
 
+    /// <summary>The look of a plate button: <c>Action</c> green, <c>Soft</c> cream, <c>Gold</c> reward and the chosen tab, <c>Dark</c> the other tabs, <c>Muted</c> a shut offer.</summary>
+    public enum PlateKind { Action, Soft, Gold, Dark, Muted }
+
     /// <summary>
     /// The game's menu (D23; the home panel replaces the corner's list, IR.15a), built by the Editor from the kit's pieces: the
     /// home panel (<see cref="HomeScreen"/>), which comes up at every launch, the five screens (<see cref="MenuScreen"/>)
@@ -43,6 +46,9 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private TMP_Text[] seedCounts = new TMP_Text[PageCount];
         [SerializeField] private Sprite actionPlate;
         [SerializeField] private Sprite softPlate;
+        [SerializeField] private Sprite goldPlate;
+        [SerializeField] private Sprite darkPlate;
+        [SerializeField] private Color cream = Color.white;
         [SerializeField] private Color ink = Color.black;
         [SerializeField] private Material textOnColor;
         [SerializeField] private Material textOnCard;
@@ -96,7 +102,7 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (home == null || seedsButton == null || seedsLabel == null || fixedTexts == null || textOnColor == null || textOnCard == null || actionPlate == null || softPlate == null)
+            if (home == null || seedsButton == null || seedsLabel == null || fixedTexts == null || textOnColor == null || textOnCard == null || actionPlate == null || softPlate == null || goldPlate == null || darkPlate == null)
             {
                 return "a piece of the menu is missing";
             }
@@ -272,7 +278,7 @@ namespace JungleDegree.IdleRecycling
                 return;
             }
 
-            countText.Clear().Append(seedTag).Append(' ').AppendShort(Math.Floor(Session.Loop.Seeds)).WriteTo(seedCounts[open]);
+            countText.Clear().AppendShort(Math.Floor(Session.Loop.Seeds)).WriteTo(seedCounts[open]);
             screens[open].Refresh();
         }
 
@@ -297,11 +303,17 @@ namespace JungleDegree.IdleRecycling
         }
 
         /// <summary>A button's face and text (IR.27, style B): the main action's green plate with white text, or the cream plate with ink.</summary>
-        public void Face(Image face, TMP_Text label, bool strong)
+        public void Face(Image face, TMP_Text label, bool strong) => Face(face, label, strong ? PlateKind.Action : PlateKind.Soft);
+
+        /// <summary>A button's face and text by kind: the contrast of each pair is fixed here (ink on cream and gold, white or cream with the
+        /// outline on green and the dark plate; never light text on a light plate).</summary>
+        public void Face(Image face, TMP_Text label, PlateKind kind)
         {
-            face.sprite = strong ? actionPlate : softPlate;
-            label.fontSharedMaterial = strong ? textOnColor : textOnCard;
-            label.color = strong ? Color.white : ink;
+            face.sprite = kind == PlateKind.Action ? actionPlate : kind == PlateKind.Gold ? goldPlate : kind == PlateKind.Dark ? darkPlate : softPlate;
+            face.color = kind == PlateKind.Muted ? new Color(0.84f, 0.8f, 0.74f, 1f) : Color.white;
+            bool onColor = kind == PlateKind.Action || kind == PlateKind.Dark;
+            label.fontSharedMaterial = onColor ? textOnColor : textOnCard;
+            label.color = kind == PlateKind.Action ? Color.white : kind == PlateKind.Dark ? cream : kind == PlateKind.Muted ? Color.Lerp(ink, cream, 0.35f) : ink;
         }
 
         public void RaiseTapped() => Tapped?.Invoke();

@@ -15,15 +15,15 @@ namespace JungleDegree.IdleRecycling.Editor
     /// </summary>
     internal static class HomePanelBuilder
     {
-        private static readonly Vector2 TopCenter = new Vector2(0.5f, 1f);
-        private static readonly Vector2 BottomCenter = new Vector2(0.5f, 0f);
-        private static readonly Vector2 Middle = new Vector2(0.5f, 0.5f);
+        internal static readonly Vector2 TopCenter = new Vector2(0.5f, 1f);
+        internal static readonly Vector2 BottomCenter = new Vector2(0.5f, 0f);
+        internal static readonly Vector2 Middle = new Vector2(0.5f, 0.5f);
 
-        private static readonly string[] NavKeys = { "menu.worlds", "menu.shop", "menu.crew", "home.album" };
+        internal static readonly string[] NavKeys = { "menu.worlds", "menu.shop", "menu.crew", "home.album" };
         private const int SparkCount = 6;
         private const int LeafCount = 9;
 
-        private sealed class Context
+        internal sealed class Context
         {
             public StageFonts.Set Fonts;
             public Dictionary<string, Sprite> Sprites;
@@ -93,7 +93,7 @@ namespace JungleDegree.IdleRecycling.Editor
 
             RectTransform mission = Node("Mission", stack, BottomCenter, BottomCenter, new Vector2(0f, 240f), new Vector2(960f, 96f));
             Art(mission, "Shadow", cx.Sprites["ShadowChip"], Middle, new Vector2(0f, -8f), new Vector2(992f, 128f), Color.white, true);
-            Picture(mission.gameObject, cx.Sprites["MissionPlate"], Color.white, true);
+            FaceLayer(mission, cx.Sprites["MissionPlate"]);
             Art(mission, "Leaf", cx.Sprites["Leaf"], new Vector2(0f, 0.5f), new Vector2(64f, 2f), new Vector2(64f, 64f), Color.white, false);
             TMP_Text missionLine = Words(mission, "Line", cx.Fonts.SemiBold, cx.Fonts.BodyOnCard, "", 44f, c.Ink, TextAlignmentOptions.Left, Middle, new Vector2(28f, 0f), new Vector2(800f, 64f));
             missionLine.spriteAsset = cx.Fonts.Icons;
@@ -113,7 +113,7 @@ namespace JungleDegree.IdleRecycling.Editor
 
             RectTransform card = Node("Layer", stack, BottomCenter, BottomCenter, new Vector2(0f, 616f), new Vector2(960f, 168f));
             Art(card, "Shadow", cx.Sprites["ShadowCard"], Middle, new Vector2(0f, -10f), new Vector2(996f, 204f), Color.white, true);
-            Picture(card.gameObject, cx.Sprites["Card"], Color.white, true);
+            FaceLayer(card, cx.Sprites["Card"]);
             TMP_Text layerTitle = Words(card, "Title", cx.Fonts.Font, cx.Fonts.OnCard, "", 52f, c.Ink, TextAlignmentOptions.Left,
                 new Vector2(0f, 1f), new Vector2(40f, -22f), new Vector2(520f, 64f));
             TMP_Text layerNote = Words(card, "Note", cx.Fonts.Medium, cx.Fonts.BodyOnCard, "", 40f, Color.Lerp(c.Ink, c.KraftBase, 0.35f), TextAlignmentOptions.Right,
@@ -173,7 +173,7 @@ namespace JungleDegree.IdleRecycling.Editor
             return home;
         }
 
-        private static int PlayIndex(List<HomeJuice.Plate> plates, RectTransform play)
+        internal static int PlayIndex(List<HomeJuice.Plate> plates, RectTransform play)
         {
             for (int i = 0; i < plates.Count; i++)
             {
@@ -188,12 +188,12 @@ namespace JungleDegree.IdleRecycling.Editor
 
         // ---- pieces ----
 
-        private static Button[] NavBar(Context cx, RectTransform parent)
+        internal static Button[] NavBar(Context cx, RectTransform parent)
         {
             // The bar is a corrugated cardboard strip (P17): only its items are buttons.
             RectTransform bar = Node("Nav", parent, BottomCenter, BottomCenter, new Vector2(0f, 40f), new Vector2(960f, 176f));
             Art(bar, "Shadow", cx.Sprites["ShadowBar"], Middle, new Vector2(0f, -12f), new Vector2(996f, 212f), Color.white, true);
-            Picture(bar.gameObject, cx.Sprites["NavBar"], Color.white, true);
+            FaceLayer(bar, cx.Sprites["NavBar"]);
             Sprite[] icons = { cx.Sprites["Worlds"], cx.Sprites["Shop"], cx.Sprites["Crew"], cx.Sprites["Album"] };
             var buttons = new Button[NavKeys.Length];
             const float width = 216f;
@@ -225,12 +225,13 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         // A pressable plate: its soft shadow under, the sliced face (the button), and the press feedback.
-        private static Button Plate(Context cx, string name, RectTransform parent, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size,
+        internal static Button Plate(Context cx, string name, RectTransform parent, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size,
             string face, string shadow, Vector2 grow, float drop, float press)
         {
             RectTransform holder = Node(name, parent, anchor, pivot, position, size);
             Image under = Art(holder, "Shadow", cx.Sprites[shadow], Middle, new Vector2(0f, -drop), size + grow, Color.white, true);
-            Image image = Picture(holder.gameObject, cx.Sprites[face], Color.white, true);
+            // The face is its own node ABOVE the shadow: a shadow that is a child of the face's own node would be drawn over it.
+            Image image = FaceLayer(holder, cx.Sprites[face]);
             image.raycastTarget = true;
             var button = holder.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
@@ -239,14 +240,22 @@ namespace JungleDegree.IdleRecycling.Editor
             return button;
         }
 
-        private static void Register(Context cx, RectTransform face, Graphic shadow, float drop, Button button)
+        // A sliced face that fills its holder, added after the shadow so it is drawn over it.
+        internal static Image FaceLayer(RectTransform holder, Sprite sprite)
+        {
+            RectTransform node = Node("Face", holder, Middle, Middle, Vector2.zero, Vector2.zero);
+            Stretch(node);
+            return Picture(node.gameObject, sprite, Color.white, true);
+        }
+
+        internal static void Register(Context cx, RectTransform face, Graphic shadow, float drop, Button button)
         {
             cx.Plates.Add(new HomeJuice.Plate { face = face, shadow = shadow, drop = drop });
             cx.Pressables.Add(button.gameObject.AddComponent<PressFeedback>());
         }
 
         // The title block: the offset shadow, the cream rim, the ink line and the gradient face, each its own text over the same box.
-        private static void Title(Context cx, RectTransform parent, string content, string key, Vector2 position, Vector2 size, float fontSize, Color top, Color bottom)
+        internal static void Title(Context cx, RectTransform parent, string content, string key, Vector2 position, Vector2 size, float fontSize, Color top, Color bottom)
         {
             StyleProof.Palette c = cx.Kit.Colors;
             RectTransform group = Node("Title-" + key, parent, TopCenter, TopCenter, position, size);
@@ -263,7 +272,7 @@ namespace JungleDegree.IdleRecycling.Editor
             cx.Fixed(face, key);
         }
 
-        private static TMP_Text Layer(Context cx, RectTransform group, string name, Material material, string content, float fontSize, Color color)
+        internal static TMP_Text Layer(Context cx, RectTransform group, string name, Material material, string content, float fontSize, Color color)
         {
             TMP_Text text = Words(group, name, cx.Fonts.Font, material, content, fontSize, color, TextAlignmentOptions.Center, Middle, Vector2.zero, Vector2.zero);
             Stretch(text.rectTransform);
@@ -273,7 +282,7 @@ namespace JungleDegree.IdleRecycling.Editor
             return text;
         }
 
-        private static RectTransform[] Scatter(RectTransform parent, Sprite leaf)
+        internal static RectTransform[] Scatter(RectTransform parent, Sprite leaf)
         {
             // A fixed seed: the same leaves in every build.
             var random = new System.Random(25);
@@ -292,7 +301,7 @@ namespace JungleDegree.IdleRecycling.Editor
             return leaves;
         }
 
-        private static Graphic[] Sparks(RectTransform chip, Sprite star, Color gold)
+        internal static Graphic[] Sparks(RectTransform chip, Sprite star, Color gold)
         {
             var sparks = new Graphic[SparkCount];
             for (int i = 0; i < SparkCount; i++)
@@ -305,7 +314,7 @@ namespace JungleDegree.IdleRecycling.Editor
             return sparks;
         }
 
-        private static void Fade(string name, RectTransform parent, Sprite sprite, Vector2 min, Vector2 max, Vector2 pivot, float height)
+        internal static void Fade(string name, RectTransform parent, Sprite sprite, Vector2 min, Vector2 max, Vector2 pivot, float height)
         {
             RectTransform node = Node(name, parent, min, pivot, Vector2.zero, new Vector2(0f, height));
             node.anchorMax = max;
@@ -315,7 +324,7 @@ namespace JungleDegree.IdleRecycling.Editor
 
         // ---- primitives ----
 
-        private static RectTransform Node(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
+        internal static RectTransform Node(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
         {
             var node = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             node.SetParent(parent, false);
@@ -327,7 +336,7 @@ namespace JungleDegree.IdleRecycling.Editor
             return node;
         }
 
-        private static void Stretch(RectTransform rect)
+        internal static void Stretch(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -335,7 +344,7 @@ namespace JungleDegree.IdleRecycling.Editor
             rect.offsetMax = Vector2.zero;
         }
 
-        private static Image Picture(GameObject node, Sprite sprite, Color tint, bool sliced)
+        internal static Image Picture(GameObject node, Sprite sprite, Color tint, bool sliced)
         {
             Image image = node.AddComponent<Image>();
             image.sprite = sprite;
@@ -345,13 +354,13 @@ namespace JungleDegree.IdleRecycling.Editor
             return image;
         }
 
-        private static Image Art(RectTransform parent, string name, Sprite sprite, Vector2 anchor, Vector2 position, Vector2 size, Color tint, bool sliced)
+        internal static Image Art(RectTransform parent, string name, Sprite sprite, Vector2 anchor, Vector2 position, Vector2 size, Color tint, bool sliced)
         {
             RectTransform node = Node(name, parent, anchor, Middle, position, size);
             return Picture(node.gameObject, sprite, tint, sliced);
         }
 
-        private static TMP_Text Words(RectTransform parent, string name, TMP_FontAsset font, Material material, string content, float size, Color color,
+        internal static TMP_Text Words(RectTransform parent, string name, TMP_FontAsset font, Material material, string content, float size, Color color,
             TextAlignmentOptions alignment, Vector2 anchor, Vector2 position, Vector2 box)
         {
             RectTransform node = Node(name, parent, anchor, anchor, position, box);

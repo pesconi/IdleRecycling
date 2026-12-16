@@ -7,11 +7,14 @@ using UnityEngine.UI;
 namespace JungleDegree.IdleRecycling
 {
     /// <summary>
-    /// The shop (D23): the tabs (hats, paints, specials, bonuses), the item chosen in a large picture with its name and what it
-    /// does, the tab's items as thumbnails under it and one button that buys or wears it. Every price is shown; no lottery.
+    /// The shop (D23, recomposed in IR.27c): the tabs (hats, paints, specials, bonuses) over a list of cards, one per item, each
+    /// with its picture, name, what it does, its price and ONE action. The state shows in the card's shape: green buy and gold
+    /// price; grey and brick-red when the seeds do not reach; cream wear; gold ring and check when in use; gold max; dimmed with a
+    /// lock and its condition. Every price is shown; no lottery.
     /// </summary>
     public sealed class ShopScreen : MenuScreen
     {
+        /// <summary>A small square of an item (the crew's hat picker uses it).</summary>
         [Serializable]
         public struct Thumb
         {
@@ -22,49 +25,67 @@ namespace JungleDegree.IdleRecycling
             public TMP_Text tag;
         }
 
+        /// <summary>One card of the list (a pool of <see cref="ShopCatalog.Slots"/>, built once).</summary>
+        [Serializable]
+        public struct ShopCard
+        {
+            public RectTransform root;
+            public GameObject rim;
+            public Image picture;
+            public GameObject locked;
+            public TMP_Text name;
+            public TMP_Text note;
+            public GameObject pill;
+            public Image pillFace;
+            public TMP_Text price;
+            public Button action;
+            public Image face;
+            public TMP_Text label;
+        }
+
         [SerializeField] private Button[] tabs = new Button[4];
         [SerializeField] private Image[] tabFaces = new Image[4];
         [SerializeField] private TMP_Text[] tabLabels = new TMP_Text[4];
-        [SerializeField] private Image picture;
-        [Tooltip("The showcase fits a figure whole and fills itself with a view of the factory.")]
-        [SerializeField] private AspectRatioFitter pictureFit;
-        [SerializeField] private TMP_Text itemName;
-        [SerializeField] private TMP_Text itemNote;
-        [SerializeField] private Thumb[] thumbs = new Thumb[ShopCatalog.Slots];
-        [Tooltip("The thumbnails' spacing, canvas units (they sit centred).")]
-        [SerializeField] private float thumbStep = 188f;
-        [SerializeField] private Button action;
-        [SerializeField] private Image actionFace;
-        [SerializeField] private TMP_Text actionLabel;
+        [SerializeField] private ShopCard[] cards = new ShopCard[ShopCatalog.Slots];
+        [SerializeField] private Color brick = new Color(0.62f, 0.16f, 0.1f, 1f);
+        [SerializeField] private Color ink = new Color(0.17f, 0.11f, 0.04f, 1f);
 
-        private readonly HudText nameText = new HudText(64);
-        private readonly HudText noteText = new HudText(128);
-        private readonly HudText actionText = new HudText(64);
-        private readonly HudText[] tagTexts = { new HudText(), new HudText(), new HudText(), new HudText(), new HudText() };
+        private readonly HudText[] nameTexts = NewTexts(64);
+        private readonly HudText[] noteTexts = NewTexts(128);
+        private readonly HudText[] priceTexts = NewTexts(32);
+        private readonly HudText[] labelTexts = NewTexts(32);
         private ShopTab tab;
-        private int slot = -1;
 
         public ShopTab Tab => tab;
-        public int Slot => slot;
 
         public override string Validate()
         {
-            if (picture == null || pictureFit == null || itemName == null || itemNote == null || action == null || actionFace == null || actionLabel == null
-                || tabs.Length != ShopCatalog.TabNames.Length || tabFaces.Length != tabs.Length || tabLabels.Length != tabs.Length
-                || thumbs.Length != ShopCatalog.Slots)
+            if (tabs.Length != ShopCatalog.TabNames.Length || tabFaces.Length != tabs.Length || tabLabels.Length != tabs.Length || cards.Length != ShopCatalog.Slots)
             {
                 return "a piece of the shop is missing";
             }
 
-            foreach (Thumb thumb in thumbs)
+            foreach (ShopCard card in cards)
             {
-                if (thumb.button == null || thumb.selected == null || thumb.picture == null || thumb.locked == null || thumb.tag == null)
+                if (card.root == null || card.rim == null || card.picture == null || card.locked == null || card.name == null || card.note == null
+                    || card.pill == null || card.pillFace == null || card.price == null || card.action == null || card.face == null || card.label == null)
                 {
-                    return "a shop thumbnail is missing a piece";
+                    return "a shop card is missing a piece";
                 }
             }
 
             return null;
+        }
+
+        private static HudText[] NewTexts(int capacity)
+        {
+            var texts = new HudText[ShopCatalog.Slots];
+            for (int i = 0; i < texts.Length; i++)
+            {
+                texts[i] = new HudText(capacity);
+            }
+
+            return texts;
         }
 
         protected override void Listen()
@@ -79,25 +100,17 @@ namespace JungleDegree.IdleRecycling
                 });
             }
 
-            for (int i = 0; i < thumbs.Length; i++)
+            for (int i = 0; i < cards.Length; i++)
             {
                 int picked = i;
-                thumbs[i].button.onClick.AddListener(() =>
-                {
-                    Menu.RaiseTapped();
-                    slot = picked;
-                    Refresh();
-                });
+                cards[i].action.onClick.AddListener(() => Act(picked));
             }
-
-            action.onClick.AddListener(Act);
         }
 
-        /// <summary>Shows <paramref name="shown"/>'s items, with <paramref name="chosen"/> in the showcase (-1: the tab's own choice).</summary>
+        /// <summary>Shows <paramref name="shown"/>'s items; <paramref name="chosen"/> is kept for callers that pointed at one item.</summary>
         public void Show(ShopTab shown, int chosen = -1)
         {
             tab = shown;
-            slot = chosen;
             if (Menu.IsOpen)
             {
                 Refresh();
@@ -107,189 +120,142 @@ namespace JungleDegree.IdleRecycling
         public override void Refresh()
         {
             WorldLoop loop = Menu.Session.Loop;
-            LineTuning tuning = Menu.Session.Tuning;
-            int count = ShopCatalog.Count(tab, tuning);
-            if (slot < 0 || slot >= count)
-            {
-                slot = ShopCatalog.DefaultSlot(loop, tab, tuning);
-            }
-
+            int count = ShopCatalog.Count(tab, Menu.Session.Tuning);
             for (int i = 0; i < tabs.Length; i++)
             {
                 tabLabels[i].text = GameTexts.Get(ShopCatalog.TabNames[i]);
-                Menu.Face(tabFaces[i], tabLabels[i], (ShopTab)i == tab);
+                Menu.Face(tabFaces[i], tabLabels[i], (ShopTab)i == tab ? PlateKind.Gold : PlateKind.Dark);
             }
 
-            picture.sprite = Menu.Picture(ShopCatalog.Picture(loop, tab, slot));
-            picture.enabled = picture.sprite != null;
-            bool view = tab == ShopTab.Paints || (tab == ShopTab.Bonus && slot == 1);
-            pictureFit.aspectMode = view ? AspectRatioFitter.AspectMode.EnvelopeParent : AspectRatioFitter.AspectMode.FitInParent;
-            WriteName(loop);
-            WriteNote(loop);
-            for (int i = 0; i < thumbs.Length; i++)
+            for (int i = 0; i < cards.Length; i++)
             {
                 bool used = i < count;
-                thumbs[i].button.gameObject.SetActive(used);
+                cards[i].root.gameObject.SetActive(used);
                 if (used)
                 {
-                    WriteThumb(loop, i, count);
+                    WriteCard(loop, i);
                 }
             }
-
-            WriteAction(loop);
         }
 
         public override void ReleasePictures()
         {
-            picture.sprite = null;
-            foreach (Thumb thumb in thumbs)
+            foreach (ShopCard card in cards)
             {
-                thumb.picture.sprite = null;
+                card.picture.sprite = null;
             }
-
-            slot = -1;
         }
 
-        private void WriteName(WorldLoop loop)
+        // One card by its state: the shape tells it (plate, ring, price, lock) before the words do.
+        private void WriteCard(WorldLoop loop, int index)
         {
-            nameText.Clear();
-            if (tab == ShopTab.Bonus && slot == 1)
+            ShopCard card = cards[index];
+            ItemState state = ShopCatalog.State(loop, tab, index);
+            card.picture.sprite = Menu.Picture(ShopCatalog.Picture(loop, tab, index));
+            card.picture.enabled = card.picture.sprite != null;
+            card.locked.SetActive(state == ItemState.Locked);
+            bool inUse = state == ItemState.Worn || state == ItemState.InCrew;
+            card.rim.SetActive(inUse);
+
+            HudText name = nameTexts[index].Clear();
+            if (tab == ShopTab.Bonus && index == 1)
             {
-                nameText.Arg(0).Clear().AppendShort(Math.Round(loop.ShopMultiplierStep * 100d));
-                nameText.Format(GameTexts.Get(ShopCatalog.Name(tab, slot)));
+                name.Arg(0).Clear().AppendShort(Math.Round(loop.ShopMultiplierStep * 100d));
+                name.Format(GameTexts.Get(ShopCatalog.Name(tab, index)));
             }
             else
             {
-                nameText.Append(GameTexts.Get(ShopCatalog.Name(tab, slot)));
+                name.Append(GameTexts.Get(ShopCatalog.Name(tab, index)));
             }
 
             if (tab == ShopTab.Bonus)
             {
-                nameText.Arg(0).Clear().Append(loop.Level(slot == 0 ? SeedItem.ExtraHelper : SeedItem.Multiplier));
-                nameText.Append("  <size=60%>").Format(GameTexts.Get("seeds.level")).Append("</size>");
+                name.Arg(0).Clear().Append(loop.Level(index == 0 ? SeedItem.ExtraHelper : SeedItem.Multiplier));
+                name.Append("  <size=60%>").Format(GameTexts.Get("seeds.level")).Append("</size>");
             }
 
-            nameText.WriteTo(itemName);
-        }
+            name.WriteTo(card.name);
 
-        private void WriteNote(WorldLoop loop)
-        {
-            noteText.Clear();
-            if (tab == ShopTab.Specials)
+            HudText note = noteTexts[index].Clear();
+            if (state == ItemState.Locked)
             {
-                noteText.Arg(0).Clear().Append(GameTexts.Get(ShopLooks.SpecialDeeds[slot]));
-                noteText.Format(GameTexts.Get(ShopCatalog.Note(tab, slot)));
+                // Hats are bought in order: this one waits for the one before it.
+                note.Arg(0).Clear().Append(GameTexts.Get(ShopCatalog.Name(tab, index - 1)));
+                note.Format(GameTexts.Get("seeds.after"));
+            }
+            else if (tab == ShopTab.Specials)
+            {
+                note.Arg(0).Clear().Append(GameTexts.Get(ShopLooks.SpecialDeeds[index]));
+                note.Format(GameTexts.Get(ShopCatalog.Note(tab, index)));
             }
             else
             {
-                noteText.Append(GameTexts.Get(ShopCatalog.Note(tab, slot)));
+                note.Append(GameTexts.Get(ShopCatalog.Note(tab, index)));
             }
 
-            noteText.WriteTo(itemNote);
-        }
+            note.WriteTo(card.note);
 
-        private void WriteThumb(WorldLoop loop, int index, int count)
-        {
-            Thumb thumb = thumbs[index];
-            var rect = (RectTransform)thumb.button.transform;
-            var place = new Vector2((index - (count - 1) * 0.5f) * thumbStep, rect.anchoredPosition.y);
-            if (rect.anchoredPosition != place)
+            bool priced = state == ItemState.Buyable || state == ItemState.Unaffordable;
+            card.pill.SetActive(priced);
+            if (priced)
             {
-                rect.anchoredPosition = place;
+                HudText price = priceTexts[index].Clear();
+                ShopCatalog.TryItem(tab, index, out SeedItem item);
+                price.AppendShort(Math.Ceiling(loop.Price(item)));
+                price.WriteTo(card.price);
+                bool short_ = state == ItemState.Unaffordable;
+                card.price.color = short_ ? brick : ink;
+                card.pillFace.color = short_ ? new Color(0.82f, 0.78f, 0.72f, 1f) : Color.white;
             }
 
-            ItemState state = ShopCatalog.State(loop, tab, index);
-            thumb.picture.sprite = Menu.Picture(ShopCatalog.Picture(loop, tab, index));
-            thumb.picture.enabled = thumb.picture.sprite != null;
-            thumb.selected.SetActive(index == slot);
-            thumb.locked.SetActive(state == ItemState.Locked);
-            HudText text = tagTexts[index].Clear();
-            switch (state)
-            {
-                case ItemState.Worn:
-                    text.Append(GameTexts.Get("seeds.worn"));
-                    break;
-                case ItemState.Owned:
-                    text.Append(GameTexts.Get("shop.owned"));
-                    break;
-                case ItemState.InCrew:
-                    text.Append(GameTexts.Get("seeds.in_crew"));
-                    break;
-                case ItemState.Maxed:
-                    text.Append(GameTexts.Get("hud.max"));
-                    break;
-                case ItemState.Locked:
-                    text.Append(GameTexts.Get("shop.locked"));
-                    break;
-                default:
-                    Price(text, loop, index);
-                    break;
-            }
-
-            text.WriteTo(thumb.tag);
-        }
-
-        private void Price(HudText text, WorldLoop loop, int index)
-        {
-            ShopCatalog.TryItem(tab, index, out SeedItem item);
-            text.Append(Menu.SeedTag).Append(' ').AppendShort(Math.Ceiling(loop.Price(item)));
-        }
-
-        private void WriteAction(WorldLoop loop)
-        {
-            ItemState state = ShopCatalog.State(loop, tab, slot);
-            HudText text = actionText.Clear();
+            PlateKind kind = state == ItemState.Buyable || inUse ? PlateKind.Action
+                : state == ItemState.Owned ? PlateKind.Soft
+                : state == ItemState.Maxed ? PlateKind.Gold : PlateKind.Muted;
+            HudText label = labelTexts[index].Clear();
             switch (state)
             {
                 case ItemState.Buyable:
                 case ItemState.Unaffordable:
-                    text.Append(GameTexts.Get("shop.buy")).Append("  ");
-                    Price(text, loop, slot);
+                    label.Append(GameTexts.Get("shop.buy"));
                     break;
                 case ItemState.Owned:
-                    text.Append(GameTexts.Get("seeds.use"));
+                    label.Append(GameTexts.Get("seeds.use"));
                     break;
                 case ItemState.Worn:
-                    text.Append(GameTexts.Get("seeds.worn"));
+                    label.Append(GameTexts.Get("seeds.worn"));
                     break;
                 case ItemState.InCrew:
-                    text.Append(GameTexts.Get("seeds.in_crew"));
+                    label.Append(GameTexts.Get("seeds.in_crew"));
                     break;
                 case ItemState.Maxed:
-                    text.Append(GameTexts.Get("hud.max"));
+                    label.Append(GameTexts.Get("hud.max"));
                     break;
                 default:
-                    // Hats are bought in order: this one waits for the one before it.
-                    text.Arg(0).Clear().Append(GameTexts.Get(ShopCatalog.Name(tab, slot - 1)));
-                    text.Format(GameTexts.Get("seeds.after"));
+                    label.Append(GameTexts.Get("shop.locked"));
                     break;
             }
 
-            text.WriteTo(actionLabel);
-            Menu.Face(actionFace, actionLabel, state == ItemState.Buyable || state == ItemState.Owned);
+            label.WriteTo(card.label);
+            Menu.Face(card.face, card.label, kind);
+            card.action.interactable = state == ItemState.Buyable || state == ItemState.Unaffordable || state == ItemState.Owned;
         }
 
-        // The main button: buy the item shown, or wear it; a tap the seeds do not pay is refused by the game.
-        private void Act()
+        // The card's button: buy the item, or wear it; a tap the seeds do not pay is refused by the game.
+        private void Act(int index)
         {
-            if (slot < 0)
-            {
-                return;
-            }
-
-            ItemState state = ShopCatalog.State(Menu.Session.Loop, tab, slot);
+            ItemState state = ShopCatalog.State(Menu.Session.Loop, tab, index);
             if (state == ItemState.Owned)
             {
                 if (tab == ShopTab.Hats)
                 {
-                    Menu.RaiseHat(slot);
+                    Menu.RaiseHat(index);
                 }
                 else
                 {
-                    Menu.RaiseWear(slot);
+                    Menu.RaiseWear(index);
                 }
             }
-            else if ((state == ItemState.Buyable || state == ItemState.Unaffordable) && ShopCatalog.TryItem(tab, slot, out SeedItem item))
+            else if ((state == ItemState.Buyable || state == ItemState.Unaffordable) && ShopCatalog.TryItem(tab, index, out SeedItem item))
             {
                 Menu.RaiseBuy(item);
             }

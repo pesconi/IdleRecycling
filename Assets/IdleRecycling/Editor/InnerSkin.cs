@@ -28,11 +28,13 @@ namespace JungleDegree.IdleRecycling.Editor
 
         public InnerSkin(UiRoleColors roleColors, StageFonts.Set typeface)
         {
+            Dictionary<string, Sprite> made = HomeArt.Ensure(out StyleProof.HomeKit kit);
             if (cached == null || cached.ContainsValue(null))
             {
-                cached = HomeArt.Ensure(out StyleProof.HomeKit _);
+                cached = made;
             }
 
+            Cream = kit.Colors.Cream;
             sprites = cached;
             colors = roleColors;
             fonts = typeface;
@@ -43,11 +45,18 @@ namespace JungleDegree.IdleRecycling.Editor
 
         public Sprite Soft => sprites["SmallCream"];
 
+        public Sprite Gold => sprites["SmallGold"];
+
+        public Sprite Dark => sprites["GearPlate"];
+
+        public Color Cream { get; }
+
         /// <summary>Styles a page built by the kit: <paramref name="page"/> is the page's root (its veil is on it).</summary>
-        public void Apply(RectTransform page)
+        public void Apply(RectTransform page, HomePanelBuilder.Context frame = null)
         {
-            var plates = new List<HomeJuice.Plate>();
-            var pressables = new List<PressFeedback>();
+            // The frame's own plates (back) come first: their feedback is already bound to their index.
+            List<HomeJuice.Plate> plates = frame != null ? frame.Plates : new List<HomeJuice.Plate>();
+            List<PressFeedback> pressables = frame != null ? frame.Pressables : new List<PressFeedback>();
             RectTransform card = null;
             foreach (Image image in page.GetComponentsInChildren<Image>(true))
             {
