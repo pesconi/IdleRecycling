@@ -52,11 +52,16 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private float barDot = 32f;
         [SerializeField] private TMP_Text barLine;
         [SerializeField] private UpgradeButton[] upgrades = new UpgradeButton[LineTuning.UpgradeCount];
-        [SerializeField] private Color available = Color.green;
-        [SerializeField] private Color unavailable = Color.gray;
+        [Tooltip("The upgrade buttons' plates (style B, IR.31): the green one while the money pays, the cream one otherwise.")]
+        [SerializeField] private Color payFace = new Color(0.68f, 0.9f, 0.55f, 1f);
+        [SerializeField] private Sprite restPlate;
+        [Tooltip("The cream plate's tint for a button that adds nothing now (the plate stays, a little duller).")]
+        [SerializeField] private Color noHelpFace = new Color(0.86f, 0.82f, 0.76f, 1f);
+        [Tooltip("What the pulse of the button holding the line leans to (the plate's own colour is multiplied by it).")]
+        [SerializeField] private Color pulseTint = new Color(1f, 0.9f, 0.5f, 1f);
         [SerializeField] private Color ink = Color.black;
         [Tooltip("The text of a button that adds nothing now (dimmed ink).")]
-        [SerializeField, Range(0.2f, 1f)] private float dimmedText = 0.55f;
+        [SerializeField, Range(0.2f, 1f)] private float dimmedText = 0.8f;
         [Tooltip("How far the button holding the line lightens at the top of its pulse, and how often it pulses a second.")]
         [SerializeField, Range(0f, 0.6f)] private float pulse = 0.28f;
         [SerializeField, Min(0.1f)] private float pulsesPerSecond = 1.1f;
@@ -101,6 +106,9 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("The villain's speech balloon (D14) and its line.")]
         [SerializeField] private RectTransform speech;
         [SerializeField] private TMP_Text speechLine;
+        [Tooltip("The balloon's tail, and where the balloon sits from the villain when the banners leave no room above it (IR.31: under the villain's chin, the tail pointing up, so the face stays in view).")]
+        [SerializeField] private RectTransform speechTail;
+        [SerializeField] private Vector2 speechBelow = new Vector2(0f, -230f);
         [Tooltip("How far the balloon's centre stands from the point it speaks from (canvas units), and how near the sides it may go.")]
         [SerializeField] private Vector2 speechOffset = new Vector2(0f, 120f);
         [SerializeField] private float speechSide = 170f;
@@ -804,17 +812,12 @@ namespace JungleDegree.IdleRecycling
 
             faceState[index] = state;
             UpgradeButton upgrade = upgrades[index];
-            Color face = state == 1 ? available : unavailable;
+            Color face = state == 2 ? noHelpFace : state == 1 ? payFace : Color.white;
             faceColor[index] = face;
+            upgrade.face.sprite = restPlate; // style B: one cream plate, the tint says pay / rest / no help
             upgrade.face.color = face;
-            Shadow slab = upgrade.face.GetComponent<Shadow>();
-            if (slab != null)
-            {
-                slab.effectColor = ClayUi.SlabColor(face);
-            }
-
-            upgrade.label.fontSharedMaterial = state == 1 ? textOnColor : textOnCard;
-            upgrade.label.color = state == 1 ? Color.white : state == 2 ? UiRoleColors.WithAlpha(ink, dimmedText) : ink;
+            upgrade.label.fontSharedMaterial = textOnCard;
+            upgrade.label.color = state == 2 ? UiRoleColors.WithAlpha(ink, dimmedText) : ink;
         }
 
         /// <summary>A gain jumps off the pile: "+" and the money (gold while the junk is gold).</summary>
@@ -850,9 +853,21 @@ namespace JungleDegree.IdleRecycling
                 Vector2 at = local - parent.rect.center + speechOffset; // from the parent's pivot to its middle
                 at.x = Mathf.Clamp(at.x, -speechSide, speechSide);
                 // Short screens (16:9) put the villain right under the top banners: keep the balloon below them (IR.29).
+                // The balloon then goes under the villain instead of over its face (IR.31), the tail turned to point up.
                 float ceiling = parent.rect.height * 0.5f - SpeechTopReserve - speech.rect.height * 0.5f;
-                at.y = Mathf.Min(at.y, ceiling);
+                bool below = at.y > ceiling;
+                if (below)
+                {
+                    at = local - parent.rect.center + speechBelow;
+                    at.x = Mathf.Clamp(at.x, -speechSide, speechSide);
+                }
+
                 speech.anchoredPosition = at;
+                if (speechTail != null)
+                {
+                    float half = speech.rect.height * 0.5f - 4f;
+                    speechTail.anchoredPosition = new Vector2(0f, below ? half : -half);
+                }
             }
 
             speechText.Clear().Append(line).WriteTo(speechLine);
@@ -1042,11 +1057,11 @@ namespace JungleDegree.IdleRecycling
                 }
             }
 
-            if (pulsing >= 0)
+            if (pulsing >= 0 && !ReduceMotion.Active)
             {
                 pulseClock += dt;
                 float wave = 0.5f - 0.5f * Mathf.Cos(pulseClock * pulsesPerSecond * 2f * Mathf.PI);
-                upgrades[pulsing].face.color = Color.Lerp(faceColor[pulsing], Color.white, pulse * wave);
+                upgrades[pulsing].face.color = Color.Lerp(faceColor[pulsing], pulseTint, pulse * wave);
             }
         }
     }

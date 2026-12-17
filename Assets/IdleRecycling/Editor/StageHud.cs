@@ -28,11 +28,11 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The three sizes of the standard: the money, the buttons, the bar's line.</summary>
         public const float MoneySize = 60f;
         public const float ButtonSize = 44f;
-        public const float LineSize = 34f;
+        public const float LineSize = 38f;
 
         /// <summary>The HUD's margin over the safe area's bottom.</summary>
         public const float BottomMargin = 2f * ScreenFit.Gap;
-        public const float ButtonHeight = 124f;
+        public const float ButtonHeight = HudSkin.Touch; // 48 dp (IR.31)
         public const float BarHeight = 48f;
         public const float PlateHeight = 56f;
         public const float MoneyHeight = 92f;
@@ -224,8 +224,30 @@ namespace JungleDegree.IdleRecycling.Editor
             (GameObject offline, TMP_Text offlineAmount, TMP_Text offlineLine, Button offlineDouble, Button offlineClose) =
                 OfflineCard(ui, safe, colors, fonts, coin, adIcon);
 
+            // IR.31 (D42): the play HUD in style B, over the pieces the kit built.
+            var skin = new HudSkin(colors, fonts);
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                bool pays = upgrades[i].CostOfNext(0) <= StageMoney;
+                skin.Button(buttons[i], labels[i], skin.Rest, pays ? PayFace : Color.white, false);
+            }
+
+            skin.Button(park, LabelOf(park), skin.Rest, PayFace, false);
+            skin.Button(boost, boostLabel, skin.Gold, Color.white, false);
+            skin.Button(protect, LabelOf(protect), skin.Rest, colors.Danger, true);
+            skin.Button(unbury, LabelOf(unbury), skin.Rest, UnburyColor, true);
+            foreach (GameObject cream in new[] { plate.gameObject, capsule.gameObject, toast, strip, chip })
+            {
+                skin.Plate(cream.GetComponent<Image>(), Color.white, false);
+            }
+
+            skin.Plate(banner, Color.white, true);
+            skin.Balloon(speech);
+
             var hud = root.AddComponent<LineHud>();
             var data = new SerializedObject(hud);
+            data.FindProperty("payFace").colorValue = PayFace;
+            data.FindProperty("restPlate").objectReferenceValue = skin.Rest;
             data.FindProperty("money").objectReferenceValue = money;
             data.FindProperty("board").objectReferenceValue = board;
             data.FindProperty("barFill").objectReferenceValue = fillRect;
@@ -241,8 +263,6 @@ namespace JungleDegree.IdleRecycling.Editor
                 entry.FindPropertyRelative("label").objectReferenceValue = labels[i];
             }
 
-            data.FindProperty("available").colorValue = colors.Primary;
-            data.FindProperty("unavailable").colorValue = colors.Unavailable;
             data.FindProperty("ink").colorValue = colors.Ink;
             data.FindProperty("textOnColor").objectReferenceValue = fonts.OnColor;
             data.FindProperty("textOnCard").objectReferenceValue = fonts.OnCard;
@@ -277,14 +297,16 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("tantrumLine").objectReferenceValue = bannerLine;
             data.FindProperty("protectButton").objectReferenceValue = protect;
             data.FindProperty("unburyButton").objectReferenceValue = unbury;
-            data.FindProperty("dangerBanner").colorValue = UiRoleColors.WithAlpha(colors.Danger, 0.92f);
-            data.FindProperty("goldBanner").colorValue = UiRoleColors.WithAlpha(colors.Reward, 0.95f);
-            data.FindProperty("repairBanner").colorValue = UiRoleColors.WithAlpha(colors.Ink, 0.85f);
+            data.FindProperty("dangerBanner").colorValue = colors.Danger;
+            data.FindProperty("goldBanner").colorValue = colors.Reward;
+            data.FindProperty("repairBanner").colorValue = colors.Ink;
             data.FindProperty("goldGainColor").colorValue = colors.Reward;
             data.FindProperty("speech").objectReferenceValue = speech;
             data.FindProperty("speechLine").objectReferenceValue = speechLine;
+            data.FindProperty("speechTail").objectReferenceValue = speech.Find("Tail");
             SerializedProperty underProtect = data.FindProperty("hiddenByProtect");
             Button seedsButton = MenuHudBuilder.Build(ui, safe, colors, fonts, seed, root, new Vector2(-BoostX, moneyY), game);
+            skin.Button(seedsButton, LabelOf(seedsButton), skin.Rest, Color.white, false);
             underProtect.arraySize = 4;
             underProtect.GetArrayElementAtIndex(0).objectReferenceValue = capsule.gameObject;
             underProtect.GetArrayElementAtIndex(1).objectReferenceValue = plate.gameObject;
@@ -405,6 +427,7 @@ namespace JungleDegree.IdleRecycling.Editor
 
         /// <summary>The dig-out button's colour (D13): the studio's orange, the villain's cone, apart from the danger red.</summary>
         public static readonly Color UnburyColor = UiRoleColors.Hex(0xff9f43);
+        public static readonly Color PayFace = new Color(0.68f, 0.9f, 0.55f, 1f);
 
         /// <summary>The dig-out button's width (canvas units): its one word, short enough to stand over a machine.</summary>
         public const float UnburyWidth = 460f;
@@ -417,7 +440,7 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             var top = new Vector2(0.5f, 1f);
             Image plate = ui.Plate("TantrumBanner", safe, top, new Vector2(0f, BannerY), new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin, MoneyHeight), 0.9f);
-            plate.color = UiRoleColors.WithAlpha(colors.Danger, 0.92f); // the kit's plate, in the warning colour
+            plate.color = colors.Danger; // the kit's plate, in the warning colour
             UiBuilder.Column(plate.rectTransform);
             TMP_Text line = ui.Caption("Line", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin - 40f, MoneyHeight - 16f), ButtonSize, Color.white, false);

@@ -205,6 +205,10 @@ namespace JungleDegree.IdleRecycling.Editor
             Image locked = UiBuilder.Image("Locked", inside.rectTransform, null, Middle, Vector2.zero, new Vector2(ThumbSize, ThumbSize),
                 UiRoleColors.WithAlpha(build.Colors.Ink, 0.62f));
             locked.raycastTarget = false;
+            // IR.31: the veil of a closed world carries the padlock of the icon family, as the cards' wells do.
+            Image padlock = UiBuilder.Image("Lock", locked.rectTransform, HomeArt.Ensure(out _)["Lock"], Middle, Vector2.zero,
+                new Vector2(ThumbSize * 0.5f, ThumbSize * 0.5f), Color.white);
+            padlock.raycastTarget = false;
             TMP_Text tag = build.Ui.Caption("Tag", rect, Middle, new Vector2(0f, -ThumbSize * 0.5f - 34f), new Vector2(ThumbSize, 46f),
                 StageHud.LineSize, build.Colors.Ink, true);
             tag.spriteAsset = build.Fonts.Icons;

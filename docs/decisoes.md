@@ -2568,3 +2568,9 @@ Palavras do usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: nov
 - **Palavras do usuário (2026-12-16, sobre a página privada da IR.28):** "Aprovo, abre a IR.29".
 - **O que foi aprovado:** a família de ícones (25, 13 novos) aplicada em ajustes, abas e bônus da loja, álbum, missão, capas "?", privacidade e moeda/semente em texto, commit `a51109e`. Desfaz o "aceite pendente" da IR.28.
 - **Efeitos:** abre-se a IR.29 (revisão visual final, vale como revisão de loja). Economia e save não mudam.
+
+### 2026-12-17 — D42 — Refazer o HUD do jogo a correr no estilo B (IR.31) — usuário (dono do estúdio)
+
+- **Palavras do usuário (2026-12-17):** "Abre a IR.31".
+- **O que foi decidido:** proposta da revisão IR.29 (limite 1) aceita: o HUD do jogo a correr (barras de recursos, botões de melhoria, faixas de birra e sucata dourada, barra de missão, balão do vilão, botões de ação) é refeito no estilo B do painel e das telas internas (placas, Baloo 2, ícones da família IR.28, bisel e sombra do sistema), com alvo de toque ≥ 48dp e sem cobrir a ação do jogo. Entram também os cadeados de mundos e chapéus bloqueados (limite 2 da IR.29).
+- **Efeitos:** abre-se a IR.31; a IR.30 (gate na fazenda + AAB 1.1) fica depois dela. Economia e save não mudam.
