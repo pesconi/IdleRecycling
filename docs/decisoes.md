@@ -2574,3 +2574,9 @@ Palavras do usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: nov
 - **Palavras do usuário (2026-12-17):** "Abre a IR.31".
 - **O que foi decidido:** proposta da revisão IR.29 (limite 1) aceita: o HUD do jogo a correr (barras de recursos, botões de melhoria, faixas de birra e sucata dourada, barra de missão, balão do vilão, botões de ação) é refeito no estilo B do painel e das telas internas (placas, Baloo 2, ícones da família IR.28, bisel e sombra do sistema), com alvo de toque ≥ 48dp e sem cobrir a ação do jogo. Entram também os cadeados de mundos e chapéus bloqueados (limite 2 da IR.29).
 - **Efeitos:** abre-se a IR.31; a IR.30 (gate na fazenda + AAB 1.1) fica depois dela. Economia e save não mudam.
+
+### 2026-12-17 — D43 — Aceite do HUD do jogo a correr (IR.31) — usuário (dono do estúdio)
+
+- **Palavras do usuário (2026-12-17):** "Aprovo Ir 30 e Opp está desbloqueado" (o "Ir 30" é a IR.31, commit `2bc0539`; a IR.30 é a entrega seguinte).
+- **O que foi aprovado:** o HUD do jogo a correr no estilo B (placas creme, toque ≥ 48 dp, balão do vilão fora do rosto em 16:9, cadeados). Desfaz o "aceite pendente" da IR.31.
+- **Efeitos:** abre-se a IR.30 (gate de desempenho + AAB 1.1); o OPPO está desbloqueado para medir. Economia e save não mudam.
