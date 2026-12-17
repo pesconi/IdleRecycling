@@ -82,7 +82,7 @@ namespace JungleDegree.IdleRecycling.Editor
         {
             var build = new Pieces { Ui = ui, Colors = colors, Pill = StageHud.EnsurePill(), Fonts = fonts };
             (Button menuButton, TMP_Text menuLabel) = ui.PillButton("Menu", safe, Bottom, menuPosition,
-                new Vector2(StageHud.BoostWidth, StageHud.MoneyHeight), colors.Card, GameTexts.Get("hud.menu"), (int)StageHud.ButtonSize, true);
+                new Vector2(StageHud.MenuWidth, StageHud.StripHeight), colors.Card, GameTexts.Get("hud.menu"), (int)StageHud.ButtonSize, true);
             build.Fixed(menuLabel, "hud.menu");
 
             RectTransform menu = UiBuilder.Stretch("Menu", safe);

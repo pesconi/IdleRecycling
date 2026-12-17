@@ -15,7 +15,7 @@ namespace JungleDegree.IdleRecycling.Editor
 {
     /// <summary>
     /// The stage's HUD (P2: money and the "terreno limpo" bar at the bottom, under the line), built from the kit's pieces
-    /// (<see cref="UiBuilder"/>) in the game's font, on the screen's column: the money capsule, the bar with its line on an
+    /// (<see cref="UiBuilder"/>) in the game's font, on the screen's column: the strip (menu, money, layer), the bar on an
     /// ink plate, and the upgrades in two rows (Funil, Esteira, Triturador; Prensa, the world's machine, Bibopzis), the one the
     /// money pays for in the main action's green, the others unavailable; over them the numbers off the pile, the park's button (in the
     /// bar's place at 100%), the park's card, a toast, and at the top the villain's tantrum: its banner and the "proteger"
@@ -34,10 +34,19 @@ namespace JungleDegree.IdleRecycling.Editor
         public const float BottomMargin = 2f * ScreenFit.Gap;
         public const float ButtonHeight = HudSkin.Touch; // 48 dp (IR.31)
         public const float BarHeight = 48f;
-        public const float PlateHeight = 56f;
         public const float MoneyHeight = 92f;
-        /// <summary>The money and the bar's line share one width (the sheet's dark capsules, one over the other).</summary>
+        /// <summary>The width of the toast (the sheet's dark capsule).</summary>
         public const float CapsuleWidth = 520f;
+
+        /// <summary>
+        /// The strip over the bar (IR.33, D45): MENU on the left, the money right after it, the layer's indication at the other end.
+        /// Money and layer are flat information chips (no bevel, no shadow), the menu is a button.
+        /// </summary>
+        public const float StripHeight = MoneyHeight;
+        public const float MenuWidth = 190f;
+        public const float ChipHeight = 76f;
+        public const float MoneyChipWidth = 320f;
+        public const float LayerChipWidth = 380f;
 
         /// <summary>What the still HUD shows: a few coins, the first sliver of the lot cleaned.</summary>
         public const double StageMoney = 8d;
@@ -91,10 +100,10 @@ namespace JungleDegree.IdleRecycling.Editor
         public static TMP_Text LabelOf(Component button) => button.GetComponentInChildren<TMP_Text>(true);
 
         /// <summary>The highest point of the HUD over the bottom of the safe area, in canvas units (the framing keeps the line above it).</summary>
-        public const float Top = BottomMargin + 2f * ButtonHeight + 3f * ScreenFit.Gap + BarHeight + PlateGap + PlateHeight + MoneyHeight;
+        public const float Top = BottomMargin + 2f * ButtonHeight + 2f * ScreenFit.Gap + BarHeight + PlateGap + StripHeight;
 
-        /// <summary>The bar's line sits just over the bar (they read as one piece).</summary>
-        public const float PlateGap = 6f;
+        /// <summary>The space between the bar and the strip over it (the park's button takes bar and gap at 100%).</summary>
+        public const float PlateGap = 24f;
 
         /// <summary>Draws <paramref name="canvas"/> through <paramref name="camera"/>, as the captures need (the game's HUD is an overlay).</summary>
         public static void UseCamera(Canvas canvas, Camera camera)
@@ -183,38 +192,25 @@ namespace JungleDegree.IdleRecycling.Editor
             fillRect.offsetMax = new Vector2(Mathf.Max(0f, BarHeight - 16f - 8f), -8f); // never thinner than a round dot
             ClayUi.AddGloss(fillRect, pill, BarHeight - 16f);
 
-            // IR.32 (D44): the layer's line is only information, so it is plain text with the ink outline over the field, no plate.
-            float plateY = barY + BarHeight * 0.5f + PlateGap + PlateHeight * 0.5f;
-            var plate = new GameObject("CleanPlate", typeof(RectTransform));
-            var plateRect = (RectTransform)plate.transform;
-            plateRect.SetParent(safe, false);
-            plateRect.anchorMin = plateRect.anchorMax = plateRect.pivot = bottom;
-            plateRect.anchoredPosition = new Vector2(0f, plateY);
-            plateRect.sizeDelta = new Vector2(CapsuleWidth, PlateHeight);
-            TMP_Text line = ui.Caption("CleanLine", plateRect, new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(CapsuleWidth - 40f, PlateHeight - 8f), LineSize, Color.white, false);
-            line.raycastTarget = false;
+            // IR.33 (D45): one strip over the bar. The menu (a button) is at the left edge, the money chip right after it and the
+            // layer's chip at the right edge. Chips are flat information (HudSkin.Info), never a plate.
+            float stripY = barY + BarHeight * 0.5f + PlateGap + StripHeight * 0.5f;
+            float edge = ScreenFit.Width * 0.5f - ScreenFit.SideMargin;
+            float moneyLeft = -edge + MenuWidth + ScreenFit.Gap;
+            GameObject capsule = InfoChip(ui, safe, "Money", new Vector2(moneyLeft + MoneyChipWidth * 0.5f, stripY),
+                new Vector2(MoneyChipWidth, ChipHeight), MoneySize, out TMP_Text money);
+            money.text = coin + " " + IncrementalNumberFormat.ToText(StageMoney);
+            GameObject plate = InfoChip(ui, safe, "Layer", new Vector2(edge - LayerChipWidth * 0.5f, stripY),
+                new Vector2(LayerChipWidth, ChipHeight), LineSize, out TMP_Text line);
             line.text = Sample("hud.layer", StageLayer + 1, StageLayers, Mathf.RoundToInt(StageLayerShare * 100f));
 
             // IR.15c: the modal of a new painting piece (the pieces' chip left the HUD in IR.32: the album keeps the count).
             PaintingHud paintingHud = PaintingHudPieces(ui, safe, colors, fonts, root.transform);
 
-            float moneyY = plateY + PlateHeight * 0.5f + ScreenFit.Gap + MoneyHeight * 0.5f;
-            // IR.32 (D44): the money is information, not a button: white numbers with the ink outline straight over the field, no plate.
-            var capsule = new GameObject("Money", typeof(RectTransform));
-            var capsuleRect = (RectTransform)capsule.transform;
-            capsuleRect.SetParent(safe, false);
-            capsuleRect.anchorMin = capsuleRect.anchorMax = capsuleRect.pivot = bottom;
-            capsuleRect.anchoredPosition = new Vector2(0f, moneyY);
-            capsuleRect.sizeDelta = new Vector2(CapsuleWidth, MoneyHeight);
-            TMP_Text money = ui.Caption("Amount", capsuleRect, new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(CapsuleWidth - 40f, MoneyHeight - 16f), MoneySize, Color.white, false);
-            money.text = coin + " " + IncrementalNumberFormat.ToText(StageMoney);
-
-            // At 100% the bar and its line give their place to the park's button (same rect, the main action's green).
-            float parkY = (barY - BarHeight * 0.5f + plateY + PlateHeight * 0.5f) * 0.5f;
+            // At 100% the bar gives its place to the park's button (bar and gap, the main action's green).
+            float parkY = barY + PlateGap * 0.5f;
             (Button park, TMP_Text _) = ui.PillButton("ParkButton", safe, bottom, new Vector2(0f, parkY),
-                new Vector2(600f, plateY + PlateHeight * 0.5f - (barY - BarHeight * 0.5f)), colors.Primary, GameTexts.Get("hud.view_park"), (int)ButtonSize);
+                new Vector2(600f, BarHeight + PlateGap), colors.Primary, GameTexts.Get("hud.view_park"), (int)ButtonSize);
             UiBuilder.Column((RectTransform)park.transform);
 
             TMP_Text[] gains = Gains(ui, safe, fonts);
@@ -223,12 +219,12 @@ namespace JungleDegree.IdleRecycling.Editor
             string adIcon = SdfFontFactory.IconTag(StageFonts.Ad);
             (GameObject card, TMP_Text cardTitle, TMP_Text cardLine, Button next, TMP_Text cardSeeds, TMP_Text cardNote, Button cardDouble) =
                 ParkCard(ui, safe, colors, fonts, seed, adIcon);
-            (Image banner, TMP_Text bannerLine, Button protect, Button unbury) = Tantrum(ui, safe, colors, (moneyY + plateY) * 0.5f);
+            (Image banner, TMP_Text bannerLine, Button protect, Button unbury) = Tantrum(ui, safe, colors, stripY);
             (RectTransform speech, TMP_Text speechLine) = Speech(ui, safe, colors);
             (GameObject strip, TMP_Text stripLine) = MissionStrip(ui, safe, fonts);
             RepairPieces repair = Repair(ui, safe, colors, fonts);
             RepairBoard board = Board(ui, safe, colors, fonts);
-            (Button boost, TMP_Text boostLabel) = ui.PillButton("Boost", safe, bottom, new Vector2(BoostX, moneyY),
+            (Button boost, TMP_Text boostLabel) = ui.PillButton("Boost", safe, bottom, new Vector2(BoostX, BoostY),
                 new Vector2(BoostWidth, MoneyHeight), colors.Reward, adIcon + " 2×", (int)ButtonSize, true);
             boostLabel.spriteAsset = fonts.Icons;
             boost.gameObject.SetActive(false);
@@ -247,7 +243,7 @@ namespace JungleDegree.IdleRecycling.Editor
             skin.Button(boost, boostLabel, skin.Gold, Color.white, false);
             skin.Button(protect, LabelOf(protect), skin.Rest, colors.Danger, true);
             skin.Button(unbury, LabelOf(unbury), skin.Rest, UnburyColor, true);
-            foreach (GameObject info in new[] { toast, strip })
+            foreach (GameObject info in new[] { toast, strip, capsule, plate })
             {
                 skin.Info(info.GetComponent<Image>());
             }
@@ -315,7 +311,7 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("speechLine").objectReferenceValue = speechLine;
             data.FindProperty("speechTail").objectReferenceValue = speech.Find("Tail");
             SerializedProperty underProtect = data.FindProperty("hiddenByProtect");
-            Button menuButton = MenuHudBuilder.Build(ui, safe, colors, fonts, seed, root, new Vector2(-BoostX, moneyY), game);
+            Button menuButton = MenuHudBuilder.Build(ui, safe, colors, fonts, seed, root, new Vector2(MenuX, stripY), game);
             skin.Button(menuButton, LabelOf(menuButton), skin.Rest, Color.white, false);
             underProtect.arraySize = 3;
             underProtect.GetArrayElementAtIndex(0).objectReferenceValue = capsule;
@@ -657,9 +653,23 @@ namespace JungleDegree.IdleRecycling.Editor
             return (page.gameObject, title, line, next, seeds, note, twice);
         }
 
-        /// <summary>The rewarded ad's button (IR.6): beside the money capsule, inside the column, as tall as the capsule.</summary>
+        /// <summary>The rewarded ad's button (IR.6): over the strip's right end (above the layer's chip), inside the column; it shows only while offered.</summary>
         public const float BoostWidth = 180f;
-        public const float BoostX = CapsuleWidth * 0.5f + ScreenFit.Gap + BoostWidth * 0.5f;
+        public const float BoostX = ScreenFit.Width * 0.5f - ScreenFit.SideMargin - BoostWidth * 0.5f;
+        public const float BoostY = Top + ScreenFit.Gap + MoneyHeight * 0.5f;
+
+        /// <summary>The menu's place: the strip's left end.</summary>
+        public const float MenuX = -(ScreenFit.Width * 0.5f - ScreenFit.SideMargin) + MenuWidth * 0.5f;
+
+        /// <summary>A flat information chip (IR.33): a pill with light text, dressed by <see cref="HudSkin.Info"/>; never a button.</summary>
+        private static GameObject InfoChip(UiBuilder ui, RectTransform parent, string name, Vector2 position, Vector2 size, float fontSize, out TMP_Text text)
+        {
+            Image chip = UiBuilder.Image(name, parent, EnsurePill(), new Vector2(0.5f, 0f), position, size, Color.black);
+            text = ui.Caption(name + "Text", chip.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size.x - 24f, size.y - 8f),
+                fontSize, Color.white, false);
+            text.raycastTarget = false;
+            return chip.gameObject;
+        }
 
         /// <summary>The offline card's size and its two buttons (the ad's, wide, and OK), canvas units.</summary>
         public const float PieceModalHeight = 1090f;
