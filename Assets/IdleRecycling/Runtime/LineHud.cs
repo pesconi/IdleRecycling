@@ -218,6 +218,10 @@ namespace JungleDegree.IdleRecycling
         private int textsVersion = -1;
         private int ownShown = -1;
         private bool clean;
+        private bool showcase;
+
+        // The first two of hiddenByProtect (the money's chip, the layer's chip) leave in the showcase; the third is the exit.
+        private const int ShowcaseHidden = 2;
         private int layerKey = -2;
         private int layerTextsVersion = -1;
 
@@ -405,9 +409,9 @@ namespace JungleDegree.IdleRecycling
             protectButton.gameObject.SetActive(protect);
             unburyButton.gameObject.SetActive(unbury);
             bool thumb = protect; // the dig-out button stands over the machine itself, not under the thumb
-            foreach (GameObject piece in hiddenByProtect)
+            for (int i = 0; i < hiddenByProtect.Length; i++)
             {
-                piece.SetActive(!thumb);
+                hiddenByProtect[i].SetActive(!thumb && !(showcase && i < ShowcaseHidden));
             }
         }
 
@@ -785,6 +789,24 @@ namespace JungleDegree.IdleRecycling
 
             ownShown = -1; // the world's own machine's button is placed again by the next ArrangeBottomRow
             WriteLayerLine();
+        }
+
+        /// <summary>
+        /// The clean park as a showcase (IR.34b, D47): the money's chip and the layer's give way too, so the exit is the only
+        /// piece of the HUD on the screen (the cards of the celebration and the park's exit stay, being modal).
+        /// </summary>
+        public void SetShowcase(bool on)
+        {
+            if (on == showcase)
+            {
+                return;
+            }
+
+            showcase = on;
+            for (int i = 0; i < ShowcaseHidden && i < hiddenByProtect.Length; i++)
+            {
+                hiddenByProtect[i].SetActive(!showcase && !protectShown);
+            }
         }
 
         private void SetPulse(int upgrade)

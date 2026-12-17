@@ -39,6 +39,22 @@ namespace JungleDegree.IdleRecycling.Tests
         }
 
         [Test]
+        public void TheShowcaseStartsAtTheRevealStaysWhilePlayingAndEndsWithTheLot()
+        {
+            var flow = new ParkFlow();
+            Assert.IsFalse(flow.Showcase);
+            flow.Step(0.1f, true, false);
+            Assert.IsFalse(flow.Showcase, "the beat still shows the line");
+            flow.Step(ParkFlow.BeatSeconds, true, false);
+            Assert.IsTrue(flow.Showcase, "the reveal opens the showcase");
+            flow.Step(ParkFlow.CelebrateSeconds + 0.1f, true, false);
+            Assert.AreEqual(ParkPhase.Playing, flow.Phase);
+            Assert.IsTrue(flow.Showcase, "the Bibopzis play in the showcase");
+            flow.Reset();
+            Assert.IsFalse(flow.Showcase, "a new visit gives the line back");
+        }
+
+        [Test]
         public void ReducedMotionShortensTheBeatAndTheCheering()
         {
             var flow = new ParkFlow();

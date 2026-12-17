@@ -59,8 +59,23 @@ namespace JungleDegree.IdleRecycling
         private Vector3 targetPosition;
         private float targetPitch;
         private float targetDistance;
+        private bool showcaseUp;
+        private bool framedShowcase;
+        private Vector3 showcaseBottom;
+        private Vector3 showcaseTop;
+        private float followRate = HomeFollow;
+
+        /// <summary>How fast the camera eases to a new framing (the title's zone), and to the showcase (slower: a glide).</summary>
+        public const float HomeFollow = 9f;
+        public const float ShowcaseFollow = 2.6f;
+
+        /// <summary>The camera never comes closer than this (a multiple of the base distance) in the showcase, so the scene's width keeps showing.</summary>
+        public const float ShowcaseNearest = 0.62f;
 
         public float HorizontalFov => horizontalFov;
+
+        /// <summary>Whether the park's showcase framing is the one asked for (IR.34b).</summary>
+        public bool Showcase => showcaseUp;
 
         /// <summary>The camera's distance from <see cref="pivot"/> in the last framing, as a multiple of the base one.</summary>
         public float Distance { get; private set; } = 1f;
@@ -134,6 +149,61 @@ namespace JungleDegree.IdleRecycling
             }
         }
 
+        /// <summary>
+        /// The park's showcase framing (IR.34b, D47): the whole screen is the scene. <paramref name="bottomPoint"/> (a ground
+        /// point in front of the park, which the machinery stands behind the camera's edge of) sits on the screen's bottom edge
+        /// and <paramref name="topPoint"/> (the park's far edge) on its top edge, the camera coming closer or going back along
+        /// the base line until both fit. The machinery, in front of the bottom point, is out of the frame.
+        /// </summary>
+        public void SolveShowcase(float aspect, float safeBottom, float safeTop, Vector3 bottomPoint, Vector3 topPoint,
+            out Vector3 position, out float pitch, out float distance)
+        {
+            float vertical = VerticalFov(horizontalFov, aspect);
+            float top = 1f - safeTop;
+            float near = ShowcaseNearest, far = MostDistance;
+            for (int step = 0; step < 24; step++)
+            {
+                float middle = 0.5f * (near + far);
+                Vector3 at = pivot + (basePosition - pivot) * middle;
+                float tilt = PitchToPin(at, bottomPoint, safeBottom, vertical, yaw);
+                if (ViewportY(at, tilt, topPoint, vertical, yaw) >= top)
+                {
+                    near = middle; // the far edge is still past the top: step back
+                }
+                else
+                {
+                    far = middle;
+                }
+            }
+
+            distance = far;
+            position = pivot + (basePosition - pivot) * distance;
+            pitch = PitchToPin(position, bottomPoint, safeBottom, vertical, yaw);
+        }
+
+        /// <summary>
+        /// The clean park takes the whole screen (IR.34b, D47): the camera glides (or cuts, in reduced motion) to the framing
+        /// that leaves the machinery out; false gives the line's framing back. The two points are the world's own data.
+        /// </summary>
+        public void SetShowcase(bool up, Vector3 bottomPoint, Vector3 topPoint)
+        {
+            showcaseUp = up;
+            showcaseBottom = bottomPoint;
+            showcaseTop = topPoint;
+        }
+
+        private void SolveNow(float aspect, float safeBottom, float safeTop, out Vector3 position, out float pitch, out float distance)
+        {
+            if (showcaseUp)
+            {
+                SolveShowcase(aspect, safeBottom, safeTop, showcaseBottom, showcaseTop, out position, out pitch, out distance);
+            }
+            else
+            {
+                Solve(aspect, safeBottom, safeTop, titleZone, stackZone, out position, out pitch, out distance);
+            }
+        }
+
         private bool Fits(float distance, float vertical, float bottom, float top, out Vector3 position, out float pitch)
         {
             position = pivot + (basePosition - pivot) * distance;
@@ -171,7 +241,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             titleZone = ZoneFor(aspect);
-            Solve(aspect, safeBottom, safeTop, titleZone, stackZone, out Vector3 position, out float pitch, out float distance);
+            SolveNow(aspect, safeBottom, safeTop, out Vector3 position, out float pitch, out float distance);
             view.fieldOfView = VerticalFov(horizontalFov, aspect);
             transform.SetPositionAndRotation(position, Quaternion.Euler(pitch, yaw, 0f));
             Distance = distance;
@@ -190,12 +260,14 @@ namespace JungleDegree.IdleRecycling
             Rect safe = Screen.safeArea;
             if (Mathf.Approximately(aspect, framedAspect) && safe == framedSafe)
             {
-                if (!Mathf.Approximately(titleZone, framedZone) || !Mathf.Approximately(stackZone, framedStack))
+                if (!Mathf.Approximately(titleZone, framedZone) || !Mathf.Approximately(stackZone, framedStack) || showcaseUp != framedShowcase)
                 {
+                    followRate = showcaseUp != framedShowcase ? ShowcaseFollow : HomeFollow;
                     framedZone = titleZone;
                     framedStack = stackZone;
+                    framedShowcase = showcaseUp;
                     float h = Mathf.Max(1f, Screen.height);
-                    Solve(aspect, safe.yMin / h, (h - safe.yMax) / h, titleZone, stackZone, out targetPosition, out targetPitch, out targetDistance);
+                    SolveNow(aspect, safe.yMin / h, (h - safe.yMax) / h, out targetPosition, out targetPitch, out targetDistance);
                     settling = true;
                 }
 
@@ -210,6 +282,7 @@ namespace JungleDegree.IdleRecycling
             framedSafe = safe;
             framedZone = titleZone;
             framedStack = stackZone;
+            framedShowcase = showcaseUp;
             settling = false;
             float height = Mathf.Max(1f, Screen.height);
             Frame(aspect, safe.yMin / height, (height - safe.yMax) / height);
@@ -219,7 +292,7 @@ namespace JungleDegree.IdleRecycling
         private void Settle()
         {
             Transform eye = transform;
-            float follow = ReduceMotion.Active ? 1f : 1f - Mathf.Exp(-9f * Time.unscaledDeltaTime);
+            float follow = ReduceMotion.Active ? 1f : 1f - Mathf.Exp(-followRate * Time.unscaledDeltaTime);
             Vector3 position = Vector3.Lerp(eye.position, targetPosition, follow);
             float pitch = Mathf.LerpAngle(eye.eulerAngles.x, targetPitch, follow);
             Distance = Mathf.Lerp(Distance, targetDistance, follow);

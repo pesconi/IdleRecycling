@@ -41,7 +41,16 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Transform[] rollers = Array.Empty<Transform>();
         [SerializeField] private float[] rollerRadii = Array.Empty<float>();
 
+        [Header("The park's showcase (IR.34b, D47)")]
+        [Tooltip("The ground point that sits on the screen's bottom edge in the clean park: in front of it the machinery stays out of the frame.")]
+        [SerializeField] private Vector3 showcaseBottom = new Vector3(0f, 0f, -1.2f);
+        [Tooltip("The point that sits on the screen's top edge: the park's far edge, so the scenery fills the screen up to it.")]
+        [SerializeField] private Vector3 showcaseTop = new Vector3(0f, 4f, -11f);
+
         private int inkShown = -1;
+
+        public Vector3 ShowcaseBottom => showcaseBottom;
+        public Vector3 ShowcaseTop => showcaseTop;
 
         public MontaoView Villain => villain;
         public TerrainRevival Revival => revival;

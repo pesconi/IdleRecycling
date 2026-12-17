@@ -85,8 +85,10 @@ namespace JungleDegree.IdleRecycling.Editor
             public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
                 bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null, SeedsMenu menu = SeedsMenu.None,
                 ShopTab tab = ShopTab.Hats, int specials = 0, int paint = 0, bool find = false, int world = 0, int machine = 0, int hat = 0,
-                int press = 0, int fix = 0, int hits = 0, int pieces = -1, bool news = false, int backdrop = -1, bool away = false, double money = 0d)
+                int press = 0, int fix = 0, int hits = 0, int pieces = -1, bool news = false, int backdrop = -1, bool away = false, double money = 0d, bool showcase = false, float blend = 1f)
             {
+                Showcase = showcase;
+                Blend = blend;
                 Money = money;
                 Away = away;
                 Pieces = pieces;
@@ -153,6 +155,12 @@ namespace JungleDegree.IdleRecycling.Editor
             public bool News { get; }
             public bool Away { get; }
 
+            /// <summary>IR.34b (D47): the clean park as the whole screen: the camera in the world's showcase framing and the exit alone in the HUD.</summary>
+            public bool Showcase { get; }
+
+            /// <summary>IR.34b: how far the camera is along its glide to the showcase (0 the line's framing, 1 the showcase), for the transition's shots.</summary>
+            public float Blend { get; }
+
             /// <summary>IR.34: money in hand on top of what the upgrades cost (the big figures of the HUD's strip).</summary>
             public double Money { get; }
 
@@ -176,7 +184,10 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("tres-quartos", 33, 30, 26, 7, 0.78f, press: 10),
             new Pose("fim", 35, 32, 28, 7, 1f, press: 10),
             new Pose("parque", 35, 32, 28, 7, 1f, true, press: 10),
-            new Pose("revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Montao.Park, press: 10),
+            new Pose("revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Montao.Park, press: 10, showcase: true),
+            // IR.34b (D47): the glide to the showcase, at its start (the line, the clean HUD) and halfway; its end is "revelado".
+            new Pose("transicao-inicio", 35, 32, 28, 7, 1f, true, 0f, false, press: 10),
+            new Pose("transicao-meio", 35, 32, 28, 7, 1f, true, 0f, false, press: 10, showcase: true, blend: 0.5f),
             // IR.34 (D46): the strip with a high layer and big figures (14,4K and 1,2M), the lot clean and the Bibopzis playing in the park.
             new Pose("camada-alta", 33, 30, 26, 7, 0.88f, press: 10, money: 14400d),
             new Pose("dinheiro-grande", 33, 30, 26, 7, 0.58f, press: 10, money: 1200000d),
@@ -228,7 +239,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("praia-encharcada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Marolao.Hit[0], world: 1, machine: 12),
             new Pose("praia-fim", 35, 32, 28, 7, 1f, world: 1, machine: 24),
             new Pose("praia-parque", 35, 32, 28, 7, 1f, true, world: 1, machine: 24),
-            new Pose("praia-revelada", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Marolao.Park, world: 1, machine: 24),
+            new Pose("praia-revelada", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Marolao.Park, world: 1, machine: 24, showcase: true),
             // The store's park (IR.9): the same revived beach without the balloon, which the feature graphic's crop would cut.
             new Pose("praia-loja", 35, 32, 28, 7, 1f, true, 0f, false, world: 1, machine: 24),
             new Pose("praia-tarde", 100, 100, 100, 39, 0.3f, world: 1, machine: 100, press: 100),
@@ -240,7 +251,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("ferro-amassada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Ferrugao.Hit[0], world: 2, machine: 12),
             new Pose("ferro-fim", 35, 32, 28, 7, 1f, world: 2, machine: 30),
             new Pose("ferro-parque", 35, 32, 28, 7, 1f, true, world: 2, machine: 30),
-            new Pose("ferro-revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Ferrugao.Park, world: 2, machine: 30),
+            new Pose("ferro-revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Ferrugao.Park, world: 2, machine: 30, showcase: true),
             new Pose("ferro-tarde", 100, 100, 100, 39, 0.3f, world: 2, machine: 100, press: 100),
             // The worlds' menu after the Lixão's first park (the Praia's visit fresh: "jogar" on the Lixão), the crew in a hat.
             new Pose("mundos", 0, 0, 0, 0, 0f, menu: SeedsMenu.Gallery, world: 1),
@@ -707,6 +718,7 @@ namespace JungleDegree.IdleRecycling.Editor
             private readonly TruckView truck;
             private readonly LineGame game;
             private readonly LineHud hud;
+            private float blend = 1f;
             private readonly MenuHud menu;
             private readonly ParticleSystem confetti;
             private readonly Vector3 confettiPoint;
@@ -960,6 +972,10 @@ namespace JungleDegree.IdleRecycling.Editor
                 UnityEngine.Object.FindAnyObjectByType<StageBackdrop>()?.Choose(session.Paintings.Chosen);
                 hud.ClosePieceModal();
                 hud.Show(session, pose.Park);
+                Framing.SetShowcase(pose.Showcase, scenery.Set.ShowcaseBottom, scenery.Set.ShowcaseTop);
+                hud.SetShowcase(pose.Showcase);
+                menu.SetShowcase(pose.Showcase);
+                blend = pose.Blend;
                 if (pose.News)
                 {
                     int shown = PaintingProgress.IndexOf(session.Loop.World, session.Loop.Cycle);
@@ -1094,7 +1110,17 @@ namespace JungleDegree.IdleRecycling.Editor
                     antiAliasing = ProjectSetup.Msaa,
                 };
                 Camera.targetTexture = target;
-                Framing.Frame((float)width / height);
+                float aspect = (float)width / height;
+                Framing.Frame(aspect);
+                if (blend < 1f && Framing.Showcase)
+                {
+                    // IR.34b: a moment of the glide: between the line's framing and the showcase, as the camera eases between them.
+                    Framing.Solve(aspect, 0f, 0f, out Vector3 from, out float fromPitch, out float fromDistance);
+                    float t = blend * blend * (3f - 2f * blend);
+                    Camera.transform.SetPositionAndRotation(Vector3.Lerp(from, Camera.transform.position, t),
+                        Quaternion.Euler(Mathf.LerpAngle(fromPitch, Camera.transform.eulerAngles.x, t), StageScene.CameraYaw, 0f));
+                }
+
                 // A first render sizes the camera canvas to the target; the scaler and the captions follow it.
                 Camera.Render();
                 Message(Canvas.GetComponent<CanvasScaler>(), "Handle")();

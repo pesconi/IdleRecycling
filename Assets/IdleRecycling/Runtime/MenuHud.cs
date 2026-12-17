@@ -60,6 +60,9 @@ namespace JungleDegree.IdleRecycling
         private bool backToHome;
         private bool exitShown;
         private int exitVersion = -1;
+        private bool showcase;
+        private Vector2 restPosition;
+        private Vector2 restSize;
 
         /// <summary>The HUD's "MENU" button: back to the home panel (IR.32).</summary>
         public event Action MenuPressed;
@@ -208,6 +211,38 @@ namespace JungleDegree.IdleRecycling
             exitShown = exit;
             exitVersion = GameTexts.Set.Version;
             menuLabel.text = GameTexts.Get(exit ? "hud.exit" : "hud.menu");
+        }
+
+        /// <summary>The exit button's size and its distance from the screen's bottom in the showcase (canvas units; 132 is over 48 dp on a 1080-wide canvas).</summary>
+        public static readonly Vector2 ShowcaseExitSize = new Vector2(420f, 132f);
+        public const float ShowcaseExitBottom = 48f;
+
+        /// <summary>
+        /// The clean park is the whole screen (IR.34b, D47): the exit stands alone at the bottom, in the middle, bigger than
+        /// the strip's button; false puts it back in the strip. Moves a rectangle on a change only.
+        /// </summary>
+        public void SetShowcase(bool on)
+        {
+            if (on == showcase)
+            {
+                return;
+            }
+
+            var rect = (RectTransform)menuButton.transform;
+            if (on)
+            {
+                restPosition = rect.anchoredPosition;
+                restSize = rect.sizeDelta;
+                rect.sizeDelta = ShowcaseExitSize;
+                rect.anchoredPosition = new Vector2(0f, ShowcaseExitBottom + ShowcaseExitSize.y * 0.5f);
+            }
+            else
+            {
+                rect.sizeDelta = restSize;
+                rect.anchoredPosition = restPosition;
+            }
+
+            showcase = on;
         }
 
         /// <summary>Brings the home panel up (every launch, after the time away was paid).</summary>

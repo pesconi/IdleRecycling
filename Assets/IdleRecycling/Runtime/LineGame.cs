@@ -112,6 +112,7 @@ namespace JungleDegree.IdleRecycling
         private int shownRevision = int.MinValue;
         private float saveLeft;
         private bool party;
+        private PortraitFraming framing;
         private readonly ParkFlow park = new ParkFlow();
         private bool autoplay;
         private bool farmRun;
@@ -1061,6 +1062,26 @@ namespace JungleDegree.IdleRecycling
         {
             hud.Show(session, party);
             menu.ShowExit(session.IsParkReady || party);
+            ShowShowcase(park.Showcase);
+        }
+
+        // IR.34b (D47): the revealed park is the whole screen: the camera glides to the world's showcase framing, the HUD keeps
+        // the exit alone at the bottom. A new visit gives the line its framing and its strip back.
+        private void ShowShowcase(bool on)
+        {
+            if (framing == null && view != null)
+            {
+                framing = view.GetComponent<PortraitFraming>();
+            }
+
+            WorldSet set = scenery.Set;
+            if (framing != null && set != null)
+            {
+                framing.SetShowcase(on, set.ShowcaseBottom, set.ShowcaseTop);
+            }
+
+            hud.SetShowcase(on);
+            menu.SetShowcase(on);
         }
 
         // The park's card (seeds, record, the ad that doubles them) and its way out to the worlds' dashboard.

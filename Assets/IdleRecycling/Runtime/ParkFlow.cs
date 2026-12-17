@@ -51,6 +51,12 @@ namespace JungleDegree.IdleRecycling
         public bool Revealed => Phase >= ParkPhase.Celebrating;
 
         /// <summary>
+        /// The park is the whole screen (IR.34b, D47): from the reveal on, the camera glides to the showcase framing and the HUD
+        /// keeps only the way out. The beat before the reveal still shows the line.
+        /// </summary>
+        public bool Showcase => Revealed;
+
+        /// <summary>
         /// Advances by <paramref name="deltaTime"/>; <paramref name="clean"/> is whether the lot has no junk left. A lot that
         /// is not clean (a new world, a save without a park) puts the flow back to work.
         /// </summary>
