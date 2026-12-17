@@ -35,8 +35,7 @@ namespace JungleDegree.IdleRecycling
 
         public static readonly string[] PageNames = { "menu.worlds", "menu.shop", "menu.crew", "menu.settings", "menu.album" };
 
-        [SerializeField] private Button seedsButton;
-        [SerializeField] private TMP_Text seedsLabel;
+        [SerializeField] private Button menuButton;
         [SerializeField] private string seedTag = "";
         [Tooltip("The labels that only change with the language, with their text keys.")]
         [SerializeField] private TextBinding fixedTexts;
@@ -53,13 +52,14 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Material textOnColor;
         [SerializeField] private Material textOnCard;
 
-        private readonly HudText seedsText = new HudText(32);
         private readonly HudText countText = new HudText(32);
         private readonly Dictionary<string, Sprite> pictures = new Dictionary<string, Sprite>(32);
         private int open = -1;
         private bool backToHome;
 
-        /// <summary>The seeds' button (the shop's shortcut).</summary>
+        /// <summary>The HUD's "MENU" button: back to the home panel (IR.32).</summary>
+        public event Action MenuPressed;
+        /// <summary>The shop's shortcut (the home panel's seeds chip and shop button).</summary>
         public event Action SeedsPressed;
         /// <summary>A tab, or a choice inside a screen, was tapped (the game plays the tap).</summary>
         public event Action Tapped;
@@ -102,7 +102,7 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (home == null || seedsButton == null || seedsLabel == null || fixedTexts == null || textOnColor == null || textOnCard == null || actionPlate == null || softPlate == null || goldPlate == null || darkPlate == null)
+            if (home == null || menuButton == null || fixedTexts == null || textOnColor == null || textOnCard == null || actionPlate == null || softPlate == null || goldPlate == null || darkPlate == null)
             {
                 return "a piece of the menu is missing";
             }
@@ -147,7 +147,7 @@ namespace JungleDegree.IdleRecycling
             }
 
             fixedTexts.Bind(GameTexts.Set);
-            seedsButton.onClick.AddListener(() => SeedsPressed?.Invoke());
+            menuButton.onClick.AddListener(() => MenuPressed?.Invoke());
             home.Wire(this);
             home.gameObject.SetActive(false);
             for (int i = 0; i < screens.Length; i++)
@@ -183,11 +183,10 @@ namespace JungleDegree.IdleRecycling
             Refresh();
         }
 
-        /// <summary>Writes the seeds and, while it is up, the panel or the screen (the game calls it when the loop changed).</summary>
+        /// <summary>Refreshes, while it is up, the panel or the screen (the game calls it when the loop changed).</summary>
         public void Show(LineSession session)
         {
             Session = session;
-            seedsText.Clear().Append(seedTag).Append(' ').AppendShort(Math.Floor(session.Loop.Seeds)).WriteTo(seedsLabel);
             Refresh();
         }
 

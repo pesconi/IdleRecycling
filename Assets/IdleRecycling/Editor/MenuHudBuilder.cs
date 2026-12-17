@@ -78,12 +78,12 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         public static Button Build(UiBuilder ui, RectTransform safe, UiRoleColors colors, StageFonts.Set fonts, string seed,
-            GameObject root, Vector2 seedsPosition, LineGame game)
+            GameObject root, Vector2 menuPosition, LineGame game)
         {
             var build = new Pieces { Ui = ui, Colors = colors, Pill = StageHud.EnsurePill(), Fonts = fonts };
-            (Button seedsButton, TMP_Text seedsLabel) = ui.PillButton("Seeds", safe, Bottom, seedsPosition,
-                new Vector2(StageHud.BoostWidth, StageHud.MoneyHeight), colors.Card, seed + " 0", (int)StageHud.ButtonSize, true);
-            seedsLabel.spriteAsset = fonts.Icons;
+            (Button menuButton, TMP_Text menuLabel) = ui.PillButton("Menu", safe, Bottom, menuPosition,
+                new Vector2(StageHud.BoostWidth, StageHud.MoneyHeight), colors.Card, GameTexts.Get("hud.menu"), (int)StageHud.ButtonSize, true);
+            build.Fixed(menuLabel, "hud.menu");
 
             RectTransform menu = UiBuilder.Stretch("Menu", safe);
             int count = MenuHud.PageNames.Length;
@@ -103,8 +103,7 @@ namespace JungleDegree.IdleRecycling.Editor
 
             var hud = root.AddComponent<MenuHud>();
             var data = new SerializedObject(hud);
-            data.FindProperty("seedsButton").objectReferenceValue = seedsButton;
-            data.FindProperty("seedsLabel").objectReferenceValue = seedsLabel;
+            data.FindProperty("menuButton").objectReferenceValue = menuButton;
             data.FindProperty("seedTag").stringValue = seed;
             data.FindProperty("fixedTexts").objectReferenceValue = StageHud.Bind(root, build.Labels.ToArray(), build.Keys.ToArray());
             data.FindProperty("home").objectReferenceValue = homeScreen;
@@ -136,7 +135,7 @@ namespace JungleDegree.IdleRecycling.Editor
             var wiring = new SerializedObject(game);
             wiring.FindProperty("menu").objectReferenceValue = hud;
             wiring.ApplyModifiedPropertiesWithoutUndo();
-            return seedsButton;
+            return menuButton;
         }
 
         private static void Set(SerializedProperty list, Object[] values)

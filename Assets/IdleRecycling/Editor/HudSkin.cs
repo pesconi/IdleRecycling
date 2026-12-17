@@ -48,6 +48,34 @@ namespace JungleDegree.IdleRecycling.Editor
             }
         }
 
+        /// <summary>
+        /// An information strip (IR.32): the soft ink pill with light text, no bevel, edge or drop shadow, so that what is only to be
+        /// read does not look like a button.
+        /// </summary>
+        public void Info(Image strip)
+        {
+            foreach (Shadow effect in strip.GetComponents<Shadow>())
+            {
+                Object.DestroyImmediate(effect);
+            }
+
+            foreach (Outline outline in strip.GetComponents<Outline>())
+            {
+                Object.DestroyImmediate(outline);
+            }
+
+            strip.sprite = UnityEditor.AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Background.psd"); // a flat rounded rectangle: no bevel
+            strip.type = Image.Type.Sliced;
+            strip.pixelsPerUnitMultiplier = 1f;
+            strip.color = new Color(colors.Ink.r, colors.Ink.g, colors.Ink.b, 0.80f);
+            strip.raycastTarget = false;
+            foreach (TMP_Text text in strip.GetComponentsInChildren<TMP_Text>(true))
+            {
+                text.fontSharedMaterial = fonts.OnColor;
+                text.color = Color.white;
+            }
+        }
+
         /// <summary>The balloon: the cream plate, and its tail in the plate's colour.</summary>
         public void Balloon(RectTransform root)
         {

@@ -2580,3 +2580,9 @@ Palavras do usuário: "novo ganhou em 5 de 7. Sold: atual; Click: novo; Buy: nov
 - **Palavras do usuário (2026-12-17):** "Aprovo Ir 30 e Opp está desbloqueado" (o "Ir 30" é a IR.31, commit `2bc0539`; a IR.30 é a entrega seguinte).
 - **O que foi aprovado:** o HUD do jogo a correr no estilo B (placas creme, toque ≥ 48 dp, balão do vilão fora do rosto em 16:9, cadeados). Desfaz o "aceite pendente" da IR.31.
 - **Efeitos:** abre-se a IR.30 (gate de desempenho + AAB 1.1); o OPPO está desbloqueado para medir. Economia e save não mudam.
+
+### 2026-12-17 — D44 — HUD mais limpo, voltar ao menu, bibopzis brincando no terreno limpo, botão sem costura (IR.32) — usuário (dono do estúdio)
+
+- **Palavras do usuário (2026-12-17, "Ok, combinado"):** gostou do HUD da IR.31, mas "não temos como voltar para o menu"; "as coisas que não são botões parecem botões" (ganho por segundo, rótulo de camada, o 0/8); "tela muito poluída"; com o terreno limpo "os robôs continuam coletando lixo invisível e até ganhando dinheiro, não faz sentido"; os bibopzis deviam brincar no terreno (banco, bola); o botão da loja "tem uma marcação ao meio que quase divide o botão em 2".
+- **O que foi decidido:** (1) HUD enxuto: só informação que ajuda, e informação nunca parece botão (sem placa/bisel); botão parece botão. (2) Botão claro de voltar ao menu no HUD. (3) Terreno limpo: bibopzis brincam (banco, bola, passeio), sem coletar; a renda com terreno limpo é investigada e, se for regra de economia ou tocar no save publicado, vira ficha. (4) Costura do botão removida em todos os botões.
+- **Efeitos:** abre-se a IR.32; a IR.30b (fazenda + AAB 1.1) fica depois dela.

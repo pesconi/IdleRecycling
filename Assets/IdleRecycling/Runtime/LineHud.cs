@@ -200,7 +200,6 @@ namespace JungleDegree.IdleRecycling
         private int layerFlashed;
         private float layerFlashLeft;
         private const float LayerFlashSeconds = 2.2f;
-        private double rateShown;
         private int pulsing = -1;
         private float pulseClock;
         private int bannerKind = -1;
@@ -560,17 +559,9 @@ namespace JungleDegree.IdleRecycling
             repairGainLeft = 0f;
         }
 
-        /// <summary>The money really earned a second (D12), shown beside the money; written when it changes.</summary>
-        public void ShowRate(LineSession session, double perSecond)
-        {
-            rateShown = perSecond;
-            WriteMoney(session);
-        }
-
         private void WriteMoney(LineSession session)
         {
-            moneyText.Clear().Append(coinTag).Append(' ').AppendShort(session.Money)
-                .Append("  <size=62%>+").AppendShort(rateShown).Append("/s</size>").WriteTo(money);
+            moneyText.Clear().Append(coinTag).Append(' ').AppendShort(session.Money).WriteTo(money);
         }
 
         /// <summary>

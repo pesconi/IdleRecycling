@@ -68,7 +68,7 @@ curva desta página é, portanto, a que o jogo joga. As tabelas completas estão
 - **O HUD mostra o que cada compra rende agora (D12)**: em cada botão, `+X/s` é a diferença de dinheiro por segundo entre
   o nível de agora e o próximo (`LineModel.Gain`, com a linha calma); uma melhoria que não muda nada (uma máquina acima da
   mais lenta, Bibopzis além do que as máquinas aguentam) aparece apagada com "NÃO AJUDA AGORA". No topo, ao lado do
-  dinheiro, o dinheiro que entrou de fato por segundo nos últimos 10 s (`RecentRate`: cai na birra, sobe no dourado).
+  dinheiro. (O ganho por segundo que ficava no topo foi tirado do HUD na IR.32, D44: informação sem ação poluía a tela; o cálculo `RecentRate` saiu junto.)
 - **Triturador** e **Prensa** dão valor: `valor = 1 × (1 + 0,1 × nível) × 1,25^modelo × Prensa × valor do mundo × bônus das
   Sementes`, com `Prensa = (1 + 0,05 × nível da prensa) × 1,1^modelo da prensa` (seção 2d), vezes a máquina do mundo onde há
   (o valor do mundo e o bônus estão na seção 2).

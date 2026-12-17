@@ -248,6 +248,17 @@ namespace JungleDegree.IdleRecycling.Editor
             new Vector3(1.3f, 0f, -0.35f), new Vector3(2.5f, 0f, -0.35f), new Vector3(0.4f, 0f, 0.35f), new Vector3(1.9f, 0f, -0.6f),
         };
 
+        /// <summary>
+        /// Where the Bibopzis play once the lot is clean (IR.32, D44): four points of the stroll (two per pair of walkers), two
+        /// places beside the park's benches, and the two sides of the ball toss, all on the field in front of the line.
+        /// </summary>
+        public static readonly Vector3[] PlaySpots =
+        {
+            new Vector3(-2.8f, 0f, -3.0f), new Vector3(1.6f, 0f, -2.6f), new Vector3(2.6f, 0f, -4.6f), new Vector3(-1.2f, 0f, -4.0f),
+            new Vector3(-0.05f, 0f, -1.95f), new Vector3(-1.85f, 0f, -4.35f),
+            new Vector3(0.9f, 0f, -3.4f), new Vector3(2.3f, 0f, -3.4f),
+        };
+
         /// <summary>The foot of the heap, where the Bibopzis fetch junk once the lot is clean.</summary>
         public static readonly Vector3[] HeapSpots =
         {
@@ -973,6 +984,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 $"{StageModels.MeshFolder}/{StageModels.WorkshopModel} Shadow.asset");
             SetPoints(crew.FindProperty("dropSpots"), DropSpots);
             SetPoints(crew.FindProperty("heapSpots"), HeapSpots);
+            SetPoints(crew.FindProperty("playSpots"), PlaySpots);
             crew.FindProperty("feetHeight").floatValue = StageLook.ShadowHeight + 0.005f;
             crew.FindProperty("areas").objectReferenceValue = areas;
             crew.FindProperty("tantrum").objectReferenceValue = tantrum;

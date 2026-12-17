@@ -5,9 +5,10 @@
 format.decimal=.
 
 # The lot's bar, the money and the upgrades
-hud.layer=LAYER {0}/{1} · {2}%
+hud.layer=LAYER {0}/{1}
 hud.layer_done=LAYER {0} CLEAN!
 hud.view_park=SEE THE PARK
+hud.menu=MENU
 hud.protect=PROTECT!
 hud.max=MAX
 hud.helps_nothing=NO HELP

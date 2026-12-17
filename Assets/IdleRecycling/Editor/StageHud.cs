@@ -183,20 +183,31 @@ namespace JungleDegree.IdleRecycling.Editor
             fillRect.offsetMax = new Vector2(Mathf.Max(0f, BarHeight - 16f - 8f), -8f); // never thinner than a round dot
             ClayUi.AddGloss(fillRect, pill, BarHeight - 16f);
 
+            // IR.32 (D44): the layer's line is only information, so it is plain text with the ink outline over the field, no plate.
             float plateY = barY + BarHeight * 0.5f + PlateGap + PlateHeight * 0.5f;
-            Image plate = ui.Plate("CleanPlate", safe, bottom, new Vector2(0f, plateY), new Vector2(CapsuleWidth, PlateHeight), 0.55f);
-            TMP_Text line = ui.Caption("CleanLine", plate.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
+            var plate = new GameObject("CleanPlate", typeof(RectTransform));
+            var plateRect = (RectTransform)plate.transform;
+            plateRect.SetParent(safe, false);
+            plateRect.anchorMin = plateRect.anchorMax = plateRect.pivot = bottom;
+            plateRect.anchoredPosition = new Vector2(0f, plateY);
+            plateRect.sizeDelta = new Vector2(CapsuleWidth, PlateHeight);
+            TMP_Text line = ui.Caption("CleanLine", plateRect, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(CapsuleWidth - 40f, PlateHeight - 8f), LineSize, Color.white, false);
+            line.raycastTarget = false;
             line.text = Sample("hud.layer", StageLayer + 1, StageLayers, Mathf.RoundToInt(StageLayerShare * 100f));
 
-            // IR.15c: the chip with the painting's pieces, beside the line's plate, and the modal of a new piece.
-            (PaintingHud paintingHud, GameObject chip) = PaintingHudPieces(ui, safe, colors, fonts, root.transform,
-                new Vector2(CapsuleWidth * 0.5f + ScreenFit.Gap + PieceChipWidth * 0.5f, plateY));
+            // IR.15c: the modal of a new painting piece (the pieces' chip left the HUD in IR.32: the album keeps the count).
+            PaintingHud paintingHud = PaintingHudPieces(ui, safe, colors, fonts, root.transform);
 
             float moneyY = plateY + PlateHeight * 0.5f + ScreenFit.Gap + MoneyHeight * 0.5f;
-            // The sheet's money capsule: the kit's ink plate, nearly opaque, white numbers with the ink outline.
-            Image capsule = ui.Plate("Money", safe, bottom, new Vector2(0f, moneyY), new Vector2(CapsuleWidth, MoneyHeight), 0.9f);
-            TMP_Text money = ui.Caption("Amount", capsule.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
+            // IR.32 (D44): the money is information, not a button: white numbers with the ink outline straight over the field, no plate.
+            var capsule = new GameObject("Money", typeof(RectTransform));
+            var capsuleRect = (RectTransform)capsule.transform;
+            capsuleRect.SetParent(safe, false);
+            capsuleRect.anchorMin = capsuleRect.anchorMax = capsuleRect.pivot = bottom;
+            capsuleRect.anchoredPosition = new Vector2(0f, moneyY);
+            capsuleRect.sizeDelta = new Vector2(CapsuleWidth, MoneyHeight);
+            TMP_Text money = ui.Caption("Amount", capsuleRect, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(CapsuleWidth - 40f, MoneyHeight - 16f), MoneySize, Color.white, false);
             money.text = coin + " " + IncrementalNumberFormat.ToText(StageMoney);
 
@@ -236,9 +247,9 @@ namespace JungleDegree.IdleRecycling.Editor
             skin.Button(boost, boostLabel, skin.Gold, Color.white, false);
             skin.Button(protect, LabelOf(protect), skin.Rest, colors.Danger, true);
             skin.Button(unbury, LabelOf(unbury), skin.Rest, UnburyColor, true);
-            foreach (GameObject cream in new[] { plate.gameObject, capsule.gameObject, toast, strip, chip })
+            foreach (GameObject info in new[] { toast, strip })
             {
-                skin.Plate(cream.GetComponent<Image>(), Color.white, false);
+                skin.Info(info.GetComponent<Image>());
             }
 
             skin.Plate(banner, Color.white, true);
@@ -269,10 +280,9 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("coinTag").stringValue = coin;
             data.FindProperty("parkButton").objectReferenceValue = park;
             SerializedProperty hidden = data.FindProperty("hiddenByPark");
-            hidden.arraySize = 3;
+            hidden.arraySize = 2;
             hidden.GetArrayElementAtIndex(0).objectReferenceValue = track.gameObject;
             hidden.GetArrayElementAtIndex(1).objectReferenceValue = plate.gameObject;
-            hidden.GetArrayElementAtIndex(2).objectReferenceValue = chip;
             data.FindProperty("paintings").objectReferenceValue = paintingHud;
             data.FindProperty("card").objectReferenceValue = card;
             data.FindProperty("cardTitle").objectReferenceValue = cardTitle;
@@ -305,13 +315,12 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("speechLine").objectReferenceValue = speechLine;
             data.FindProperty("speechTail").objectReferenceValue = speech.Find("Tail");
             SerializedProperty underProtect = data.FindProperty("hiddenByProtect");
-            Button seedsButton = MenuHudBuilder.Build(ui, safe, colors, fonts, seed, root, new Vector2(-BoostX, moneyY), game);
-            skin.Button(seedsButton, LabelOf(seedsButton), skin.Rest, Color.white, false);
-            underProtect.arraySize = 4;
-            underProtect.GetArrayElementAtIndex(0).objectReferenceValue = capsule.gameObject;
+            Button menuButton = MenuHudBuilder.Build(ui, safe, colors, fonts, seed, root, new Vector2(-BoostX, moneyY), game);
+            skin.Button(menuButton, LabelOf(menuButton), skin.Rest, Color.white, false);
+            underProtect.arraySize = 3;
+            underProtect.GetArrayElementAtIndex(0).objectReferenceValue = capsule;
             underProtect.GetArrayElementAtIndex(1).objectReferenceValue = plate.gameObject;
-            underProtect.GetArrayElementAtIndex(2).objectReferenceValue = seedsButton.gameObject;
-            underProtect.GetArrayElementAtIndex(3).objectReferenceValue = chip;
+            underProtect.GetArrayElementAtIndex(2).objectReferenceValue = menuButton.gameObject;
             data.FindProperty("boostButton").objectReferenceValue = boost;
             data.FindProperty("boostLabel").objectReferenceValue = boostLabel;
             data.FindProperty("adTag").stringValue = adIcon;
@@ -653,7 +662,6 @@ namespace JungleDegree.IdleRecycling.Editor
         public const float BoostX = CapsuleWidth * 0.5f + ScreenFit.Gap + BoostWidth * 0.5f;
 
         /// <summary>The offline card's size and its two buttons (the ad's, wide, and OK), canvas units.</summary>
-        public const float PieceChipWidth = 190f;
         public const float PieceModalHeight = 1090f;
         public const float PieceModalPicture = 780f;
         public const float OfflineCardHeight = 600f;
@@ -698,33 +706,13 @@ namespace JungleDegree.IdleRecycling.Editor
         }
 
         /// <summary>
-        /// The painting's HUD (IR.15c): the chip (a 2×4 thumbnail of the pieces and "3/8") to the right of the layer line, and the
-        /// modal of a new piece: a veil, the card with its title, the painting with its covers and the buttons (OK, or
-        /// USAR DE FUNDO and VER NO ÁLBUM when the painting is complete). The modal starts hidden.
+        /// The painting's HUD (IR.15c): the modal of a new piece: a veil, the card with its title, the painting with its covers and the
+        /// buttons (OK, or USAR DE FUNDO and VER NO ÁLBUM when the painting is complete). The modal starts hidden.
         /// </summary>
-        private static (PaintingHud, GameObject) PaintingHudPieces(UiBuilder ui, RectTransform safe, UiRoleColors colors, StageFonts.Set fonts, Transform root,
-            Vector2 chipPosition)
+        private static PaintingHud PaintingHudPieces(UiBuilder ui, RectTransform safe, UiRoleColors colors, StageFonts.Set fonts, Transform root)
         {
             var bottom = new Vector2(0.5f, 0f);
             var middle = new Vector2(0.5f, 0.5f);
-            Image chip = ui.Plate("PaintingChip", safe, bottom, chipPosition, new Vector2(PieceChipWidth, PlateHeight), 0.55f);
-            const float cellWidth = 14f;
-            const float cellHeight = 9f;
-            const float cellGap = 3f;
-            var cells = new Image[PaintingCatalog.PiecesPerPainting];
-            float gridWidth = 2f * cellWidth + cellGap;
-            float gridHeight = 4f * cellHeight + 3f * cellGap;
-            for (int slot = 0; slot < cells.Length; slot++)
-            {
-                float x = -PieceChipWidth * 0.5f + 34f + (slot % 2) * (cellWidth + cellGap) - gridWidth * 0.5f + cellWidth * 0.5f;
-                float y = gridHeight * 0.5f - cellHeight * 0.5f - (slot / 2) * (cellHeight + cellGap);
-                cells[slot] = UiBuilder.Image("Piece" + slot, chip.rectTransform, null, middle, new Vector2(x, y),
-                    new Vector2(cellWidth, cellHeight), Color.white);
-            }
-
-            TMP_Text count = ui.Caption("Count", chip.rectTransform, middle, new Vector2(30f, 0f),
-                new Vector2(PieceChipWidth - 80f, PlateHeight - 8f), LineSize, Color.white, false);
-            count.text = "3/" + PaintingCatalog.PiecesPerPainting;
 
             RectTransform content = ui.MenuPage("PieceModal", safe, 0.6f, out RectTransform page);
             float inner = ScreenFit.Width - 2f * ScreenFit.SideMargin - 80f;
@@ -753,16 +741,6 @@ namespace JungleDegree.IdleRecycling.Editor
             holder.transform.SetParent(root, false);
             var hud = holder.AddComponent<PaintingHud>();
             var data = new SerializedObject(hud);
-            SerializedProperty cellList = data.FindProperty("chipCells");
-            cellList.arraySize = cells.Length;
-            for (int i = 0; i < cells.Length; i++)
-            {
-                cellList.GetArrayElementAtIndex(i).objectReferenceValue = cells[i];
-            }
-
-            data.FindProperty("chipText").objectReferenceValue = count;
-            data.FindProperty("cellOn").colorValue = colors.Reward;
-            data.FindProperty("cellOff").colorValue = new Color(1f, 1f, 1f, 0.25f);
             data.FindProperty("modal").objectReferenceValue = page.gameObject;
             data.FindProperty("title").objectReferenceValue = title;
             data.FindProperty("view").objectReferenceValue = view;
@@ -772,7 +750,7 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("secondaryLabel").objectReferenceValue = secondaryLabel;
             data.FindProperty("pairOffset").floatValue = pairOffset;
             data.ApplyModifiedPropertiesWithoutUndo();
-            return (hud, chip.gameObject);
+            return hud;
         }
 
         /// <summary>

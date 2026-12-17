@@ -109,8 +109,6 @@ namespace JungleDegree.IdleRecycling
         [SerializeField, Min(0.5f)] private float speechSeconds = 3.2f;
         [Tooltip("Seconds from the reveal to the flower bed's line (after it grew where the villain sank).")]
         [SerializeField, Min(0f)] private float parkLineDelay = 1.9f;
-        [Tooltip("Seconds the money earned is averaged over, for the \"+X/s\" by the money (D12).")]
-        [SerializeField, Min(1)] private int rateSeconds = 10;
 
         private LineSession session;
         private int shownRevision = int.MinValue;
@@ -136,8 +134,6 @@ namespace JungleDegree.IdleRecycling
         private int shownCrewRevision = int.MinValue;
         private TantrumPhase hudPhase;
         private int thudsHeard;
-        private RecentRate rate;
-        private int shownRate = int.MinValue;
         private int shownTrouble = int.MinValue;
         private bool trouble;
         private bool parkSpoken;
@@ -193,7 +189,6 @@ namespace JungleDegree.IdleRecycling
             }
 
             session = new LineSession(tuning);
-            rate = new RecentRate(rateSeconds);
             offers = tuning.CreateAdOffers();
             ReadArguments(Environment.GetCommandLineArgs());
             Load();
@@ -212,6 +207,7 @@ namespace JungleDegree.IdleRecycling
             hud.SeedsDoublePressed += WatchSeedsAd;
             menu.Bind(session, OpenWorlds);
             menu.SeedsPressed += OpenShop;
+            menu.MenuPressed += OpenMenu;
             menu.PagePressed += OpenPage;
             menu.ClosePressed += CloseMenu;
             menu.BuyPressed += BuySeedItem;
@@ -505,7 +501,6 @@ namespace JungleDegree.IdleRecycling
             if (sold > 0d)
             {
                 double earned = session.Deliver(sold, session.BoostFactor); // the ad's 2× while it runs (IR.6, T7)
-                rate.Add(earned);
                 hud.ShowGain(earned);
                 sound.Sold();
                 Puff(truck.SalePoint, 8);
@@ -522,12 +517,6 @@ namespace JungleDegree.IdleRecycling
 
             session.TickBoost(dt);
             ShowAds(dt);
-            rate.Tick(dt);
-            if (rate.Revision != shownRate)
-            {
-                shownRate = rate.Revision;
-                hud.ShowRate(session, party ? 0d : rate.PerSecond);
-            }
 
             if (parkLineLeft > 0f)
             {
@@ -1126,7 +1115,6 @@ namespace JungleDegree.IdleRecycling
             finds.Clear();
             parkLineLeft = -1f;
             buried.Clear();
-            rate.Reset();
             Say(lines.Back);
             hud.ShowWorldToast(WorldName(session.Loop.World), session.Loop.Cycle);
             Refresh(false);
@@ -1158,6 +1146,12 @@ namespace JungleDegree.IdleRecycling
                 sound.Rewarded();
                 Save();
             });
+        }
+
+        private void OpenMenu()
+        {
+            sound.Tap();
+            menu.OpenHome();
         }
 
         private void OpenShop()

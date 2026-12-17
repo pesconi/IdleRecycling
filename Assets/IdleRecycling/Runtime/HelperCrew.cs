@@ -73,6 +73,8 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Vector3[] dropSpots = Array.Empty<Vector3>();
         [Tooltip("The foot of the heap, for when the lot is clean.")]
         [SerializeField] private Vector3[] heapSpots = Array.Empty<Vector3>();
+        [Tooltip("Where they play once the lot is clean (IR.32): 4 stroll points, 2 spots beside the benches, 2 for the ball game.")]
+        [SerializeField] private Vector3[] playSpots = Array.Empty<Vector3>();
         [SerializeField] private float feetHeight = 0.06f;
         [SerializeField] private TerrainAreas areas;
         [SerializeField] private TantrumView tantrum;
@@ -122,7 +124,16 @@ namespace JungleDegree.IdleRecycling
         private bool golden;
         private int shown = -1;
         private bool partying;
+        private bool playing;
+        private float playClock;
+        private bool ballShown;
+        private Vector3 ballAt;
         private Vector3 mouth;
+
+        /// <summary>The number of <see cref="playSpots"/> the play needs: 4 stroll points, 2 bench spots, 2 ball spots.</summary>
+        public const int PlaySpotCount = 8;
+        private const float StrollSeconds = 12f;
+        private const float BallSeconds = 2.6f;
 
         /// <summary>Most Bibopzis shown at once.</summary>
         public int Most => most;
@@ -435,6 +446,35 @@ namespace JungleDegree.IdleRecycling
         }
 
         /// <summary>
+        /// The lot is clean and the park not yet shown (IR.32): the Bibopzis stop fetching junk and play on the lot (stroll,
+        /// stand by the benches, toss a ball). False: back to work.
+        /// </summary>
+        public void SetPlaying(bool on)
+        {
+            on &= playSpots != null && playSpots.Length >= PlaySpotCount;
+            if (playing == on)
+            {
+                return;
+            }
+
+            playing = on;
+            playClock = 0f;
+            ballShown = false;
+            if (!on)
+            {
+                for (int i = 0; i < progress?.Length; i++)
+                {
+                    progress[i] = 0f; // back at the funnel, from the start of a trip
+                    positions[i] = Drop(i);
+                    NewTarget(i);
+                }
+            }
+        }
+
+        /// <summary>True while the crew plays on the clean lot (<see cref="SetPlaying"/>).</summary>
+        public bool Playing => playing;
+
+        /// <summary>
         /// Moves every shown Bibopzi <paramref name="deltaTime"/> seconds along its trip (the economy's
         /// <see cref="LineTuning.TripSeconds"/> when <paramref name="cleaned"/> of the lot is clean), as <paramref name="crew"/> leaves it (cover, a hit, junk near the line), and
         /// tells the cast's stage where each one is and what it does. Returns the loads that landed in the funnel, in plain loads (a
@@ -457,6 +497,8 @@ namespace JungleDegree.IdleRecycling
                 spark = true;
             }
 
+            playClock += deltaTime;
+            ballShown = false;
             for (int i = 0; i < Shown; i++)
             {
                 if (partying)
@@ -465,6 +507,12 @@ namespace JungleDegree.IdleRecycling
                     amounts[i] = 0f;
                     loaded[i] = false;
                     dented[i] = false;
+                    continue;
+                }
+
+                if (playing)
+                {
+                    Play(i);
                     continue;
                 }
 
@@ -530,6 +578,69 @@ namespace JungleDegree.IdleRecycling
 
             Pose();
             return landed;
+        }
+
+        // A clean lot (IR.32): four kinds by place in the crew: strolling between two points, standing by a bench, and the two
+        // sides of a ball toss. Under reduced motion they stand where they would be, and the ball stays in the box.
+        private void Play(int i)
+        {
+            bool calm = ReduceMotion.Active;
+            int kind = i % 4;
+            int group = i / 4;
+            amounts[i] = 0f;
+            loaded[i] = false;
+            dented[i] = false;
+            if (kind == 0)
+            {
+                Vector3 a = PlaySpot(group * 2);
+                Vector3 b = PlaySpot(group * 2 + 1);
+                float phase = calm ? 0f : Mathf.Repeat(playClock / StrollSeconds + i * 0.31f, 1f);
+                float leg = phase < 0.4f ? phase / 0.4f : phase >= 0.5f && phase < 0.9f ? 1f - (phase - 0.5f) / 0.4f : phase < 0.5f ? 1f : 0f;
+                bool walking = phase < 0.4f || (phase >= 0.5f && phase < 0.9f);
+                Vector3 from = positions[i];
+                positions[i] = Vector3.Lerp(a, b, Ease(leg));
+                moves[i] = walking ? CrewMove.Walk : CrewMove.Stand;
+                yaws[i] = walking ? CrewTrip.Facing(from, positions[i], yaws[i]) : yaws[i];
+                return;
+            }
+
+            if (kind == 1)
+            {
+                positions[i] = PlaySpot(4 + group % 2);
+                moves[i] = CrewMove.Stand;
+                return;
+            }
+
+            // The ball: kind 2 stands at one end, kind 3 at the other, a pair side by side with the next group shifted back.
+            Vector3 shift = new Vector3(0f, 0f, -0.9f * group);
+            Vector3 here = PlaySpot(kind == 2 ? 6 : 7) + shift;
+            Vector3 there = PlaySpot(kind == 2 ? 7 : 6) + shift;
+            positions[i] = here;
+            yaws[i] = CrewTrip.Facing(here, there, yaws[i]);
+            moves[i] = CrewMove.Stand;
+            if (kind != 2 || i + 1 >= Shown || calm)
+            {
+                return; // the first of the pair drives the toss, when its partner is there
+            }
+
+            float turn = Mathf.Repeat(playClock / BallSeconds + group * 0.17f, 1f);
+            bool outward = turn < 0.5f;
+            float u = outward ? turn * 2f : (turn - 0.5f) * 2f;
+            Vector3 start = outward ? here : there;
+            Vector3 end = outward ? there : here;
+            ballAt = Vector3.Lerp(start, end, u) + Vector3.up * (0.55f + 2.2f * u * (1f - u));
+            ballShown = true;
+            // Whoever just let go cheers for a moment; the other waits with arms down.
+            if (u < 0.3f)
+            {
+                moves[outward ? i : i + 1] = CrewMove.Drop;
+            }
+        }
+
+        private Vector3 PlaySpot(int index)
+        {
+            Vector3 spot = playSpots[index % PlaySpotCount];
+            return new Vector3(spot.x, feetHeight, spot.z);
         }
 
         /// <summary>
@@ -730,7 +841,7 @@ namespace JungleDegree.IdleRecycling
                 Vector3 feet = positions[i];
                 AddGear(i, feet);
                 shadows.Add(ShadowLook, new Vector3(feet.x, shadowHeight, feet.z), Quaternion.identity, shadowSize);
-                if (moves[i] == CrewMove.Drop
+                if (!playing && moves[i] == CrewMove.Drop
                     && CrewTrip.Thrown(feet + Vector3.up * loadHeight, mouth, amounts[i], throwHeight, out Vector3 flying))
                 {
                     // The carry clip holds its own box; throwing, the box goes up over the head and flies into the funnel.
@@ -741,6 +852,11 @@ namespace JungleDegree.IdleRecycling
                     // Seen from behind, the sheet's box is hidden by the body: draw it over the shoulders, on the camera's side.
                     loads.Add(golden ? GoldLoadLook : LoadLook, feet + new Vector3(0f, backCarryHeight, backCarryForward), Quaternion.Euler(0f, yaws[i], 0f), 1f);
                 }
+            }
+
+            if (ballShown)
+            {
+                loads.Add(LoadLook, ballAt, Quaternion.Euler(playClock * 300f, playClock * 90f, 0f), 0.45f);
             }
 
             shadows.Draw(camera);

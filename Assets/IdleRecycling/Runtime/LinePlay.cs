@@ -25,12 +25,15 @@ namespace JungleDegree.IdleRecycling
                 session.Tick(deltaTime);
             }
 
+            // IR.32 (D44): a clean lot has nothing left to collect: the crew plays and the line stands still, as at the party.
+            bool done = party || session.IsParkReady;
+            crew.SetPlaying(session.IsParkReady && !party);
             LineTuning numbers = session.Tuning;
             LineRates rates = session.Rates;
             float landed = crew.Run(deltaTime, session.Crew, numbers, session.Terrain.Fraction);
             tantrum.Run(deltaTime, session.Crew, crew, (float)numbers.TantrumThrowSeconds);
             buried.Run(deltaTime, party ? null : session.Crew);
-            double capacity = party ? 0d : session.MachineCapacity; // a buried machine holds the line (D13)
+            double capacity = done ? 0d : session.MachineCapacity; // a buried machine holds the line (D13)
             float perTrip = crew.LoadsPerTrip;
             if (landed > 0f && perTrip > 0f)
             {
@@ -39,7 +42,7 @@ namespace JungleDegree.IdleRecycling
                 flow.Feed(landed * load, rates.Capacity * FunnelSeconds);
             }
 
-            flow.Run(deltaTime, capacity, speed); // at the party the Bibopzis cheer: the line empties
+            flow.Run(deltaTime, capacity, speed); // at the party and on a clean lot the Bibopzis cheer: the line empties
             machines.Run(deltaTime, flow, speed); // the machines move with what the line holds (IR.4f)
             truck.Receive(flow.StepItems, flow.StepBales);
             return truck.Run(deltaTime);

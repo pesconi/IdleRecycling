@@ -107,6 +107,7 @@ namespace JungleDegree.IdleRecycling.Editor
         /// </summary>
         public static Sprite PlateSprite(Plate look, int height, int stretch = 24)
         {
+            look = look.WithRadius(Mathf.Min(look.Radius, height / 2f - 1f)); // borders that overlap (2 radii > height) fold the 9-slice at its middle (IR.32)
             int radius = Mathf.CeilToInt(look.Radius);
             int width = radius * 2 + stretch;
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
@@ -181,7 +182,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 float glossHeight = height * (look.Crescent ? 0.40f : 0.50f);
                 float glossShape = RoundBox(x, y, cx, height - inset - glossHeight / 2f, width / 2f - inset - 3f, glossHeight / 2f, Mathf.Min(look.Radius - 8f, glossHeight / 2f));
                 float within = look.Crescent ? Cover(glossShape) : Smooth(0f, 1f, 1f - Mathf.Clamp01(glossShape / 14f)) * Cover(glossShape + 6f);
-                float fade = look.Crescent ? Mathf.Lerp(1f, 0.55f, Mathf.Clamp01((height - y - inset) / glossHeight)) : Mathf.Lerp(1f, 0f, Mathf.Clamp01((height - y - inset) / glossHeight));
+                float fade = Mathf.Lerp(1f, 0f, Mathf.Clamp01((height - y - inset) / glossHeight)); // fades out at its lower edge: a hard edge near the middle read as a seam splitting the button in two (IR.32)
                 color = Color.Lerp(color, Color.white, look.Gloss * within * fade);
             }
 

@@ -866,6 +866,14 @@ namespace JungleDegree.IdleRecycling.Editor
                     }
                 }
 
+                if (!pose.Park && session.IsParkReady)
+                {
+                    for (float t = 0f; t < 7f; t += Step)
+                    {
+                        Play(session, speed, false); // the clean lot before the reveal (IR.32): the line is still, the Bibopzis play
+                    }
+                }
+
                 if (pose.Park)
                 {
                     crew.SetParty(true);
@@ -941,7 +949,6 @@ namespace JungleDegree.IdleRecycling.Editor
                     binding.Refresh(); // what LateUpdate does in play
                 }
 
-                hud.ShowRate(session, pose.Park ? 0d : session.ItemsPerSecond * session.Rates.ValuePerItem * bibopzis.ValueFactor);
                 hud.HideSpeech();
                 speech = pose.Speech;
                 unburyAt = buriedMachine == LineCrew.NoMachine ? (Vector3?)null : machines.Top(buriedMachine);

@@ -154,36 +154,5 @@ namespace JungleDegree.IdleRecycling.Tests
 
             Assert.AreEqual(0d, LineModel.Gain(tuning, economy, LineUpgrade.Helpers, WorldRun.Plain));
         }
-
-        [Test]
-        public void TheRecentRateIsWhatWasEarnedOverTheLastTenSeconds()
-        {
-            var rate = new RecentRate(10);
-            Assert.AreEqual(0d, rate.PerSecond);
-            rate.Add(5d);
-            Assert.AreEqual(5d, rate.PerSecond, 1e-9, "the first sale reads over one second, not less");
-            for (int s = 0; s < 10; s++)
-            {
-                rate.Tick(1d);
-                rate.Add(10d);
-            }
-
-            Assert.AreEqual(10d, rate.PerSecond, 1e-9, "ten seconds of 10 a second");
-            int revision = rate.Revision;
-            rate.Tick(0.5d);
-            Assert.AreEqual(revision, rate.Revision, "a part of a second rewrites nothing");
-            for (int s = 0; s < 5; s++)
-            {
-                rate.Tick(1d); // a tantrum: nothing sold
-            }
-
-            Assert.AreEqual(5d, rate.PerSecond, 1e-9, "it drops while nothing is sold (half the window empty)");
-            rate.Tick(100d);
-            Assert.AreEqual(0d, rate.PerSecond, 1e-9, "a long pause empties it");
-            rate.Add(double.NaN);
-            rate.Add(-3d);
-            rate.Tick(double.PositiveInfinity);
-            Assert.AreEqual(0d, rate.PerSecond, 1e-9, "bad numbers are ignored");
-        }
     }
 }
