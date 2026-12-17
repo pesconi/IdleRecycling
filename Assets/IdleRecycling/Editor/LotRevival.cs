@@ -76,6 +76,20 @@ namespace JungleDegree.IdleRecycling.Editor
             (BushPink, S(2.05f, 7.9f), 0.95f, TerrainRevival.ParkArea),
         };
 
+        /// <summary>The place of the revival's <paramref name="n"/>th bench (the pieces' order, the nearest first), or null if there is none.</summary>
+        public static Vector3? BenchPlace(int n)
+        {
+            foreach (var piece in Pieces)
+            {
+                if (piece.look == Bench && n-- == 0)
+                {
+                    return piece.place;
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>
         /// The small pond that comes with the fifth area, in the middle of the cleaning (D11 "A+"): at the front on the right,
         /// out of every walk the Bibopzis make once that area is clean; its size and the ground it keeps clear of tufts.

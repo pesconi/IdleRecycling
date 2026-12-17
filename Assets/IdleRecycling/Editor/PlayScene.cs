@@ -255,9 +255,24 @@ namespace JungleDegree.IdleRecycling.Editor
         public static readonly Vector3[] PlaySpots =
         {
             new Vector3(-2.8f, 0f, -3.0f), new Vector3(1.6f, 0f, -2.6f), new Vector3(2.6f, 0f, -4.6f), new Vector3(-1.2f, 0f, -4.0f),
-            new Vector3(-0.05f, 0f, -1.95f), new Vector3(-1.85f, 0f, -4.35f),
+            BenchSeat(0), BenchSeat(1),
             new Vector3(0.9f, 0f, -3.4f), new Vector3(2.3f, 0f, -3.4f),
         };
+
+        /// <summary>
+        /// How far from a bench's middle the crew stands by it (IR.33, D45). The figures are camera-facing stickers of one depth,
+        /// so one placed on or behind the bench is cut by its backrest or seat and one in front of it stands on the lawn; there
+        /// is no seated pose in the kit. So the spot is just beside the bench's end (half its width, 0.55, plus half a figure),
+        /// level with it, and the figure is seen whole, next to the bench and never across it.
+        /// </summary>
+        public const float BesideBench = 0.95f;
+
+        // The spot beside the park's bench number n (the nth bench of the revival's pieces, nearest first), level with its seat.
+        private static Vector3 BenchSeat(int n)
+        {
+            Vector3 bench = LotRevival.BenchPlace(n) ?? throw new InvalidOperationException("The revival has fewer benches than the crew's spots.");
+            return new Vector3(bench.x + BesideBench, 0f, bench.z + 0.1f);
+        }
 
         /// <summary>The foot of the heap, where the Bibopzis fetch junk once the lot is clean.</summary>
         public static readonly Vector3[] HeapSpots =

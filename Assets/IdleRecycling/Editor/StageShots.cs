@@ -219,6 +219,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("praia-aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, VillainLines.Marolao.Warning[0], world: 1, machine: 2),
             new Pose("praia-onda", 25, 22, 19, 4, 0.2f, false, 4.4f, world: 1, machine: 12),
             new Pose("praia-encharcada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Marolao.Hit[0], world: 1, machine: 12),
+            new Pose("praia-fim", 35, 32, 28, 7, 1f, world: 1, machine: 24),
             new Pose("praia-parque", 35, 32, 28, 7, 1f, true, world: 1, machine: 24),
             new Pose("praia-revelada", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Marolao.Park, world: 1, machine: 24),
             // The store's park (IR.9): the same revived beach without the balloon, which the feature graphic's crop would cut.
@@ -230,6 +231,7 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("ferro-aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, VillainLines.Ferrugao.Warning[0], world: 2, machine: 2),
             new Pose("ferro-sucata", 25, 22, 19, 4, 0.2f, false, 4.4f, world: 2, machine: 12),
             new Pose("ferro-amassada", 25, 22, 19, 4, 0.2f, false, 0f, true, -1, Trouble.Buried, VillainLines.Ferrugao.Hit[0], world: 2, machine: 12),
+            new Pose("ferro-fim", 35, 32, 28, 7, 1f, world: 2, machine: 30),
             new Pose("ferro-parque", 35, 32, 28, 7, 1f, true, world: 2, machine: 30),
             new Pose("ferro-revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Ferrugao.Park, world: 2, machine: 30),
             new Pose("ferro-tarde", 100, 100, 100, 39, 0.3f, world: 2, machine: 100, press: 100),

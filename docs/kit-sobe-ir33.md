@@ -12,3 +12,9 @@ Candidatos genéricos (sem termos do jogo) para o `studiokit`; esta sessão não
   de contraste claro/escuro como evidência obrigatória do item P6 para textos sobre a cena.
 - **Roteiro do OPPO curto:** `timing.sh` (força-parada, `logcat -G`, janelas de 5 s com a primeira descartada, PSS por
   `dumpsys meminfo`) como script do kit para medição rápida de qualquer jogo.
+
+- **Pose sentada + âncora de assento (pedido do dono, 2026-12-17):** o `BibopziStage` só tem Stand/Cheer/Run/Walk/Carry/Pick/
+  Protect/Dizzy e o adesivo (`StickerInstanced`) é um quadrado voltado para a câmera, ancorado nos pés; um robô "no" banco é
+  cortado pelo encosto (profundidade do quadrado inclinado). O kit precisa de uma pose Sit (quadril na altura do assento) e de
+  um deslocamento de profundidade do adesivo (ex.: `depthBias` por figura) para ficar à frente do encosto. Até lá o jogo
+  coloca o robô ao lado do banco.

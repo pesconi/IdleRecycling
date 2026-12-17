@@ -132,6 +132,9 @@ namespace JungleDegree.IdleRecycling
 
         /// <summary>The number of <see cref="playSpots"/> the play needs: 4 stroll points, 2 bench spots, 2 ball spots.</summary>
         public const int PlaySpotCount = 8;
+
+        /// <summary>The distance, in metres, between the two spots beside one bench (one at each end).</summary>
+        private const float BenchSpan = 1.9f;
         private const float StrollSeconds = 12f;
         private const float BallSeconds = 2.6f;
 
@@ -606,7 +609,10 @@ namespace JungleDegree.IdleRecycling
 
             if (kind == 1)
             {
-                positions[i] = PlaySpot(4 + group % 2);
+                // Stands beside the bench (IR.33, D45), whole and level with it; a second one takes its other end.
+                Vector3 spot = PlaySpot(4 + group % 2);
+                spot.x -= group / 2 % 2 * BenchSpan;
+                positions[i] = spot;
                 moves[i] = CrewMove.Stand;
                 return;
             }
