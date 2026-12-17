@@ -27,7 +27,7 @@ namespace JungleDegree.IdleRecycling
 
             // IR.32 (D44): a clean lot has nothing left to collect: the crew plays and the line stands still, as at the party.
             bool done = party || session.IsParkReady;
-            crew.SetPlaying(session.IsParkReady && !party);
+            crew.SetPlaying(session.IsParkReady && !crew.Partying); // before the park, and in it once the cheering is over (IR.34)
             LineTuning numbers = session.Tuning;
             LineRates rates = session.Rates;
             float landed = crew.Run(deltaTime, session.Crew, numbers, session.Terrain.Fraction);

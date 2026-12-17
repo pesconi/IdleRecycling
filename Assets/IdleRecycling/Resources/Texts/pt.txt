@@ -6,8 +6,11 @@ format.decimal=,
 
 # A barra do terreno, o dinheiro e as melhorias
 hud.layer=CAMADA {0}/{1}
+hud.layer_short={0}/{1}
+hud.layer_done_short={0} OK!
 hud.layer_done=CAMADA {0} LIMPA!
-hud.view_park=VER O PARQUE
+hud.exit=SAIR
+hud.park_clean=PARQUE LIMPO
 hud.menu=MENU
 hud.protect=PROTEGER!
 hud.max=MÁX
@@ -39,7 +42,7 @@ time.hours_minutes={0} H {1} MIN
 time.minutes={0} MIN
 common.ok=OK
 common.play=JOGAR
-common.restart=RECOMEÇAR
+card.leave=SAIR DO PARQUE
 
 # O cartão do parque
 card.park={0} VIROU PARQUE!

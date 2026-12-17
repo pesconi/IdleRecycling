@@ -16,8 +16,8 @@ namespace JungleDegree.IdleRecycling
     /// throw and the junk it threw (<see cref="TantrumView"/>, the villain, the HUD's banner and "proteger" button). When the
     /// state changed, the machines show their model, the crew its count, the lot and the villain the cleaning, and the HUD the
     /// money, the bar and the prices, and the lot comes back to life area by area (<see cref="TerrainRevival"/>, IR.4b). At 100%
-    /// the player reveals the park (the villain sinks, the pond comes where it stood, the crew cheers, confetti, the
-    /// fanfare, the park's card with its seeds, D18) and "recomeçar" finishes the world: the factory starts anew in the next
+    /// the park reveals itself (IR.34, D46: the villain sinks, the pond comes where it stood, the crew cheers, confetti, the
+    /// fanfare, the Bibopzis play until the player leaves) and the exit button's card (seeds, D18) finishes the world: the factory starts anew in the next
     /// open world (<see cref="OpenWorlds"/>; <see cref="AllWorldsArgument"/> opens them all in a development build), and the
     /// menu (<see cref="MenuHud"/>, D23) holds the worlds, the shop, the crew and the settings. Saved under
     /// <see cref="SaveKey"/> on every purchase, every <see cref="saveSeconds"/> and when the app pauses.
@@ -103,8 +103,6 @@ namespace JungleDegree.IdleRecycling
         [Tooltip("Each belt model makes everything move this much faster (0.2 = 20%).")]
         [SerializeField, Min(0f)] private float speedPerBeltModel = 0.2f;
         [SerializeField, Min(1f)] private float saveSeconds = 10f;
-        [Tooltip("Seconds from the reveal to the park's card.")]
-        [SerializeField, Min(0f)] private float cardDelay = 2.4f;
         [Tooltip("Seconds a line of the villain stays in its balloon (D14).")]
         [SerializeField, Min(0.5f)] private float speechSeconds = 3.2f;
         [Tooltip("Seconds from the reveal to the flower bed's line (after it grew where the villain sank).")]
@@ -114,7 +112,7 @@ namespace JungleDegree.IdleRecycling
         private int shownRevision = int.MinValue;
         private float saveLeft;
         private bool party;
-        private float cardLeft = -1f;
+        private readonly ParkFlow park = new ParkFlow();
         private bool autoplay;
         private bool farmRun;
         private float cleanedShown = -1f;
@@ -195,7 +193,7 @@ namespace JungleDegree.IdleRecycling
             LoadAds();
             ShowCleaned();
             hud.BuyPressed += Buy;
-            hud.ParkPressed += RevealPark;
+            hud.CardClosed += hud.HideCard;
             hud.NextPressed += FinishWorld;
             hud.ProtectPressed += Protect;
             hud.UnburyPressed += StartRepair;
@@ -527,15 +525,9 @@ namespace JungleDegree.IdleRecycling
                 }
             }
 
-            if (cardLeft > 0f)
+            if (!farmRun) // a farm run stays in its lot: no world change inside the measure
             {
-                cardLeft -= dt;
-                if (cardLeft <= 0f)
-                {
-                    hud.ShowCard(WorldName(session.Loop.World), session.Terrain.Goal, session.Loop.ParkSeeds, tuning.MoneyPerSeed,
-                        ads.Status == RewardedAdStatus.Ready && !session.Loop.SeedsDoubled,
-                        session.Loop.VisitSeconds, session.Loop.Record(session.Loop.World), session.Loop.BeatsRecord, session.Loop.RecordBonus);
-                }
+                TickPark(dt);
             }
 
             if (autoplay)
@@ -611,7 +603,7 @@ namespace JungleDegree.IdleRecycling
                 boostShownActive = boosting;
                 shownBoostFactor = session.BoostFactor; // the ad's or a find's 2× (D19): the "+X/s" follow it
                 adCheckLeft = 0f;
-                hud.Show(session, party);
+                ShowHud();
             }
 
             adCheckLeft -= dt;
@@ -772,7 +764,7 @@ namespace JungleDegree.IdleRecycling
                 Say(lines.ParkReady);
             }
 
-            hud.Show(session, party);
+            ShowHud();
             menu.Show(session);
             if (backdrop != null)
             {
@@ -1013,8 +1005,30 @@ namespace JungleDegree.IdleRecycling
             Save();
         }
 
-        /// <summary>The terrain is clean and the player asks to see the park: the villain sinks, confetti, fanfare, the card.</summary>
+        // IR.34 (D46): the clean lot reveals the park by itself (a beat, then the cheering, then the Bibopzis play until the
+        // player leaves); no button. A save that loads on a clean lot goes the same way.
+        private void TickPark(float dt)
+        {
+            switch (park.Step(dt, session.IsParkReady, ReduceMotion.Active))
+            {
+                case ParkStep.Reveal:
+                    StartPark();
+                    break;
+                case ParkStep.Play:
+                    crew.SetParty(false); // the cheering is over; the lot stays a park (party), the Bibopzis play
+                    break;
+            }
+        }
+
+        /// <summary>The terrain is clean: the park is revealed now, without waiting for the beat (the exit pressed early, a measure).</summary>
         public void RevealPark()
+        {
+            park.Skip(ReduceMotion.Active);
+            StartPark();
+        }
+
+        // The villain sinks, the Bibopzis cheer, confetti, fanfare, the flower bed's line.
+        private void StartPark()
         {
             if (party || !session.IsParkReady)
             {
@@ -1022,7 +1036,6 @@ namespace JungleDegree.IdleRecycling
             }
 
             party = true;
-            sound.Tap();
             crew.SetParty(true);
             tantrum.Clear();
             finds.Clear();
@@ -1031,13 +1044,39 @@ namespace JungleDegree.IdleRecycling
             ShowTantrum();
             villain.Leave();
             revival.SetCleaned(session.Terrain.Fraction, true, true);
-            confetti.transform.position = confettiPoint;
-            confetti.Emit(confettiCount);
+            if (!ReduceMotion.Active)
+            {
+                confetti.transform.position = confettiPoint;
+                confetti.Emit(confettiCount);
+            }
+
             sound.Park();
-            cardLeft = cardDelay;
             parkLineLeft = parkLineDelay;
             hud.HideSpeech();
+            ShowHud();
+        }
+
+        // The HUD's pieces follow the park: a clean lot has the exit instead of the menu (IR.34).
+        private void ShowHud()
+        {
             hud.Show(session, party);
+            menu.ShowExit(session.IsParkReady || party);
+        }
+
+        // The park's card (seeds, record, the ad that doubles them) and its way out to the worlds' dashboard.
+        private void ShowParkCard()
+        {
+            hud.ShowCard(WorldName(session.Loop.World), session.Terrain.Goal, session.Loop.ParkSeeds, tuning.MoneyPerSeed,
+                ads.Status == RewardedAdStatus.Ready && !session.Loop.SeedsDoubled,
+                session.Loop.VisitSeconds, session.Loop.Record(session.Loop.World), session.Loop.BeatsRecord, session.Loop.RecordBonus);
+        }
+
+        // The exit on a clean lot (IR.34): the park is shown if it was not yet, and its card offers the way out.
+        private void ExitPark()
+        {
+            sound.Tap();
+            RevealPark();
+            ShowParkCard();
         }
 
         /// <summary>The worlds the loop goes through (D18): the ones with art, or every one in a development build asked to.</summary>
@@ -1067,7 +1106,6 @@ namespace JungleDegree.IdleRecycling
                 earned, session.Loop.SeedsEarned, session.Loop.World + 1, session.Loop.Cycle));
             party = false;
             crew.SetParty(false);
-            cardLeft = -1f;
             sound.Tap();
             sound.Work();
             hud.HideCard();
@@ -1111,6 +1149,7 @@ namespace JungleDegree.IdleRecycling
         {
             ShowWorld();
             villain.Return();
+            park.Reset();
             parkSpoken = false;
             finds.Clear();
             parkLineLeft = -1f;
@@ -1150,6 +1189,12 @@ namespace JungleDegree.IdleRecycling
 
         private void OpenMenu()
         {
+            if (session.IsParkReady)
+            {
+                ExitPark();
+                return;
+            }
+
             sound.Tap();
             menu.OpenHome();
         }
@@ -1392,7 +1437,7 @@ namespace JungleDegree.IdleRecycling
             if (nextLeft > 0f)
             {
                 nextLeft -= dt;
-                if (nextLeft <= 0f && hud.CardShown)
+                if (nextLeft <= 0f && party)
                 {
                     FinishWorld();
                 }

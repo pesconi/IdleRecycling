@@ -17,8 +17,8 @@ namespace JungleDegree.IdleRecycling.Editor
     /// The stage's HUD (P2: money and the "terreno limpo" bar at the bottom, under the line), built from the kit's pieces
     /// (<see cref="UiBuilder"/>) in the game's font, on the screen's column: the strip (menu, money, layer), the bar on an
     /// ink plate, and the upgrades in two rows (Funil, Esteira, Triturador; Prensa, the world's machine, Bibopzis), the one the
-    /// money pays for in the main action's green, the others unavailable; over them the numbers off the pile, the park's button (in the
-    /// bar's place at 100%), the park's card, a toast, and at the top the villain's tantrum: its banner and the "proteger"
+    /// money pays for in the main action's green, the others unavailable; over them the numbers off the pile, the park's card (the bar and the upgrades go
+    /// once the lot is clean), a toast, and at the top the villain's tantrum: its banner and the "proteger"
     /// button in the danger colour (D4, IR.4c). The game writes them through <see cref="LineHud"/> (IR.4). Three text sizes only.
     /// </summary>
     public static partial class StageHud
@@ -102,7 +102,7 @@ namespace JungleDegree.IdleRecycling.Editor
         /// <summary>The highest point of the HUD over the bottom of the safe area, in canvas units (the framing keeps the line above it).</summary>
         public const float Top = BottomMargin + 2f * ButtonHeight + 2f * ScreenFit.Gap + BarHeight + PlateGap + StripHeight;
 
-        /// <summary>The space between the bar and the strip over it (the park's button takes bar and gap at 100%).</summary>
+        /// <summary>The space between the bar and the strip over it (IR.34: the bar goes with the upgrades at 100%).</summary>
         public const float PlateGap = 24f;
 
         /// <summary>Draws <paramref name="canvas"/> through <paramref name="camera"/>, as the captures need (the game's HUD is an overlay).</summary>
@@ -207,18 +207,12 @@ namespace JungleDegree.IdleRecycling.Editor
             // IR.15c: the modal of a new painting piece (the pieces' chip left the HUD in IR.32: the album keeps the count).
             PaintingHud paintingHud = PaintingHudPieces(ui, safe, colors, fonts, root.transform);
 
-            // At 100% the bar gives its place to the park's button (bar and gap, the main action's green).
-            float parkY = barY + PlateGap * 0.5f;
-            (Button park, TMP_Text _) = ui.PillButton("ParkButton", safe, bottom, new Vector2(0f, parkY),
-                new Vector2(600f, BarHeight + PlateGap), colors.Primary, GameTexts.Get("hud.view_park"), (int)ButtonSize);
-            UiBuilder.Column((RectTransform)park.transform);
-
             TMP_Text[] gains = Gains(ui, safe, fonts);
             (GameObject toast, TMP_Text toastLine) = Toast(ui, safe);
             string seed = SdfFontFactory.IconTag(StageFonts.Seed);
             string adIcon = SdfFontFactory.IconTag(StageFonts.Ad);
             (GameObject card, TMP_Text cardTitle, TMP_Text cardLine, Button next, TMP_Text cardSeeds, TMP_Text cardNote, Button cardDouble) =
-                ParkCard(ui, safe, colors, fonts, seed, adIcon);
+                ParkCard(ui, safe, colors, fonts, seed, adIcon, out ClickVeil cardVeil);
             (Image banner, TMP_Text bannerLine, Button protect, Button unbury) = Tantrum(ui, safe, colors, stripY);
             (RectTransform speech, TMP_Text speechLine) = Speech(ui, safe, colors);
             (GameObject strip, TMP_Text stripLine) = MissionStrip(ui, safe, fonts);
@@ -239,7 +233,6 @@ namespace JungleDegree.IdleRecycling.Editor
                 skin.Button(buttons[i], labels[i], skin.Rest, pays ? PayFace : Color.white, false);
             }
 
-            skin.Button(park, LabelOf(park), skin.Rest, PayFace, false);
             skin.Button(boost, boostLabel, skin.Gold, Color.white, false);
             skin.Button(protect, LabelOf(protect), skin.Rest, colors.Danger, true);
             skin.Button(unbury, LabelOf(unbury), skin.Rest, UnburyColor, true);
@@ -274,11 +267,8 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("textOnColor").objectReferenceValue = fonts.OnColor;
             data.FindProperty("textOnCard").objectReferenceValue = fonts.OnCard;
             data.FindProperty("coinTag").stringValue = coin;
-            data.FindProperty("parkButton").objectReferenceValue = park;
-            SerializedProperty hidden = data.FindProperty("hiddenByPark");
-            hidden.arraySize = 2;
-            hidden.GetArrayElementAtIndex(0).objectReferenceValue = track.gameObject;
-            hidden.GetArrayElementAtIndex(1).objectReferenceValue = plate.gameObject;
+            data.FindProperty("barTrack").objectReferenceValue = track.gameObject;
+            data.FindProperty("cardVeil").objectReferenceValue = cardVeil;
             data.FindProperty("paintings").objectReferenceValue = paintingHud;
             data.FindProperty("card").objectReferenceValue = card;
             data.FindProperty("cardTitle").objectReferenceValue = cardTitle;
@@ -348,8 +338,8 @@ namespace JungleDegree.IdleRecycling.Editor
             data.FindProperty("pipOff").colorValue = colors.Unavailable;
             TMP_Text offlineTitle = Array.Find(offline.GetComponentsInChildren<TMP_Text>(true), label => label.name == "Title");
             data.FindProperty("fixedTexts").objectReferenceValue = Bind(root,
-                new[] { LabelOf(park), LabelOf(next), LabelOf(protect), LabelOf(offlineClose), offlineTitle, repair.Hint },
-                new[] { "hud.view_park", "common.restart", "hud.protect", "common.ok", "offline.title", "hud.repair_hint" });
+                new[] { LabelOf(next), LabelOf(protect), LabelOf(offlineClose), offlineTitle, repair.Hint },
+                new[] { "card.leave", "hud.protect", "common.ok", "offline.title", "hud.repair_hint" });
             // The park's and the offline cards block the menu and its bar.
             paintingHud.ModalRoot.transform.SetAsLastSibling();
             card.transform.SetAsLastSibling();
@@ -623,9 +613,15 @@ namespace JungleDegree.IdleRecycling.Editor
         /// note on the factory starting anew, the ad that doubles the seeds (the reward's gold) and "recomeçar" (the main action).
         /// </summary>
         private static (GameObject, TMP_Text, TMP_Text, Button, TMP_Text, TMP_Text, Button) ParkCard(UiBuilder ui, RectTransform safe,
-            UiRoleColors colors, StageFonts.Set fonts, string seed, string adIcon)
+            UiRoleColors colors, StageFonts.Set fonts, string seed, string adIcon, out ClickVeil dismiss)
         {
             RectTransform content = ui.MenuPage(ParkCardName, safe, 0.35f, out RectTransform page);
+            // A clear layer under the card: a tap beside the card puts it away, to keep playing in the park (IR.34).
+            RectTransform clear = UiBuilder.Stretch("Dismiss", page);
+            var clearImage = clear.gameObject.AddComponent<Image>();
+            clearImage.color = new Color(0f, 0f, 0f, 0f);
+            dismiss = clear.gameObject.AddComponent<ClickVeil>();
+            clear.SetAsFirstSibling();
             var center = new Vector2(0.5f, 0.5f);
             float inner = ScreenFit.Width - 2f * ScreenFit.SideMargin - 80f;
             Image card = ui.Card("Card", content, center, new Vector2(0f, 40f), new Vector2(ScreenFit.Width - 2f * ScreenFit.SideMargin, ParkCardHeight));
@@ -646,7 +642,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 adIcon + " " + GameTexts.Get("ad.double"), (int)ButtonSize, true);
             twiceLabel.spriteAsset = fonts.Icons;
             (Button next, TMP_Text _) = ui.PillButton("Next", (RectTransform)card.transform, new Vector2(0.5f, 0f),
-                new Vector2(OfflineCloseX, OfflineButtonY), new Vector2(OfflineCloseWidth, ButtonHeight), colors.Primary, GameTexts.Get("common.restart"), (int)ButtonSize);
+                new Vector2(OfflineCloseX, OfflineButtonY), new Vector2(OfflineCloseWidth, ButtonHeight), colors.Primary, GameTexts.Get("card.leave"), (int)ButtonSize);
             new InnerSkin(colors, fonts).Apply(page);
             InnerModal.Crown(card.rectTransform, title, fonts, 100f);
             page.gameObject.SetActive(false);

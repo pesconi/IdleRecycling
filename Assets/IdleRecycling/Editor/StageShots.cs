@@ -85,8 +85,9 @@ namespace JungleDegree.IdleRecycling.Editor
             public Pose(string name, int hopper, int belt, int crusher, int helpers, float cleaned, bool park = false, float tantrum = 0f,
                 bool card = true, int party = -1, Trouble trouble = Trouble.None, string speech = null, SeedsMenu menu = SeedsMenu.None,
                 ShopTab tab = ShopTab.Hats, int specials = 0, int paint = 0, bool find = false, int world = 0, int machine = 0, int hat = 0,
-                int press = 0, int fix = 0, int hits = 0, int pieces = -1, bool news = false, int backdrop = -1, bool away = false)
+                int press = 0, int fix = 0, int hits = 0, int pieces = -1, bool news = false, int backdrop = -1, bool away = false, double money = 0d)
             {
+                Money = money;
                 Away = away;
                 Pieces = pieces;
                 Backdrop = backdrop;
@@ -152,6 +153,9 @@ namespace JungleDegree.IdleRecycling.Editor
             public bool News { get; }
             public bool Away { get; }
 
+            /// <summary>IR.34: money in hand on top of what the upgrades cost (the big figures of the HUD's strip).</summary>
+            public double Money { get; }
+
             /// <summary>D22, with <see cref="Trouble.Repair"/>: the machine buried and the hits landed.</summary>
             public int Fix { get; }
             public int Hits { get; }
@@ -173,6 +177,9 @@ namespace JungleDegree.IdleRecycling.Editor
             new Pose("fim", 35, 32, 28, 7, 1f, press: 10),
             new Pose("parque", 35, 32, 28, 7, 1f, true, press: 10),
             new Pose("revelado", 35, 32, 28, 7, 1f, true, 0f, false, -1, Trouble.None, VillainLines.Montao.Park, press: 10),
+            // IR.34 (D46): the strip with a high layer and big figures (14,4K and 1,2M), the lot clean and the Bibopzis playing in the park.
+            new Pose("camada-alta", 33, 30, 26, 7, 0.88f, press: 10, money: 14400d),
+            new Pose("dinheiro-grande", 33, 30, 26, 7, 0.58f, press: 10, money: 1200000d),
             new Pose("festa", 31, 27, 24, 6, 0.5f, false, 0f, true, 3, press: 8),
             new Pose("tarde", 100, 100, 100, 39, 0.3f, press: 100),
             new Pose("aviso", 9, 6, 4, 1, 0.05f, false, 1.6f, true, -1, Trouble.None, VillainLines.Montao.Warning[0]),
@@ -565,6 +572,11 @@ namespace JungleDegree.IdleRecycling.Editor
                 }
             }
 
+            if (pose.Money > 0d)
+            {
+                session.Economy.Earn(LineTuning.MoneyCurrency, pose.Money);
+            }
+
             if (pose.Menu != SeedsMenu.None && pose.World == 0)
             {
                 // The Lixão cleaned once (its seeds, one bought), as the shop and the gallery first show them.
@@ -883,6 +895,15 @@ namespace JungleDegree.IdleRecycling.Editor
                     {
                         Play(session, speed, true); // the villain left: the line empties, the Bibopzis cheer
                     }
+
+                    if (!pose.Card)
+                    {
+                        crew.SetParty(false); // IR.34: the cheering is over, the Bibopzis play in the park until the player leaves
+                        for (float t = 0f; t < 4f; t += Step)
+                        {
+                            Play(session, speed, true);
+                        }
+                    }
                 }
 
                 if (pose.Find)
@@ -912,6 +933,7 @@ namespace JungleDegree.IdleRecycling.Editor
                 menu.Close();
                 menu.Bind(session, game.OpenWorlds);
                 menu.Show(session);
+                menu.ShowExit(session.IsParkReady || pose.Park);
                 if (pose.Menu == SeedsMenu.Shop)
                 {
                     menu.Screen<ShopScreen>().Show(pose.Tab);
@@ -937,12 +959,12 @@ namespace JungleDegree.IdleRecycling.Editor
 
                 UnityEngine.Object.FindAnyObjectByType<StageBackdrop>()?.Choose(session.Paintings.Chosen);
                 hud.ClosePieceModal();
-                hud.Show(session, false);
+                hud.Show(session, pose.Park);
                 if (pose.News)
                 {
                     int shown = PaintingProgress.IndexOf(session.Loop.World, session.Loop.Cycle);
                     session.Paintings.TrySet(shown < 0 ? PaintingCatalog.Index(session.Loop.World, PaintingLight.Night) : shown, pose.Pieces, true);
-                    hud.Show(session, false); // the last piece came: the modal opens
+                    hud.Show(session, pose.Park); // the last piece came: the modal opens
                     hud.SettlePieceModal();
                 }
 

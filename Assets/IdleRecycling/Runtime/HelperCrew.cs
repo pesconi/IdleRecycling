@@ -442,6 +442,9 @@ namespace JungleDegree.IdleRecycling
             return -1;
         }
 
+        /// <summary>The Bibopzis cheer at the park's party now (they do not play meanwhile).</summary>
+        public bool Partying => partying;
+
         /// <summary>The park's party: every Bibopzi cheers where it is (false: back to work).</summary>
         public void SetParty(bool on)
         {

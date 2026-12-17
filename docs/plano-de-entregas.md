@@ -9,6 +9,8 @@ escreva no mesmo repositório.
 
 ## Painel
 
+- **ORDEM (2026-12-17, pedido do dono, D46): IR.34 (parque limpo sem botão "VER O PARQUE", HUD só com sair, faixa do HUD sem omissões) → IR.35 (integrar a pose sentada do kit nos bancos) → IR.30b (fazenda nos 3 aparelhos + AAB 1.1).** A fazenda e o AAB 1.1 NÃO rodam antes da IR.34/IR.35, porque mudam o HUD e a cena que o gate mede.
+- **ENTREGA (2026-12-17): IR.34 — parque limpo sem botão "VER O PARQUE", HUD só com SAIR, faixa sem omissões (D46) — FEITA, ACEITE PENDENTE:** [`revisoes-visuais/2026-12-17-ir34.md`](revisoes-visuais/2026-12-17-ir34.md) (P1–P20, capturas pt/en × 4 formatos; OPPO não medido) e página privada de aprovação: https://claude.ai/artifact/KTnPYo492gcwMKku1SPj9T. Análise: [`analises/ver-o-parque.md`](analises/ver-o-parque.md); kit: [`kit-sobe-ir34.md`](kit-sobe-ir34.md). Aceite: o dono olha e aprova ou pede ajuste. Próxima: IR.35 (pose sentada), depois IR.30b.
 - **ORDEM (2026-12-17, pedido do dono, D45): IR.33 (faixa única do HUD: MENU, dinheiro e camada legíveis e sem cara de botão) → IR.30b (fazenda nos 3 aparelhos + AAB 1.1).** A fazenda e o AAB 1.1 NÃO rodam antes da IR.33, porque ela muda o HUD que o gate mede.
 - **ENTREGA (2026-12-17): IR.33 — faixa única do HUD: MENU, dinheiro e camada legíveis, sem cara de botão (D45) — FEITA, ACEITE PENDENTE:** [`revisoes-visuais/2026-12-17-ir33.md`](revisoes-visuais/2026-12-17-ir33.md) (P1–P20, capturas pt/en × 4 formatos, OPPO medido: GPU máx. 14,5–15,5 ms, mín. 4,6–5,1 ms, PSS 440–452 MiB) e página privada de aprovação: https://claude.ai/artifact/FSDTxPpWpipETjQYGJA1Xr. Aceite: o dono olha e aprova ou pede ajuste. Sem prova em imagem: botão 2× e "1,2M". Kit: [`kit-sobe-ir33.md`](kit-sobe-ir33.md). Próxima: IR.30b.
 - **ORDEM anterior (2026-12-17, pedido do dono): IR.32 (HUD simplificado + botão de voltar ao menu; tela poluída, faixa de ganho/s, rótulo "CAMADA 1 LIMPA" e contador 0/8 parecem botões) → IR.30b (fazenda nos 3 aparelhos + AAB 1.1).** A fazenda e o AAB 1.1 NÃO rodam antes da IR.32, porque ela muda o HUD que o gate mede (sem gasto da fazenda).
@@ -991,6 +993,7 @@ Ordem (D34, ajustada na IR.21): IR.17/17b ✔ → o que está abaixo → produç
 - 2026-12-17 — IR.31 (game): HUD do jogo no estilo B (`HudSkin`, `HudPress`, placas creme, estado por tom, toque 136, balão abaixo do vilão em 16:9, cadeados); D42; revisão P1–P20 em `revisoes-visuais/2026-12-17-ir31.md`; OPPO não medido; IR.30 (fazenda + AAB 1.1) segue depois do aceite.
 - 2026-12-17 — IR.32 (game): HUD limpo (sem 0/8, camada e ganho/s em placa), botão MENU, bibopzis brincando com o terreno limpo e linha parada, costura dos botões corrigida (`StyleProof.Paint`); D44; revisão em `revisoes-visuais/2026-12-17-ir32.md`; OPPO e fazenda não medidos; IR.30b segue.
 - 2026-12-17 — IR.33 (game): faixa única do HUD (MENU, dinheiro e camada na mesma linha, chips chapados legíveis sem parecer botão); D45; revisão em `revisoes-visuais/2026-12-17-ir33.md`; OPPO medido.
+- 2026-12-17 — IR.34 (game): parque limpo sem botão (máquina `ParkFlow`, auto-revelação), HUD só com SAIR, faixa com camada sempre visível; D46; revisão em `revisoes-visuais/2026-12-17-ir34.md`.
 - 2026-12-16 — IR.27b (game, só Editor): reprovação da IR.27 registrada (D38); diagnóstico das telas internas, sistema na seção 11 do style guide, prova A/B de loja e álbum (`StyleProof.RunInnerAndQuit`, 4 formatos × pt/en, `ScreenFit` sem problemas), revisão P1–P20 e página privada para a escolha; corrigida a sombra das placas da prova, que cobria a face. Sem IA, sem pacote, 0,00 €; economia e save intocados; aceite pendente (A ou B).
 - 2026-12-16 — IR.27 (game): telas internas no estilo B (`InnerSkin`, placas, Baloo 2, toque e movimento reduzido), revisão P1–P20, página de aprovação; aceite da IR.26 registrado (D37);
 - 2026-12-16 — IR.26 (game): painel inicial real no estilo B (fonte de corpo Baloo 2, placas, título com zona livre em 16:9, juice e movimento reduzido), revisão P1–P20 e página de aprovação; 193/193, isolamento e `check` PASS; medida no OPPO pendente (aparelho bloqueado); lista de K.x em `kit-sobe-ir26.md`.
@@ -1111,7 +1114,11 @@ Ordem (D34, ajustada na IR.21): IR.17/17b ✔ → o que está abaixo → produç
 
 ## Prompt da próxima sessão
 
-### Prompt da IR.30b — gate na fazenda + AAB 1.1 (depois da IR.33)
+### Prompt da IR.35 — pose sentada nos bancos (depois da IR.34)
+
+> Projeto IdleRecycling. Siga CLAUDE.md e `.claude/sessao.md`; leia o Painel e [`kit-sobe-ir33.md`](kit-sobe-ir33.md). Entrega IR.35: integrar a pose sentada que o kit passou a oferecer (outra sessão a constrói no `studiokit`; não editar o kit) para os bibopzis sentarem nos bancos do parque durante o brincar (`HelperCrew.playing`), sem cortar no encosto. Revisão P1–P20 com capturas, página de aprovação privada, validações (EditMode, isolamento, economia).
+
+### Prompt da IR.30b — gate na fazenda + AAB 1.1 (depois da IR.35)
 
 > Projeto IdleRecycling. Siga CLAUDE.md e `.claude/sessao.md`; leia o Painel e [`gate-fazenda.md`](gate-fazenda.md). Entrega IR.30b: rodar o gate nos 3 aparelhos da fazenda com o HUD da IR.33 (o login do gcloud é ato do usuário; se faltar, registrar e parar) e fechar o AAB 1.1 com `versionCode` 2 (assinatura e envio à Play são do usuário). Medir também o OPPO se a tela estiver destravada (só instalar por cima, nunca limpar dados).
 

@@ -36,6 +36,8 @@ namespace JungleDegree.IdleRecycling
         public static readonly string[] PageNames = { "menu.worlds", "menu.shop", "menu.crew", "menu.settings", "menu.album" };
 
         [SerializeField] private Button menuButton;
+        [Tooltip("The menu button's label: MENU, or EXIT once the lot is clean and the park is being enjoyed (IR.34).")]
+        [SerializeField] private TMP_Text menuLabel;
         [SerializeField] private string seedTag = "";
         [Tooltip("The labels that only change with the language, with their text keys.")]
         [SerializeField] private TextBinding fixedTexts;
@@ -56,6 +58,8 @@ namespace JungleDegree.IdleRecycling
         private readonly Dictionary<string, Sprite> pictures = new Dictionary<string, Sprite>(32);
         private int open = -1;
         private bool backToHome;
+        private bool exitShown;
+        private int exitVersion = -1;
 
         /// <summary>The HUD's "MENU" button: back to the home panel (IR.32).</summary>
         public event Action MenuPressed;
@@ -102,7 +106,7 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (home == null || menuButton == null || fixedTexts == null || textOnColor == null || textOnCard == null || actionPlate == null || softPlate == null || goldPlate == null || darkPlate == null)
+            if (home == null || menuButton == null || menuLabel == null || fixedTexts == null || textOnColor == null || textOnCard == null || actionPlate == null || softPlate == null || goldPlate == null || darkPlate == null)
             {
                 return "a piece of the menu is missing";
             }
@@ -188,6 +192,22 @@ namespace JungleDegree.IdleRecycling
         {
             Session = session;
             Refresh();
+        }
+
+        /// <summary>
+        /// The HUD button reads EXIT while the park is clean (it then leaves for the dashboard of worlds) and MENU otherwise;
+        /// written only when the state or the language changed (IR.34).
+        /// </summary>
+        public void ShowExit(bool exit)
+        {
+            if (exit == exitShown && GameTexts.Set.Version == exitVersion)
+            {
+                return;
+            }
+
+            exitShown = exit;
+            exitVersion = GameTexts.Set.Version;
+            menuLabel.text = GameTexts.Get(exit ? "hud.exit" : "hud.menu");
         }
 
         /// <summary>Brings the home panel up (every launch, after the time away was paid).</summary>

@@ -68,9 +68,10 @@ namespace JungleDegree.IdleRecycling
         [SerializeField] private Material textOnColor;
         [SerializeField] private Material textOnCard;
         [SerializeField] private string coinTag = "";
-        [SerializeField] private Button parkButton;
-        [Tooltip("What the park's button takes the place of (the bar and its line).")]
-        [SerializeField] private GameObject[] hiddenByPark = Array.Empty<GameObject>();
+        [Tooltip("The bar's track: it goes with the upgrades once the lot is clean (IR.34, D46).")]
+        [SerializeField] private GameObject barTrack;
+        [Tooltip("The clear layer behind the park's card: a tap on it puts the card away, to keep playing in the park (IR.34).")]
+        [SerializeField] private ClickVeil cardVeil;
         [SerializeField] private GameObject card;
         [SerializeField] private TMP_Text cardTitle;
         [SerializeField] private TMP_Text cardLine;
@@ -216,9 +217,13 @@ namespace JungleDegree.IdleRecycling
         private TMP_Text offlineDoubleLabel;
         private int textsVersion = -1;
         private int ownShown = -1;
+        private bool clean;
+        private int layerKey = -2;
+        private int layerTextsVersion = -1;
 
         public event Action<LineUpgrade> BuyPressed;
-        public event Action ParkPressed;
+        /// <summary>The park's card was put away by a tap beside it (IR.34).</summary>
+        public event Action CardClosed;
         public event Action NextPressed;
         public event Action ProtectPressed;
         public event Action UnburyPressed;
@@ -252,7 +257,7 @@ namespace JungleDegree.IdleRecycling
 
         public string Validate()
         {
-            if (money == null || barFill == null || barLine == null || parkButton == null || card == null || cardTitle == null
+            if (money == null || barFill == null || barLine == null || barTrack == null || cardVeil == null || card == null || cardTitle == null
                 || cardLine == null || nextButton == null || toast == null || toastLine == null || textOnColor == null || textOnCard == null
                 || tantrumBanner == null || tantrumLine == null || protectButton == null || unburyButton == null
                 || speech == null || speechLine == null
@@ -306,7 +311,7 @@ namespace JungleDegree.IdleRecycling
             WriteLanguage();
             ArrangeBottomRow(false);
 
-            parkButton.onClick.AddListener(() => ParkPressed?.Invoke());
+            cardVeil.Clicked += () => CardClosed?.Invoke();
             nextButton.onClick.AddListener(() => NextPressed?.Invoke());
             protectButton.onClick.AddListener(() => ProtectPressed?.Invoke());
             unburyButton.onClick.AddListener(() => UnburyPressed?.Invoke());
@@ -322,7 +327,6 @@ namespace JungleDegree.IdleRecycling
             boostButton.gameObject.SetActive(false);
             offlineCard.SetActive(false);
             gainPool = new FloatingLabelPool(gains, 1.1f, 1f);
-            parkButton.gameObject.SetActive(false);
             card.SetActive(false);
             toast.SetActive(false);
             speech.gameObject.SetActive(false);
@@ -397,14 +401,13 @@ namespace JungleDegree.IdleRecycling
 
             protectShown = protect;
             unburyShown = unbury;
-            boostButton.gameObject.SetActive(boostWanted && !protect); // "proteger" takes the money's row (D5)
+            boostButton.gameObject.SetActive(boostWanted && !protect && !clean); // "proteger" takes the money's row (D5)
             protectButton.gameObject.SetActive(protect);
             unburyButton.gameObject.SetActive(unbury);
             bool thumb = protect; // the dig-out button stands over the machine itself, not under the thumb
             foreach (GameObject piece in hiddenByProtect)
             {
-                // The bar's line also gives way to the park's button; the park never comes during a tantrum.
-                piece.SetActive(!thumb && !(parkButton.gameObject.activeSelf && Array.IndexOf(hiddenByPark, piece) >= 0));
+                piece.SetActive(!thumb);
             }
         }
 
@@ -581,7 +584,7 @@ namespace JungleDegree.IdleRecycling
             boostState = state;
             boostSecond = second;
             boostWanted = state != 0;
-            boostButton.gameObject.SetActive(boostWanted && !protectShown);
+            boostButton.gameObject.SetActive(boostWanted && !protectShown && !clean);
             boostButton.interactable = state == 1;
             boostText.Clear();
             if (state == 1)
@@ -656,7 +659,8 @@ namespace JungleDegree.IdleRecycling
             boostFactor = session.BoostFactor;
             paintings.Show(session);
             WriteMoney(session);
-            stripAllowed = !partyRunning;
+            SetClean(session.IsParkReady || partyRunning);
+            stripAllowed = !clean;
             ShowMission(session.Missions);
             ShowStrip();
 
@@ -687,7 +691,11 @@ namespace JungleDegree.IdleRecycling
             WriteLayerLine();
 
             LineRates rates = session.Rates;
-            ArrangeBottomRow(session.Run.HasMachine);
+            if (!clean)
+            {
+                ArrangeBottomRow(session.Run.HasMachine);
+            }
+
             for (int i = 0; i < upgrades.Length; i++)
             {
                 var upgrade = (LineUpgrade)i;
@@ -753,10 +761,30 @@ namespace JungleDegree.IdleRecycling
             }
 
             // The one holding the line pulses (D12): a machine, or the Bibopzis when the junk arrives too slowly.
-            SetPulse(partyRunning || session.IsParkReady ? -1 : (int)rates.Bottleneck);
+            SetPulse(clean ? -1 : (int)rates.Bottleneck);
+        }
 
-            bool parkReady = session.IsParkReady && !partyRunning && !card.activeSelf;
-            SetParkButton(parkReady);
+        /// <summary>
+        /// The clean lot (IR.34, D46): nothing left to upgrade, so the upgrades, the bar, the mission and the boost give way; the
+        /// layer's chip stays (it reads "clean park") and MENU becomes the way out.
+        /// </summary>
+        private void SetClean(bool value)
+        {
+            if (value == clean)
+            {
+                return;
+            }
+
+            clean = value;
+            barTrack.SetActive(!clean);
+            boostButton.gameObject.SetActive(boostWanted && !protectShown && !clean);
+            for (int i = 0; i < upgrades.Length; i++)
+            {
+                upgrades[i].button.gameObject.SetActive(!clean && (LineUpgrade)i != LineUpgrade.WorldMachine);
+            }
+
+            ownShown = -1; // the world's own machine's button is placed again by the next ArrangeBottomRow
+            WriteLayerLine();
         }
 
         private void SetPulse(int upgrade)
@@ -773,23 +801,6 @@ namespace JungleDegree.IdleRecycling
 
             pulsing = upgrade;
             pulseClock = 0f;
-        }
-
-        private void SetParkButton(bool shown)
-        {
-            if (parkButton.gameObject.activeSelf == shown)
-            {
-                return;
-            }
-
-            parkButton.gameObject.SetActive(shown);
-            for (int i = 0; i < hiddenByPark.Length; i++)
-            {
-                if (hiddenByPark[i] != null)
-                {
-                    hiddenByPark[i].SetActive(!shown);
-                }
-            }
         }
 
         // 1: the money pays (green, white text); 0: unavailable (light face, ink text), as the kit's pill buttons; 2: it adds
@@ -883,7 +894,6 @@ namespace JungleDegree.IdleRecycling
             bool beaten, double bonus)
         {
             card.SetActive(true);
-            SetParkButton(false);
             cardText.Arg(0).Clear().Append(world);
             cardText.Clear().Format(GameTexts.Get("card.park")).WriteTo(cardTitle);
             HudText line = cardLineText.Clear();
@@ -988,15 +998,44 @@ namespace JungleDegree.IdleRecycling
             ShowStrip();
         }
 
-        /// <summary>The bar's line: "LAYER n/N · p%", or "LAYER n CLEAN!" for a moment when one has just been finished.</summary>
+        /// <summary>
+        /// The layer chip's line (it never goes away, IR.34): "LAYER n/N", or "LAYER n CLEAN!" for a moment when one has just been
+        /// finished, or "CLEAN PARK" once the lot is clean. A line wider than the chip is shortened by rule ("n/N", "n OK!"), never
+        /// left out. Written when the layer, the flash, the lot or the language changed, so the width is measured rarely.
+        /// </summary>
         private void WriteLayerLine()
         {
             bool flash = layerFlashLeft > 0f;
+            int key = clean ? -1 : (flash ? layerFlashed : layerIndex + 1) * 64 + layerCount * 2 + (flash ? 1 : 0);
+            if (key == layerKey && GameTexts.Set.Version == layerTextsVersion)
+            {
+                return;
+            }
+
+            layerKey = key;
+            layerTextsVersion = GameTexts.Set.Version;
+            if (clean)
+            {
+                barText.Clear().Append(GameTexts.Get("hud.park_clean")).WriteTo(barLine);
+                return;
+            }
+
+            WriteLayerText(flash, false);
+            if (barLine.preferredWidth > barLine.rectTransform.rect.width)
+            {
+                WriteLayerText(flash, true);
+            }
+        }
+
+        private void WriteLayerText(bool flash, bool shortened)
+        {
             barText.Clear();
             barText.Arg(0).Clear().Append(flash ? layerFlashed : layerIndex + 1);
             barText.Arg(1).Clear().Append(layerCount);
             barText.Arg(2).Clear().Append(layerPercent);
-            barText.Format(GameTexts.Get(flash ? "hud.layer_done" : "hud.layer")).WriteTo(barLine);
+            string template = flash ? GameTexts.Get(shortened ? "hud.layer_done_short" : "hud.layer_done")
+                : GameTexts.Get(shortened ? "hud.layer_short" : "hud.layer");
+            barText.Format(template).WriteTo(barLine);
         }
 
         private void Update()

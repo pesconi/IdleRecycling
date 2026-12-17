@@ -6,8 +6,11 @@ format.decimal=.
 
 # The lot's bar, the money and the upgrades
 hud.layer=LAYER {0}/{1}
+hud.layer_short={0}/{1}
+hud.layer_done_short={0} OK!
 hud.layer_done=LAYER {0} CLEAN!
-hud.view_park=SEE THE PARK
+hud.exit=EXIT
+hud.park_clean=CLEAN PARK
 hud.menu=MENU
 hud.protect=PROTECT!
 hud.max=MAX
@@ -39,7 +42,7 @@ time.hours_minutes={0} H {1} MIN
 time.minutes={0} MIN
 common.ok=OK
 common.play=PLAY
-common.restart=START OVER
+card.leave=LEAVE THE PARK
 
 # The park's card
 card.park={0} IS NOW A PARK!

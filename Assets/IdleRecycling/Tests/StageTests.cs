@@ -247,8 +247,8 @@ namespace JungleDegree.IdleRecycling.Tests
 
             Canvas hud = Object.FindAnyObjectByType<Canvas>();
             Assert.IsNotNull(hud, "hud");
-            Assert.AreEqual(StageHud.UpgradeNames.Length + 57 + 2 * WorldsScreen.WorldNames.Length, hud.GetComponentsInChildren<Button>(true).Length,
-                "six upgrades (the press and the world's machine included), the park's button, the park card's ad and \"recomeçar\", \"proteger\", \"desentupir\", the ad's \"2×\", the offline card's ad and OK, the new-piece modal's two buttons, the seeds' button, the home panel (play, settings, four shortcuts) and the menu's five screens, each screen's \"X\", the shop's four tabs, five offers (each with its action), the crew's five hats and three specials, the settings' three switches and two privacy links, the album's nine paintings, the big one, \"usar\" and \"voltar\", and the worlds' \"jogar\" and shut plate per world");
+            Assert.AreEqual(StageHud.UpgradeNames.Length + 56 + 2 * WorldsScreen.WorldNames.Length, hud.GetComponentsInChildren<Button>(true).Length,
+                "six upgrades (the press and the world's machine included), the park card's ad and \"sair do parque\", \"proteger\", \"desentupir\", the ad's \"2×\", the offline card's ad and OK, the new-piece modal's two buttons, the seeds' button, the home panel (play, settings, four shortcuts) and the menu's five screens, each screen's \"X\", the shop's four tabs, five offers (each with its action), the crew's five hats and three specials, the settings' three switches and two privacy links, the album's nine paintings, the big one, \"usar\" and \"voltar\", and the worlds' \"jogar\" and shut plate per world");
             Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include).Length, "one listener");
 
             // The gallery's pictures stay out of memory until it opens: the scene names them, it does not hold them.

@@ -83,7 +83,6 @@ namespace JungleDegree.IdleRecycling.Editor
             var build = new Pieces { Ui = ui, Colors = colors, Pill = StageHud.EnsurePill(), Fonts = fonts };
             (Button menuButton, TMP_Text menuLabel) = ui.PillButton("Menu", safe, Bottom, menuPosition,
                 new Vector2(StageHud.MenuWidth, StageHud.StripHeight), colors.Card, GameTexts.Get("hud.menu"), (int)StageHud.ButtonSize, true);
-            build.Fixed(menuLabel, "hud.menu");
 
             RectTransform menu = UiBuilder.Stretch("Menu", safe);
             int count = MenuHud.PageNames.Length;
@@ -104,6 +103,7 @@ namespace JungleDegree.IdleRecycling.Editor
             var hud = root.AddComponent<MenuHud>();
             var data = new SerializedObject(hud);
             data.FindProperty("menuButton").objectReferenceValue = menuButton;
+            data.FindProperty("menuLabel").objectReferenceValue = menuLabel;
             data.FindProperty("seedTag").stringValue = seed;
             data.FindProperty("fixedTexts").objectReferenceValue = StageHud.Bind(root, build.Labels.ToArray(), build.Keys.ToArray());
             data.FindProperty("home").objectReferenceValue = homeScreen;
